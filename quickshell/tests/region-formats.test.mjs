@@ -23,22 +23,22 @@ const unitCases = [
 ];
 
 for (const [fahrenheit, wind, temperatureUnit, windSpeedUnit] of unitCases) {
-    test(`v51 to v52 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
-        const settings = { configVersion: 51 };
+    test(`v55 to v56 with useFahrenheit ${fahrenheit} and wind ${wind}`, () => {
+        const settings = { configVersion: 55 };
         if (fahrenheit !== undefined)
             settings.useFahrenheit = fahrenheit;
         if (wind !== undefined)
             settings.windSpeedUnit = wind;
-        const migrated = settingsStore.migrateToVersion(settings, 52);
+        const migrated = settingsStore.migrateToVersion(settings, 56);
 
-        assert.equal(migrated.configVersion, 52);
+        assert.equal(migrated.configVersion, 56);
         assert.equal(migrated.temperatureUnit, temperatureUnit);
         assert.equal(migrated.windSpeedUnit, windSpeedUnit);
     });
 }
 
-test("v51 to v52 keeps a temperatureUnit already present", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 51, useFahrenheit: true, temperatureUnit: "auto" }, 52);
+test("v55 to v56 keeps a temperatureUnit already present", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 55, useFahrenheit: true, temperatureUnit: "auto" }, 56);
 
     assert.equal(migrated.temperatureUnit, "auto");
 });
@@ -56,13 +56,13 @@ test("a file without a version keeps its legacy settings across a load", () => {
         [{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f", "mph"],
         [{ useFahrenheit: false }, "c"],
         [{ useFahrenheit: true, temperatureUnit: "auto" }, "auto"],
-        [{ useFahrenheit: true, configVersion: 54 }, "auto"],
+        [{ useFahrenheit: true, configVersion: 56 }, "auto"],
         [{}, "auto"]
     ];
     for (const [file, unit, wind = "auto"] of cases) {
         const context = settingsData(["_loadSettings"], {
             SettingsData: { Stage: { Partial: 2, Ready: 3 } },
-            settingsConfigVersion: 54,
+            settingsConfigVersion: 56,
             _hasLoaded: true,
             _settingsStage: 3,
             _parseError: false,
@@ -80,9 +80,9 @@ test("a file without a version keeps its legacy settings across a load", () => {
     }
 });
 
-test("v53 to v54 gives each date widget and clock the format it showed", () => {
+test("v55 to v56 gives each date widget and clock the format it showed", () => {
     const widget = (id, widgetType, config) => ({ id, widgetType, config });
-    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 52, ...settings }, 53);
+    const migrate = settings => settingsStore.migrateToVersion({ configVersion: 55, ...settings }, 56);
     const config = (list, id) => list.find(inst => inst.id === id).config;
 
     const lock = [widget("date", "lockDate", { format: "short" }), widget("clock", "desktopClock", { showDate: true }), widget("plain", "desktopClock", {})];
@@ -104,8 +104,8 @@ test("v53 to v54 gives each date widget and clock the format it showed", () => {
     assert.equal(config(unset.desktopWidgetInstances, "clock").dateFormat, "ddd, MMM d");
 });
 
-test("v54 to v55 keeps the date format the dash clock showed", () => {
-    const clock = (options, clockDateFormat) => settingsStore.migrateToVersion({ configVersion: 54, clockDateFormat, dashOptions: { clock: options } }, 55).dashOptions.clock;
+test("v55 to v56 keeps the date format the dash clock showed", () => {
+    const clock = (options, clockDateFormat) => settingsStore.migrateToVersion({ configVersion: 55, clockDateFormat, dashOptions: { clock: options } }, 56).dashOptions.clock;
 
     assert.deepEqual({ ...clock({ date: true, seconds: true }, "dd/MM") }, { date: true, seconds: true, dateFormat: "dd/MM" });
     assert.equal(clock({ date: true }, "").dateFormat, "ddd, MMM d");
@@ -113,8 +113,8 @@ test("v54 to v55 keeps the date format the dash clock showed", () => {
     assert.equal(clock({ date: false }, "dd/MM").dateFormat, undefined);
 });
 
-test("v54 to v55 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
-    const migrated = settingsStore.migrateToVersion({ configVersion: 54, lockDateFormat: "yyyy.MM.dd" }, 55);
+test("v55 to v56 keeps lockDateFormat when the lock widgets are the unsaved defaults", () => {
+    const migrated = settingsStore.migrateToVersion({ configVersion: 55, lockDateFormat: "yyyy.MM.dd" }, 56);
 
     assert.equal(migrated.lockScreenWidgetInstances.find(inst => inst.widgetType === "lockDate").config.customFormat, "yyyy.MM.dd");
 });

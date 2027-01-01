@@ -28,7 +28,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 52
+    readonly property int settingsConfigVersion: 56
     property var _pendingRefreshModesMigration: null
 
     enum Position {

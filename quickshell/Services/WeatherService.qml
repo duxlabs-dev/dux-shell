@@ -736,8 +736,8 @@ Singleton {
             root.cancelFetch();
         }
 
-        const now = Date.now();
-        if (!moved && root.weather.available && now - root.lastFetchTime < root.minFetchInterval) {
+        const age = Date.now() - root.lastFetchTime;
+        if (!moved && age >= 0 && age < root.minFetchInterval) {
             return;
         }
 
@@ -1054,6 +1054,22 @@ Singleton {
         // One picker apply writes name, latitude and longitude; callLater refetches once.
         function onWeatherChanged() {
             Qt.callLater(root.resetLocation);
+        }
+    }
+
+    Connections {
+        target: NetworkService
+        enabled: root.refCount > 0 && SettingsData.weatherEnabled
+
+        function onNetworkStatusChanged() {
+            const retrying = retryTimer.running || persistentRetryTimer.running;
+            if ((root.weather.available && root.location && !retrying) || NetworkService.networkStatus === "disconnected")
+                return;
+            retryTimer.stop();
+            persistentRetryTimer.stop();
+            root.retryAttempts = 0;
+            root.persistentRetryCount = 0;
+            root.forceRefresh();
         }
     }
 

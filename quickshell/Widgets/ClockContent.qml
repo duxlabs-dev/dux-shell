@@ -24,9 +24,28 @@ Item {
     property var locale: I18n.locale()
     property date date: systemClock.date
     property string dateFormat: SettingsData.getEffectiveDateFormat()
+    // Opens the first separator into a gap, so the clock can sit across a camera notch.
+    property real splitGap: 0
+    readonly property bool splittable: !vertical && showSlot2
+    readonly property bool split: splittable && splitGap > 0
+    // Summed from the parts: the laid out width settles a polish later and would loop the split plan.
+    readonly property real dotWidth: splitSeparator.dotWidth
+    readonly property real leadWidth: leadSlot.width
+    readonly property real trailWidth: !splittable ? 0 : trailSlot.width + (showSlot3 ? layout.spacing * 2 + dotWidth + lastSlot.width : 0)
+    readonly property real unsplitWidth: splittable ? leadWidth + layout.spacing * 2 + dotWidth + trailWidth : implicitWidth
+    readonly property real splitCentre: leadWidth + layout.spacing + (split ? splitGap : dotWidth) / 2
 
+    readonly property var _timeFormatOptions: ({
+            "use24HourClock": SettingsData.use24HourClock,
+            "showSeconds": SettingsData.showSeconds,
+            "padHours12Hour": SettingsData.padHours12Hour,
+            "showAmPm": SettingsData.showAmPm,
+            "amText": locale?.amText ?? "AM",
+            "pmText": locale?.pmText ?? "PM"
+        })
     readonly property string timeText: date.toLocaleTimeString(locale, SettingsData.getEffectiveTimeFormat(date))
     readonly property string timezoneText: showTimezone ? timeZoneText() : ""
+    readonly property string secondaryTimeText: showSecondary ? TimezoneData.formatTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : ""
     readonly property string dateText: date.toLocaleDateString(locale, dateFormat)
     readonly property var timeLines: vertical ? stackedTime() : [timeText]
     readonly property var secondaryTimeLines: showSecondary ? (vertical ? TimezoneData.stackedTimeAtOffset(date, secondaryOffsetMins, _timeFormatOptions) : [secondaryTimeText]) : []

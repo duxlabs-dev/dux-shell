@@ -214,7 +214,7 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 				}
 				if slept {
 					slept = false
-					m.resetLocationRetry()
+					m.forgetLocation()
 					refresh.Reset(0)
 				}
 				m.TriggerUpdate()
@@ -389,8 +389,6 @@ func (m *Manager) refreshLocation() time.Duration {
 	if client == nil {
 		return 0
 	}
-	client.ForgetIPLocation()
-
 	config := m.getConfig()
 	if !config.Enabled || config.Mode != "location" || !config.UseIPLocation {
 		m.locationMutex.Lock()
@@ -415,10 +413,16 @@ func (m *Manager) refreshLocation() time.Duration {
 	return 0
 }
 
-func (m *Manager) resetLocationRetry() {
+// forgetLocation runs once per resume. Repeating it on a retry would discard the lookup being waited for.
+func (m *Manager) forgetLocation() {
 	m.locationMutex.Lock()
-	defer m.locationMutex.Unlock()
 	m.locationFailures = 0
+	client := m.geoClient
+	m.locationMutex.Unlock()
+	if client == nil {
+		return
+	}
+	client.ForgetIPLocation()
 }
 
 func statesEqual(a, b *State) bool {

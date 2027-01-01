@@ -11,9 +11,10 @@ type nonBlockingClient struct {
 	Client
 	onReady func()
 
-	mu      sync.Mutex
-	looking bool
-	ready   bool
+	mu        sync.Mutex
+	looking   bool
+	ready     bool
+	forgotten bool // during the running lookup, which may still return the old location
 }
 
 // NonBlocking fails GetLocation until a background lookup succeeds, then calls onReady.
@@ -29,9 +30,20 @@ func (c *nonBlockingClient) GetLocation() (Location, error) {
 	}
 	if !c.looking {
 		c.looking = true
+		c.forgotten = false
 		go c.lookup()
 	}
 	return Location{}, errLookupPending
+}
+
+// ForgetIPLocation can wait for a running lookup, so mu is not held meanwhile.
+func (c *nonBlockingClient) ForgetIPLocation() {
+	c.Client.ForgetIPLocation()
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.ready = false
+	c.forgotten = true
 }
 
 func (c *nonBlockingClient) lookup() {
@@ -39,7 +51,7 @@ func (c *nonBlockingClient) lookup() {
 
 	c.mu.Lock()
 	c.looking = false
-	c.ready = err == nil
+	c.ready = err == nil && !c.forgotten
 	c.mu.Unlock()
 
 	if err != nil {

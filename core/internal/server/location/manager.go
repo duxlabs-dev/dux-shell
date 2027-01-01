@@ -124,7 +124,7 @@ func (m *Manager) watch() {
 			lookup.Reset(0)
 		case <-lookup.C:
 			if failures > 0 && m.subscribers.Len() == 0 {
-				lookup.Reset(geolocation.RetryDelay(failures))
+				m.markStale()
 				continue
 			}
 			location, err := m.client.GetLocation()

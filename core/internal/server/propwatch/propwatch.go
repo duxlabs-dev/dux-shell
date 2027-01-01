@@ -136,8 +136,12 @@ func (w *Watcher[S]) watch() {
 		select {
 		case <-w.done:
 			return
-		case sig := <-w.signals:
-			if sig == nil || sig.Path != w.path {
+		case sig, ok := <-w.signals:
+			if !ok {
+				log.Warnf("%s: system bus connection lost, changes will not be seen until restart", w.dest)
+				return
+			}
+			if sig.Path != w.path {
 				continue
 			}
 			w.subscribers.PublishLatest(w.GetState())
