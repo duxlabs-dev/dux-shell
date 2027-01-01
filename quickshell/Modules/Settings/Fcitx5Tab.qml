@@ -530,7 +530,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && root.hotkeyRows.length > 0
+            when: root.editable && root.hotkeyRows.length > 0 // search: Fcitx5Service.configurable
 
             SettingsCard {
                 width: parent.width
@@ -557,7 +557,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && addonModel.count > 0
+            when: root.editable && addonModel.count > 0 // search: Fcitx5Service.configurable
 
             SettingsCard {
                 width: parent.width

@@ -36,7 +36,7 @@ func (m *Manager) SetConnectionPreference(pref ConnectionPreference) error {
 	m.state.Preference = pref
 	m.stateMutex.Unlock()
 
-	nm, ok := m.backend.(*NetworkManagerBackend)
+	nm, ok := m.currentBackend().(*NetworkManagerBackend)
 	if !ok {
 		m.notifySubscribers()
 		return nil
@@ -244,7 +244,7 @@ func (m *Manager) GetConnectionPreference() ConnectionPreference {
 }
 
 func (m *Manager) WasRecentlyFailed(ssid string) bool {
-	nm, ok := m.backend.(*NetworkManagerBackend)
+	nm, ok := m.currentBackend().(*NetworkManagerBackend)
 	if !ok {
 		return false
 	}

@@ -22,6 +22,8 @@ Item {
     readonly property bool primaryPamHasU2f: SettingsData.lockPamPath !== "" && SettingsData.lockPamInlineU2f
     readonly property bool lockFprintControlledByPrimary: SettingsData.lockPamExternallyManaged || primaryPamHasFprint
     readonly property bool lockU2fControlledByPrimary: SettingsData.lockPamExternallyManaged || primaryPamHasU2f
+    readonly property var lockDisplays: SettingsData.screenPreferences?.lockScreen
+    readonly property bool hasInactiveDisplays: Array.isArray(lockDisplays) && !lockDisplays.includes("all") && lockDisplays.length > 0
 
     property var authServices: []
     property bool authValidateRunning: false
@@ -595,7 +597,7 @@ Item {
                     settingKey: "lockScreenVideoCycling"
                     tags: ["lock", "screen", "video", "screensaver", "cycling", "random", "shuffle"]
                     text: I18n.tr("Automatic cycling")
-                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available
+                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available // search: SettingsData.lockScreenVideoEnabled && !MultimediaService.unavailable
                     enabled: MultimediaService.available
                     checked: SettingsData.lockScreenVideoCycling
                     onToggled: checked => SettingsData.set("lockScreenVideoCycling", checked)
@@ -722,10 +724,7 @@ Item {
                     text: I18n.tr("Blur wallpaper on inactive monitors", "lock screen inactive display wallpaper toggle")
                     description: I18n.tr("Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.", "lock screen inactive display wallpaper toggle description")
                     checked: SettingsData.lockScreenBlurInactiveBackground
-                    visible: {
-                        const prefs = SettingsData.screenPreferences?.lockScreen;
-                        return Array.isArray(prefs) && !prefs.includes("all") && prefs.length > 0;
-                    }
+                    visible: root.hasInactiveDisplays
                     onToggled: checked => SettingsData.set("lockScreenBlurInactiveBackground", checked)
                 }
 
@@ -733,10 +732,7 @@ Item {
                     title: I18n.tr("Inactive display color")
                     tags: ["lock", "screen", "inactive", "display", "color", "oled"]
                     resetKeys: ["lockScreenInactiveColor"]
-                    visible: {
-                        const prefs = SettingsData.screenPreferences?.lockScreen;
-                        return Array.isArray(prefs) && !prefs.includes("all") && prefs.length > 0;
-                    }
+                    visible: root.hasInactiveDisplays
                     clickable: true
                     onClicked: {
                         if (!PopoutService.colorPickerModal)

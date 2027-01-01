@@ -207,7 +207,7 @@ func dropMallocLimitEnv() {
 		}
 	}
 	for _, key := range mallocLimits {
-		os.Unsetenv(key)
+		_ = os.Unsetenv(key)
 	}
 }
 

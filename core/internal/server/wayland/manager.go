@@ -26,6 +26,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/duxlabs-dev/dux-shell/core/internal/wayland/shm"
 )
 
@@ -64,15 +65,10 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 		stopChan:      make(chan struct{}),
 		updateTrigger: make(chan struct{}, 1),
 		dirty:         make(chan struct{}, 1),
-		dbusSignal:    make(chan *dbus.Signal, 16),
 	}
 
 	if err := wlCtx.PostAndWait(m.setupRegistry); err != nil {
 		return nil, err
-	}
-
-	if err := m.setupDBusMonitor(); err != nil {
-		log.Warnf("Failed to setup D-Bus monitoring: %v", err)
 	}
 
 	m.alive = true
@@ -88,9 +84,8 @@ func NewManager(wlCtx wlcontext.WaylandContext, config Config) (*Manager, error)
 	m.wg.Add(1)
 	go m.schedulerLoop()
 
-	if m.dbusConn != nil {
-		m.wg.Add(1)
-		go m.dbusMonitor()
+	if err := m.startDBusMonitor(); err != nil {
+		log.Warnf("Failed to setup D-Bus monitoring: %v", err)
 	}
 
 	m.wg.Add(1)
@@ -178,20 +173,42 @@ func (m *Manager) anyOutputReady() bool {
 	return anyReady
 }
 
-const prepareForSleepMatchRule = "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep',path='/org/freedesktop/login1'"
+var prepareForSleepMatch = [][]dbus.MatchOption{{
+	dbus.WithMatchInterface("org.freedesktop.login1.Manager"),
+	dbus.WithMatchMember("PrepareForSleep"),
+	dbus.WithMatchObjectPath("/org/freedesktop/login1"),
+}}
 
-func (m *Manager) setupDBusMonitor() error {
+func (m *Manager) startDBusMonitor() error {
 	conn, err := dbus.SystemBus()
 	if err != nil {
 		return fmt.Errorf("system bus: %w", err)
 	}
+	if err := m.monitorSleep(conn); err != nil && !systembus.Lost(conn, err) {
+		return err
+	}
+	m.wg.Go(func() {
+		systembus.Follow("gamma", conn, m.stopChan, func(conn *dbus.Conn) error {
+			if err := m.monitorSleep(conn); err != nil {
+				return err
+			}
+			// A resume may have gone unseen while the bus was gone.
+			m.post(m.handleResume)
+			return nil
+		})
+	})
+	return nil
+}
 
-	if err := conn.BusObject().Call("org.freedesktop.DBus.AddMatch", 0, prepareForSleepMatchRule).Err; err != nil {
+func (m *Manager) monitorSleep(conn *dbus.Conn) error {
+	signals, err := systembus.Subscribe(conn, prepareForSleepMatch)
+	if err != nil {
 		return fmt.Errorf("add match: %w", err)
 	}
-
-	conn.Signal(m.dbusSignal)
-	m.dbusConn = conn
+	m.wg.Go(func() {
+		defer systembus.RemoveMatches(conn, prepareForSleepMatch)
+		systembus.Pump(conn, signals, m.stopChan, m.handleDBusSignal)
+	})
 	return nil
 }
 
@@ -1247,22 +1264,6 @@ func (m *Manager) notifier() {
 	})
 }
 
-func (m *Manager) dbusMonitor() {
-	defer m.wg.Done()
-	for {
-		select {
-		case <-m.stopChan:
-			return
-		case sig, ok := <-m.dbusSignal:
-			if !ok {
-				log.Warn("System bus connection lost, gamma will not be reapplied on resume until restart")
-				return
-			}
-			m.handleDBusSignal(sig)
-		}
-	}
-}
-
 func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	switch {
 	case sig.Name != "org.freedesktop.login1.Manager.PrepareForSleep":
@@ -2077,10 +2078,5 @@ func (m *Manager) Close() {
 
 	if manager, ok := m.gammaControl.(*wlr_gamma_control.ZwlrGammaControlManagerV1); ok {
 		manager.Destroy()
-	}
-
-	if m.dbusConn != nil {
-		m.dbusConn.RemoveSignal(m.dbusSignal)
-		m.dbusConn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, prepareForSleepMatchRule)
 	}
 }

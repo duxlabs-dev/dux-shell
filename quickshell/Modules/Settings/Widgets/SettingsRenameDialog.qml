@@ -2,8 +2,7 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 
-// Parent to the page dialog host so it covers the content column; focus returns to the opener on close
-Loader {
+SettingsDialogHost {
     id: root
 
     property string title: I18n.tr("Rename")
@@ -13,40 +12,14 @@ Loader {
     property Component aboveField: null
     property Component belowField: null
     property string text: ""
-    readonly property bool opened: _opened
-
-    property bool _opened: false
-    property Item _returnFocusTo: null
 
     signal accepted(string name)
 
-    anchors.fill: parent
-    z: 1000
-    active: false
-    onLoaded: item.show()
-
     function show(initialText) {
-        if (_opened)
+        if (opened)
             return;
         text = initialText ?? "";
-        _returnFocusTo = Window.window?.activeFocusItem ?? null;
-        _opened = true;
-        if (item)
-            item.show();
-        else
-            active = true;
-    }
-
-    function hide() {
-        if (!_opened)
-            return;
-        _opened = false;
-        if (item)
-            item.opened = false;
-        const focusItem = _returnFocusTo;
-        _returnFocusTo = null;
-        if (focusItem?.visible && focusItem.enabled)
-            focusItem.forceActiveFocus(Qt.OtherFocusReason);
+        open();
     }
 
     sourceComponent: DDialog {
@@ -61,14 +34,10 @@ Loader {
         acceptEnabled: root.text.trim() !== ""
         onAccepted: root.accepted(root.text.trim())
         onRejected: root.hide()
-        onActiveChanged: {
-            if (!active && !root._opened)
-                root.active = false;
-        }
-
-        function show() {
+        onOpenedChanged: {
+            if (!opened)
+                return;
             nameInput.text = root.text;
-            opened = true;
             forceActiveFocus();
             nameInput.forceActiveFocus();
             nameInput.selectAll();

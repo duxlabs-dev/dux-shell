@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -153,9 +154,7 @@ func (b *SystemdNetworkdBackend) Close() {
 		return
 	}
 	b.conn.RemoveSignal(b.signals)
-	for _, rule := range networkdMatchRules {
-		b.conn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, rule)
-	}
+	systembus.RemoveMatches(b.conn, networkdMatchRules)
 }
 
 type enumeratedLink struct {

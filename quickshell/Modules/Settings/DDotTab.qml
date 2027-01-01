@@ -180,7 +180,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandFreeIdleScale"
                     tags: ["dot", "idle", "shrink", "scale"]
-                    visible: dot.setting("islandFreeIdleDelay") > 0
+                    visible: root.dot.setting("islandFreeIdleDelay") > 0
                     resetStore: dot
                     resetKeys: ["islandFreeIdleScale"]
                     text: I18n.tr("Idle size", "island settings: how far the dot shrinks while idle")
@@ -195,7 +195,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandFreeIdleOpacity"
                     tags: ["dot", "idle", "opacity", "fade"]
-                    visible: dot.setting("islandFreeIdleDelay") > 0
+                    visible: root.dot.setting("islandFreeIdleDelay") > 0
                     resetStore: dot
                     resetKeys: ["islandFreeIdleOpacity"]
                     text: I18n.tr("Idle opacity", "island settings: dot opacity while idle")
@@ -304,7 +304,7 @@ Item {
 
         SettingsDeferred {
             IslandBehaviorCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
                 docked: false
                 isDot: true
@@ -313,14 +313,14 @@ Item {
 
         SettingsDeferred {
             IslandAppearanceCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
             }
         }
 
         SettingsDeferred {
             IslandActivitiesCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
                 isDot: true
             }
@@ -328,7 +328,7 @@ Item {
 
         SettingsDeferred {
             IslandNotificationsCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
                 badgeGated: false
             }
@@ -336,7 +336,7 @@ Item {
 
         SettingsDeferred {
             IslandMotionCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
             }
         }

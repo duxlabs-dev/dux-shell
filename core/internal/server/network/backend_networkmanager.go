@@ -523,6 +523,7 @@ func (b *NetworkManagerBackend) removeCellularDeviceByPath(path dbus.ObjectPath)
 }
 
 func (b *NetworkManagerBackend) Close() {
+	b.cancelBrowserLogin(func(browserLoginOwner) bool { return true }, false)
 	close(b.stopChan)
 	b.StopMonitoring()
 

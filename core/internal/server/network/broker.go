@@ -11,6 +11,8 @@ type PromptBroker interface {
 	Wait(ctx context.Context, token string) (PromptReply, error)
 	Resolve(token string, reply PromptReply) error
 	Cancel(path string, setting string) error
+	// Close cancels every prompt and refuses new ones.
+	Close()
 }
 
 func generateToken() (string, error) {

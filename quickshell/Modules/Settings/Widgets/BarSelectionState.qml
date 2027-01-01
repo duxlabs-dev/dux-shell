@@ -6,7 +6,7 @@ import qs.Services
 Item {
     id: root
 
-    readonly property string selectedBarId: SettingsUiState.selectedBarId
+    property string selectedBarId: SettingsUiState.selectedBarId
 
     function select(id) {
         SettingsUiState.selectedBarId = id;
@@ -56,6 +56,56 @@ Item {
         const sections = (drawsSections ? ["left", "right"] : []).concat(root.selectedBarIsIsland ? "island" : "center");
         return sections.some(section => SettingsData.barSectionWidgets(root.selectedBarConfig, section).some(entry => entry?.enabled !== false && entry?.background === true));
     }
+    readonly property var scrollableWidgetTypes: ["workspaceSwitcher", "runningApps", "music", "controlCenterButton"].concat(BrightnessService.brightnessAvailable ? "battery" : [])
+    readonly property var scrollableEntries: {
+        SettingsData.barConfigs;
+        const config = root.selectedBarConfig;
+        if (!config)
+            return [];
+        if (root.selectedBarIsIsland && !root.selectedSatellitesShown)
+            return [];
+        const sections = root.selectedBarIsIsland ? ["left", "right"] : ["left", "center", "right"];
+        const matches = [];
+        for (let s = 0; s < sections.length; s++) {
+            const sectionId = sections[s];
+            const list = config[sectionId + "Widgets"] ?? [];
+            for (let idx = 0; idx < list.length; idx++) {
+                const raw = list[idx];
+                const entry = typeof raw === "string" ? {
+                    "id": raw,
+                    "enabled": true
+                } : raw;
+                if (!entry || entry.enabled === false)
+                    continue;
+                const widgetType = entry.widgetId ?? entry.id ?? "";
+                if (!root.scrollableWidgetTypes.includes(widgetType))
+                    continue;
+                if (widgetType === "music" && SettingsData.widgetOption("music", entry, "mediaStyle") === "activity")
+                    continue;
+                matches.push({
+                    "widgetType": widgetType,
+                    "sectionId": sectionId,
+                    "index": idx,
+                    "entry": entry
+                });
+            }
+        }
+        return matches;
+    }
+
+    function scrollsBrightness(widgetType, entry) {
+        if (widgetType !== "battery" && widgetType !== "controlCenterButton")
+            return false;
+        if (!SettingsData.widgetOption(widgetType, entry, "scrollEnabled"))
+            return false;
+        return widgetType === "battery" || Boolean(SettingsData.widgetOption(widgetType, entry, "showBrightnessIcon"));
+    }
+
+    readonly property bool widgetsScrollBrightness: {
+        SettingsData.barConfigs;
+        return scrollableEntries.some(item => scrollsBrightness(item.widgetType, item.entry)) || SettingsData.islandWidgetEntries(root.selectedBarConfig).some(entry => entry.enabled && scrollsBrightness(entry.id, entry));
+    }
+
     readonly property int frameStyledScreenCount: {
         SettingsData.frameScreenPreferences;
         if (!SettingsData.frameEnabled)

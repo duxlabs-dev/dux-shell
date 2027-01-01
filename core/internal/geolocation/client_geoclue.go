@@ -9,6 +9,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/dbusutil"
 	"github.com/duxlabs-dev/dux-go/syncmap"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -42,10 +43,6 @@ type GeoClueClient struct {
 	locationMutex sync.RWMutex
 	seedMutex     sync.Mutex
 
-	dbusConn   *dbus.Conn
-	clientPath dbus.ObjectPath
-	signals    chan *dbus.Signal
-
 	stopChan chan struct{}
 	sigWG    sync.WaitGroup
 
@@ -62,9 +59,7 @@ func newGeoClueClient() (*GeoClueClient, error) {
 	}
 
 	c := &GeoClueClient{
-		dbusConn: dbusConn,
 		stopChan: make(chan struct{}),
-		signals:  make(chan *dbus.Signal, 256),
 		settled:  make(chan struct{}),
 
 		currLocation: &Location{
@@ -74,25 +69,26 @@ func newGeoClueClient() (*GeoClueClient, error) {
 	}
 	c.settle = sync.OnceFunc(func() { close(c.settled) })
 
-	if err := c.setupClient(); err != nil {
+	if err := c.bind(dbusConn); err != nil {
 		return nil, err
 	}
-
-	if err := c.startSignalPump(); err != nil {
-		return nil, err
-	}
+	c.sigWG.Go(func() { systembus.Follow("geoclue", dbusConn, c.stopChan, c.bind) })
 
 	return c, nil
+}
+
+func (c *GeoClueClient) bind(conn *dbus.Conn) error {
+	clientPath, err := setupClient(conn)
+	if err != nil {
+		return err
+	}
+	return c.startSignalPump(conn, clientPath)
 }
 
 func (c *GeoClueClient) Close() {
 	close(c.stopChan)
 
 	c.sigWG.Wait()
-
-	if c.signals != nil {
-		c.dbusConn.RemoveSignal(c.signals)
-	}
 
 	c.subscribers.Range(func(key string, ch chan Location) bool {
 		close(ch)
@@ -113,74 +109,61 @@ func (c *GeoClueClient) Unsubscribe(id string) {
 	}
 }
 
-func (c *GeoClueClient) setupClient() error {
-	managerObj := c.dbusConn.Object(dbusGeoClueService, dbusGeoClueManagerPath)
+func setupClient(conn *dbus.Conn) (dbus.ObjectPath, error) {
+	managerObj := conn.Object(dbusGeoClueService, dbusGeoClueManagerPath)
 
 	ctx, cancel := context.WithTimeout(context.Background(), geoClueSetupTimeout)
 	defer cancel()
-	if err := managerObj.CallWithContext(ctx, dbusGeoClueManagerGetClient, 0).Store(&c.clientPath); err != nil {
-		return fmt.Errorf("failed to create GeoClue2 client: %w", err)
+	var clientPath dbus.ObjectPath
+	if err := managerObj.CallWithContext(ctx, dbusGeoClueManagerGetClient, 0).Store(&clientPath); err != nil {
+		return "", fmt.Errorf("failed to create GeoClue2 client: %w", err)
 	}
 
-	clientObj := c.dbusConn.Object(dbusGeoClueService, c.clientPath)
+	clientObj := conn.Object(dbusGeoClueService, clientPath)
 	setProperty := func(name string, value any) error {
 		return clientObj.CallWithContext(ctx, dbusPropertiesSet, 0, dbusGeoClueClientInterface, name, dbus.MakeVariant(value)).Err
 	}
 	if err := setProperty("DesktopId", "dms"); err != nil {
-		return fmt.Errorf("failed to set desktop ID: %w", err)
+		return "", fmt.Errorf("failed to set desktop ID: %w", err)
 	}
 
 	if err := setProperty("TimeThreshold", uint(10)); err != nil {
-		return fmt.Errorf("failed to set time threshold: %w", err)
+		return "", fmt.Errorf("failed to set time threshold: %w", err)
 	}
 
-	return nil
+	return clientPath, nil
 }
 
-func (c *GeoClueClient) startSignalPump() error {
-	c.dbusConn.Signal(c.signals)
-
-	if err := c.dbusConn.AddMatchSignal(
-		dbus.WithMatchObjectPath(c.clientPath),
+func (c *GeoClueClient) startSignalPump(conn *dbus.Conn, clientPath dbus.ObjectPath) error {
+	rules := [][]dbus.MatchOption{{
+		dbus.WithMatchObjectPath(clientPath),
 		dbus.WithMatchInterface(dbusGeoClueClientInterface),
 		dbus.WithMatchMember("LocationUpdated"),
-	); err != nil {
+	}}
+	signals, err := systembus.Subscribe(conn, rules)
+	if err != nil {
 		return err
 	}
 
-	c.sigWG.Go(func() {
-
-		clientObj := c.dbusConn.Object(dbusGeoClueService, c.clientPath)
-		started := clientObj.Go(dbusGeoClueClientTimeStart, 0, make(chan *dbus.Call, 1)).Done
-		defer clientObj.Call(dbusGeoClueClientTimeStop, 0)
-		time.AfterFunc(geoClueFixTimeout, c.settle)
-
-		for {
-			select {
-			case <-c.stopChan:
-				return
-			case call := <-started:
-				if call.Err != nil {
-					log.Warnf("GeoClue: Start failed: %v", call.Err)
-					c.settle()
-				}
-			case sig, ok := <-c.signals:
-				if !ok {
-					return
-				}
-				if sig == nil {
-					continue
-				}
-
-				c.handleSignal(sig)
-			}
+	clientObj := conn.Object(dbusGeoClueService, clientPath)
+	go func() {
+		if err := clientObj.Call(dbusGeoClueClientTimeStart, 0).Err; err != nil {
+			log.Warnf("GeoClue: Start failed: %v", err)
+			c.settle()
 		}
+	}()
+	time.AfterFunc(geoClueFixTimeout, c.settle)
+
+	c.sigWG.Go(func() {
+		defer systembus.RemoveMatches(conn, rules)
+		defer clientObj.Call(dbusGeoClueClientTimeStop, 0)
+		systembus.Pump(conn, signals, c.stopChan, func(sig *dbus.Signal) { c.handleSignal(conn, sig) })
 	})
 
 	return nil
 }
 
-func (c *GeoClueClient) handleSignal(sig *dbus.Signal) {
+func (c *GeoClueClient) handleSignal(conn *dbus.Conn, sig *dbus.Signal) {
 	switch sig.Name {
 	case dbusGeoClueClientLocationUpdated:
 		if len(sig.Body) != 2 {
@@ -192,15 +175,15 @@ func (c *GeoClueClient) handleSignal(sig *dbus.Signal) {
 			return
 		}
 
-		if err := c.handleLocationUpdated(newLocationPath); err != nil {
+		if err := c.handleLocationUpdated(conn, newLocationPath); err != nil {
 			log.Warn("GeoClue: Failed to handle location update: %v", err)
 			return
 		}
 	}
 }
 
-func (c *GeoClueClient) handleLocationUpdated(path dbus.ObjectPath) error {
-	locationObj := c.dbusConn.Object(dbusGeoClueService, path)
+func (c *GeoClueClient) handleLocationUpdated(conn *dbus.Conn, path dbus.ObjectPath) error {
+	locationObj := conn.Object(dbusGeoClueService, path)
 
 	lat, err := locationObj.GetProperty(dbusGeoClueLocationLatitude)
 	if err != nil {

@@ -46,10 +46,12 @@ type IWDBackend struct {
 	stationPath dbus.ObjectPath
 	adapterPath dbus.ObjectPath
 
-	iwdAgent *IWDAgent
+	iwdAgent   *IWDAgent
+	subscribed bool
 
 	stopChan      chan struct{}
 	sigWG         sync.WaitGroup
+	spawnMu       sync.Mutex
 	curAttempt    *connectAttempt
 	attemptMutex  sync.RWMutex
 	recentScans   map[string]time.Time
@@ -123,9 +125,11 @@ func (b *IWDBackend) Initialize() error {
 }
 
 func (b *IWDBackend) Close() {
-	close(b.stopChan)
-	b.sigWG.Wait()
+	b.StopMonitoring()
 
+	if b.subscribed {
+		b.removeSignalMatches()
+	}
 	if b.iwdAgent != nil {
 		b.iwdAgent.Close()
 	}
@@ -308,11 +312,23 @@ func (b *IWDBackend) CancelCredentials(token string) error {
 }
 
 func (b *IWDBackend) StopMonitoring() {
+	b.spawnMu.Lock()
 	select {
 	case <-b.stopChan:
-		return
 	default:
 		close(b.stopChan)
 	}
+	b.spawnMu.Unlock()
 	b.sigWG.Wait()
+}
+
+// spawn keeps a late connect attempt from joining sigWG while Close waits on it.
+func (b *IWDBackend) spawn(task func()) {
+	b.spawnMu.Lock()
+	defer b.spawnMu.Unlock()
+	select {
+	case <-b.stopChan:
+	default:
+		b.sigWG.Go(task)
+	}
 }

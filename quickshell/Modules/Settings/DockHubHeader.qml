@@ -27,7 +27,7 @@ Column {
     }
 
     function addDock() {
-        dock.selectedDockId = SettingsData.createDockConfig();
+        dock.select(SettingsData.createDockConfig());
         if (!dock.config?.enabled)
             ToastService.showWarning(I18n.tr("Every edge of this display is already taken"));
     }
@@ -73,9 +73,9 @@ Column {
                     selectable: SettingsData.dockConfigs.length > 1
                     checked: modelData.enabled
                     deletable: SettingsData.dockConfigs.length > 1
-                    onClicked: dock.selectedDockId = modelData.id
+                    onClicked: dock.select(modelData.id)
                     onToggled: checked => {
-                        dock.selectedDockId = modelData.id;
+                        dock.select(modelData.id);
                         dock.setEnabled(checked);
                     }
                     onDeleteRequested: root.removeDock(modelData.id)

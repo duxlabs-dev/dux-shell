@@ -9,10 +9,12 @@ import (
 )
 
 type Manager struct {
-	systemConn     *dbus.Conn
-	sessionConn    *dbus.Conn
-	systemSignals  chan *dbus.Signal
-	sessionSignals chan *dbus.Signal
+	// Guards systemConn, and keeps a rebind from missing a rule being added.
+	systemMu    sync.RWMutex
+	systemConn  *dbus.Conn
+	sessionConn *dbus.Conn
+	stopChan    chan struct{}
+	wg          sync.WaitGroup
 
 	subscriptions     syncmap.Map[string, *signalSubscription]
 	subscribersMu     sync.Mutex

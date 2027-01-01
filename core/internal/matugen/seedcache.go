@@ -14,6 +14,8 @@ const (
 	seedCacheEntries = 256
 	smartVariantKey  = "smart-variant"
 	smartModeKey     = "smart-mode"
+	// Change when colorseed.Score picks differently, so cached seeds are recomputed.
+	colorfulKey = "colorful-2"
 )
 
 type seedEntry struct {
@@ -47,6 +49,9 @@ func loadSeedCache(stateDir string) *seedCache {
 func (c *seedCache) key(imagePath, sourceMode, matugenVersion string) string {
 	if sourceMode != SourceModeColorful && sourceMode != smartVariantKey && sourceMode != smartModeKey && !matugenPreferValues[sourceMode] {
 		sourceMode = SourceModeDominant
+	}
+	if sourceMode == SourceModeColorful {
+		sourceMode = colorfulKey
 	}
 	key := imagePath + "|" + sourceMode + "|" + matugenVersion
 	if c.userConfig == "" {

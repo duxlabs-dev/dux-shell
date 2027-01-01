@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -74,11 +75,11 @@ func NewIWDAgent(conn *dbus.Conn, prompts PromptBroker) (*IWDAgent, error) {
 		prompts: prompts,
 	}
 
-	if err := conn.Export(agent, agent.objPath, iwdAgentInterface); err != nil {
+	if err := systembus.Export(conn, agent, agent.objPath, iwdAgentInterface); err != nil {
 		return nil, fmt.Errorf("failed to export IWD agent: %w", err)
 	}
 
-	if err := conn.Export(agent, agent.objPath, "org.freedesktop.DBus.Introspectable"); err != nil {
+	if err := systembus.Export(conn, agent, agent.objPath, "org.freedesktop.DBus.Introspectable"); err != nil {
 		return nil, fmt.Errorf("failed to export introspection: %w", err)
 	}
 
@@ -97,8 +98,8 @@ func (a *IWDAgent) Close() {
 	}
 	mgr := a.conn.Object("net.connman.iwd", dbus.ObjectPath(iwdAgentManagerPath))
 	mgr.Call(iwdAgentManagerIface+".UnregisterAgent", 0, a.objPath)
-	_ = a.conn.Export(nil, a.objPath, iwdAgentInterface)
-	_ = a.conn.Export(nil, a.objPath, "org.freedesktop.DBus.Introspectable")
+	_ = systembus.Export(a.conn, nil, a.objPath, iwdAgentInterface)
+	_ = systembus.Export(a.conn, nil, a.objPath, "org.freedesktop.DBus.Introspectable")
 }
 
 func (a *IWDAgent) SetStateChecker(checker ConnectionStateChecker) {
