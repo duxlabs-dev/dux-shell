@@ -13,6 +13,7 @@ Item {
     property bool alignLeft: false
     property bool alignRight: false
     property bool persistent: false
+    property bool multiline: false
     property bool shown: false
     property Component customContent: null
 
@@ -85,9 +86,9 @@ Item {
             text: root.text
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.tooltipText
-            wrapMode: Text.NoWrap
-            maximumLineCount: 1
-            elide: Text.ElideRight
+            wrapMode: root.multiline ? Text.Wrap : Text.NoWrap
+            maximumLineCount: root.multiline ? undefined : 1
+            elide: root.multiline ? Text.ElideNone : Text.ElideRight
             width: Math.min(implicitWidth, Theme.tooltipMaxWidth)
         }
     }
