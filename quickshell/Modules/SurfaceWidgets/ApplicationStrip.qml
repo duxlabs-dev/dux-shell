@@ -258,7 +258,7 @@ Item {
             };
         });
     }
-    readonly property var launchingIds: LaunchTracker.launchesOnScreen(dockScreen?.name ?? "")
+    readonly property list<string> launchingIds: LaunchTracker.launchesOnScreen(dockScreen?.name ?? "")
     readonly property bool hasLaunchingApps: items.some(item => item.isLaunching)
     onLaunchingIdsChanged: modelUpdate.schedule()
 
