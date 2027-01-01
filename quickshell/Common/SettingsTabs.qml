@@ -189,6 +189,7 @@ Singleton {
                 {
                     "id": "dankbar_dot",
                     "hidden": true,
+                    "dotOnly": true,
                     "aliases": ["dot", "dankdot"],
                     "text": I18n.tr("Dot", "bar layout: free-floating dot that opens island activities"),
                     "icon": "blur_on",
@@ -1003,6 +1004,8 @@ Singleton {
         if (!entry)
             return false;
         if (entry.dmsOnly && !NetworkService.networkAvailable)
+            return false;
+        if (entry.dotOnly && !SettingsData.dotBarConfig?.enabled)
             return false;
         if (entry.cupsOnly && !CupsService.cupsAvailable)
             return false;
