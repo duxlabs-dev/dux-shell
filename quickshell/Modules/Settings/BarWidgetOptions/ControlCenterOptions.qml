@@ -20,7 +20,7 @@ Column {
         {
             "id": "vpn",
             "label": I18n.tr("VPN", "virtual private network, widget and page title"),
-            "icon": "vpn_lock",
+            "icon": "vpn_key",
             "setting": "showVpnIcon"
         },
         {

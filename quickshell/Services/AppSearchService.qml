@@ -443,7 +443,7 @@ Singleton {
                 const typeLabel = VPNService.getVpnTypeFromProfile(profile);
                 return {
                     name: profile.name || I18n.tr("VPN", "virtual private network, widget and page title"),
-                    icon: active ? "material:vpn_lock" : "material:vpn_key_off",
+                    icon: active ? "material:vpn_key" : "material:vpn_key_off",
                     comment: typeLabel,
                     action: "vpn:" + id,
                     keywords: ["vpn", typeLabel],

@@ -35,7 +35,8 @@ BasePill {
             DIcon {
                 id: icon
 
-                name: DMSNetworkService.connected ? "vpn_lock" : "vpn_key_off"
+                name: DMSNetworkService.vpnIcon
+                filled: DMSNetworkService.connected
                 size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                 color: DMSNetworkService.connected ? Theme.widgetActiveIconColor : Theme.widgetIconColor
                 opacity: DMSNetworkService.isBusy ? 0.5 : 1.0

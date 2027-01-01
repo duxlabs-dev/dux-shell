@@ -135,7 +135,7 @@ Singleton {
             "id": "vpn",
             "text": I18n.tr("VPN", "virtual private network, widget and page title"),
             "description": I18n.tr("VPN status and quick connect"),
-            "icon": "vpn_lock",
+            "icon": "vpn_key",
             "section": "right"
         },
         {
