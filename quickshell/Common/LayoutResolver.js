@@ -278,9 +278,7 @@ function resolveScreen(inputs, screen, options) {
         }
         for (const input of standIns)
             place(input, rowOffsets.get(overviewStandInHost(input, selected)));
-        const island = selected.find(input => isIsland(input.config));
         bands[edge] = {
-            island: island?.config ?? null,
             islandThickness: selected.filter(input => isIsland(input.config)).reduce((sum, input) => sum + input.islandThickness, 0),
             bars: active.map(input => input.config),
             hostedBars: hosted.map(input => input.config),

@@ -128,7 +128,7 @@ BasePill {
         }
     }
     readonly property int windowCount: _groupByApp ? (groupedWindows?.length || 0) : (sortedToplevels?.length || 0)
-    readonly property bool compactMode: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
+    readonly property bool compactMode: isVerticalOrientation || SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
     readonly property real appIconSize: Theme.barIconSize(barThickness, undefined, barConfig?.maximizeWidgetIcons, barConfig?.iconScale)
     readonly property real iconCellSize: appIconSize + 6
     readonly property real itemVisualWidth: compactMode ? iconCellSize : (iconCellSize + Theme.spacingXS + 120)

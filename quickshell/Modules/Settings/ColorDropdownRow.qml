@@ -14,6 +14,7 @@ Column {
 
     property string text: ""
     property string description: ""
+    property string disabledReason: ""
     property string settingKey: ""
     property string tab: ""
     property var tags: []
@@ -58,6 +59,7 @@ Column {
     signal modeSelected(string mode)
     signal customColorSelected(color selectedColor)
 
+    enabled: disabledReason === ""
     width: parent?.width ?? 0
     spacing: 0
 
@@ -101,6 +103,8 @@ Column {
         onResetRequested: root.resetRequested()
         text: root.text
         description: root.description
+        disabledReason: root.disabledReason
+        enabled: root.enabled
         tab: root.tab
         settingKey: root.settingKey
         tags: root.tags

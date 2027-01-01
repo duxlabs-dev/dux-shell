@@ -61,8 +61,6 @@ Item {
         return SettingsData.isIslandBarConfig(SettingsData.getBarConfig(selectedBarId));
     }
 
-    // A dot only has room for the island's own groups.
-    readonly property bool islandTakesBarWidgets: dankIslandOwnsSelectedBarCenter && !SettingsData.isDotBarConfig(selectedBarConfig)
     // Bar widgets the island already rebuilds as its own groups.
     readonly property var islandActivityWidgetIds: ["music", "clock", "workspaceSwitcher", "weather", "battery", "notificationButton", "privacyIndicator", "keyboard_layout_name", "systemTray", "controlCenterButton"]
 
@@ -70,12 +68,10 @@ Item {
         SettingsData.barConfigs;
         selectedBarId;
         const bc = SettingsData.getBarConfig(selectedBarId);
-        if (!SettingsData.isIslandBarConfig(bc))
-            return false;
-        return SettingsData.isDotBarConfig(bc) || !SettingsData.islandSetting(bc, "islandSatellitesEnabled");
+        return SettingsData.isIslandBarConfig(bc) && !SettingsData.islandSetting(bc, "islandSatellitesEnabled");
     }
 
-    readonly property var selectableBars: SettingsData.barConfigs.filter(cfg => cfg.enabled || !SettingsData.isDotBarConfig(cfg))
+    readonly property var selectableBars: SettingsData.barConfigs.filter(cfg => !SettingsData.isDotBarConfig(cfg))
     property bool hasMultipleBars: selectableBars.length > 1
     property int pluginCatalogRevision: 0
 
@@ -269,8 +265,6 @@ Item {
         const groups = BarWidgetCatalog.islandGroups.filter(group => !present.includes(group.id)).map(group => Object.assign({
                 "category": I18n.tr("Island activities", "island widgets settings: category of widgets rebuilt for the island")
             }, group));
-        if (!islandTakesBarWidgets)
-            return groups;
         const barWidgets = baseWidgetDefinitions.filter(widget => {
             if (widget.enabled === false || widget.id === "island" || islandActivityWidgetIds.includes(widget.id))
                 return false;
@@ -448,23 +442,15 @@ Item {
         parentModal?.navigateTo("bar_widget");
     }
 
-    // A dot has no home face, so its groups have no settings to open.
-    function islandGroupDefinition(id) {
-        const definition = Object.assign({
-            "islandGroup": true
-        }, BarWidgetCatalog.islandGroup(id));
-        if (SettingsData.isDotBarConfig(selectedBarConfig))
-            delete definition.settings;
-        return definition;
-    }
-
     function getItemsForSection(sectionId) {
         var widgets = [];
         var widgetData = getWidgetsForSection(sectionId);
         widgetData.forEach(widget => {
             var isString = typeof widget === "string";
             var widgetId = isString ? widget : widget.id;
-            var widgetDef = sectionId === "island" && SettingsData.isIslandHomeGroup(widgetId) ? islandGroupDefinition(widgetId) : baseWidgetDefinitions.find(w => w.id === widgetId);
+            var widgetDef = sectionId === "island" && SettingsData.isIslandHomeGroup(widgetId) ? Object.assign({
+                "islandGroup": true
+            }, BarWidgetCatalog.islandGroup(widgetId)) : baseWidgetDefinitions.find(w => w.id === widgetId);
             if (!widgetDef) {
                 // Skipping entries would desync row indices from the config array (issue #2844)
                 widgetDef = {
@@ -554,7 +540,7 @@ Item {
                         id: barSelectorGroup
                         arrowKeysSelect: false
                         width: parent.width
-                        model: widgetsTab.selectableBars.map(cfg => cfg.name || ("Bar " + (SettingsData.barConfigs.indexOf(cfg) + 1)))
+                        model: widgetsTab.selectableBars.map(cfg => cfg.name || I18n.tr("Bar %1", "numbered name for an unnamed bar, %1 is its position").arg(SettingsData.barConfigs.indexOf(cfg) + 1))
                         currentIndex: Math.max(0, widgetsTab.selectableBars.findIndex(cfg => cfg.id === widgetsTab.selectedBarId))
                         checkEnabled: false
                         onSelectionChanged: (index, selected) => {
@@ -606,12 +592,18 @@ Item {
                     subtitle: I18n.tr("Island widgets above the clock sit before it, the rest after it", "widgets settings: island widget order hint")
                 }
 
-                SettingsRow {
+                SettingsNavRow {
                     iconName: "info"
                     iconColor: Theme.surfaceVariantText
                     visible: widgetsTab.islandSatellitesHidden
+                    clickable: widgetsTab.selectedBarConfig?.enabled ?? false
+                    showChevron: clickable
                     title: I18n.tr("Satellites", "island settings: satellite widgets card title")
-                    subtitle: I18n.tr("Not shown on this bar, so its section widgets stay hidden", "widgets settings: island satellites are not rendered on this bar")
+                    hint: I18n.tr("Not shown on this bar, so its section widgets stay hidden", "widgets settings: island satellites are not rendered on this bar")
+                    onClicked: keyboard => {
+                        SettingsSearchService.navigateToSection("islandSatellites");
+                        widgetsTab.parentModal?.navigateTo("dankbar_appearance", keyboard);
+                    }
                 }
             }
         }

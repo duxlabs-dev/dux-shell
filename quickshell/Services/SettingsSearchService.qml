@@ -199,9 +199,12 @@ Singleton {
     }
 
     property var barWidgetOptions: ({})
+    // The Dot is a copy of a bar, but its widget lists are never drawn
     readonly property var presentBarWidgets: {
         const present = {};
         for (const config of SettingsData.barConfigs) {
+            if (SettingsData.isDotBarConfig(config))
+                continue;
             for (const sectionId of ["left", "center", "right"]) {
                 for (const entry of config[sectionId + "Widgets"] ?? [])
                     present[typeof entry === "string" ? entry : entry.id] = true;

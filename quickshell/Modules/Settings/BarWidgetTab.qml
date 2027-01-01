@@ -37,6 +37,12 @@ Item {
     // Widgets inside the island never overflow and draw no pill unless asked.
     readonly property bool islandHosted: section === "island"
     readonly property bool barBackground: !islandHosted && !(SettingsData.barConfigs.find(config => config.id === barId)?.noBackground ?? false)
+    readonly property bool pillShown: !dockHosted && (entry?.background ?? barBackground)
+    readonly property bool vertical: {
+        SettingsData.barConfigs;
+        const host = dockHosted ? SettingsData.getDockConfig(dockId) : SettingsData.getBarConfig(barId);
+        return host?.position === SettingsData.Position.Left || host?.position === SettingsData.Position.Right;
+    }
     readonly property var store: ({
             "get": key => root.value(key),
             "set": (key, value) => root.set(key, value),
@@ -208,7 +214,7 @@ Item {
                     visible: root.hasPill
                     tags: ["widget", "background", "pill", "transparent"]
                     text: I18n.tr("Background")
-                    checked: root.entry?.background ?? root.barBackground
+                    checked: root.pillShown
                     onToggled: checked => root.set("background", checked === root.barBackground ? undefined : checked)
                 }
             }

@@ -17,6 +17,7 @@ Item {
 
     property string title: ""
     property string description: ""
+    property string disabledReason: ""
     property string iconName: ""
     property bool checked: false
     property bool userToggled: false
@@ -30,6 +31,7 @@ Item {
 
     signal toggled(bool checked)
 
+    enabled: disabledReason === ""
     width: parent?.width ?? 0
     height: column.height
 
@@ -57,6 +59,7 @@ Item {
             settingKey: root.settingKey
             text: root.title
             description: root.description
+            disabledReason: root.disabledReason
             iconName: root.iconName
             checked: root.checked
             enabled: root.enabled

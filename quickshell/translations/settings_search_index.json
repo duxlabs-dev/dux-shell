@@ -4622,26 +4622,26 @@
     "category": "General",
     "keywords": [
       "bar",
+      "components",
       "empty",
       "gap",
       "general",
-      "input",
       "island",
-      "overlay",
+      "modules",
+      "next",
       "panel",
-      "passes",
-      "placement",
+      "satellite",
       "scroll",
+      "space",
       "statusbar",
       "strip",
       "taskbar",
-      "through",
       "topbar",
       "wheel",
-      "windows"
+      "widgets"
     ],
     "parentLabel": "Bar",
-    "description": "Overlay placement passes empty strip input through to windows",
+    "description": "Scroll in the empty space next to the island and satellite widgets",
     "conditionKey": "islandDocked"
   },
   {
@@ -5158,7 +5158,8 @@
       "widget",
       "workspace"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "icon": "widgets"
   },
   {
     "section": "islandWorkspaceOsd",
@@ -5623,31 +5624,6 @@
       "widgets"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled"
-  },
-  {
-    "section": "islandWidgetBackground",
-    "label": "Background",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bar",
-      "behind",
-      "compact",
-      "face",
-      "island",
-      "panel",
-      "pill",
-      "statusbar",
-      "taskbar",
-      "topbar",
-      "transparent",
-      "widget"
-    ],
-    "parentLabel": "Bar",
-    "description": "Bar widget background behind the compact face",
     "conditionKey": "islandEnabled"
   },
   {
@@ -6990,7 +6966,7 @@
       "width"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked"
+    "conditionKey": "islandEnabled"
   },
   {
     "section": "networkConnectivityCheck",
@@ -20899,30 +20875,6 @@
     "conditionKey": "dotEnabled"
   },
   {
-    "section": "dotActivitySourceOverrides",
-    "label": "Activity sources",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "activities",
-      "activity",
-      "bar",
-      "click",
-      "dot",
-      "island",
-      "panel",
-      "plugins",
-      "position",
-      "sources",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "icon": "tune",
-    "conditionKey": "dotEnabled"
-  },
-  {
     "section": "dotActivityAppearance",
     "label": "Appearance",
     "tabIndex": 65,
@@ -21819,59 +21771,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled"
-  },
-  {
-    "section": "dotActivitySlotLimit",
-    "label": "Persistent activity slots",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "activities",
-      "activity",
-      "bar",
-      "beside",
-      "content",
-      "dot",
-      "hides",
-      "icons",
-      "island",
-      "kept",
-      "ongoing",
-      "panel",
-      "persistent",
-      "slots",
-      "small",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "description": "Ongoing activities kept as small icons beside the island content. 0 hides them",
-    "conditionKey": "dotEnabled"
-  },
-  {
-    "section": "dotPillShape",
-    "label": "Pill shape",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "bar",
-      "collapsed",
-      "dot",
-      "ends",
-      "fully",
-      "island",
-      "panel",
-      "pill",
-      "rounded",
-      "shape",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "description": "Use fully rounded ends for the collapsed island",
     "conditionKey": "dotEnabled"
   },
   {

@@ -39,9 +39,10 @@ Item {
     property var scrollMotion: null
 
     readonly property bool scrollEnabled: scroll && !Theme.reduceMotion
+    readonly property bool sweepEnabled: sweep && !Theme.reduceMotion
     readonly property real maxScrollOffset: Math.max(0, pageWidth - width + overscroll)
     // Whole pixels repaint only when the text moves; the sweep repaints every frame already.
-    readonly property real shownScrollOffset: sweep ? scrollOffset : Math.round(scrollOffset)
+    readonly property real shownScrollOffset: sweepEnabled ? scrollOffset : Math.round(scrollOffset)
     readonly property bool scrollable: scrollEnabled && width > 0 && pageWidth > width && current.text !== ""
     readonly property bool scrollActive: scrollable && playing && controller.rate > 0 && live && visible && (Window.window?.visible ?? false)
 
@@ -56,7 +57,7 @@ Item {
     onPageLimitChanged: place()
     onFontKeyChanged: place()
     onLiveChanged: place()
-    onSweepChanged: place()
+    onSweepEnabledChanged: place()
     onScrollEnabledChanged: place()
     onScrollActiveChanged: syncScroll()
     Component.onCompleted: place()
@@ -80,7 +81,7 @@ Item {
             return;
         }
         const key = controller.activeIndex + "/" + next.t + "/" + next.voice;
-        const paged = key + "/" + pageLimit + "/" + fontKey + "/" + scrollEnabled + "/" + sweep;
+        const paged = key + "/" + pageLimit + "/" + fontKey + "/" + scrollEnabled + "/" + sweepEnabled;
         if (paged !== pagedKey) {
             if (pageKey.startsWith(key + "/"))
                 pageKey = key;
@@ -94,7 +95,7 @@ Item {
                 }
             ] : paginate(cues.length > 0 ? cues : tokens(flat(next.x)));
             lineWidth = pages.reduce((widest, page) => Math.max(widest, widthOf(page.text)), 0);
-            cueSpans = next.w.length > 0 && (scrollEnabled || sweep) ? LyricsModel.cueSpans(next) : [];
+            cueSpans = next.w.length > 0 && (scrollEnabled || sweepEnabled) ? LyricsModel.cueSpans(next) : [];
         }
         if (next.w.length > 0) {
             placeWords(key, next, at);
@@ -120,7 +121,7 @@ Item {
         const span = index < page.first ? null : cueSpans[index];
         const before = !span || index <= page.first ? 0 : widthOf(flat(line.w.slice(page.first, index).map(word => word.x).join("")));
         const duration = span ? span.e - span.t : 0;
-        const progress = sweep && span && Number.isFinite(duration) && duration > 0 ? Math.max(0, Math.min(1, (at - span.t) / duration)) : 1;
+        const progress = sweepEnabled && span && Number.isFinite(duration) && duration > 0 ? Math.max(0, Math.min(1, (at - span.t) / duration)) : 1;
         turnTo(key + "/" + page.first, page.text, before + (sung - before) * progress);
         scrollMotion = span ? {
             start: span.t,
@@ -130,7 +131,7 @@ Item {
             hold: 0,
             speed: pxPerMs * 1000
         } : null;
-        if (!sweep || index < page.first || progress >= 1 || !live || !controller.playing || controller.rate <= 0 || Theme.reduceMotion)
+        if (!sweepEnabled || index < page.first || progress >= 1 || !live || !controller.playing || controller.rate <= 0)
             return;
         sweepMotion.to = sung;
         sweepMotion.duration = Math.max(1, Math.min(2147483647, (span.e - at) * 1000 / controller.rate));
@@ -366,7 +367,7 @@ Item {
         height: root.height
 
         Behavior on fill {
-            enabled: root.live && !root.snapping && !root.sweep && !Theme.reduceMotion
+            enabled: root.live && !root.snapping && !root.sweepEnabled && !Theme.reduceMotion
             NumberAnimation {
                 duration: Theme.expressiveDurations.expressiveFastEffects
                 easing.type: Easing.BezierSpline

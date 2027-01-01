@@ -214,6 +214,8 @@ Column {
                     iconName: modelData.icon
                     title: modelData.text
                     hint: modelData.hint ?? ""
+                    // The General page of a disabled bar only has the Frame card to offer.
+                    disabledReason: modelData.id === "dankbar_settings" && !bar.selectedBarConfig?.enabled && !SettingsData.frameEnabled ? SettingsReason.requires(bar.selectedBarName) : ""
                     onClicked: keyboard => root.parentModal?.navigateTo(modelData.id, keyboard)
                 }
             }

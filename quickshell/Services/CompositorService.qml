@@ -755,6 +755,8 @@ Singleton {
         }).filter(w => w !== null && w !== undefined);
     }
 
+    readonly property bool canFilterWorkspaces: isNiri || isHyprland || isMango || isUmbriel
+
     function filterCurrentWorkspace(toplevels, screen) {
         if (useNiriSorting)
             return NiriService.filterCurrentWorkspace(toplevels, screen);

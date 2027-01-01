@@ -12,6 +12,7 @@ Column {
     property string borderCustomColorKey: ""
     property string borderThicknessKey: ""
     property var extraTags: []
+    property bool thicknessShown: true
     property var store: null
 
     width: parent?.width ?? 0
@@ -35,6 +36,7 @@ Column {
     SettingsSliderRow {
         width: parent.width - parent.leftPadding
         text: I18n.tr("Thickness")
+        visible: root.thicknessShown
         resetStore: root.store
         resetKeys: [root.borderThicknessKey]
         value: root.store.get(root.borderThicknessKey)

@@ -7,17 +7,20 @@ Column {
 
     property var page: null
 
+    readonly property string lastPartReason: I18n.tr("At least one option must remain enabled", "settings row reason, the last remaining switch of a group can't be turned off")
+
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
     SettingsCard {
         settingKey: "barWidgetFocusedWindow"
+        visible: !root.page.vertical
 
         SettingsToggleRow {
             id: appNameToggle
             text: I18n.tr("Show app name", "focused window bar widget option")
             checked: root.page.value("focusedWindowShowAppName")
-            enabled: !checked || titleToggle.checked || iconToggle.checked
+            disabledReason: !checked || titleToggle.checked || iconToggle.checked ? "" : root.lastPartReason
             onToggled: checked => root.page.set("focusedWindowShowAppName", checked)
         }
 
@@ -25,7 +28,7 @@ Column {
             id: titleToggle
             text: I18n.tr("Show window title", "focused window bar widget option")
             checked: root.page.value("focusedWindowShowWindowTitle")
-            enabled: !checked || appNameToggle.checked || iconToggle.checked
+            disabledReason: !checked || appNameToggle.checked || iconToggle.checked ? "" : root.lastPartReason
             onToggled: checked => root.page.set("focusedWindowShowWindowTitle", checked)
         }
 
@@ -33,7 +36,7 @@ Column {
             id: iconToggle
             text: I18n.tr("Show icon")
             checked: root.page.value("focusedWindowShowIcon")
-            enabled: !checked || appNameToggle.checked || titleToggle.checked
+            disabledReason: !checked || appNameToggle.checked || titleToggle.checked ? "" : root.lastPartReason
             onToggled: checked => root.page.set("focusedWindowShowIcon", checked)
         }
 

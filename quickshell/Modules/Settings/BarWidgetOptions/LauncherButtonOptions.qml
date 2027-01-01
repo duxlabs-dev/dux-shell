@@ -17,6 +17,7 @@ Column {
         const override = root.page.value("launcherLogoColorOverride");
         return root.logoShown && override !== "" && override !== "primary" && override !== "surface";
     }
+    readonly property bool logoAdjustable: root.logoShown && root.page.value("launcherLogoMode") !== "dank" && root.page.value("launcherLogoColorOverride") !== ""
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -120,7 +121,7 @@ Column {
             resetStore: root.page
             resetKeys: ["launcherLogoBrightness"]
             text: I18n.tr("Brightness")
-            visible: root.colorCustom
+            visible: root.logoAdjustable
             value: Math.round(root.page.value("launcherLogoBrightness") * 100)
             minimum: 0
             maximum: 100
@@ -131,7 +132,7 @@ Column {
             resetStore: root.page
             resetKeys: ["launcherLogoContrast"]
             text: I18n.tr("Contrast")
-            visible: root.colorCustom
+            visible: root.logoAdjustable
             value: Math.round(root.page.value("launcherLogoContrast") * 100)
             minimum: 0
             maximum: 200
