@@ -35,6 +35,8 @@ Item {
             return highContrast;
         return ["bright", "dim"].includes(bar.islandSetting("islandPalette")) ? SettingsReason.disabledBy(I18n.tr("Palette", "island settings: surface tone choice")) : "";
     }
+    // Satellites and floating widget pills without an opacity of their own take the island's, also under High contrast.
+    readonly property bool islandOpacityInherited: (root.satelliteBackgroundShown && bar.islandSetting("islandSatelliteFollowInterfaceStyle")) || (bar.widgetPillsShown && SettingsData.islandPillsFloat(bar.selectedBarConfig) && bar.selectedBarConfig?.widgetFollowInterfaceStyle !== false)
     // A flush bar with goth corners rounds nothing while it spans the whole edge.
     readonly property string cornerStyleReason: {
         const config = bar.selectedBarConfig;
@@ -51,7 +53,7 @@ Item {
         case "disabled":
             return SettingsReason.requires(bar.selectedBarName);
         case "hidden":
-            return SettingsReason.requires(I18n.tr("Manual show/hide"));
+            return SettingsReason.requires(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Manual show/hide")));
         case "layerEnv":
             return SettingsReason.disabledBy(SettingsData.barLayerEnv(bar.selectedBarConfig));
         case "opacity":
@@ -242,6 +244,7 @@ Item {
                     settingKey: "barOpacity"
                     tags: ["opacity", "transparency", "override", "interface", "style", "island"]
                     config: bar.selectedBarConfig
+                    disabledReason: root.islandOpacityInherited ? "" : SettingsReason.highContrast(bar.selectedBarConfig)
                 }
 
                 SettingsButtonGroupRow {

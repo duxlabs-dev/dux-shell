@@ -18,7 +18,7 @@ SettingsCard {
     readonly property bool activitiesOff: !root.store.setting("islandActivitiesEnabled")
     // The Dot and a hosted island have the Plugin activities switch on the same page, an island bar doesn't.
     readonly property bool motionRowsShown: !root.activitiesOff || !(root.hosted || SettingsData.isDotBarConfig(root.store.config))
-    readonly property string motionReason: root.activitiesOff ? SettingsReason.requires(I18n.tr("Plugin activities", "island activity settings")) : SettingsReason.reduceMotion
+    readonly property string motionReason: root.activitiesOff ? SettingsReason.requires(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Plugin activities", "island activity settings"))) : SettingsReason.reduceMotion
     // "" keeps the island's own surface; the dropdown needs a non-empty key for it.
     readonly property var surfaceRoleValues: IslandActivities.SURFACE_ROLES.map(role => role || "default")
     readonly property var surfaceRoleLabels: ({

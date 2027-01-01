@@ -27,7 +27,7 @@ Column {
     readonly property string tooltipReason: {
         if (root.page.dockHosted)
             return "";
-        return SettingsData.barConfigs.find(config => config.id === root.page.barId)?.hoverPopouts ? SettingsReason.disabledBy(I18n.tr("Hover popouts")) : "";
+        return SettingsData.barConfigs.find(config => config.id === root.page.barId)?.hoverPopouts ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Hover popouts"))) : "";
     }
 
     width: parent?.width ?? 0

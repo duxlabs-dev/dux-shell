@@ -91,7 +91,7 @@ SettingsCard {
         tags: ["island", "home", "notifications", "badge", "unread", "clear", "dismiss", "open"]
         text: I18n.tr("Clear badge on open", "island settings: clear the notification badge when the center opens")
         checked: root.store.setting("islandNotificationBadgeClearOnOpen")
-        disabledReason: !root.badgeGated || SettingsData.islandHomeGroupEnabled(root.store.config, "notifications") ? "" : SettingsReason.requires(SettingsReason.path(I18n.tr("Home compact", "island settings: home face card title"), I18n.tr("Notifications", "island settings: notification badge slot row")))
+        disabledReason: !root.badgeGated || SettingsData.islandHomeGroupEnabled(root.store.config, "notifications") ? "" : SettingsReason.requires(SettingsReason.path(SettingsData.isIslandBarConfig(root.store.config) ? I18n.tr("Island widgets", "bar widget settings: widgets in the collapsed island") : I18n.tr("Home compact", "island settings: home face card title"), I18n.tr("Notifications", "island settings: notification badge slot row")))
         onToggled: checked => root.store.apply("islandNotificationBadgeClearOnOpen", checked)
     }
 }

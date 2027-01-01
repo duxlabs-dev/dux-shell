@@ -347,7 +347,7 @@ Singleton {
             "description": "",
             "settings": {
                 "tab": "dankbar_settings",
-                "section": "islandMediaLyrics"
+                "section": "islandMediaClockVisible"
             }
         },
         {
@@ -398,7 +398,7 @@ Singleton {
             "description": "",
             "settings": {
                 "tab": "dankbar_appearance",
-                "section": "islandHomeBrightnessDisplay"
+                "section": "islandActivities"
             }
         },
         {

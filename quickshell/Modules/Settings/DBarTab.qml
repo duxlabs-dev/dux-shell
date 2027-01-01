@@ -17,6 +17,7 @@ Item {
         id: bar
     }
 
+    readonly property string appearancePage: I18n.tr("Appearance", "settings page and section title for visual options")
     readonly property bool selectedIslandEnabled: bar.selectedBarIsIsland && (bar.selectedBarConfig?.enabled ?? false)
     readonly property bool clickThroughActive: bar.selectedBarConfig?.clickThrough ?? false
     readonly property string clickThroughReason: clickThroughActive ? SettingsReason.disabledBy(I18n.tr("Click through")) : ""
@@ -39,7 +40,11 @@ Item {
     readonly property bool selectedIslandDocked: bar.selectedBarIsIsland && !selectedIslandFree
     readonly property bool satellitesOff: bar.selectedBarIsIsland && !bar.selectedSatellitesShown
     readonly property bool freeWithoutSatellites: selectedIslandFree && satellitesOff
-    readonly property bool selectedIslandOverviewToggle: bar.selectedBarIsIsland && CompositorService.supportsNativeOverview && !freeWithoutSatellites
+    readonly property bool selectedIslandOverviewToggle: bar.selectedBarIsIsland && CompositorService.supportsNativeOverview && !freeWithoutSatellites && !bar.selectedBarFrameStyled
+    readonly property bool islandScrollsBrightness: {
+        SettingsData.barConfigs;
+        return SettingsData.islandWidgetEntries(bar.selectedBarConfig).some(entry => entry.enabled && scrollsBrightness(entry.id, entry));
+    }
     readonly property bool popoutsConnected: SettingsData.barConnectsPopouts(bar.selectedBarConfig)
     readonly property bool popupGapsZeroed: popoutsConnected || (SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && bar.selectedBarFrameStyled && !(bar.selectedBarConfig?.useOverlayLayer ?? false))
     readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null)
@@ -50,6 +55,14 @@ Item {
     readonly property bool selectedIslandWraps: selectedIslandAllNotched && bar.islandSetting("islandHardwareNotch") !== "below"
     readonly property bool cameraNotchBelow: selectedIslandHasNotch && bar.islandSetting("islandHardwareNotch") === "below"
     readonly property int placementIndex: !bar.islandSetting("islandFloating") ? 0 : (bar.islandSetting("islandPlacement") === "free" ? 2 : 1)
+
+    function scrollsBrightness(widgetType, entry) {
+        if (widgetType !== "battery" && widgetType !== "controlCenterButton")
+            return false;
+        if (!SettingsData.widgetOption(widgetType, entry, "scrollEnabled"))
+            return false;
+        return widgetType === "battery" || Boolean(SettingsData.widgetOption(widgetType, entry, "showBrightnessIcon"));
+    }
 
     function setBarScreenPreferences(barId, prefs) {
         SettingsData.updateBarConfig(barId, {
@@ -209,7 +222,7 @@ Item {
                     resetKeys: ["islandNotchBlend"]
                     text: I18n.tr("Match notch color", "island settings toggle: paint the compact island black around the camera notch")
                     description: I18n.tr("Paints the compact island black so it blends with the camera notch", "island settings: match notch color toggle description")
-                    disabledReason: SettingsReason.highContrast(bar.selectedBarConfig) || (bar.islandSetting("islandCompactColor") ? SettingsReason.disabledBy(I18n.tr("Collapsed background", "island activity settings")) : "")
+                    disabledReason: SettingsReason.highContrast(bar.selectedBarConfig, dankBarTab.appearancePage) || (bar.islandSetting("islandCompactColor") ? SettingsReason.disabledBy(SettingsReason.path(dankBarTab.appearancePage, I18n.tr("Collapsed background", "island activity settings"))) : "")
                     checked: bar.islandSetting("islandNotchBlend")
                     onToggled: checked => bar.apply("islandNotchBlend", checked)
                 }
@@ -519,7 +532,7 @@ Item {
             when: bar.selectedBarConfig?.enabled ?? false
 
             SettingsToggleCard {
-                readonly property string blockedReason: dankBarTab.clickThroughReason || (dankBarTab.satellitesOff ? SettingsReason.requires(I18n.tr("Satellites", "island settings: satellite widgets card title")) : "")
+                readonly property string blockedReason: dankBarTab.clickThroughReason || (dankBarTab.satellitesOff ? SettingsReason.requires(SettingsReason.path(dankBarTab.appearancePage, I18n.tr("Satellites", "island settings: satellite widgets card title"))) : "")
 
                 settingKey: "hoverPopouts"
                 tags: ["bar", "hover", "popout", "reveal", "widget", "delay"]
@@ -551,7 +564,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && !dankBarTab.freeWithoutSatellites
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!dankBarTab.freeWithoutSatellites || (dankBarTab.islandScrollsBrightness && BrightnessService.brightnessAvailable))
 
             Column {
                 id: scrollCards
@@ -706,21 +719,38 @@ Item {
                     });
                 }
 
-                function scrollsBrightness(widgetType, entry) {
-                    if (widgetType !== "battery" && widgetType !== "controlCenterButton")
-                        return false;
-                    if (!SettingsData.widgetOption(widgetType, entry, "scrollEnabled"))
-                        return false;
-                    return widgetType === "battery" || Boolean(SettingsData.widgetOption(widgetType, entry, "showBrightnessIcon"));
-                }
-
                 readonly property bool widgetsScrollBrightness: {
                     SettingsData.barConfigs;
-                    return scrollableWidgets.some(item => scrollsBrightness(item.widgetType, item.entry)) || SettingsData.islandWidgetEntries(bar.selectedBarConfig).some(entry => entry.enabled && scrollsBrightness(entry.id, entry));
+                    return scrollableWidgets.some(item => dankBarTab.scrollsBrightness(item.widgetType, item.entry)) || dankBarTab.islandScrollsBrightness;
+                }
+                readonly property bool scrollWheelShown: !dankBarTab.freeWithoutSatellites && (bar.selectedBarConfig?.scrollEnabled ?? true)
+                readonly property bool stepWithWidgets: !scrollWheelShown && widgetsScrollBrightness && BrightnessService.brightnessAvailable
+
+                Component {
+                    id: brightnessStepRow
+
+                    SettingsSliderRow {
+                        // In a Loader the row would paint over the card's background
+                        paintBackground: false
+                        settingKey: "barScrollBrightnessStep"
+                        tags: ["bar", "scroll", "wheel", "brightness", "step", "backlight"]
+                        text: I18n.tr("Brightness step", "bar scroll wheel brightness step slider")
+                        resetStore: bar
+                        resetKeys: ["scrollBrightnessStep"]
+                        value: bar.selectedBarConfig?.scrollBrightnessStep ?? 5
+                        minimum: 1
+                        maximum: 25
+                        step: 1
+                        unit: "%"
+                        onSliderDragFinished: newValue => SettingsData.updateBarConfig(bar.selectedBarId, {
+                                scrollBrightnessStep: newValue
+                            })
+                    }
                 }
 
                 SettingsToggleCard {
                     id: scrollCard
+                    visible: !dankBarTab.freeWithoutSatellites
                     iconName: "mouse"
                     settingKey: "barScrollWheel"
                     tags: ["scroll", "wheel", "workspace", "focus", "window", "axis", "volume", "audio", "brightness", "shift", "edge", "island", "widget"]
@@ -792,21 +822,14 @@ Item {
                         }
                     }
 
-                    SettingsSliderRow {
-                        visible: scrollCard.usesBrightnessScroll
-                        settingKey: "barScrollBrightnessStep"
-                        tags: ["bar", "scroll", "wheel", "brightness", "step", "backlight"]
-                        text: I18n.tr("Brightness step", "bar scroll wheel brightness step slider")
-                        resetStore: bar
-                        resetKeys: ["scrollBrightnessStep"]
-                        value: bar.selectedBarConfig?.scrollBrightnessStep ?? 5
-                        minimum: 1
-                        maximum: 25
-                        step: 1
-                        unit: "%"
-                        onSliderDragFinished: newValue => SettingsData.updateBarConfig(bar.selectedBarId, {
-                                scrollBrightnessStep: newValue
-                            })
+                    Loader {
+                        readonly property bool isSettingsRow: true
+
+                        width: parent.width
+                        // Stays loaded while hidden, so a search result can still find its card
+                        active: !scrollCards.stepWithWidgets
+                        visible: scrollCards.scrollWheelShown && scrollCard.usesBrightnessScroll
+                        sourceComponent: brightnessStepRow
                     }
 
                     SettingsToggleRow {
@@ -839,10 +862,10 @@ Item {
                     settingKey: "barScrollableWidgets"
                     tags: ["bar", "scroll", "wheel", "widget", "override", "workspace", "media", "volume", "brightness"]
                     title: I18n.tr("Widget scroll", "bar scroll wheel section header for per-widget scroll toggles")
-                    visible: scrollCards.scrollableWidgets.length > 0
+                    visible: scrollCards.scrollableWidgets.length > 0 || scrollCards.stepWithWidgets
 
                     SettingsRow {
-                        visible: bar.selectedBarConfig?.scrollEnabled ?? true
+                        visible: scrollCards.scrollWheelShown
                         subtitle: I18n.tr("Turn off a widget to use the bar scroll action over it", "bar widget scroll section subtitle")
                     }
 
@@ -868,6 +891,14 @@ Item {
                                 SettingsData.updateBarWidget(bar.selectedBarConfig?.id ?? bar.selectedBarId, modelData.sectionId, modelData.index, patch);
                             }
                         }
+                    }
+
+                    Loader {
+                        readonly property bool isSettingsRow: true
+
+                        active: scrollCards.stepWithWidgets
+                        visible: active
+                        sourceComponent: brightnessStepRow
                     }
                 }
             }

@@ -11,7 +11,7 @@ Singleton {
         if (!Theme.reduceMotion)
             return "";
         if (SettingsData.reduceMotion)
-            return disabledBy(I18n.tr("Reduce motion"));
+            return disabledBy(path(I18n.tr("Accessibility", "settings page name for accessibility options"), I18n.tr("Reduce motion")));
         return requires(path(I18n.tr("Motion", "settings page name for animation options"), I18n.tr("Duration", "animation duration slider label, also idle inhibitor duration dropdown")));
     }
 
@@ -29,9 +29,9 @@ Singleton {
         return labels.join(" › ");
     }
 
-    function highContrast(config) {
+    function highContrast(config, ...page) {
         if (!SettingsData.isIslandBarConfig(config) || !SettingsData.islandSetting(config, "islandHighContrast"))
             return "";
-        return disabledBy(I18n.tr("High contrast", "island settings: high contrast toggle"));
+        return disabledBy(path(...page, I18n.tr("High contrast", "island settings: high contrast toggle")));
     }
 }

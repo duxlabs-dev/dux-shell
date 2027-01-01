@@ -5627,31 +5627,6 @@
     "conditionKey": "islandEnabled"
   },
   {
-    "section": "islandWidgetBackground",
-    "label": "Background",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bar",
-      "behind",
-      "compact",
-      "face",
-      "island",
-      "panel",
-      "pill",
-      "statusbar",
-      "taskbar",
-      "topbar",
-      "transparent",
-      "widget"
-    ],
-    "parentLabel": "Bar",
-    "description": "Bar widget background behind the compact face",
-    "conditionKey": "islandEnabled"
-  },
-  {
     "section": "widgetBackgroundColor",
     "label": "Background",
     "tabIndex": 6,
@@ -21796,30 +21771,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled"
-  },
-  {
-    "section": "dotPillShape",
-    "label": "Pill shape",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "bar",
-      "collapsed",
-      "dot",
-      "ends",
-      "fully",
-      "island",
-      "panel",
-      "pill",
-      "rounded",
-      "shape",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "description": "Use fully rounded ends for the collapsed island",
     "conditionKey": "dotEnabled"
   },
   {

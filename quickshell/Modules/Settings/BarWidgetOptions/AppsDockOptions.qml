@@ -59,6 +59,7 @@ Column {
 
     SettingsCard {
         settingKey: "barWidgetAppsDock"
+        visible: root.dockHosted || !root.page.vertical || CompositorService.canFilterWorkspaces
 
         SettingsToggleRow {
             text: I18n.tr("Compact mode")
