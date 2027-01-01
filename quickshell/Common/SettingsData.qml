@@ -3232,7 +3232,10 @@ Singleton {
     }
 
     function setBarIpcReveal(barId, revealed) {
-        if (!barId || isIslandBarConfig(getBarConfig(barId)))
+        if (!barId)
+            return;
+        const config = getBarConfig(barId);
+        if (revealed && isIslandBarConfig(config) && !isIslandOverlayBarConfig(config))
             return;
         const nextRevealed = !!revealed;
         if (!!barIpcRevealStates[barId] === nextRevealed)
@@ -3421,6 +3424,10 @@ Singleton {
 
     function isIslandBarConfig(bc) {
         return !!bc && (bc.island === true || bc.dot === true);
+    }
+
+    function isIslandOverlayBarConfig(bc) {
+        return isIslandBarConfig(bc) && !!islandSetting(bc, "islandFloating") && !islandFreePlacement(bc);
     }
 
     function islandWidgetEntry(bc) {
