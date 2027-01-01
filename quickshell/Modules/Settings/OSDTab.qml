@@ -86,6 +86,16 @@ Item {
                     checked: SettingsData.osdAlwaysShowValue
                     onToggled: checked => SettingsData.set("osdAlwaysShowValue", checked)
                 }
+
+                SettingsToggleRow {
+                    settingKey: "osdBrightnessExternalEnabled"
+                    tags: ["brightness", "osd", "external", "ambient", "auto", "clight", "wluma", "brightnessctl"]
+                    text: I18n.tr("Show brightness OSD for external changes", "OSD setting toggle to show or hide the brightness OSD for changes triggered outside DMS")
+                    description: I18n.tr("Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)", "description for the external brightness OSD setting toggle")
+                    visible: SettingsData.osdBrightnessEnabled
+                    checked: SettingsData.osdBrightnessExternalEnabled
+                    onToggled: checked => SettingsData.set("osdBrightnessExternalEnabled", checked)
+                }
             }
         }
 

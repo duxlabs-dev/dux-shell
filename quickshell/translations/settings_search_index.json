@@ -9911,11 +9911,18 @@
     "tabIndex": 18,
     "category": "On-screen displays",
     "keywords": [
+      "ambient",
+      "auto",
+      "brightness",
+      "brightnessctl",
+      "clight",
       "displays",
+      "external",
       "indicator",
       "osd",
       "popup",
-      "screen"
+      "screen",
+      "wluma"
     ]
   },
   {
@@ -9953,6 +9960,41 @@
       "suspend"
     ],
     "icon": "bolt"
+  },
+  {
+    "section": "osdBrightnessExternalEnabled",
+    "label": "Show brightness OSD for external changes",
+    "tabIndex": 18,
+    "category": "On-screen displays",
+    "keywords": [
+      "ambient",
+      "auto",
+      "backlight",
+      "bright",
+      "brightness",
+      "brightnessctl",
+      "changed",
+      "changes",
+      "clight",
+      "day",
+      "dim",
+      "display",
+      "displays",
+      "external",
+      "indicator",
+      "light",
+      "light mode",
+      "monitor",
+      "osd",
+      "output",
+      "outside",
+      "popup",
+      "screen",
+      "sensor",
+      "show",
+      "wluma"
+    ],
+    "description": "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)"
   },
   {
     "section": "osdEvents",
