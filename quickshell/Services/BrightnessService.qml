@@ -66,9 +66,6 @@ Singleton {
 
     function isDevicePendingOsd(deviceId) {
         const pending = pendingOsdDevices[deviceId];
-        if (pending === true) {
-            return true;
-        }
         if (!pending) {
             return false;
         }

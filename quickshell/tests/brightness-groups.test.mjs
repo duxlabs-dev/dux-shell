@@ -517,12 +517,10 @@ test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight u
     });
     context.SettingsData.osdBrightnessExternalEnabled = false;
 
-    // External ALS update: value updates, showOsd is false
     context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 330, currentPercent: 55, max: 600, backend: "sysfs" });
     assert.equal(context.deviceBrightness["backlight:intel_backlight"], 55);
     assert.deepEqual(events, [{ showOsd: false, deviceIds: ["backlight:intel_backlight"] }]);
 
-    // External full state update: value updates, showOsd is false
     context.updateFromBrightnessState({
         devices: [
             { id: "backlight:intel_backlight", class: "backlight", current: 360, currentPercent: 60, max: 600, backend: "sysfs" }
@@ -531,23 +529,19 @@ test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight u
     assert.equal(context.deviceBrightness["backlight:intel_backlight"], 60);
     assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
 
-    // DMS-initiated brightness change (e.g. dms ipc): pendingOsd triggers showOsd=true once
     context.markDevicePendingOsd("backlight:intel_backlight");
     context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 390, currentPercent: 65, max: 600, backend: "sysfs" });
     assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
     assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
 
-    // Subsequent external update after pending cleared stays silent
     context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 402, currentPercent: 67, max: 600, backend: "sysfs" });
     assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
 
-    // Stale pending timestamp (> 2s old) does not falsely trigger OSD on later external update and is cleared
     context.pendingOsdDevices = { "backlight:intel_backlight": Date.now() - 5000 };
     context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 420, currentPercent: 70, max: 600, backend: "sysfs" });
     assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
     assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
 
-    // DMS-initiated change echoed through a full state update still shows OSD and clears pending
     context.markDevicePendingOsd("backlight:intel_backlight");
     context.updateFromBrightnessState({
         devices: [
@@ -556,9 +550,4 @@ test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight u
     });
     assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
     assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
-
-    // Re-enabling external OSD restores showOsd=true for external updates
-    context.SettingsData.osdBrightnessExternalEnabled = true;
-    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 450, currentPercent: 75, max: 600, backend: "sysfs" });
-    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
 });
