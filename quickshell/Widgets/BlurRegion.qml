@@ -13,8 +13,11 @@ Region {
     property real shadowAlpha: 0
     // The shape keeps its own edge clear of the mask's cut-off (MaskedRectangle, GothCorner).
     property bool maskSafe: false
+    // Growing a shape that subtracts an arc (gothic wing) spills blur past the arc, so such shapes
+    // keep their exact region; their straight edges are covered by the grown body region around them.
+    property bool growForMask: true
 
-    readonly property int _maskMargin: BlurService.maskMargin(targetWindow, fillAlpha, backdropAlpha, shadowAlpha, maskSafe)
+    readonly property int _maskMargin: growForMask ? BlurService.maskMargin(targetWindow, fillAlpha, backdropAlpha, shadowAlpha, maskSafe) : 0
     // Assigned, since binding a property that older runtimes lack would break this type there.
     on_MaskMarginChanged: root.margin = _maskMargin
 }

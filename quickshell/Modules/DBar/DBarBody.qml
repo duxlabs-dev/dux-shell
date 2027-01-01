@@ -421,6 +421,8 @@ Item {
 
             property var wing
             maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
+            // Growing the wing for the mask pushes it past the disc's arc (the fillet is thin).
+            growForMask: false
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + barBackground.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + barBackground.y
