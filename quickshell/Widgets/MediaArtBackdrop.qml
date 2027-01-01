@@ -10,6 +10,9 @@ Item {
 
     property MprisPlayer activePlayer
     property real radius: Theme.cornerRadius
+    property real blur: 0.8
+    property int fadeDuration: Theme.expressiveDurations.expressiveEffects
+    property color tintColor: Theme.cardSurface
     property real artOpacity: 0.7
     property real surfaceTint: 0.3
     property real stableHeight: 0
@@ -17,8 +20,8 @@ Item {
 
     readonly property bool pinned: root.stableHeight > 0
     readonly property real anchorHeight: root.pinned ? root.stableHeight : root.height
-    readonly property real blurExtent: Math.max(root.width, root.anchorHeight) * 1.1
-    readonly property int blurDecodeSize: Math.min(384, Math.max(128, Math.ceil(root.blurExtent / 128) * 128))
+    property real blurExtent: Math.max(root.width, root.anchorHeight) * 1.1
+    property int blurDecodeSize: Math.min(384, Math.max(128, Math.ceil(root.blurExtent / 128) * 128))
 
     signal artReady
 
@@ -74,7 +77,7 @@ Item {
     Item {
         anchors.fill: parent
         opacity: root.artOpacity
-        layer.enabled: root.onScreen
+        layer.enabled: root.onScreen && opacity < 1
 
         BgBlurLayer {
             id: layerA
@@ -90,7 +93,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: Theme.cardSurface
+        color: root.tintColor
         opacity: root.surfaceTint
     }
 
@@ -129,7 +132,7 @@ Item {
             property: "opacity"
             from: 0
             to: 1
-            duration: Theme.expressiveDurations.expressiveEffects
+            duration: root.fadeDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
         }
@@ -142,7 +145,7 @@ Item {
             sourceSize: Qt.size(root.blurDecodeSize, root.blurDecodeSize)
             asynchronous: true
             cache: true
-            visible: false
+            visible: root.blur === 0
             onStatusChanged: {
                 if (status === Image.Ready && source != "")
                     promoteDeferred.restart();
@@ -155,9 +158,10 @@ Item {
             width: layerImg.width
             height: layerImg.height
             source: layerImg
-            blurEnabled: root.onScreen
+            visible: root.blur > 0
+            blurEnabled: visible && root.onScreen
             blurMax: 64
-            blur: 0.8
+            blur: root.blur
             saturation: -0.2
             brightness: -0.25
         }
