@@ -28,7 +28,7 @@ QtObject {
     function barAvoidNotch() { return searchBar.selectedBarConfig?.enabled && !searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && searchBar.selectedBarScreens.some(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null); }
     function barBorder() { return (searchBar.selectedBarConfig?.enabled ?? false) && !searchBar.selectedBarFrameSanitized && !searchBar.selectedBarIsIsland; }
     function barClickActionFollowMouse() { return (searchBar.selectedBarConfig?.enabled ?? false) && !searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.middleClickAction === "control-center" || searchBar.selectedBarConfig?.rightClickAction === "control-center"); }
-    function barClickThrough() { return (searchBar.selectedBarConfig?.enabled ?? false) && (!searchBar.selectedBarIsIsland && (!searchBar.selectedBarFrameStyled || !SettingsData.connectedFrameModeActive || (searchBar.selectedBarConfig?.useOverlayLayer ?? false)) || (searchBar.selectedBarConfig?.clickThrough ?? false)); }
+    function barClickThrough() { return (searchBar.selectedBarConfig?.enabled ?? false) && SettingsData.barCanClickThrough(searchBar.selectedBarConfig); }
     function barCornerStyle() { return (searchBar.selectedBarConfig?.enabled ?? false) && (!searchBar.selectedBarFrameStyled || searchBar.selectedBarIsIsland) && !searchBar.selectedBarFrameSanitized && !searchBar.selectedBarIsIsland; }
     function barDisplay() { return searchBar.selectedBarConfig?.enabled; }
     function barExclusiveZone() { return (searchBar.selectedBarConfig?.enabled ?? false) && !searchBar.selectedBarIsIsland && !searchBar.selectedBarFrameStyled; }

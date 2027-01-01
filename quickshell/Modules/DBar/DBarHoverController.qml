@@ -18,7 +18,7 @@ Item {
     property var rightWidgetsModel
 
     property string activeHoverTrigger: ""
-    readonly property bool hoverPopoutsEnabled: barConfig?.hoverPopouts ?? false
+    readonly property bool hoverPopoutsEnabled: SettingsData.barOpensPopoutsOnHover(barConfig)
     readonly property int hoverPopoutDelay: Math.max(0, barConfig?.hoverPopoutDelay ?? 150)
 
     property real _lastHoverGlobalX: 0

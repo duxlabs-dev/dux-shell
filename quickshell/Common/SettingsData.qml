@@ -1193,6 +1193,24 @@ Singleton {
         return !!(getBarConfig(bc?.id) ?? bc)?.connectedPopouts && barCanConnectPopouts(bc);
     }
 
+    // An island has its own input mask, and a connected frame takes the clicks on the whole strip of a bar it hosts.
+    // The bar of a separate frame is on the overlay layer, so it still clicks through over a fullscreen window.
+    function barCanClickThrough(bc) {
+        if (!bc || isIslandBarConfig(bc))
+            return false;
+        return !connectedFrameModeActive || ShellLayout.assignedScreens(bc).some(screen => !CompositorService.frameHostsBarForConfig(screen, bc));
+    }
+
+    function barClicksThrough(bc) {
+        return !!bc?.clickThrough && barCanClickThrough(bc);
+    }
+
+    function barOpensPopoutsOnHover(bc) {
+        if (!bc?.hoverPopouts || barClicksThrough(bc))
+            return false;
+        return !isIslandBarConfig(bc) || (!isDotBarConfig(bc) && islandSetting(bc, "islandSatellitesEnabled"));
+    }
+
     function islandStripThickness(bc, notchHeight) {
         return LayoutResolver.islandThickness(islandSettings(bc), islandDefaultsFor(bc), notchHeight);
     }

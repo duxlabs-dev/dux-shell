@@ -475,7 +475,7 @@ Item {
         hoverOpenDelay: Math.max(0, Math.min(root.maxHoverDelay, root.setting("islandHoverOpenDelay")))
         hoverCloseDelay: Math.max(0, Math.min(root.maxHoverDelay, root.setting("islandHoverCloseDelay")))
         // With hover popouts on, hover doesn't open the island over a popout opened with a click, like bar widgets.
-        hoverExpandBlocked: hoverExpandEnabled && (root.barConfig?.hoverPopouts ?? false) && (root.popoutRevision, PopoutManager.isActivePopoutPinned(root.screen))
+        hoverExpandBlocked: hoverExpandEnabled && SettingsData.barOpensPopoutsOnHover(root.barConfig) && (root.popoutRevision, PopoutManager.isActivePopoutPinned(root.screen))
         onBlockingPopoutDismissRequested: PopoutManager.closePopoutForScreen(root.screen)
     }
 
