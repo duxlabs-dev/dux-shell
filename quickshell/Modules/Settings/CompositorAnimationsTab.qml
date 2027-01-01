@@ -70,7 +70,7 @@ Item {
         readonly property bool bounceLive: root.live[group]?.bounce ?? false
         readonly property real cellMinWidth: Theme.iconButtonSize * 2 + SettingsMetrics.previewTileMinWidth
 
-        visible: root.groupList.includes(group) && (durationLive || bounceLive)
+        visible: root.groupList.includes(group) && (durationLive || bounceLive) // search: root.groupList.includes(group)
         modified: values?.overridden ?? false
         resetByKeys: false
         onResetRequested: root.clearGroup(group)

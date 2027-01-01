@@ -152,6 +152,7 @@
       "reach"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "blurEnabled",
     "card": "Surfaces",
     "context": [
       "background",
@@ -215,7 +216,7 @@
     "descriptionArgs": [
       "dms:blurwallpaper"
     ],
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Wallpaper layer",
     "context": [
       "background",
@@ -380,6 +381,7 @@
       "ring"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "focusRingColor",
     "card": "Focus ring",
     "context": [
       "color",
@@ -489,6 +491,7 @@
       "square"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "fixedRadius",
     "card": "Corners",
     "context": [
       "corners",
@@ -506,6 +509,7 @@
       "corner"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "screenCornerRadius",
     "card": "Rounded screen corners",
     "context": [
       "corners",
@@ -570,7 +574,7 @@
     ],
     "page": "notifications",
     "icon": "bug_report",
-    "conditionKey": "crashReportsAvailable",
+    "conditionKey": "crashNotifications",
     "context": [
       "notification"
     ]
@@ -733,6 +737,7 @@
     ],
     "page": "dock",
     "icon": "dock_to_bottom",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "edge",
@@ -740,7 +745,8 @@
       "panel",
       "position",
       "taskbar"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockConfiguration",
@@ -794,7 +800,7 @@
       "trace"
     ],
     "page": "notifications",
-    "conditionKey": "crashDebuginfodAvailable",
+    "conditionKey": "crashDebuginfodEnabled",
     "card": "Crashed apps"
   },
   {
@@ -804,6 +810,8 @@
     "category": "Interface style",
     "keywords": [
       "control",
+      "dash",
+      "dashboard",
       "docked",
       "edit",
       "sheet"
@@ -813,8 +821,6 @@
     "context": [
       "add",
       "center",
-      "dash",
-      "dashboard",
       "layout",
       "mode",
       "panel",
@@ -915,6 +921,7 @@
       "layers"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "floatingWindowForegroundLayers",
     "card": "Floating windows",
     "context": [
       "blur",
@@ -960,7 +967,7 @@
     ],
     "page": "notifications",
     "description": "Popups stay on your screen but are left out of screen shares and recordings",
-    "conditionKey": "isNiriOrUmbriel",
+    "conditionKey": "notificationHideFromScreenShare",
     "card": "Do not disturb",
     "context": [
       "hide",
@@ -1114,12 +1121,14 @@
       "standard"
     ],
     "page": "dankbar",
+    "conditionKey": "barLayout",
     "context": [
       "bar",
       "island",
       "layout",
       "mode"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "settingsWindowLayout",
@@ -1137,6 +1146,7 @@
       "title"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "settingsWindowLayout",
     "card": "Settings",
     "context": [
       "close",
@@ -1158,6 +1168,7 @@
       "privacy"
     ],
     "page": "notifications",
+    "conditionKey": "lockNotificationsMode",
     "card": "Privacy",
     "context": [
       "lock",
@@ -1220,6 +1231,7 @@
       "restore"
     ],
     "page": "personalization",
+    "conditionKey": "materialPresets",
     "context": [
       "background",
       "bg",
@@ -1265,6 +1277,7 @@
       "usage"
     ],
     "page": "wellbeing",
+    "conditionKey": "wellbeingApps",
     "card": "Weekly screen time",
     "context": [
       "screen time",
@@ -1319,8 +1332,7 @@
       "connectivity",
       "online"
     ],
-    "description": "Wi-Fi, Ethernet, VPN, Firewall",
-    "conditionKey": "networkAvailable"
+    "description": "Wi-Fi, Ethernet, VPN, Firewall"
   },
   {
     "section": "notificationHistorySaveNormal",
@@ -1382,6 +1394,7 @@
       "polkit"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "floatingWindowForegroundLayers",
     "card": "Floating windows",
     "context": [
       "floating",
@@ -1418,7 +1431,7 @@
     ],
     "page": "theme_surfaces",
     "description": "Adds a compositor window rule so DMS windows such as Settings open floating",
-    "conditionKey": "windowRulesCapable",
+    "conditionKey": "dmsWindowsFloating",
     "card": "Floating windows",
     "context": [
       "compositor",
@@ -1455,6 +1468,7 @@
       "corner"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "screenCornerRadius",
     "card": "Rounded screen corners",
     "context": [
       "fullscreen",
@@ -1494,6 +1508,7 @@
       "menu"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "windowRadius",
     "card": "Corners",
     "context": [
       "compositor",
@@ -1546,6 +1561,7 @@
       "extensions"
     ],
     "page": "plugins",
+    "conditionKey": "pluginManagerUnavailable",
     "context": [
       "widgets"
     ]
@@ -1560,6 +1576,7 @@
       "extensions"
     ],
     "page": "plugins",
+    "conditionKey": "pluginsIncompatible",
     "context": [
       "widgets"
     ]
@@ -1664,6 +1681,7 @@
     ],
     "page": "personalization",
     "icon": "style",
+    "conditionKey": "configProfiles",
     "context": [
       "background",
       "bg",
@@ -1721,6 +1739,7 @@
     ],
     "page": "theme_surfaces",
     "description": "50 uses Material shapes. Lower values reduce rounding; higher values increase it.",
+    "conditionKey": "radiusStrength",
     "card": "Corners",
     "context": [
       "radius",
@@ -1741,7 +1760,7 @@
     ],
     "page": "notifications",
     "icon": "history",
-    "conditionKey": "crashReportsAvailable",
+    "conditionKey": "crashNotifications",
     "context": [
       "history",
       "notification"
@@ -1889,6 +1908,7 @@
       "sidebar"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "sectionDividerOpacity",
     "card": "Appearance",
     "context": [
       "outline"
@@ -1952,7 +1972,7 @@
       "report"
     ],
     "page": "notifications",
-    "conditionKey": "crashReportsAvailable",
+    "conditionKey": "crashNotifications",
     "card": "Crashed apps",
     "context": [
       "notification"
@@ -2219,6 +2239,7 @@
       "ring"
     ],
     "page": "theme_surfaces",
+    "conditionKey": "focusRingColor",
     "card": "Focus ring",
     "context": [
       "focus",
@@ -2431,6 +2452,7 @@
     ],
     "page": "wellbeing",
     "icon": "show_chart",
+    "conditionKey": "wellbeingApps",
     "context": [
       "screen time",
       "wellbeing"
@@ -2445,7 +2467,7 @@
       "xray"
     ],
     "page": "theme_surfaces",
-    "conditionKey": "isHyprlandOrNiri",
+    "conditionKey": "blurXrayLink",
     "card": "Surfaces",
     "context": [
       "blur",
@@ -2578,6 +2600,7 @@
       "todo"
     ],
     "parentLabel": "Date, time & region",
+    "conditionKey": "defaultTaskCalendarId",
     "card": "Calendar",
     "context": [
       "default"
@@ -2733,8 +2756,7 @@
       "hotkey"
     ],
     "parentLabel": "Input",
-    "description": "Compositor and shell key bindings",
-    "conditionKey": "keybindsAvailable"
+    "description": "Compositor and shell key bindings"
   },
   {
     "section": "islandActivitySourceOverrides",
@@ -2746,14 +2768,15 @@
     ],
     "parentLabel": "Bar",
     "icon": "tune",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandActivitySourceOverrides",
     "context": [
       "activities",
       "click",
       "island",
       "plugins",
       "position"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barAdvanced",
@@ -2771,6 +2794,7 @@
     "parentLabel": "Bar",
     "icon": "tune",
     "description": "Gap between the bar and its popouts follows edge spacing",
+    "conditionKey": "barAdvanced",
     "context": [
       "bar",
       "click",
@@ -2780,7 +2804,8 @@
       "overlay",
       "popup",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameLauncherArcExtender",
@@ -2794,7 +2819,7 @@
       "frame"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameLauncherArcExtender",
     "card": "Frame",
     "context": [
       "center",
@@ -2813,11 +2838,13 @@
       "reveal"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barAutoHide",
     "card": "Visibility",
     "context": [
       "delay",
       "hide"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandInteraction",
@@ -2832,14 +2859,15 @@
     ],
     "parentLabel": "Bar",
     "icon": "touch_app",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "click",
       "delay",
       "expand",
       "hover",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barScrollBrightnessStep",
@@ -2852,13 +2880,15 @@
       "wheel"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barScrollBrightnessStep",
     "context": [
       "bar",
       "bright",
       "brightness",
       "dim",
       "scroll"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHardwareNotch",
@@ -2879,11 +2909,12 @@
       "wrap"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandNotchDisplay",
+    "conditionKey": "islandHardwareNotch",
     "card": "Position",
     "context": [
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandChargingPulse",
@@ -2896,14 +2927,15 @@
     ],
     "parentLabel": "Bar",
     "description": "Show the battery briefly when power is connected or removed",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandChargingPulse",
     "card": "Notifications",
     "context": [
       "battery",
       "charging",
       "island",
       "power"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandNotificationBadgeClearOnOpen",
@@ -2912,19 +2944,20 @@
     "category": "General",
     "keywords": [
       "dismiss",
+      "home",
       "notifications",
       "unread"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Notifications",
     "context": [
       "badge",
       "clear",
-      "home",
       "island",
       "open"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barAvoidNotch",
@@ -2941,12 +2974,13 @@
       "notch"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "notchDisplay",
+    "conditionKey": "barAvoidNotch",
     "card": "Position",
     "context": [
       "bar",
       "center"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barMouseClickAction",
@@ -2959,6 +2993,7 @@
     ],
     "parentLabel": "Bar",
     "icon": "mouse",
+    "conditionKey": "barMouseClickAction",
     "context": [
       "audio",
       "bar",
@@ -2969,7 +3004,8 @@
       "mute",
       "settings",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barClickThrough",
@@ -2984,12 +3020,14 @@
     ],
     "parentLabel": "Bar",
     "description": "Clicks on empty bar space reach the windows below",
+    "conditionKey": "barClickThrough",
     "card": "Advanced",
     "context": [
       "click",
       "input",
       "mouse"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteClipboard",
@@ -2999,18 +3037,19 @@
     "keywords": [
       "cliphist",
       "copy",
+      "ipc",
       "paste",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
       "history",
-      "ipc",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteControlCenter",
@@ -3018,16 +3057,17 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteDash",
@@ -3035,16 +3075,17 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandDashDefaultTab",
@@ -3052,21 +3093,22 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "dash",
+      "dashboard",
       "favorite"
     ],
     "parentLabel": "Bar",
     "description": "Clicking or hovering the home face opens this tab",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
-      "dash",
-      "dashboard",
       "default",
       "hover",
       "island",
       "open",
       "tabs"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandDashTabs",
@@ -3074,18 +3116,19 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "dash",
+      "dashboard",
       "navigation"
     ],
     "parentLabel": "Bar",
     "description": "Shows the dashboard tab bar instead of the sheet handle",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
-      "dash",
-      "dashboard",
       "island",
       "tabs"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barDisplay",
@@ -3095,6 +3138,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "icon": "display_settings",
+    "conditionKey": "barDisplay",
     "context": [
       "monitor",
       "monitors",
@@ -3102,7 +3146,8 @@
       "outputs",
       "screen",
       "screens"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameLauncherEdgeHover",
@@ -3116,7 +3161,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Pointer at the launcher edge opens it, unless a bar or dock is there",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameLauncherArcExtender",
     "card": "Frame",
     "context": [
       "edge",
@@ -3134,13 +3179,14 @@
       "margin"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandFree",
+    "conditionKey": "islandFreeEdgeMargin",
     "card": "Position",
     "context": [
       "edge",
       "gap",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barExclusiveZone",
@@ -3155,7 +3201,9 @@
     ],
     "parentLabel": "Bar",
     "description": "Grows or shrinks the space windows keep clear",
-    "card": "Advanced"
+    "conditionKey": "barExclusiveZone",
+    "card": "Advanced",
+    "selects": "bar"
   },
   {
     "section": "islandNotificationExpand",
@@ -3167,13 +3215,14 @@
       "notifications"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Notifications",
     "context": [
       "expand",
       "island",
       "size"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandInteractionMode",
@@ -3185,13 +3234,14 @@
       "interaction"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteractionMode",
     "card": "Behavior",
     "context": [
       "click",
       "expand",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameCloseGaps",
@@ -3206,7 +3256,7 @@
       "frame"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameLauncherArcExtender",
     "card": "Frame",
     "context": [
       "edge",
@@ -3228,13 +3278,15 @@
     ],
     "parentLabel": "Bar",
     "description": "Scroll in the gap between the bar and the display edge",
+    "conditionKey": "barScrollExtendToEdge",
     "card": "Scroll wheel",
     "context": [
       "bar",
       "edge",
       "gap",
       "scroll"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barClickActionFollowMouse",
@@ -3246,6 +3298,7 @@
     ],
     "parentLabel": "Bar",
     "description": "The Control Center opens at the cursor instead of its widget",
+    "conditionKey": "barClickActionFollowMouse",
     "card": "Click actions",
     "context": [
       "bar",
@@ -3254,7 +3307,8 @@
       "mouse",
       "popout",
       "position"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameEnabled",
@@ -3293,19 +3347,20 @@
     "category": "General",
     "keywords": [
       "block",
-      "exclude"
+      "exclude",
+      "ipc"
     ],
     "parentLabel": "Bar",
     "description": "Comma-separated plugin or IPC source IDs that never show here",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandExcludedSources",
     "card": "Live activities",
     "context": [
       "activities",
       "hidden",
-      "ipc",
       "island",
       "plugins"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barHideOnFullscreen",
@@ -3317,7 +3372,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.",
-    "conditionKey": "isNiri",
+    "conditionKey": "barHideOnFullscreen",
     "card": "Advanced",
     "context": [
       "bar",
@@ -3327,7 +3382,8 @@
       "statusbar",
       "taskbar",
       "topbar"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHoverCloseDelay",
@@ -3338,14 +3394,15 @@
       "interaction"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHoverCloseDelay",
     "card": "Behavior",
     "context": [
       "close",
       "delay",
       "hover",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barHideWhenWindowsOpen",
@@ -3358,12 +3415,13 @@
     ],
     "parentLabel": "Bar",
     "description": "Stays visible while the workspace has no windows",
-    "conditionKey": "windowRulesCapable",
+    "conditionKey": "barHideWhenWindowsOpen",
     "card": "Visibility",
     "context": [
       "hide",
       "workspace"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "hoverPopouts",
@@ -3375,13 +3433,15 @@
     ],
     "parentLabel": "Bar",
     "icon": "touch_app",
+    "conditionKey": "barAdvanced",
     "context": [
       "bar",
       "delay",
       "hover",
       "popout",
       "widget"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMediaClockVisible",
@@ -3392,7 +3452,7 @@
       "watch"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
       "clock",
@@ -3400,7 +3460,8 @@
       "island",
       "media",
       "time"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteLauncher",
@@ -3411,17 +3472,18 @@
       "app drawer",
       "app menu",
       "applications",
+      "ipc",
       "routing",
       "shortcuts",
       "start menu"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameLauncherEmergeSide",
@@ -3440,7 +3502,7 @@
       "top"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameLauncherArcExtender",
     "card": "Frame",
     "context": [
       "direction",
@@ -3454,17 +3516,18 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "live"
     ],
     "parentLabel": "Bar",
     "icon": "animation",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "activities",
-      "ipc",
       "island",
       "plugins"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMediaLyrics",
@@ -3476,13 +3539,14 @@
     ],
     "parentLabel": "Bar",
     "description": "Shows the line being sung instead of the title and artist while synced lyrics are available",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandMediaLyrics",
     "card": "Behavior",
     "context": [
       "compact",
       "island",
       "media"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barManualVisibility",
@@ -3490,17 +3554,19 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "manual",
       "toggle"
     ],
     "parentLabel": "Bar",
     "description": "Off keeps the bar hidden until turned back on or shown over IPC",
+    "conditionKey": "barManualVisibility",
     "card": "Visibility",
     "context": [
       "hide",
-      "ipc",
       "show"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandNotchBlend",
@@ -3517,7 +3583,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Paints the compact island black so it blends with the camera notch",
-    "conditionKey": "islandNotchWraps",
+    "conditionKey": "islandNotchBlend",
     "card": "Position",
     "context": [
       "color",
@@ -3525,7 +3591,8 @@
       "hue",
       "island",
       "tint"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barMaximizeDetection",
@@ -3538,12 +3605,13 @@
     ],
     "parentLabel": "Bar",
     "description": "Drops bar gaps and rounding while a window is maximized",
-    "conditionKey": "windowRulesCapable",
+    "conditionKey": "barMaximizeDetection",
     "card": "Advanced",
     "context": [
       "border",
       "fullscreen"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteMedia",
@@ -3551,16 +3619,17 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barMiddleClickAction",
@@ -3572,6 +3641,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Choose what middle-clicking empty bar space does",
+    "conditionKey": "barMouseClickAction",
     "card": "Click actions",
     "context": [
       "audio",
@@ -3584,7 +3654,8 @@
       "mute",
       "settings",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMotion",
@@ -3594,13 +3665,14 @@
     "keywords": [],
     "parentLabel": "Bar",
     "icon": "animation",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "animation",
       "island",
       "motion",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteNotificationCenter",
@@ -3608,18 +3680,19 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
       "alert",
-      "ipc",
       "island",
       "notif"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandNotifications",
@@ -3632,7 +3705,7 @@
     ],
     "parentLabel": "Bar",
     "icon": "notifications",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "alert",
       "alerts",
@@ -3642,7 +3715,8 @@
       "notif",
       "osd",
       "popup"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHoverOpenDelay",
@@ -3653,14 +3727,15 @@
       "interaction"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHoverCloseDelay",
     "card": "Behavior",
     "context": [
       "delay",
       "hover",
       "island",
       "open"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteActivities",
@@ -3668,25 +3743,26 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "dashboard",
+      "ipc",
       "notification center",
       "power menu",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
       "clipboard",
       "control center",
-      "dashboard",
-      "ipc",
       "island",
       "launcher",
       "media",
       "wallpaper",
       "weather"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandFreeOrientation",
@@ -3700,11 +3776,12 @@
       "vertical"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandFree",
+    "conditionKey": "islandFreeEdgeMargin",
     "card": "Position",
     "context": [
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandOuterGap",
@@ -3717,12 +3794,13 @@
       "top"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked",
+    "conditionKey": "islandOuterGap",
     "card": "Position",
     "context": [
       "gap",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivitySlotLimit",
@@ -3736,12 +3814,13 @@
     ],
     "parentLabel": "Bar",
     "description": "Ongoing activities kept as small icons beside the island content. 0 hides them",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandExcludedSources",
     "card": "Live activities",
     "context": [
       "activities",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandPlacement",
@@ -3758,7 +3837,7 @@
       "reserve"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandPlacement",
     "card": "Position",
     "context": [
       "drag",
@@ -3766,7 +3845,8 @@
       "floating",
       "island",
       "overlay"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMediaControls",
@@ -3781,30 +3861,33 @@
       "skip"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
       "compact",
       "island",
       "media"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivitiesEnabled",
     "label": "Plugin activities",
     "tabIndex": 3,
     "category": "General",
-    "keywords": [],
+    "keywords": [
+      "ipc"
+    ],
     "parentLabel": "Bar",
     "description": "Let plugins and IPC clients show progress, timers and other live updates in the island",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Live activities",
     "context": [
       "activities",
-      "ipc",
       "island",
       "plugins"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barPosition",
@@ -3819,9 +3902,11 @@
     ],
     "parentLabel": "Bar",
     "icon": "vertical_align_center",
+    "conditionKey": "barDisplay",
     "context": [
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRoutePowerMenu",
@@ -3829,22 +3914,23 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
       "hibernate",
-      "ipc",
       "island",
       "reboot",
       "restart",
       "shutdown",
       "sleep",
       "suspend"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivityDuration",
@@ -3854,7 +3940,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How long a new activity stays open before the island returns to its usual content",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandExcludedSources",
     "card": "Live activities",
     "context": [
       "activities",
@@ -3862,7 +3948,8 @@
       "island",
       "preview",
       "timeout"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandReserveThickness",
@@ -3876,13 +3963,14 @@
       "reservation"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked",
+    "conditionKey": "islandReserveThickness",
     "card": "Position",
     "context": [
       "island",
       "thickness",
       "width"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barRightClickAction",
@@ -3894,6 +3982,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Choose what right-clicking empty bar space does",
+    "conditionKey": "barMouseClickAction",
     "card": "Click actions",
     "context": [
       "audio",
@@ -3906,7 +3995,8 @@
       "mute",
       "settings",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMediaScrollLyrics",
@@ -3917,14 +4007,15 @@
       "lyrics"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandMediaScrollLyrics",
     "card": "Behavior",
     "context": [
       "compact",
       "island",
       "media",
       "scroll"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandScrollEmptyStrip",
@@ -3938,14 +4029,15 @@
     ],
     "parentLabel": "Bar",
     "description": "Scroll in the empty space next to the island and satellite widgets",
-    "conditionKey": "islandDocked",
+    "conditionKey": "islandScrollEmptyStrip",
     "card": "Scroll wheel",
     "context": [
       "bar",
       "gap",
       "island",
       "scroll"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barScrollWheel",
@@ -3959,6 +4051,7 @@
     ],
     "parentLabel": "Bar",
     "icon": "mouse",
+    "conditionKey": "barScrollWheel",
     "context": [
       "audio",
       "brightness",
@@ -3970,7 +4063,8 @@
       "widget",
       "window",
       "workspace"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSharedRouting",
@@ -3978,20 +4072,21 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "dash",
+      "ipc",
       "last used",
       "routing"
     ],
     "parentLabel": "Bar",
     "description": "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
       "control center",
-      "dash",
-      "ipc",
       "island",
       "launcher"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barOpenOnOverview",
@@ -4000,7 +4095,7 @@
     "category": "General",
     "keywords": [],
     "parentLabel": "Bar",
-    "conditionKey": "nativeOverviewCapable",
+    "conditionKey": "barOpenOnOverview",
     "card": "Visibility",
     "context": [
       "bar",
@@ -4008,7 +4103,8 @@
       "overview",
       "show",
       "umbriel"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameShowOnOverview",
@@ -4019,7 +4115,7 @@
       "frame"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "nativeOverviewCapable",
+    "conditionKey": "frameShowOnOverview",
     "card": "Frame",
     "context": [
       "hide",
@@ -4040,14 +4136,15 @@
       "smooth"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Motion",
     "context": [
       "animation",
       "island",
       "motion",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSpringDamping",
@@ -4059,14 +4156,15 @@
       "damping"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Motion",
     "context": [
       "animation",
       "island",
       "motion",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSpringMass",
@@ -4078,14 +4176,15 @@
       "mass"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Motion",
     "context": [
       "animation",
       "island",
       "motion",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSpringStiffness",
@@ -4096,14 +4195,15 @@
       "stiffness"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Motion",
     "context": [
       "animation",
       "island",
       "motion",
       "spring"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barAutoHideStrict",
@@ -4116,10 +4216,12 @@
     ],
     "parentLabel": "Bar",
     "description": "Hides even while a bar popout or menu is open",
+    "conditionKey": "barAutoHideStrict",
     "card": "Visibility",
     "context": [
       "popout"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandNotch",
@@ -4133,7 +4235,7 @@
       "notch"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked",
+    "conditionKey": "islandNotch",
     "card": "Position",
     "context": [
       "corners",
@@ -4142,7 +4244,8 @@
       "pill",
       "shape",
       "style"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameModeSelector",
@@ -4174,14 +4277,15 @@
       "playback"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
       "compact",
       "island",
       "media",
       "switch"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barUseOverlayLayer",
@@ -4190,13 +4294,15 @@
     "category": "General",
     "keywords": [],
     "parentLabel": "Bar",
+    "conditionKey": "barUseOverlayLayer",
     "card": "Advanced",
     "context": [
       "bar",
       "fullscreen",
       "layer",
       "overlay"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandUseOverlayLayer",
@@ -4205,14 +4311,15 @@
     "category": "General",
     "keywords": [],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandUseOverlayLayer",
     "card": "Advanced",
     "context": [
       "fullscreen",
       "island",
       "layer",
       "overlay"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSystemOsd",
@@ -4228,14 +4335,15 @@
       "standard"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Notifications",
     "context": [
       "brightness",
       "island",
       "osd",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandNotificationPopups",
@@ -4250,13 +4358,14 @@
     ],
     "parentLabel": "Bar",
     "description": "New notifications show as regular popups",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Notifications",
     "context": [
       "bar",
       "island",
       "popup"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandAlongOffset",
@@ -4270,12 +4379,13 @@
       "vertical"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked",
+    "conditionKey": "islandAlongOffset",
     "card": "Position",
     "context": [
       "center",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barVisibility",
@@ -4291,12 +4401,14 @@
     ],
     "parentLabel": "Bar",
     "icon": "visibility",
+    "conditionKey": "barVisibility",
     "context": [
       "delay",
       "hidden",
       "hide",
       "show"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteWallpaper",
@@ -4304,21 +4416,22 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
       "background",
       "bg",
       "desktop",
       "image",
-      "ipc",
       "island",
       "picture"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteWeather",
@@ -4328,17 +4441,18 @@
     "keywords": [
       "climate",
       "forecast",
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island",
       "temperature"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barScrollableWidgets",
@@ -4350,6 +4464,7 @@
     ],
     "parentLabel": "Bar",
     "icon": "widgets",
+    "conditionKey": "barScrollableWidgets",
     "context": [
       "bar",
       "brightness",
@@ -4359,7 +4474,8 @@
       "volume",
       "widget",
       "workspace"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandWorkspaceOsd",
@@ -4369,7 +4485,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Show workspace changes in the island instead of the regular OSD",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Notifications",
     "context": [
       "desktop",
@@ -4378,7 +4494,8 @@
       "switch",
       "virtual",
       "workspace"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "dockAutoHide",
@@ -4389,13 +4506,14 @@
       "autohide"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockEnabled",
+    "conditionKey": "dockAutoHide",
     "card": "Visibility",
     "context": [
       "dock",
       "hide",
       "hover"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockDisplays",
@@ -4405,6 +4523,7 @@
     "keywords": [],
     "parentLabel": "Dock",
     "icon": "display_settings",
+    "conditionKey": "dockPlacement",
     "context": [
       "display",
       "dock",
@@ -4414,7 +4533,8 @@
       "outputs",
       "screen",
       "screens"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockEditMode",
@@ -4428,11 +4548,12 @@
     ],
     "parentLabel": "Dock",
     "icon": "edit",
-    "conditionKey": "dockEnabled",
+    "conditionKey": "dockAutoHide",
     "context": [
       "dock",
       "widgets"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "_tab_5",
@@ -4454,12 +4575,14 @@
     ],
     "parentLabel": "Dock",
     "icon": "view_compact",
+    "conditionKey": "dockPlacement",
     "context": [
       "compact",
       "dock",
       "layout",
       "taskbar"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMiddleClickAction",
@@ -4472,11 +4595,13 @@
       "middle-click"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
     "card": "Mouse behavior",
     "context": [
       "close",
       "dock"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMouseBehavior",
@@ -4490,11 +4615,13 @@
     ],
     "parentLabel": "Dock",
     "icon": "mouse",
+    "conditionKey": "dockPlacement",
     "context": [
       "close",
       "dock",
       "mouse"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockEditOnRightClick",
@@ -4507,11 +4634,12 @@
       "right-click"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockEnabled",
+    "conditionKey": "dockAutoHide",
     "card": "Edit mode",
     "context": [
       "dock"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockShowEditWidgetsInContextMenu",
@@ -4524,14 +4652,15 @@
       "menu"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockEnabled",
+    "conditionKey": "dockAutoHide",
     "card": "Edit mode",
     "context": [
       "components",
       "dock",
       "modules",
       "widgets"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockSmartAutoHide",
@@ -4547,12 +4676,13 @@
     ],
     "parentLabel": "Dock",
     "description": "Hides only while a window overlaps the dock",
-    "conditionKey": "smartDockCapable",
+    "conditionKey": "dockSmartAutoHide",
     "card": "Visibility",
     "context": [
       "dock",
       "floating"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockAutoHideCard",
@@ -4566,14 +4696,15 @@
     ],
     "parentLabel": "Dock",
     "icon": "visibility_off",
-    "conditionKey": "dockEnabled",
+    "conditionKey": "dockAutoHide",
     "context": [
       "dock",
       "hidden",
       "hide",
       "hover",
       "show"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "widgetActiveColor",
@@ -4610,7 +4741,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Let activities tint their slot and highlight warnings and errors",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "activities",
       "color",
@@ -4620,7 +4751,8 @@
       "island",
       "palette",
       "tint"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivityIconMotion",
@@ -4634,7 +4766,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Moves an activity's icon to draw attention to it",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandActivityIconMotion",
     "context": [
       "activities",
       "animate",
@@ -4644,7 +4776,8 @@
       "island",
       "motion",
       "transition"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "_tab_6",
@@ -4664,7 +4797,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "icon": "palette",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "appearance",
       "color",
@@ -4673,7 +4806,8 @@
       "opacity",
       "pill",
       "shape"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barNoBackground",
@@ -4685,10 +4819,12 @@
       "transparent"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barNoBackground",
     "card": "Widgets",
     "context": [
       "background"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barSurfaceColor",
@@ -4697,6 +4833,7 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
+    "conditionKey": "barSurfaceColor",
     "card": "Surface",
     "context": [
       "background",
@@ -4704,7 +4841,8 @@
       "color",
       "material",
       "surface"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameSurfaceColor",
@@ -4715,7 +4853,7 @@
       "frame"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameSurfaceColor",
     "card": "Frame",
     "context": [
       "background",
@@ -4733,12 +4871,32 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandSatelliteBackground",
     "card": "Satellites",
     "context": [
       "background",
       "island",
       "widgets"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandWidgetBackground",
+    "label": "Background",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "transparent"
+    ],
+    "parentLabel": "Bar",
+    "description": "Bar widget background behind the compact face",
+    "conditionKey": "islandWidgetBackground",
+    "card": "Home compact",
+    "context": [
+      "background",
+      "island",
+      "pill",
+      "widget"
     ]
   },
   {
@@ -4815,7 +4973,7 @@
       "frosted"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameBlurEnabled",
     "card": "Frame",
     "context": [
       "background",
@@ -4831,7 +4989,9 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
-    "icon": "border_style"
+    "icon": "border_style",
+    "conditionKey": "barBorder",
+    "selects": "bar"
   },
   {
     "section": "islandHomeBrightnessDisplay",
@@ -4840,19 +5000,21 @@
     "category": "Appearance",
     "keywords": [
       "backlight",
+      "home",
       "percentage"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHomeBrightnessDisplay",
+    "card": "Home compact",
     "context": [
       "bright",
       "brightness",
       "compact",
       "dim",
-      "home",
       "icon",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHomeClockDisplay",
@@ -4861,17 +5023,19 @@
     "category": "Appearance",
     "keywords": [
       "date",
+      "home",
       "watch"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
+    "card": "Home compact",
     "context": [
       "clock",
       "compact",
-      "home",
       "island",
       "time"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandCompactColor",
@@ -4883,14 +5047,15 @@
     ],
     "parentLabel": "Bar",
     "description": "Theme color behind the collapsed island",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "background",
       "color",
       "colour",
       "compact",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandBatteryColorMode",
@@ -4906,7 +5071,8 @@
       "red"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandBatteryColorMode",
+    "card": "Home compact",
     "context": [
       "battery",
       "charging",
@@ -4915,7 +5081,8 @@
       "hue",
       "island",
       "tint"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "connectedPopouts",
@@ -4927,12 +5094,13 @@
       "gaps"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameDisabled",
+    "conditionKey": "connectedPopouts",
     "card": "Surface",
     "context": [
       "popout",
       "popup"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "connectedPopoutsSatellites",
@@ -4944,14 +5112,15 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandUnframed",
+    "conditionKey": "connectedPopoutsSatellites",
     "card": "Satellites",
     "context": [
       "island",
       "popout",
       "popup",
       "widgets"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barCornerStyle",
@@ -4962,13 +5131,15 @@
       "square"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barCornerStyle",
     "card": "Surface",
     "context": [
       "corners",
       "radius",
       "round",
       "rounded"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "widgetBackgroundCustomStrength",
@@ -4979,6 +5150,7 @@
       "blend"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "widgetBackgroundCustomStrength",
     "card": "Widget colors",
     "context": [
       "background",
@@ -4999,14 +5171,15 @@
       "sweep"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandGothCornerRadius",
     "card": "Satellites",
     "context": [
       "corners",
       "island",
       "radius",
       "size"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandExpandedColor",
@@ -5018,13 +5191,14 @@
     ],
     "parentLabel": "Bar",
     "description": "Theme color behind the expanded island",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "background",
       "color",
       "colour",
       "island"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandExpandedOpacity",
@@ -5036,12 +5210,13 @@
     ],
     "parentLabel": "Bar",
     "description": "Off matches the bar's opacity",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "island",
       "opacity",
       "transparency"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barFontScale",
@@ -5050,13 +5225,15 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
+    "conditionKey": "barFontScale",
     "card": "Size & spacing",
     "context": [
       "font",
       "scale",
       "size",
       "text"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameBorder",
@@ -5090,13 +5267,14 @@
       "spacing"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandSatelliteGap",
     "card": "Satellites",
     "context": [
       "gap",
       "island",
       "widgets"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barGothCorners",
@@ -5110,13 +5288,15 @@
     ],
     "parentLabel": "Bar",
     "description": "Adds concave curves where the bar meets the screen edge",
+    "conditionKey": "barCornerStyle",
     "card": "Surface",
     "context": [
       "corners",
       "radius",
       "round",
       "rounded"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSatelliteGothCorners",
@@ -5130,7 +5310,7 @@
       "wing"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandSatelliteGothCorners",
     "card": "Satellites",
     "context": [
       "corners",
@@ -5138,7 +5318,8 @@
       "radius",
       "round",
       "rounded"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barLengthMode",
@@ -5155,6 +5336,7 @@
       "shrink"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barLengthMode",
     "card": "Size & spacing",
     "context": [
       "bar",
@@ -5162,7 +5344,8 @@
       "custom",
       "widgets",
       "width"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHighContrast",
@@ -5173,14 +5356,15 @@
       "accessibility"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHighContrast",
     "card": "Surface",
     "context": [
       "appearance",
       "contrast",
       "island",
       "outline"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivities",
@@ -5188,23 +5372,24 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "groups"
+      "groups",
+      "home"
     ],
     "parentLabel": "Bar",
     "icon": "home",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "battery",
       "brightness",
       "clock",
       "compact",
-      "home",
       "island",
       "layout",
       "order",
       "pill",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivityIconMotionIntensity",
@@ -5214,7 +5399,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How far a wiggle tilts or a pulse grows",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandActivityIconMotionIntensity",
     "context": [
       "activities",
       "animate",
@@ -5225,7 +5410,8 @@
       "island",
       "motion",
       "transition"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandActivityIconMotionDuration",
@@ -5235,7 +5421,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Length of one animation cycle",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandActivityIconMotionDuration",
     "context": [
       "activities",
       "animate",
@@ -5246,7 +5432,8 @@
       "motion",
       "speed",
       "transition"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barIconScale",
@@ -5255,12 +5442,14 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
+    "conditionKey": "barFontScale",
     "card": "Size & spacing",
     "context": [
       "icon",
       "scale",
       "size"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "widgetIconColor",
@@ -5293,12 +5482,14 @@
     ],
     "parentLabel": "Bar",
     "description": "Shortens the bar at both ends",
+    "conditionKey": "barLengthPadding",
     "card": "Size & spacing",
     "context": [
       "bar",
       "padding",
       "size"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barMaximizeWidgetIcons",
@@ -5311,7 +5502,9 @@
       "stretch"
     ],
     "parentLabel": "Bar",
-    "card": "Widgets"
+    "conditionKey": "barMaximizeWidgetIcons",
+    "card": "Widgets",
+    "selects": "bar"
   },
   {
     "section": "barMaximizeWidgetText",
@@ -5323,10 +5516,12 @@
       "stretch"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barMaximizeWidgetIcons",
     "card": "Widgets",
     "context": [
       "text"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barOpacity",
@@ -5338,13 +5533,15 @@
       "override"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barSurfaceColor",
     "card": "Surface",
     "context": [
       "island",
       "opacity",
       "style",
       "transparency"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameSurfaceOpacity",
@@ -5357,7 +5554,7 @@
       "override"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "frameEnabled",
+    "conditionKey": "frameSurfaceColor",
     "card": "Frame",
     "context": [
       "opacity",
@@ -5376,7 +5573,7 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandSatelliteGothCorners",
     "card": "Satellites",
     "context": [
       "background",
@@ -5385,7 +5582,8 @@
       "opacity",
       "style",
       "transparency"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "frameRounding",
@@ -5416,7 +5614,7 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHighContrast",
     "card": "Surface",
     "context": [
       "appearance",
@@ -5425,7 +5623,8 @@
       "island",
       "palette",
       "surface"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barLengthPercent",
@@ -5438,12 +5637,14 @@
       "percent"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barLengthPercent",
     "card": "Size & spacing",
     "context": [
       "bar",
       "custom",
       "width"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandPillShape",
@@ -5453,13 +5654,14 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Use fully rounded ends for the collapsed island",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandPillShape",
     "context": [
       "island",
       "pill",
       "rounded",
       "shape"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barEdgePlacement",
@@ -5471,13 +5673,15 @@
       "flush"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barCornerStyle",
     "card": "Surface",
     "context": [
       "edge",
       "floating",
       "gap",
       "screen"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSatellitePosition",
@@ -5489,14 +5693,15 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandSatelliteBackground",
     "card": "Satellites",
     "context": [
       "center",
       "island",
       "position",
       "widgets"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSatellites",
@@ -5510,11 +5715,12 @@
     ],
     "parentLabel": "Bar",
     "icon": "widgets",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "context": [
       "island",
       "widgets"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandSatellitesEnabled",
@@ -5527,12 +5733,13 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
     "card": "Satellites",
     "context": [
       "island",
       "widgets"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barSize",
@@ -5544,11 +5751,13 @@
       "inner"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barSize",
     "card": "Size & spacing",
     "context": [
       "size",
       "thickness"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHomeCompactTight",
@@ -5557,20 +5766,22 @@
     "category": "Appearance",
     "keywords": [
       "height",
+      "home",
       "narrow",
       "tight"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandInteraction",
+    "card": "Home compact",
     "context": [
       "clock",
       "compact",
-      "home",
       "island",
       "pill",
       "size",
       "width"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barSpacing",
@@ -5588,6 +5799,7 @@
     "parentLabel": "Bar",
     "icon": "space_bar",
     "description": "Gap between the bar ends and the outermost widgets",
+    "conditionKey": "barAdvanced",
     "context": [
       "font",
       "gap",
@@ -5595,7 +5807,8 @@
       "padding",
       "scale",
       "size"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandHomeStatusContent",
@@ -5608,20 +5821,22 @@
       "connectivity",
       "duo",
       "gauge",
+      "home",
       "ring",
       "solid"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHomeStatusContent",
+    "card": "Home compact",
     "context": [
       "battery",
       "compact",
-      "home",
       "island",
       "outline",
       "status",
       "wifi"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barCorners",
@@ -5633,6 +5848,7 @@
     ],
     "parentLabel": "Bar",
     "icon": "rounded_corner",
+    "conditionKey": "barSurfaceColor",
     "context": [
       "background",
       "contrast",
@@ -5641,7 +5857,8 @@
       "palette",
       "rounded",
       "shadow"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "widgetColorMode",
@@ -5686,21 +5903,23 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
+      "home",
       "loudness",
       "percentage",
       "speaker"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHomeVolumeDisplay",
+    "card": "Home compact",
     "context": [
       "audio",
       "compact",
-      "home",
       "icon",
       "island",
       "sound",
       "volume"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "widgetStyling",
@@ -5733,7 +5952,9 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Bar",
-    "icon": "highlight"
+    "icon": "highlight",
+    "conditionKey": "barFontScale",
+    "selects": "bar"
   },
   {
     "section": "barWidgetStyle",
@@ -5748,11 +5969,13 @@
       "segments"
     ],
     "parentLabel": "Bar",
+    "conditionKey": "barWidgetStyle",
     "card": "Widgets",
     "context": [
       "style",
       "widget"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barWidgets",
@@ -5767,6 +5990,7 @@
     "parentLabel": "Bar",
     "icon": "widgets",
     "description": "Opacity",
+    "conditionKey": "barWidgetStyle",
     "context": [
       "components",
       "modules",
@@ -5774,7 +5998,8 @@
       "padding",
       "style",
       "widget"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandCompactThickness",
@@ -5787,7 +6012,7 @@
       "satellite"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandUseOverlayLayer",
     "card": "Size & spacing",
     "context": [
       "compact",
@@ -5795,7 +6020,8 @@
       "size",
       "thickness",
       "width"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "networkConnectivityCheck",
@@ -5809,7 +6035,7 @@
       "portal"
     ],
     "parentLabel": "Network",
-    "conditionKey": "networkAvailable",
+    "conditionKey": "networkConnectivityCheck",
     "context": [
       "login"
     ]
@@ -5822,8 +6048,7 @@
     "icon": "lan",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Backend and connection preference",
-    "conditionKey": "networkAvailable"
+    "description": "Backend and connection preference"
   },
   {
     "section": "networkStatus",
@@ -5835,7 +6060,6 @@
       "internet"
     ],
     "parentLabel": "Network",
-    "conditionKey": "networkAvailable",
     "context": [
       "network",
       "status"
@@ -5853,8 +6077,7 @@
       "printing"
     ],
     "parentLabel": "System & integrations",
-    "description": "CUPS printers, jobs and classes",
-    "conditionKey": "cupsAvailable"
+    "description": "CUPS printers, jobs and classes"
   },
   {
     "section": "launcherAdvanced",
@@ -5923,6 +6146,7 @@
     "category": "Launcher",
     "keywords": [],
     "icon": "border_style",
+    "conditionKey": "dankLauncherV2BorderEnabled",
     "context": [
       "border",
       "launcher",
@@ -5979,7 +6203,7 @@
       "launch"
     ],
     "description": "Leaves the overview when DMS launches an app or focuses a window",
-    "conditionKey": "isNiriOrUmbriel",
+    "conditionKey": "notificationHideFromScreenShare",
     "card": "Overview",
     "context": [
       "dock",
@@ -5998,6 +6222,7 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
+    "conditionKey": "dankLauncherV2BorderColor",
     "card": "Border",
     "context": [
       "border",
@@ -6262,7 +6487,7 @@
       "full",
       "spotlight"
     ],
-    "conditionKey": "isNiri",
+    "conditionKey": "niriOverviewLauncherStyle",
     "card": "Overview",
     "context": [
       "launcher",
@@ -6281,7 +6506,7 @@
       "full",
       "spotlight"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielOverviewLauncherStyle",
     "card": "Overview",
     "context": [
       "launcher",
@@ -6298,7 +6523,7 @@
     "category": "Launcher",
     "keywords": [],
     "description": "Typing in the overview opens the launcher",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriOverviewOverlayEnabled",
     "card": "Overview",
     "context": [
       "enable",
@@ -6315,7 +6540,7 @@
     "category": "Launcher",
     "keywords": [],
     "description": "Typing in the overview opens the launcher",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielOverviewOverlayEnabled",
     "card": "Overview",
     "context": [
       "enable",
@@ -6332,7 +6557,7 @@
     "category": "Launcher",
     "keywords": [],
     "icon": "overview_key",
-    "conditionKey": "isNiriOrUmbriel",
+    "conditionKey": "notificationHideFromScreenShare",
     "context": [
       "launcher",
       "niri",
@@ -6364,7 +6589,8 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
-    "icon": "history"
+    "icon": "history",
+    "conditionKey": "recentApps"
   },
   {
     "section": "rememberLastMode",
@@ -6573,6 +6799,7 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
+    "conditionKey": "dankLauncherV2BorderColor",
     "card": "Border",
     "context": [
       "border",
@@ -6618,6 +6845,7 @@
     "category": "Theme & colors",
     "keywords": [],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenContrast",
     "card": "Palette",
     "context": [
       "contrast",
@@ -6637,6 +6865,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Custom builds the palette from a color you pick",
+    "conditionKey": "matugenContrast",
     "card": "Palette",
     "context": [
       "colour",
@@ -6656,7 +6885,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Regenerate matugen colors when DMS starts, even if nothing changed.",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Startup Behavior",
     "context": [
       "appearance",
@@ -6680,6 +6909,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Fine-tune the seed around the color wheel",
+    "conditionKey": "materialSeedHue",
     "card": "Theme color",
     "context": [
       "color",
@@ -6698,6 +6928,7 @@
       "wallpaper colors"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenContrast",
     "card": "Palette",
     "context": [
       "dynamic",
@@ -6716,6 +6947,7 @@
       "spec"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenContrast",
     "context": [
       "dynamic",
       "matugen",
@@ -6731,6 +6963,7 @@
       "seed"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "materialSeedHue",
     "card": "Theme color",
     "context": [
       "color",
@@ -6751,6 +6984,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Which wallpaper color the palette is built from",
+    "conditionKey": "matugenSourceMode",
     "card": "Palette",
     "context": [
       "colour",
@@ -6772,7 +7006,7 @@
     ],
     "parentLabel": "Appearance",
     "icon": "power_settings_new",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "context": [
       "matugen",
       "startup"
@@ -6789,6 +7023,7 @@
       "neutral"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenSurfaceTint",
     "card": "Palette",
     "context": [
       "background",
@@ -6856,6 +7091,7 @@
       "seed"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "materialSeed",
     "context": [
       "appearance",
       "color",
@@ -6886,6 +7122,7 @@
       "vivid"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "matugenContrast",
     "card": "Palette",
     "context": [
       "dux",
@@ -6997,6 +7234,7 @@
       "video"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockScreenVideoCycling",
     "card": "Video screensaver",
     "context": [
       "cycling",
@@ -7084,6 +7322,7 @@
     "keywords": [],
     "parentLabel": "Security",
     "description": "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.",
+    "conditionKey": "lockScreenBlurInactiveBackground",
     "card": "Displays",
     "context": [
       "background",
@@ -7182,6 +7421,7 @@
     "category": "Lock screen",
     "keywords": [],
     "parentLabel": "Security",
+    "conditionKey": "lockBeforeSuspend",
     "card": "Behavior",
     "context": [
       "automatic",
@@ -7290,6 +7530,7 @@
     ],
     "parentLabel": "Security",
     "description": "Auto uses an installed or bundled key-only service.",
+    "conditionKey": "lockU2fPamPath",
     "card": "Advanced",
     "context": [
       "lock",
@@ -7312,6 +7553,7 @@
     ],
     "parentLabel": "Security",
     "description": "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.",
+    "conditionKey": "u2fMode",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7334,6 +7576,7 @@
       "yubikey"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockScreenSecurityKeyShortcutEnabled",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7478,7 +7721,7 @@
       "bounce"
     ],
     "icon": "animation",
-    "conditionKey": "animationsCapable",
+    "conditionKey": "compositorAnimationsLink",
     "context": [
       "animate",
       "animations",
@@ -7541,7 +7784,7 @@
       "physics",
       "slide"
     ],
-    "conditionKey": "shellMotionEnabled",
+    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -7558,7 +7801,7 @@
       "effect",
       "ripple"
     ],
-    "conditionKey": "shellMotionEnabled",
+    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -7599,7 +7842,7 @@
       "overshoot",
       "physics"
     ],
-    "conditionKey": "shellMotionEnabled",
+    "conditionKey": "motionEffect",
     "card": "Shell animations",
     "context": [
       "animation",
@@ -7616,7 +7859,7 @@
       "boot"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "login",
       "sound",
@@ -7633,7 +7876,7 @@
       "playback"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "media",
       "music",
@@ -7650,7 +7893,7 @@
       "new"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "alert",
       "notif",
@@ -7669,7 +7912,7 @@
       "plugged"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundPluggedIn",
     "context": [
       "power",
       "sound"
@@ -7685,7 +7928,7 @@
       "select"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundTheme",
     "context": [
       "appearance",
       "colors",
@@ -7709,8 +7952,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "description": "System sound theme and events",
-    "conditionKey": "soundsAvailable"
+    "description": "System sound theme and events"
   },
   {
     "section": "systemSounds",
@@ -7722,7 +7964,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "audio",
       "notification",
@@ -7740,7 +7982,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "audio",
       "enable",
@@ -7759,7 +8001,7 @@
       "speaker"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundsAvailable",
+    "conditionKey": "soundLogin",
     "context": [
       "audio",
       "sound",
@@ -8036,6 +8278,7 @@
     "category": "On-screen displays",
     "keywords": [],
     "icon": "language",
+    "conditionKey": "osdInputMethodEnabled",
     "card": "Show for"
   },
   {
@@ -8045,6 +8288,7 @@
     "category": "On-screen displays",
     "keywords": [],
     "icon": "keyboard",
+    "conditionKey": "osdKeyboardLayoutEnabled",
     "card": "Show for"
   },
   {
@@ -8177,6 +8421,7 @@
       "wluma"
     ],
     "description": "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)",
+    "conditionKey": "osdBrightnessExternalEnabled",
     "context": [
       "bright",
       "brightness",
@@ -8207,7 +8452,7 @@
     "category": "On-screen displays",
     "keywords": [],
     "icon": "touchpad_mouse",
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Show for"
   },
   {
@@ -8400,6 +8645,7 @@
       "throttle"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterNotifyMin",
     "context": [
       "notification"
     ]
@@ -8428,6 +8674,7 @@
       "pause"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterPauseOnBattery",
     "context": [
       "battery",
       "charge",
@@ -8460,6 +8707,7 @@
     ],
     "parentLabel": "System & integrations",
     "description": "Opens a floating window with the live output",
+    "conditionKey": "systemUpdaterUpgradeInWindow",
     "context": [
       "floating",
       "output",
@@ -8579,6 +8827,7 @@
       "period"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "fadeToDpmsGracePeriod",
     "card": "Fade",
     "context": [
       "fade",
@@ -8661,6 +8910,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "developer_board",
+    "conditionKey": "powerMenuFirmwareSetup",
     "card": "Reboot targets",
     "context": [
       "power",
@@ -8749,6 +8999,7 @@
       "period"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "fadeToLockGracePeriod",
     "card": "Fade",
     "context": [
       "fade",
@@ -8817,6 +9068,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "restart_alt",
+    "conditionKey": "powerMenuBootEntries",
     "context": [
       "power",
       "reboot"
@@ -8829,6 +9081,7 @@
     "category": "Power & sleep",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "suspendBehavior",
     "card": "Idle",
     "cardContext": "noun, settings card title for idle timeout settings",
     "context": [
@@ -9095,7 +9348,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions4"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:3",
@@ -9111,7 +9365,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "systemUpdaterPauseOnBattery"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:54",
@@ -9175,7 +9430,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "conditionKey": "batteryOptions1"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:14",
@@ -9287,7 +9543,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "conditionKey": "appsDockOptions2"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:13",
@@ -9367,7 +9624,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
@@ -9376,7 +9634,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isNiri"
+    "conditionKey": "blurredWallpaperLayer"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:12",
@@ -9441,7 +9699,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isHyprland"
+    "conditionKey": "displayHyprland10Bit"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
@@ -9450,7 +9708,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceFollowFocusCapable"
+    "conditionKey": "workspaceSwitcherOptions19"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:1",
@@ -9466,7 +9724,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:4",
@@ -9490,7 +9749,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:42",
@@ -9530,7 +9790,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:1",
@@ -9594,7 +9855,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:5",
@@ -9634,9 +9896,10 @@
     "tabIndex": 22,
     "category": "Bar widgets",
     "icon": "view_in_ar",
-    "conditionKey": "islandEnabled",
+    "conditionKey": "islandHomeLayout",
     "keywords": [
       "groups",
+      "home",
       "notifications"
     ],
     "context": [
@@ -9646,7 +9909,6 @@
       "clock",
       "compact",
       "components",
-      "home",
       "launcher",
       "layout",
       "media",
@@ -9654,7 +9916,8 @@
       "order",
       "volume",
       "weather"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:24",
@@ -9726,7 +9989,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions26"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:4",
@@ -9734,7 +9998,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "conditionKey": "islandOptions26"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:25",
@@ -9750,7 +10015,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:7",
@@ -9831,7 +10097,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isHyprland"
+    "conditionKey": "displayHyprland10Bit"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:6",
@@ -9975,7 +10241,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "conditionKey": "batteryOptions13"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:6",
@@ -9999,7 +10266,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "conditionKey": "batteryOptions15"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:40",
@@ -10031,7 +10299,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions26"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:7",
@@ -10047,7 +10316,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "conditionKey": "islandOptions4"
   },
   {
     "section": "barWidgetOption:ControlCenterOptions.qml:1",
@@ -10136,7 +10406,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isMango"
+    "conditionKey": "mangoLayoutGapsMode"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:1",
@@ -10152,7 +10422,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions18"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:9",
@@ -10216,7 +10487,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "conditionKey": "workspaceSwitcherOptions10"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:6",
@@ -10249,7 +10521,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "isHyprlandOrNiri"
+    "conditionKey": "workspaceSwitcherOptions12"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:3",
@@ -10385,7 +10657,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "conditionKey": "batteryOptions14"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:1",
@@ -10425,7 +10698,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "conditionKey": "systemTrayOptions7"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:8",
@@ -10433,7 +10707,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "conditionKey": "systemTrayOptions7"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:11",
@@ -10537,7 +10812,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
+    "optionFile": "RunningAppsOptions.qml",
+    "conditionKey": "appsDockOptions2"
   },
   {
     "section": "clipboardAdvanced",
@@ -10549,7 +10825,6 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "tune",
-    "conditionKey": "dmsConnected",
     "context": [
       "clipboard"
     ]
@@ -10562,7 +10837,6 @@
     "keywords": [],
     "parentLabel": "System & integrations",
     "icon": "tune",
-    "conditionKey": "dmsConnected",
     "context": [
       "appearance",
       "clipboard",
@@ -10580,7 +10854,6 @@
       "days"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clear",
@@ -10595,7 +10868,6 @@
     "keywords": [],
     "parentLabel": "System & integrations",
     "icon": "settings",
-    "conditionKey": "dmsConnected",
     "context": [
       "behavior",
       "clipboard"
@@ -10608,7 +10880,6 @@
     "category": "Clipboard",
     "keywords": [],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clear",
@@ -10625,7 +10896,6 @@
       "paste"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Behavior",
     "context": [
       "behavior",
@@ -10646,8 +10916,7 @@
       "paste"
     ],
     "parentLabel": "System & integrations",
-    "description": "History size, retention, paste behavior",
-    "conditionKey": "dmsConnected"
+    "description": "History size, retention, paste behavior"
   },
   {
     "section": "disabled",
@@ -10659,7 +10928,6 @@
       "persistence"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clipboard",
@@ -10678,7 +10946,6 @@
       "paste"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Behavior",
     "context": [
       "behavior",
@@ -10693,7 +10960,6 @@
     "keywords": [],
     "parentLabel": "System & integrations",
     "icon": "history",
-    "conditionKey": "dmsConnected",
     "context": [
       "clipboard",
       "history",
@@ -10709,7 +10975,6 @@
       "max"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clipboard",
@@ -10726,7 +10991,6 @@
       "entry"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clipboard",
@@ -10744,7 +11008,6 @@
       "pinned"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "History",
     "context": [
       "clipboard",
@@ -10762,7 +11025,6 @@
       "type"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Advanced",
     "context": [
       "behavior",
@@ -10780,7 +11042,6 @@
       "micro"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Appearance",
     "context": [
       "clipboard",
@@ -10795,7 +11056,6 @@
     "category": "Clipboard",
     "keywords": [],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Advanced",
     "context": [
       "behavior",
@@ -10821,7 +11081,6 @@
       "pin"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "dmsConnected",
     "card": "Advanced",
     "context": [
       "clipboard",
@@ -10835,8 +11094,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Compositor",
-    "conditionKey": "isHyprland",
     "context": [
       "colour",
       "hue",
@@ -10850,7 +11109,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "icon": "monitor"
+    "icon": "monitor",
+    "conditionKey": "displayArrangement"
   },
   {
     "section": "displayProfileAutoSelect",
@@ -10860,6 +11120,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Applies the saved profile that matches the connected displays",
+    "conditionKey": "displayArrangement",
     "card": "Profiles"
   },
   {
@@ -10869,8 +11130,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "card": "Compositor",
-    "conditionKey": "isNiri"
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
   },
   {
     "section": "_tab_24",
@@ -10893,8 +11154,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "card": "Compositor",
-    "conditionKey": "isHyprland"
+    "conditionKey": "displayHyprland10Bit",
+    "card": "Compositor"
   },
   {
     "section": "displayNiriDisabled",
@@ -10903,8 +11164,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "card": "Compositor",
-    "conditionKey": "isNiri"
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
   },
   {
     "section": "displayNiriFocusAtStartup",
@@ -10913,8 +11174,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "card": "Compositor",
-    "conditionKey": "isNiri"
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
   },
   {
     "section": "displayNiriHotCorners",
@@ -10923,8 +11184,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Compositor",
-    "conditionKey": "isNiri",
     "context": [
       "corners",
       "radius",
@@ -10939,8 +11200,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "card": "Compositor",
-    "conditionKey": "isNiri"
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
   },
   {
     "section": "displayHyprlandMirror",
@@ -10949,8 +11210,8 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Compositor",
-    "conditionKey": "isHyprland",
     "context": [
       "monitor",
       "output",
@@ -10964,7 +11225,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "isMango",
+    "conditionKey": "displayNameMode",
     "card": "Arrangement"
   },
   {
@@ -10975,7 +11236,8 @@
     "keywords": [],
     "parentLabel": "Displays",
     "icon": "tune",
-    "description": "Connected"
+    "description": "Connected",
+    "conditionKey": "displayArrangement"
   },
   {
     "section": "displayOutputMode",
@@ -11001,6 +11263,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Dragged displays line up with neighboring edges without overlapping",
+    "conditionKey": "displaySnapToEdge",
     "card": "Arrangement"
   },
   {
@@ -11020,6 +11283,7 @@
       "washed out"
     ],
     "parentLabel": "Displays",
+    "conditionKey": "displayContrast",
     "context": [
       "contrast",
       "display",
@@ -11038,6 +11302,7 @@
       "temp"
     ],
     "parentLabel": "Displays",
+    "conditionKey": "nightModeHighTemperature",
     "context": [
       "color",
       "day",
@@ -11053,6 +11318,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Pause night mode while a fullscreen window has focus",
+    "conditionKey": "nightModeExcludeFullscreen",
     "card": "Night mode exceptions"
   },
   {
@@ -11068,6 +11334,7 @@
       "washed out"
     ],
     "parentLabel": "Displays",
+    "conditionKey": "displayContrast",
     "context": [
       "brightness",
       "display",
@@ -11103,6 +11370,7 @@
     "parentLabel": "Displays",
     "icon": "settings_night_sight",
     "description": "Pause night mode while one of these apps has focus",
+    "conditionKey": "nightModeExcludeFullscreen",
     "context": [
       "app",
       "fullscreen",
@@ -11126,6 +11394,7 @@
       "warm"
     ],
     "parentLabel": "Displays",
+    "conditionKey": "nightModeExcludeFullscreen",
     "context": [
       "color",
       "gamma",
@@ -11140,6 +11409,7 @@
     "category": "Gamma control",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "nightModeTransitionMinutes",
     "context": [
       "duration",
       "fade",
@@ -11256,6 +11526,7 @@
     ],
     "parentLabel": "Plugins",
     "icon": "cloud_download",
+    "conditionKey": "pluginRegistries",
     "context": [
       "plugins"
     ]
@@ -11415,7 +11686,6 @@
     ],
     "parentLabel": "Security",
     "icon": "tune",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login",
@@ -11430,7 +11700,6 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login",
@@ -11450,7 +11719,6 @@
     ],
     "parentLabel": "Security",
     "description": "Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.",
-    "conditionKey": "greeterAvailable",
     "card": "Behavior",
     "context": [
       "greeter",
@@ -11469,7 +11737,6 @@
     ],
     "parentLabel": "Security",
     "icon": "history",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login"
@@ -11482,8 +11749,7 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
-    "icon": "extension",
-    "conditionKey": "greeterAvailable"
+    "icon": "extension"
   },
   {
     "section": "greeterFollowLockScreen",
@@ -11496,7 +11762,6 @@
     ],
     "parentLabel": "Security",
     "description": "The login screen shows the lock screen widgets it supports and its own session picker. Turn off to arrange it separately.",
-    "conditionKey": "greeterAvailable",
     "card": "Widgets",
     "context": [
       "greeter",
@@ -11520,8 +11785,7 @@
       "login"
     ],
     "parentLabel": "Security",
-    "description": "Login screen appearance and authentication",
-    "conditionKey": "greeterAvailable"
+    "description": "Login screen appearance and authentication"
   },
   {
     "section": "greeterRememberLastSession",
@@ -11533,7 +11797,6 @@
       "session"
     ],
     "parentLabel": "Security",
-    "conditionKey": "greeterAvailable",
     "card": "Behavior",
     "context": [
       "greeter",
@@ -11551,7 +11814,6 @@
       "username"
     ],
     "parentLabel": "Security",
-    "conditionKey": "greeterAvailable",
     "card": "Behavior",
     "context": [
       "greeter",
@@ -11568,7 +11830,6 @@
     ],
     "parentLabel": "Security",
     "icon": "info",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login",
@@ -11586,7 +11847,6 @@
     ],
     "parentLabel": "Security",
     "icon": "widgets",
-    "conditionKey": "greeterAvailable",
     "context": [
       "clock",
       "components",
@@ -11839,7 +12099,6 @@
     "icon": "layers",
     "keywords": [],
     "description": "Gaps, window borders, corner radius",
-    "conditionKey": "layoutCapable",
     "runtimeType": "pageLabel"
   },
   {
@@ -11852,7 +12111,7 @@
       "title",
       "title bar"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Title bars",
     "context": [
       "umbriel"
@@ -11866,7 +12125,7 @@
     "keywords": [
       "groupbar"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Window groups",
     "context": [
       "blur",
@@ -11884,7 +12143,7 @@
       "misc"
     ],
     "icon": "tune",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBehavior",
     "context": [
       "behavior",
       "fullscreen",
@@ -11901,7 +12160,7 @@
       "resize"
     ],
     "icon": "tune",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "behavior",
       "focus",
@@ -11921,7 +12180,7 @@
       "variant"
     ],
     "description": "Styles outside of Default use more GPU",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurVariant",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -11939,7 +12198,7 @@
       "proportional"
     ],
     "description": "More transparent areas get less blur",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurProportional",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -11954,7 +12213,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "background",
@@ -11974,7 +12233,7 @@
       "hot corner",
       "left"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Hot corners",
     "context": [
       "overview",
@@ -11992,7 +12251,7 @@
       "hot corner",
       "right"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Hot corners",
     "context": [
       "overview",
@@ -12007,7 +12266,7 @@
     "keywords": [
       "title bar"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Title bars",
     "context": [
       "button",
@@ -12025,7 +12284,7 @@
       "float"
     ],
     "description": "A tiled or fullscreen window dragged into floating centers on the cursor",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandDragCenterWindow",
     "card": "Layout overrides",
     "context": [
       "center",
@@ -12044,7 +12303,7 @@
       "column",
       "scrolling"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "center",
@@ -12061,7 +12320,7 @@
       "acrylic",
       "clarity"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurAcrylicClarity",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -12077,7 +12336,7 @@
       "column",
       "scrolling"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandScrollingColumnWidth",
     "card": "Tiling layout",
     "context": [
       "hyprland",
@@ -12093,7 +12352,7 @@
       "column",
       "scrolling"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "umbriel",
@@ -12109,7 +12368,7 @@
       "darken",
       "unfocused"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "dim",
@@ -12125,7 +12384,7 @@
     "keywords": [
       "scrolling"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandScrollingColumnWidth",
     "card": "Tiling layout",
     "context": [
       "direction",
@@ -12142,7 +12401,7 @@
       "attention",
       "urgent"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Behavior",
     "context": [
       "focus",
@@ -12159,7 +12418,7 @@
       "follow_focus",
       "scrolling"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandScrollingColumnWidth",
     "card": "Tiling layout",
     "context": [
       "click",
@@ -12178,7 +12437,7 @@
       "force",
       "split"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandDwindleForceSplit",
     "card": "Tiling layout",
     "context": [
       "direction",
@@ -12196,7 +12455,7 @@
       "xray"
     ],
     "description": "Blur against the wallpaper even with xray off",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandLayoutBarXrayEnabled",
     "card": "Layout overrides",
     "context": [
       "bar",
@@ -12214,7 +12473,7 @@
       "xray"
     ],
     "description": "Blur against the wallpaper even with xray off",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriLayoutBarXrayEnabled",
     "card": "Layout overrides",
     "context": [
       "bar",
@@ -12231,7 +12490,7 @@
       "scrolling",
       "single"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandScrollingColumnWidth",
     "card": "Tiling layout",
     "context": [
       "fullscreen",
@@ -12249,7 +12508,7 @@
       "outer",
       "unmanaged"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
       "hyprland",
@@ -12272,7 +12531,7 @@
     "descriptionArgs": [
       "MangoWC"
     ],
-    "conditionKey": "isMango",
+    "conditionKey": "mangoLayoutGapsMode",
     "card": "Layout overrides",
     "context": [
       "mango",
@@ -12292,7 +12551,7 @@
     "descriptionArgs": [
       "niri"
     ],
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Layout overrides",
     "context": [
       "niri",
@@ -12308,7 +12567,7 @@
       "gaps",
       "unmanaged"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Layout overrides",
     "context": [
       "override",
@@ -12325,7 +12584,7 @@
       "inner",
       "range"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandGlowEnabled",
     "card": "Visual effects",
     "context": [
       "hyprland"
@@ -12341,7 +12600,7 @@
       "glow",
       "render_power"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandGlowRenderPower",
     "card": "Visual effects",
     "context": [
       "hyprland"
@@ -12357,7 +12616,7 @@
       "groupbar",
       "single"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandGroupbarDisableWhenOnly",
     "card": "Window groups",
     "context": [
       "hide",
@@ -12372,7 +12631,7 @@
     "keywords": [
       "single"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Window tabs",
     "context": [
       "hide",
@@ -12389,7 +12648,7 @@
       "hot corners"
     ],
     "icon": "select_all",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "corners",
       "edge",
@@ -12411,7 +12670,7 @@
       "gaps_in",
       "inner"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "hyprland",
@@ -12432,7 +12691,7 @@
       "inner",
       "mangowc"
     ],
-    "conditionKey": "isMango",
+    "conditionKey": "mangoLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "mango",
@@ -12447,7 +12706,7 @@
     "keywords": [
       "aurora"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurAuroraIntensity",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -12464,7 +12723,7 @@
       "haze",
       "sheen"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurHazeIntensity",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -12482,7 +12741,7 @@
       "wobble",
       "wobbly"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "intensity",
@@ -12498,7 +12757,7 @@
       "haze",
       "iridescence"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurHazeIntensity",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -12517,7 +12776,7 @@
       "group",
       "retain"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandExitWindowRetainsFullscreen",
     "card": "Behavior",
     "context": [
       "close",
@@ -12535,7 +12794,7 @@
       "rounding"
     ],
     "icon": "crop_square",
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "context": [
       "border",
       "hyprland",
@@ -12555,7 +12814,7 @@
       "mangowc"
     ],
     "icon": "crop_square",
-    "conditionKey": "isMango",
+    "conditionKey": "mangoLayoutGapsMode",
     "context": [
       "border",
       "layout",
@@ -12573,7 +12832,7 @@
       "gaps"
     ],
     "icon": "layers",
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "context": [
       "border",
       "layout",
@@ -12591,7 +12850,7 @@
       "gaps"
     ],
     "icon": "layers",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "border",
       "layout",
@@ -12609,7 +12868,7 @@
       "master",
       "orientation"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandMasterOrientation",
     "card": "Tiling layout",
     "context": [
       "hyprland",
@@ -12624,7 +12883,7 @@
     "keywords": [
       "master"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "position",
@@ -12641,7 +12900,7 @@
       "mfact",
       "ratio"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandMasterSize",
     "card": "Tiling layout",
     "context": [
       "hyprland",
@@ -12658,7 +12917,7 @@
       "master",
       "ratio"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "size",
@@ -12675,7 +12934,7 @@
       "groupbar",
       "middle"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Window groups",
     "context": [
       "click",
@@ -12691,7 +12950,7 @@
     "keywords": [
       "middle"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Window tabs",
     "context": [
       "click",
@@ -12711,7 +12970,7 @@
       "samples"
     ],
     "description": "More samples look smoother and cost more GPU",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandMotionBlurEnabled",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -12729,7 +12988,7 @@
       "new",
       "slave"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandMasterOrientation",
     "card": "Tiling layout",
     "context": [
       "hyprland",
@@ -12746,7 +13005,7 @@
       "master",
       "new"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "umbriel",
@@ -12764,7 +13023,7 @@
       "stack",
       "top"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandMasterOrientation",
     "card": "Tiling layout",
     "context": [
       "hyprland"
@@ -12780,7 +13039,7 @@
       "toast"
     ],
     "icon": "notifications",
-    "conditionKey": "isNiriOrMango",
+    "conditionKey": "compositorNotifications",
     "context": [
       "alert",
       "alerts",
@@ -12796,7 +13055,7 @@
     "keywords": [
       "transparent"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "drag",
@@ -12812,7 +13071,7 @@
     "keywords": [
       "hot corner"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Hot corners",
     "context": [
       "delay",
@@ -12830,7 +13089,7 @@
       "gaps_out",
       "outer"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "edge",
@@ -12852,7 +13111,7 @@
       "mangowc",
       "outer"
     ],
-    "conditionKey": "isMango",
+    "conditionKey": "mangoLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "edge",
@@ -12868,7 +13127,7 @@
     "keywords": [
       "border_size"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -12886,7 +13145,7 @@
       "borderpx",
       "mangowc"
     ],
-    "conditionKey": "isMango",
+    "conditionKey": "mangoLayoutGapsMode",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -12902,7 +13161,7 @@
     "keywords": [
       "focus-ring"
     ],
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -12918,7 +13177,7 @@
     "keywords": [
       "focus-ring"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -12937,7 +13196,7 @@
       "zoom"
     ],
     "icon": "overview_key",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "overview",
       "umbriel"
@@ -12954,7 +13213,7 @@
       "split"
     ],
     "description": "Split direction stays fixed when the container resizes",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandDwindleForceSplit",
     "card": "Tiling layout",
     "context": [
       "hyprland"
@@ -12970,7 +13229,7 @@
       "preserve",
       "split"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "umbriel"
@@ -12985,7 +13244,7 @@
       "refraction",
       "ripple"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurRippleStrength",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -13002,7 +13261,7 @@
       "refraction",
       "water"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurWaterStrength",
     "card": "Visual effects",
     "context": [
       "blur",
@@ -13021,7 +13280,7 @@
       "grab",
       "resize"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -13039,7 +13298,7 @@
       "resize",
       "tiled"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Behavior",
     "context": [
       "border",
@@ -13057,7 +13316,7 @@
       "reload",
       "toast"
     ],
-    "conditionKey": "isNiriOrMango",
+    "conditionKey": "compositorNotifications",
     "card": "Notifications",
     "context": [
       "compositor"
@@ -13069,7 +13328,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "button",
@@ -13086,7 +13345,7 @@
     "keywords": [
       "title"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "overview",
@@ -13104,7 +13363,7 @@
       "split"
     ],
     "description": "Split direction follows the cursor position in the window",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandDwindleForceSplit",
     "card": "Tiling layout",
     "context": [
       "cursor",
@@ -13121,7 +13380,7 @@
       "snap",
       "stacking"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "drag",
@@ -13137,7 +13396,7 @@
     "keywords": [
       "aurora"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurAuroraIntensity",
     "card": "Visual effects",
     "context": [
       "animation",
@@ -13155,7 +13414,7 @@
       "drops"
     ],
     "description": "0 stops the animation and saves GPU",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurDropsSpeed",
     "card": "Visual effects",
     "context": [
       "animation",
@@ -13174,7 +13433,7 @@
       "shimmer"
     ],
     "description": "0 stops the animation and saves GPU",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBlurHeatShimmerSpeed",
     "card": "Visual effects",
     "context": [
       "animation",
@@ -13192,7 +13451,7 @@
       "dwindle",
       "split"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
       "cursor",
@@ -13209,7 +13468,7 @@
       "bell",
       "bell_sound"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandBellSound",
     "card": "Behavior",
     "context": [
       "hyprland",
@@ -13223,7 +13482,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Window tabs",
     "context": [
       "position",
@@ -13240,7 +13499,7 @@
       "indicator",
       "titles"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Window tabs",
     "context": [
       "tabs",
@@ -13265,7 +13524,7 @@
       "vertical tile"
     ],
     "icon": "view_quilt",
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "context": [
       "hyprland",
       "layout",
@@ -13285,7 +13544,7 @@
       "tiling"
     ],
     "icon": "view_quilt",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "layout",
       "umbriel"
@@ -13302,7 +13561,7 @@
       "ssd",
       "title bar"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "panel",
       "statusbar",
@@ -13322,7 +13581,7 @@
       "title bar"
     ],
     "icon": "toolbar",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "panel",
       "statusbar",
@@ -13340,7 +13599,7 @@
       "groupbar",
       "text_padding"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Window groups",
     "context": [
       "hyprland",
@@ -13359,7 +13618,7 @@
       "left",
       "top"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Hot corners",
     "context": [
       "overview",
@@ -13377,7 +13636,7 @@
       "right",
       "top"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Hot corners",
     "context": [
       "overview",
@@ -13394,7 +13653,7 @@
       "transparent"
     ],
     "description": "Semi-transparent fullscreen windows show what is behind them",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriLayoutTransparentBackdrop",
     "card": "Layout overrides",
     "context": [
       "background",
@@ -13415,7 +13674,7 @@
       "wobble"
     ],
     "icon": "auto_awesome",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandEffects",
     "context": [
       "blur",
       "hyprland",
@@ -13432,7 +13691,7 @@
       "wobbly"
     ],
     "icon": "auto_awesome",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "dim",
       "opacity",
@@ -13446,7 +13705,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "background",
@@ -13469,7 +13728,7 @@
     "keywords": [
       "gaps"
     ],
-    "conditionKey": "isNiri",
+    "conditionKey": "niriLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "niri",
@@ -13484,7 +13743,7 @@
     "keywords": [
       "gaps"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
       "override",
@@ -13501,7 +13760,7 @@
       "groupbar"
     ],
     "icon": "tab",
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "context": [
       "hyprland",
       "tabs"
@@ -13513,7 +13772,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
       "hyprland",
@@ -13528,7 +13787,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "shadow",
@@ -13545,7 +13804,7 @@
       "displays",
       "spread"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "monitor",
@@ -13568,7 +13827,7 @@
       "spread",
       "workspaces"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "desktop",
@@ -13588,7 +13847,7 @@
       "tab bar"
     ],
     "icon": "tab",
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "tabs",
       "umbriel"
@@ -13603,7 +13862,7 @@
       "damping",
       "wobble"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWobbleDamping",
     "card": "Visual effects",
     "context": [
       "hyprland",
@@ -13619,7 +13878,7 @@
       "damping",
       "wobble"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "spring",
@@ -13637,7 +13896,7 @@
       "weight",
       "wobble"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWobbleMass",
     "card": "Visual effects",
     "context": [
       "hyprland"
@@ -13655,7 +13914,7 @@
       "wobble"
     ],
     "description": "Higher values flex more smoothly and cost more GPU",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWobbleMesh",
     "card": "Visual effects",
     "context": [
       "hyprland"
@@ -13670,7 +13929,7 @@
       "stiffness",
       "wobble"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWobbleStiffness",
     "card": "Visual effects",
     "context": [
       "hyprland",
@@ -13686,7 +13945,7 @@
       "stiffness",
       "wobble"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "spring",
@@ -13703,7 +13962,7 @@
       "wobble",
       "wobbly"
     ],
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWobbleEnabled",
     "card": "Visual effects",
     "context": [
       "hyprland",
@@ -13721,7 +13980,7 @@
       "wobble",
       "wobbly"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Visual effects",
     "context": [
       "drag",
@@ -13741,7 +14000,7 @@
       "workspace_back_and_forth"
     ],
     "description": "Switching to the current workspace returns to the previous one",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandWorkspaceBackAndForth",
     "card": "Behavior",
     "context": [
       "desktop",
@@ -13761,7 +14020,7 @@
       "previous",
       "toggle"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Behavior",
     "context": [
       "desktop",
@@ -13781,7 +14040,7 @@
       "xray"
     ],
     "description": "Blurred surfaces show the wallpaper, not the windows beneath",
-    "conditionKey": "isHyprland",
+    "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
       "blur",
@@ -13799,7 +14058,7 @@
       "xray"
     ],
     "description": "Blurred surfaces show the wallpaper, not the windows beneath",
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Layout overrides",
     "context": [
       "blur",
@@ -13814,7 +14073,7 @@
     "keywords": [
       "zoom"
     ],
-    "conditionKey": "isUmbriel",
+    "conditionKey": "umbrielTitleBarAlign",
     "card": "Overview",
     "context": [
       "overview",
@@ -13831,7 +14090,6 @@
     "parentLabel": "Applications",
     "icon": "select_window",
     "description": "Define compositor rules for window behavior",
-    "conditionKey": "windowRulesCapable",
     "keywords": [
       "matching"
     ],
@@ -13849,8 +14107,7 @@
     "icon": "select_window",
     "keywords": [],
     "parentLabel": "Applications",
-    "description": "Floating, opacity and placement rules per app",
-    "conditionKey": "windowRulesCapable"
+    "description": "Floating, opacity and placement rules per app"
   },
   {
     "section": "_tab_39",
@@ -13860,8 +14117,7 @@
     "icon": "settings_ethernet",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Adapters and saved configurations",
-    "conditionKey": "networkAvailable"
+    "description": "Adapters and saved configurations"
   },
   {
     "section": "networkEthernet",
@@ -13875,7 +14131,6 @@
       "wired"
     ],
     "parentLabel": "Network",
-    "conditionKey": "networkAvailable",
     "context": [
       "network"
     ]
@@ -13896,7 +14151,7 @@
     ],
     "parentLabel": "Network",
     "icon": "wifi",
-    "conditionKey": "wifiDeviceAvailable",
+    "conditionKey": "networkAvailableWifi",
     "context": [
       "hidden",
       "network",
@@ -13922,7 +14177,6 @@
     ],
     "parentLabel": "Network",
     "icon": "bookmark",
-    "conditionKey": "wifiDeviceAvailable",
     "context": [
       "network",
       "wifi"
@@ -13936,8 +14190,7 @@
     "icon": "wifi",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Saved networks",
-    "conditionKey": "wifiDeviceAvailable"
+    "description": "Saved networks"
   },
   {
     "section": "networkWifi",
@@ -13952,7 +14205,6 @@
       "wireless"
     ],
     "parentLabel": "Network",
-    "conditionKey": "wifiDeviceAvailable",
     "context": [
       "network",
       "wifi"
@@ -13966,8 +14218,7 @@
     "icon": "vpn_key",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Connections and autoconnect",
-    "conditionKey": "networkAvailable"
+    "description": "Connections and autoconnect"
   },
   {
     "section": "networkVpn",
@@ -13982,7 +14233,6 @@
       "wireguard"
     ],
     "parentLabel": "Network",
-    "conditionKey": "networkAvailable",
     "context": [
       "network"
     ]
@@ -13994,6 +14244,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryChargeLimitNotificationType",
     "card": "Protection"
   },
   {
@@ -14059,6 +14310,9 @@
       "charging",
       "power"
     ],
+    "context": [
+      "history"
+    ],
     "parentLabel": "Power & battery",
     "description": "Charge limit, alerts, power profiles"
   },
@@ -14118,6 +14372,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "show_chart",
+    "conditionKey": "islandWidgetBackground",
     "context": [
       "battery",
       "charge",
@@ -14159,6 +14414,7 @@
       "vrr"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "systemUpdaterPauseOnBattery",
     "card": "Power profiles",
     "context": [
       "battery",
@@ -14290,6 +14546,7 @@
     "keywords": [],
     "parentLabel": "Power & battery",
     "description": "Use the scaled battery level for alert thresholds and percentages",
+    "conditionKey": "batteryScaleAlertThresholds",
     "card": "Protection"
   },
   {
@@ -14332,13 +14589,13 @@
     "tabIndex": 43,
     "category": "Dashboard",
     "keywords": [
+      "dashboard",
       "navigation",
       "spacing"
     ],
     "parentLabel": "Bar",
     "card": "Tabs",
     "context": [
-      "dashboard",
       "tabs"
     ]
   },
@@ -14364,12 +14621,12 @@
     "tabIndex": 43,
     "category": "Dashboard",
     "keywords": [
+      "dashboard",
       "navigation"
     ],
     "parentLabel": "Bar",
     "card": "Tabs",
     "context": [
-      "dashboard",
       "position",
       "tabs"
     ]
@@ -14381,7 +14638,8 @@
     "category": "Dashboard",
     "keywords": [],
     "parentLabel": "Bar",
-    "icon": "monitoring"
+    "icon": "monitoring",
+    "conditionKey": "dashSysmonCards"
   },
   {
     "section": "dashTabs",
@@ -14389,11 +14647,11 @@
     "tabIndex": 43,
     "category": "Dashboard",
     "keywords": [
+      "dashboard",
       "navigation"
     ],
     "parentLabel": "Bar",
     "context": [
-      "dashboard",
       "position",
       "tabs"
     ]
@@ -14423,7 +14681,7 @@
     ],
     "parentLabel": "Input",
     "description": "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "mouse",
@@ -14441,7 +14699,7 @@
     ],
     "parentLabel": "Input",
     "description": "Flat turns acceleration off. Adaptive speeds the pointer up as you move faster.",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "profile"
@@ -14457,7 +14715,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "click"
@@ -14474,7 +14732,7 @@
       "typing"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "disable"
@@ -14489,7 +14747,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiriOrMango",
+    "conditionKey": "touchpadDisableOnExternalMouse",
     "card": "Touchpad",
     "context": [
       "disable",
@@ -14506,7 +14764,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "drag",
@@ -14524,7 +14782,7 @@
       "sloppy"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "focusFollowsMouse",
     "card": "Mouse",
     "context": [
       "focus",
@@ -14543,7 +14801,7 @@
       "swap"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "button",
@@ -14565,7 +14823,7 @@
       "tablet"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriTabletLeftHanded",
     "card": "Tablet"
   },
   {
@@ -14581,7 +14839,7 @@
       "tablet"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriTabletMapToFocusedWindow",
     "card": "Tablet",
     "context": [
       "focus",
@@ -14601,7 +14859,7 @@
       "tablet"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriTabletLeftHanded",
     "card": "Tablet",
     "context": [
       "display",
@@ -14621,7 +14879,7 @@
       "touchscreen"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "touchscreenMapToOutput",
     "card": "Touchscreen",
     "context": [
       "display",
@@ -14640,7 +14898,7 @@
       "middle"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiriOrMango",
+    "conditionKey": "touchpadDisableOnExternalMouse",
     "card": "Mouse",
     "context": [
       "click",
@@ -14658,7 +14916,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "click"
@@ -14675,7 +14933,7 @@
     ],
     "parentLabel": "Input",
     "description": "Focus moves between monitors, not between windows",
-    "conditionKey": "isNiri",
+    "conditionKey": "niriFocusFollowsMouseOutputsOnly",
     "card": "Mouse",
     "context": [
       "display",
@@ -14697,7 +14955,7 @@
     ],
     "parentLabel": "Input",
     "icon": "mouse",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "context": [
       "input",
       "mouse"
@@ -14711,8 +14969,7 @@
     "icon": "mouse",
     "keywords": [],
     "parentLabel": "Input",
-    "description": "Speed, scrolling, tap to click",
-    "conditionKey": "pointerCapable"
+    "description": "Speed, scrolling, tap to click"
   },
   {
     "section": "mouseNaturalScroll",
@@ -14723,7 +14980,7 @@
       "natural"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "direction",
@@ -14741,7 +14998,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "direction",
@@ -14761,7 +15018,7 @@
       "zoom"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiri",
+    "conditionKey": "touchpadPinchSensitivity",
     "card": "Touchpad"
   },
   {
@@ -14774,7 +15031,7 @@
       "sensitivity"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "mouse",
@@ -14792,7 +15049,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "speed"
@@ -14807,7 +15064,7 @@
       "method"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "mouse",
@@ -14824,7 +15081,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "scroll"
@@ -14839,7 +15096,7 @@
       "factor"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Mouse",
     "context": [
       "mouse",
@@ -14857,7 +15114,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "scroll",
@@ -14875,7 +15132,7 @@
     ],
     "parentLabel": "Input",
     "description": "The click that focuses a window does not reach the app",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandSwallowFocusClick",
     "card": "Mouse",
     "context": [
       "click",
@@ -14897,7 +15154,7 @@
     ],
     "parentLabel": "Input",
     "icon": "stylus",
-    "conditionKey": "isHyprlandOrNiri",
+    "conditionKey": "tabletSettings",
     "context": [
       "input"
     ]
@@ -14914,7 +15171,7 @@
       "tablet"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isHyprland",
+    "conditionKey": "hyprlandTabletEnabled",
     "card": "Tablet",
     "context": [
       "disable",
@@ -14931,7 +15188,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "drag"
@@ -14947,7 +15204,7 @@
       "touchpad"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "card": "Touchpad",
     "context": [
       "click"
@@ -14966,7 +15223,7 @@
     ],
     "parentLabel": "Input",
     "icon": "trackpad_input_2",
-    "conditionKey": "inputCapable",
+    "conditionKey": "mouseAccelProfile",
     "context": [
       "click",
       "input"
@@ -14984,7 +15241,7 @@
     ],
     "parentLabel": "Input",
     "icon": "touch_app",
-    "conditionKey": "inputCapable",
+    "conditionKey": "touchscreenMapToOutput",
     "context": [
       "input",
       "screen"
@@ -15003,7 +15260,6 @@
     ],
     "parentLabel": "Input",
     "icon": "settings",
-    "conditionKey": "inputCapable",
     "context": [
       "behavior",
       "delay"
@@ -15017,8 +15273,7 @@
     "icon": "keyboard",
     "keywords": [],
     "parentLabel": "Input",
-    "description": "Layouts, repeat rate, num lock",
-    "conditionKey": "inputCapable"
+    "description": "Layouts, repeat rate, num lock"
   },
   {
     "section": "keyboardLayoutsSettings",
@@ -15033,7 +15288,6 @@
     "parentLabel": "Input",
     "icon": "keyboard",
     "description": "Comma-separated list of layout names. Leave empty to use the system keyboard settings.",
-    "conditionKey": "inputCapable",
     "context": [
       "input",
       "layout"
@@ -15049,7 +15303,6 @@
       "numlock"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
     "card": "Behavior",
     "context": [
       "startup"
@@ -15065,7 +15318,7 @@
       "track"
     ],
     "parentLabel": "Input",
-    "conditionKey": "isNiri",
+    "conditionKey": "blurredWallpaperLayer",
     "card": "Behavior",
     "context": [
       "layout"
@@ -15081,7 +15334,6 @@
       "repeat"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
     "card": "Behavior",
     "context": [
       "delay",
@@ -15099,7 +15351,6 @@
       "repeat"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
     "card": "Behavior",
     "context": [
       "speed"
@@ -15116,7 +15367,6 @@
       "xkb"
     ],
     "parentLabel": "Input",
-    "conditionKey": "inputCapable",
     "card": "Layouts",
     "context": [
       "layout",
@@ -15131,8 +15381,7 @@
     "icon": "network_cell",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Modem and mobile data",
-    "conditionKey": "cellularAvailable"
+    "description": "Modem and mobile data"
   },
   {
     "section": "networkCellular",
@@ -15149,7 +15398,6 @@
       "wwan"
     ],
     "parentLabel": "Network",
-    "conditionKey": "cellularAvailable",
     "context": [
       "network"
     ]
@@ -15170,7 +15418,7 @@
     ],
     "parentLabel": "Network",
     "icon": "sim_card",
-    "conditionKey": "cellularAvailable",
+    "conditionKey": "networkCellularProfiles",
     "context": [
       "profile"
     ]
@@ -15195,7 +15443,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15223,7 +15471,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15244,7 +15492,7 @@
     ],
     "parentLabel": "Appearance",
     "icon": "language",
-    "conditionKey": "matugenAvailable"
+    "conditionKey": "generateThemeAtStartup"
   },
   {
     "section": "matugenChromiumPolicy",
@@ -15261,7 +15509,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Browsers",
     "context": [
       "edge"
@@ -15304,7 +15552,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "dark mode",
@@ -15323,7 +15571,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15338,7 +15586,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "fcitx5",
@@ -15356,7 +15604,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15377,7 +15625,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Browsers",
     "context": [
       "profile"
@@ -15393,7 +15641,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "colour",
@@ -15413,7 +15661,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15431,7 +15679,7 @@
     ],
     "parentLabel": "Appearance",
     "icon": "brush",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "context": [
       "app",
       "system"
@@ -15447,7 +15695,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15463,7 +15711,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "hyprland",
@@ -15481,7 +15729,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15499,7 +15747,7 @@
     ],
     "parentLabel": "Appearance",
     "icon": "auto_awesome",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "context": [
       "dynamic",
       "material",
@@ -15540,6 +15788,7 @@
       "override"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "terminalOpacityOverride",
     "card": "Portal & terminals",
     "context": [
       "background",
@@ -15576,7 +15825,7 @@
       "templates"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15596,7 +15845,7 @@
     "descriptionArgs": [
       "matugen config.toml"
     ],
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15647,7 +15896,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15666,7 +15915,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Requires the DMS Theme extension from the editor marketplace",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15682,7 +15931,7 @@
       "wezterm"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15699,7 +15948,7 @@
       "witty"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15716,7 +15965,7 @@
       "zed"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15732,7 +15981,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15749,7 +15998,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15766,7 +16015,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15782,7 +16031,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15799,7 +16048,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15816,7 +16065,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15836,7 +16085,7 @@
     "descriptionArgs": [
       "https://github.com/duxlabs-dev/base46"
     ],
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15852,7 +16101,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen",
@@ -15869,7 +16118,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15885,7 +16134,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15901,7 +16150,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15918,7 +16167,7 @@
       "template"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15935,7 +16184,7 @@
       "vencord"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15952,7 +16201,7 @@
       "vesktop"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -15968,7 +16217,7 @@
       "zenbrowser"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "card": "Matugen templates",
     "context": [
       "matugen"
@@ -16114,6 +16363,7 @@
       "share"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "themeModeShareGammaSettings",
     "card": "Schedule",
     "context": [
       "gamma",
@@ -16238,6 +16488,7 @@
       "frequency"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperCyclingInterval",
     "context": [
       "cycling",
       "interval",
@@ -16304,6 +16555,7 @@
     "keywords": [],
     "parentLabel": "Interface style",
     "icon": "toolbar",
+    "conditionKey": "barShadow",
     "context": [
       "bar",
       "custom",
@@ -16345,6 +16597,7 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
+    "conditionKey": "barShadowColor",
     "card": "Bar",
     "context": [
       "color",
@@ -16353,7 +16606,8 @@
       "hue",
       "shadow",
       "tint"
-    ]
+    ],
+    "selects": "bar"
   },
   {
     "section": "m3ElevationColorMode",
@@ -16362,6 +16616,7 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationColorMode",
     "context": [
       "color",
       "colour",
@@ -16379,7 +16634,9 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
-    "card": "Bar"
+    "conditionKey": "barShadowDirectionManual",
+    "card": "Bar",
+    "selects": "bar"
   },
   {
     "section": "barShadowDirectionSource",
@@ -16388,7 +16645,9 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
-    "card": "Bar"
+    "conditionKey": "barShadowColor",
+    "card": "Bar",
+    "selects": "bar"
   },
   {
     "section": "m3ElevationIntensity",
@@ -16397,6 +16656,7 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationColorMode",
     "context": [
       "blur",
       "elevation",
@@ -16415,6 +16675,7 @@
       "light mode"
     ],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationColorMode",
     "context": [
       "day",
       "direction",
@@ -16469,6 +16730,7 @@
     "category": "Shadows",
     "keywords": [],
     "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationColorMode",
     "context": [
       "elevation",
       "m3",
@@ -16678,6 +16940,7 @@
       "lockscreen"
     ],
     "parentLabel": "Date, time & region",
+    "conditionKey": "lockStatusWeather",
     "card": "Display",
     "context": [
       "lock",
@@ -16781,6 +17044,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "widgets",
+    "conditionKey": "dockPlacement",
     "context": [
       "add",
       "components",
@@ -16788,7 +17052,8 @@
       "modules",
       "order",
       "widgets"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMagnificationProfile",
@@ -16801,6 +17066,7 @@
       "zoom"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockMagnificationProfile",
     "card": "Magnification",
     "context": [
       "animate",
@@ -16811,7 +17077,8 @@
       "profile",
       "style",
       "transition"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "_tab_58",
@@ -16831,11 +17098,13 @@
     "keywords": [],
     "parentLabel": "Dock",
     "icon": "border_style",
+    "conditionKey": "dockBorder",
     "context": [
       "border",
       "dock",
       "outline"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockIconSize",
@@ -16844,13 +17113,15 @@
     "category": "Appearance",
     "keywords": [],
     "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
     "card": "Size",
     "context": [
       "dock",
       "icon",
       "scale",
       "size"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMagnification",
@@ -16864,11 +17135,13 @@
     ],
     "parentLabel": "Dock",
     "icon": "zoom_in",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "hover",
       "scale"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMargin",
@@ -16879,12 +17152,14 @@
       "margin"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockBorder",
     "card": "Size",
     "context": [
       "dock",
       "edge",
       "gap"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockOpacity",
@@ -16896,13 +17171,15 @@
       "override"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockOpacity",
     "card": "Surface",
     "context": [
       "dock",
       "opacity",
       "style",
       "transparency"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockSpacing",
@@ -16913,11 +17190,13 @@
       "spacing"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
     "card": "Size",
     "context": [
       "dock",
       "padding"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMagnificationExpand",
@@ -16931,11 +17210,13 @@
       "zoom"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockMagnificationProfile",
     "card": "Magnification",
     "context": [
       "dock",
       "expand"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockMagnificationScale",
@@ -16947,11 +17228,13 @@
       "zoom"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockMagnificationProfile",
     "card": "Magnification",
     "context": [
       "dock",
       "scale"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockSizing",
@@ -16964,13 +17247,15 @@
     ],
     "parentLabel": "Dock",
     "icon": "photo_size_select_large",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "icon",
       "padding",
       "size",
       "thickness"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockItemSpacing",
@@ -16984,6 +17269,7 @@
       "spacing"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
     "card": "Size",
     "context": [
       "dock",
@@ -16991,7 +17277,8 @@
       "icon",
       "padding",
       "widget"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockNotch",
@@ -17004,6 +17291,7 @@
       "notch"
     ],
     "parentLabel": "Dock",
+    "conditionKey": "dockNotch",
     "card": "Surface",
     "context": [
       "corners",
@@ -17012,7 +17300,8 @@
       "pill",
       "shape",
       "style"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockSurface",
@@ -17022,13 +17311,15 @@
     "keywords": [],
     "parentLabel": "Dock",
     "icon": "opacity",
+    "conditionKey": "dockOpacity",
     "context": [
       "background",
       "dock",
       "opacity",
       "override",
       "transparency"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockVisualEffects",
@@ -17044,9 +17335,11 @@
     ],
     "parentLabel": "Dock",
     "icon": "auto_awesome",
+    "conditionKey": "dockVisualEffects",
     "context": [
       "dock"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "_tab_59",
@@ -17069,6 +17362,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "monitor",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "monitor",
@@ -17077,7 +17371,8 @@
       "outputs",
       "screen",
       "screens"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockExclusiveZone",
@@ -17092,7 +17387,9 @@
     ],
     "parentLabel": "Dock",
     "description": "Grows or shrinks the space windows keep clear",
-    "card": "Layers"
+    "conditionKey": "dockExclusiveZone",
+    "card": "Layers",
+    "selects": "dock"
   },
   {
     "section": "dockIsolateDisplays",
@@ -17105,6 +17402,7 @@
     ],
     "parentLabel": "Dock",
     "description": "Shows only windows from the dock's own display",
+    "conditionKey": "dockPlacement",
     "card": "Displays",
     "context": [
       "dock",
@@ -17114,7 +17412,8 @@
       "outputs",
       "screen",
       "screens"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockAdvanced",
@@ -17127,12 +17426,14 @@
     ],
     "parentLabel": "Dock",
     "icon": "layers",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "fullscreen",
       "overlay",
       "overview"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockShowOnFullscreen",
@@ -17144,13 +17445,15 @@
     ],
     "parentLabel": "Dock",
     "description": "Keeps the dock showing over fullscreen windows",
+    "conditionKey": "dockPlacement",
     "card": "Layers",
     "context": [
       "dock",
       "fullscreen",
       "overlay",
       "show"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockRestoreSpecialWorkspaceOnClick",
@@ -17163,7 +17466,7 @@
     ],
     "parentLabel": "Dock",
     "description": "Clicking a window in a special workspace opens that workspace",
-    "conditionKey": "isHyprland",
+    "conditionKey": "dockRestoreSpecialWorkspaceOnClick",
     "card": "Displays",
     "context": [
       "desktop",
@@ -17171,7 +17474,8 @@
       "hyprland",
       "virtual",
       "workspace"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockOpenOnOverview",
@@ -17180,14 +17484,15 @@
     "category": "Advanced",
     "keywords": [],
     "parentLabel": "Dock",
-    "conditionKey": "nativeOverviewCapable",
+    "conditionKey": "dockOpenOnOverview",
     "card": "Layers",
     "context": [
       "dock",
       "niri",
       "overview",
       "umbriel"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "dockUseOverlayLayer",
@@ -17196,13 +17501,15 @@
     "category": "Advanced",
     "keywords": [],
     "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
     "card": "Layers",
     "context": [
       "dock",
       "fullscreen",
       "layer",
       "overlay"
-    ]
+    ],
+    "selects": "dock"
   },
   {
     "section": "userProfile",
@@ -17247,6 +17554,7 @@
       "wheel"
     ],
     "parentLabel": "Users & accounts",
+    "conditionKey": "createUserAdmin",
     "card": "Profile"
   },
   {
@@ -17275,6 +17583,7 @@
       },
       "dms-greeter sync --profile"
     ],
+    "conditionKey": "createUserAdmin",
     "card": "Login",
     "context": [
       "greeter",
@@ -17295,7 +17604,8 @@
       "wheel"
     ],
     "parentLabel": "Users & accounts",
-    "icon": "account_circle"
+    "icon": "account_circle",
+    "conditionKey": "createUserAdmin"
   },
   {
     "section": "_tab_62",
@@ -17304,8 +17614,7 @@
     "category": "Authentication",
     "icon": "fingerprint",
     "keywords": [],
-    "parentLabel": "Security",
-    "conditionKey": "greeterAvailable"
+    "parentLabel": "Security"
   },
   {
     "section": "greeterAuth",
@@ -17320,7 +17629,6 @@
     ],
     "parentLabel": "Security",
     "icon": "fingerprint",
-    "conditionKey": "greeterAvailable",
     "context": [
       "external",
       "greeter"
@@ -17337,7 +17645,6 @@
       "fprintd"
     ],
     "parentLabel": "Security",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login"
@@ -17354,7 +17661,6 @@
       "u2f"
     ],
     "parentLabel": "Security",
-    "conditionKey": "greeterAvailable",
     "context": [
       "greeter",
       "login",
@@ -17377,7 +17683,6 @@
     "descriptionArgs": [
       "/etc/pam.d/greetd"
     ],
-    "conditionKey": "greeterAvailable",
     "context": [
       "external",
       "greeter"
@@ -17405,7 +17710,7 @@
     ],
     "parentLabel": "Appearance",
     "icon": "colorize",
-    "conditionKey": "matugenAvailable",
+    "conditionKey": "generateThemeAtStartup",
     "context": [
       "color",
       "command",
@@ -17424,7 +17729,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Let activities tint their slot and highlight warnings and errors",
-    "conditionKey": "dotEnabled",
+    "card": "Appearance",
     "context": [
       "activities",
       "color",
@@ -17448,7 +17753,8 @@
     ],
     "parentLabel": "Bar",
     "description": "Moves an activity's icon to draw attention to it",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotActivityIconMotion",
+    "card": "Appearance",
     "context": [
       "activities",
       "animate",
@@ -17461,6 +17767,25 @@
     ]
   },
   {
+    "section": "dotActivitySourceOverrides",
+    "label": "Activity sources",
+    "tabIndex": 65,
+    "category": "Dot",
+    "keywords": [
+      "sources"
+    ],
+    "parentLabel": "Bar",
+    "icon": "tune",
+    "conditionKey": "islandWidgetBackground",
+    "context": [
+      "activities",
+      "click",
+      "island",
+      "plugins",
+      "position"
+    ]
+  },
+  {
     "section": "dotActivityAppearance",
     "label": "Appearance",
     "tabIndex": 65,
@@ -17468,7 +17793,6 @@
     "keywords": [],
     "parentLabel": "Bar",
     "icon": "palette",
-    "conditionKey": "dotEnabled",
     "context": [
       "appearance",
       "color",
@@ -17488,7 +17812,6 @@
       "dot"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Surface",
     "context": [
       "background",
@@ -17509,7 +17832,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "touch_app",
-    "conditionKey": "dotEnabled",
     "context": [
       "click",
       "delay",
@@ -17529,7 +17851,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Show the battery briefly when power is connected or removed",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "systemUpdaterPauseOnBattery",
     "card": "Notifications",
     "context": [
       "battery",
@@ -17545,16 +17867,15 @@
     "category": "Dot",
     "keywords": [
       "dismiss",
+      "home",
       "notifications",
       "unread"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Notifications",
     "context": [
       "badge",
       "clear",
-      "home",
       "island",
       "open"
     ]
@@ -17567,16 +17888,16 @@
     "keywords": [
       "cliphist",
       "copy",
+      "ipc",
       "paste",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
       "history",
-      "ipc",
       "island"
     ]
   },
@@ -17590,7 +17911,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Theme color behind the collapsed island",
-    "conditionKey": "dotEnabled",
+    "card": "Appearance",
     "context": [
       "background",
       "color",
@@ -17609,7 +17930,6 @@
       "logo"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "color",
@@ -17625,14 +17945,14 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
     ]
   },
@@ -17647,7 +17967,7 @@
       "logo"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotIconImage",
     "card": "General",
     "context": [
       "custom",
@@ -17661,14 +17981,14 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
     ]
   },
@@ -17678,14 +17998,14 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "dash",
+      "dashboard",
       "favorite"
     ],
     "parentLabel": "Bar",
     "description": "Clicking or hovering the home face opens this tab",
-    "conditionKey": "dotEnabled",
+    "card": "Behavior",
     "context": [
-      "dash",
-      "dashboard",
       "default",
       "hover",
       "island",
@@ -17699,14 +18019,14 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "dash",
+      "dashboard",
       "navigation"
     ],
     "parentLabel": "Bar",
     "description": "Shows the dashboard tab bar instead of the sheet handle",
-    "conditionKey": "dotEnabled",
+    "card": "Behavior",
     "context": [
-      "dash",
-      "dashboard",
       "island",
       "tabs"
     ]
@@ -17721,7 +18041,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "display_settings",
-    "conditionKey": "dotEnabled",
     "context": [
       "display",
       "monitor",
@@ -17740,8 +18059,7 @@
     "icon": "blur_on",
     "keywords": [],
     "parentLabel": "Bar",
-    "description": "A floating companion that works alongside any bar layout",
-    "conditionKey": "dotEnabled"
+    "description": "A floating companion that works alongside any bar layout"
   },
   {
     "section": "dotEdgeMargin",
@@ -17753,7 +18071,6 @@
       "margin"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "edge",
@@ -17770,7 +18087,6 @@
       "notifications"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Notifications",
     "context": [
       "expand",
@@ -17788,7 +18104,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Theme color behind the expanded island",
-    "conditionKey": "dotEnabled",
+    "card": "Appearance",
     "context": [
       "background",
       "color",
@@ -17806,7 +18122,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Off matches the bar's opacity",
-    "conditionKey": "dotEnabled",
+    "card": "Appearance",
     "context": [
       "island",
       "opacity",
@@ -17826,7 +18142,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "blur_on",
-    "conditionKey": "dotEnabled",
     "context": [
       "fade",
       "size"
@@ -17839,15 +18154,16 @@
     "category": "Dot",
     "keywords": [
       "block",
-      "exclude"
+      "exclude",
+      "ipc"
     ],
     "parentLabel": "Bar",
     "description": "Comma-separated plugin or IPC source IDs that never show here",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotExcludedSources",
+    "card": "Live activities",
     "context": [
       "activities",
       "hidden",
-      "ipc",
       "island",
       "plugins"
     ]
@@ -17862,7 +18178,6 @@
       "dot"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Surface",
     "context": [
       "contrast",
@@ -17881,7 +18196,6 @@
       "symbol"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "icon"
@@ -17895,7 +18209,8 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How far a wiggle tilts or a pulse grows",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotActivityIconMotionIntensity",
+    "card": "Appearance",
     "context": [
       "activities",
       "animate",
@@ -17916,7 +18231,8 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Length of one animation cycle",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotActivityIconMotionDuration",
+    "card": "Appearance",
     "context": [
       "activities",
       "animate",
@@ -17941,7 +18257,6 @@
       "screensaver"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "delay",
@@ -17962,7 +18277,7 @@
       "screensaver"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "islandFreeIdleOpacity",
     "card": "General",
     "context": [
       "fade",
@@ -17984,7 +18299,7 @@
       "shrink"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "islandFreeIdleOpacity",
     "card": "General",
     "context": [
       "inactive",
@@ -18001,15 +18316,15 @@
       "app drawer",
       "app menu",
       "applications",
+      "ipc",
       "routing",
       "shortcuts",
       "start menu"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
     ]
   },
@@ -18019,14 +18334,13 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "live"
     ],
     "parentLabel": "Bar",
     "icon": "animation",
-    "conditionKey": "dotEnabled",
     "context": [
       "activities",
-      "ipc",
       "island",
       "plugins"
     ]
@@ -18037,14 +18351,14 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island"
     ]
   },
@@ -18056,7 +18370,6 @@
     "keywords": [],
     "parentLabel": "Bar",
     "icon": "animation",
-    "conditionKey": "dotEnabled",
     "context": [
       "animation",
       "island",
@@ -18070,15 +18383,15 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
       "alert",
-      "ipc",
       "island",
       "notif"
     ]
@@ -18094,7 +18407,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "notifications",
-    "conditionKey": "dotEnabled",
     "context": [
       "alert",
       "alerts",
@@ -18115,7 +18427,6 @@
       "dot"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Surface",
     "context": [
       "background",
@@ -18129,19 +18440,19 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "dashboard",
+      "ipc",
       "notification center",
       "power menu",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
       "clipboard",
       "control center",
-      "dashboard",
-      "ipc",
       "island",
       "launcher",
       "media",
@@ -18158,7 +18469,6 @@
       "dot"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Surface",
     "context": [
       "bright",
@@ -18168,18 +18478,35 @@
     ]
   },
   {
-    "section": "dotActivitiesEnabled",
-    "label": "Plugin activities",
+    "section": "dotPillShape",
+    "label": "Pill shape",
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [],
     "parentLabel": "Bar",
+    "description": "Use fully rounded ends for the collapsed island",
+    "conditionKey": "dotPillShape",
+    "card": "Appearance",
+    "context": [
+      "island",
+      "pill",
+      "rounded",
+      "shape"
+    ]
+  },
+  {
+    "section": "dotActivitiesEnabled",
+    "label": "Plugin activities",
+    "tabIndex": 65,
+    "category": "Dot",
+    "keywords": [
+      "ipc"
+    ],
+    "parentLabel": "Bar",
     "description": "Let plugins and IPC clients show progress, timers and other live updates in the island",
-    "conditionKey": "dotEnabled",
     "card": "Live activities",
     "context": [
       "activities",
-      "ipc",
       "island",
       "plugins"
     ]
@@ -18190,15 +18517,15 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
       "hibernate",
-      "ipc",
       "island",
       "reboot",
       "restart",
@@ -18215,7 +18542,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How long a new activity stays open before the island returns to its usual content",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotExcludedSources",
     "card": "Live activities",
     "context": [
       "activities",
@@ -18237,7 +18564,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "drag_pan",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "center",
@@ -18250,17 +18576,16 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "dash",
+      "ipc",
       "last used",
       "routing"
     ],
     "parentLabel": "Bar",
     "description": "Routes launcher, dash, control center and notification shortcuts. Bar widget clicks always open their own popout",
-    "conditionKey": "dotEnabled",
     "card": "Behavior",
     "context": [
       "control center",
-      "dash",
-      "ipc",
       "island",
       "launcher"
     ]
@@ -18275,7 +18600,6 @@
       "dot"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "General",
     "context": [
       "size"
@@ -18292,7 +18616,6 @@
       "smooth"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Motion",
     "context": [
       "animation",
@@ -18311,7 +18634,6 @@
       "damping"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Motion",
     "context": [
       "animation",
@@ -18330,7 +18652,6 @@
       "mass"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Motion",
     "context": [
       "animation",
@@ -18348,7 +18669,6 @@
       "stiffness"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Motion",
     "context": [
       "animation",
@@ -18367,7 +18687,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "palette",
-    "conditionKey": "dotEnabled",
     "context": [
       "background",
       "color",
@@ -18387,7 +18706,7 @@
       "symbol"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotIconSymbol",
     "card": "General",
     "context": [
       "icon"
@@ -18407,7 +18726,6 @@
       "standard"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
     "card": "Notifications",
     "context": [
       "brightness",
@@ -18429,7 +18747,6 @@
     ],
     "parentLabel": "Bar",
     "description": "New notifications show as regular popups",
-    "conditionKey": "dotEnabled",
     "card": "Notifications",
     "context": [
       "bar",
@@ -18443,18 +18760,18 @@
     "tabIndex": 65,
     "category": "Dot",
     "keywords": [
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
       "background",
       "bg",
       "desktop",
       "image",
-      "ipc",
       "island",
       "picture"
     ]
@@ -18467,14 +18784,14 @@
     "keywords": [
       "climate",
       "forecast",
+      "ipc",
       "routing",
       "shortcuts"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled",
+    "conditionKey": "dotRouteClipboard",
     "card": "Behavior",
     "context": [
-      "ipc",
       "island",
       "temperature"
     ]
@@ -18487,7 +18804,6 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Show workspace changes in the island instead of the regular OSD",
-    "conditionKey": "dotEnabled",
     "card": "Notifications",
     "context": [
       "desktop",
@@ -18544,7 +18860,7 @@
     ],
     "parentLabel": "Input",
     "icon": "tune",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "context": [
       "behavior",
       "fcitx5"
@@ -18561,7 +18877,7 @@
     ],
     "parentLabel": "Input",
     "icon": "folder",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "context": [
       "fcitx5"
     ]
@@ -18576,7 +18892,7 @@
       "tray"
     ],
     "parentLabel": "Input",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "card": "Behavior",
     "context": [
       "fcitx5",
@@ -18592,8 +18908,7 @@
     "icon": "language",
     "keywords": [],
     "parentLabel": "Input",
-    "description": "fcitx5 input methods, keybinds, behavior",
-    "conditionKey": "fcitx5Available"
+    "description": "fcitx5 input methods, keybinds, behavior"
   },
   {
     "section": "fcitx5InputMethods",
@@ -18607,7 +18922,7 @@
     ],
     "parentLabel": "Input",
     "icon": "language",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "context": [
       "fcitx5",
       "layout"
@@ -18631,7 +18946,7 @@
     ],
     "parentLabel": "Input",
     "icon": "keyboard_command_key",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "context": [
       "fcitx5",
       "switch"
@@ -18652,7 +18967,7 @@
     ],
     "parentLabel": "Input",
     "icon": "extension",
-    "conditionKey": "fcitx5Available",
+    "conditionKey": "fcitx5Behavior",
     "context": [
       "fcitx5",
       "widgets"
@@ -18686,6 +19001,7 @@
       "fit"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperBackgroundColorMode",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -18703,7 +19019,7 @@
     "category": "Wallpapers",
     "keywords": [],
     "parentLabel": "Appearance",
-    "conditionKey": "nativeOverviewCapable",
+    "conditionKey": "blurWallpaperOnOverview",
     "card": "Wallpaper",
     "context": [
       "blur",
@@ -18719,6 +19035,7 @@
     "category": "Wallpapers",
     "keywords": [],
     "parentLabel": "Appearance",
+    "conditionKey": "selectedMonitor",
     "context": [
       "display",
       "monitor",
@@ -18737,6 +19054,7 @@
       "stretch"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperBackgroundColorMode",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -18769,7 +19087,7 @@
       "resolution"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "wallpaperFoldersAdded",
+    "conditionKey": "wallpaperHideMismatched",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -18794,6 +19112,7 @@
     ],
     "parentLabel": "Appearance",
     "description": "Theme colors come from this display's wallpaper",
+    "conditionKey": "selectedMonitor",
     "card": "Wallpaper",
     "context": [
       "colors",
@@ -18816,6 +19135,7 @@
       "video"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "systemUpdaterPauseOnBattery",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -18842,6 +19162,7 @@
       "zoom"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperPosition",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -18913,6 +19234,7 @@
       "change"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "wallpaperTransitionDuration",
     "card": "Wallpaper",
     "context": [
       "animation",
@@ -18969,7 +19291,6 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "tune",
-    "conditionKey": "animationsCapable",
     "context": [
       "animations",
       "custom",
@@ -18993,8 +19314,7 @@
       "transition"
     ],
     "parentLabel": "System & integrations",
-    "description": "Style, speed, bounce",
-    "conditionKey": "animationsCapable"
+    "description": "Style, speed, bounce"
   },
   {
     "section": "compositorAnimations",
@@ -19007,7 +19327,6 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "animation",
-    "conditionKey": "animationsCapable",
     "context": [
       "animate",
       "animations",
@@ -19038,7 +19357,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "open_with",
-    "conditionKey": "animationsCapable",
+    "conditionKey": "compositorAnimationMovement",
     "card": "Advanced",
     "context": [
       "animations",
@@ -19057,7 +19376,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "open_in_new",
-    "conditionKey": "animationsCapable",
+    "conditionKey": "compositorAnimationOpen",
     "card": "Advanced",
     "context": [
       "animations",
@@ -19078,7 +19397,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "web_asset",
-    "conditionKey": "animationsPopupsCapable",
+    "conditionKey": "compositorAnimationPopups",
     "card": "Advanced",
     "context": [
       "animations",
@@ -19098,7 +19417,6 @@
       "slowdown"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "animationsCapable",
     "context": [
       "animations",
       "duration",
@@ -19116,7 +19434,6 @@
       "stock"
     ],
     "parentLabel": "System & integrations",
-    "conditionKey": "animationsCapable",
     "context": [
       "animations",
       "custom",
@@ -19138,7 +19455,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "overview",
-    "conditionKey": "animationsCapable",
+    "conditionKey": "compositorAnimationWorkspace",
     "card": "Advanced",
     "context": [
       "animations",
@@ -19158,8 +19475,7 @@
     "icon": "description",
     "keywords": [],
     "parentLabel": "System & integrations",
-    "description": "Config files DMS writes, stop managing",
-    "conditionKey": "includesCapable"
+    "description": "Config files DMS writes, stop managing"
   },
   {
     "section": "compositorIncludes",
@@ -19178,7 +19494,6 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "description",
-    "conditionKey": "includesCapable",
     "context": [
       "compositor",
       "hyprland",
@@ -19194,6 +19509,8 @@
     "category": "Profiles",
     "keywords": [
       "carousel",
+      "dash",
+      "dashboard",
       "grid",
       "keybind",
       "picker",
@@ -19202,8 +19519,6 @@
     "parentLabel": "Appearance",
     "icon": "tune",
     "context": [
-      "dash",
-      "dashboard",
       "island"
     ]
   },
@@ -19214,6 +19529,8 @@
     "category": "Profiles",
     "keywords": [
       "carousel",
+      "dash",
+      "dashboard",
       "grid",
       "keybind",
       "picker",
@@ -19222,8 +19539,6 @@
     "parentLabel": "Appearance",
     "card": "Behavior",
     "context": [
-      "dash",
-      "dashboard",
       "island"
     ]
   },
@@ -19265,6 +19580,7 @@
     "category": "Profiles",
     "keywords": [],
     "parentLabel": "Appearance",
+    "conditionKey": "configProfileSwitchDuration",
     "card": "Behavior",
     "context": [
       "animation",
@@ -19282,8 +19598,7 @@
     "icon": "app_shortcut",
     "keywords": [],
     "parentLabel": "Input",
-    "description": "Shortcuts apps use from any window",
-    "conditionKey": "globalShortcutsAvailable"
+    "description": "Shortcuts apps use from any window"
   },
   {
     "section": "screenshotAfterCapture",
@@ -19460,7 +19775,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "keyboard_command_key",
-    "conditionKey": "keybindsAvailable",
+    "conditionKey": "screenshotShortcuts",
     "card": "Capture"
   },
   {
@@ -19476,6 +19791,7 @@
       "screenshot"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "screenshotQuality",
     "card": "Saving"
   },
   {
@@ -19588,8 +19904,7 @@
     "icon": "hub",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Tailscale Network",
-    "conditionKey": "tailscaleAvailable"
+    "description": "Tailscale Network"
   },
   {
     "section": "networkTailscale",
@@ -19608,7 +19923,6 @@
     ],
     "parentLabel": "Network",
     "icon": "hub",
-    "conditionKey": "tailscaleAvailable",
     "context": [
       "login"
     ]
@@ -19620,8 +19934,7 @@
     "category": "Hotspot",
     "icon": "wifi_tethering",
     "keywords": [],
-    "parentLabel": "Network",
-    "conditionKey": "hotspotAvailable"
+    "parentLabel": "Network"
   },
   {
     "section": "networkHotspot",
@@ -19641,7 +19954,7 @@
     ],
     "parentLabel": "Network",
     "icon": "wifi_tethering",
-    "conditionKey": "hotspotAvailable",
+    "conditionKey": "networkHotspot",
     "context": [
       "hidden",
       "network",
@@ -19657,8 +19970,7 @@
     "icon": "network_manage",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Saved configurations",
-    "conditionKey": "connectionEditorAvailable"
+    "description": "Saved configurations"
   },
   {
     "section": "networkConnections",
@@ -19692,7 +20004,6 @@
       "zone"
     ],
     "parentLabel": "Network",
-    "conditionKey": "connectionEditorAvailable",
     "context": [
       "wifi"
     ]
@@ -20225,6 +20536,7 @@
     ],
     "parentLabel": "Digital wellbeing",
     "icon": "bar_chart",
+    "conditionKey": "wellbeingBreakStats",
     "context": [
       "break",
       "history",
@@ -20266,8 +20578,7 @@
     "icon": "shield",
     "keywords": [],
     "parentLabel": "Network",
-    "description": "Status, zones and rules",
-    "conditionKey": "firewallAvailable"
+    "description": "Status, zones and rules"
   },
   {
     "section": "networkFirewall",
@@ -20283,7 +20594,6 @@
       "zone"
     ],
     "parentLabel": "Network",
-    "conditionKey": "firewallAvailable",
     "context": [
       "network",
       "security"
@@ -20299,6 +20609,7 @@
       "plate"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconColorSource",
     "context": [
       "app",
       "badge",
@@ -20329,6 +20640,7 @@
       "translucent"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconAppStyle",
     "context": [
       "app",
       "clear",
@@ -20357,6 +20669,7 @@
       "type"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconAppStyle",
     "context": [
       "base",
       "color",
@@ -20381,6 +20694,7 @@
       "shade"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconFinishStrength",
     "context": [
       "clear",
       "dux",
@@ -20408,6 +20722,7 @@
       "squircle"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconAppStyle",
     "context": [
       "badge",
       "base",
@@ -20436,6 +20751,7 @@
       "recolor"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconFolderRecolor",
     "context": [
       "appearance",
       "color",
@@ -20513,6 +20829,7 @@
       "ring"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconTileColor",
     "context": [
       "app",
       "badge",
@@ -20546,6 +20863,7 @@
       "shine"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconFinish",
     "context": [
       "badge",
       "base",
@@ -20567,6 +20885,7 @@
       "vivid"
     ],
     "parentLabel": "Appearance",
+    "conditionKey": "iconTileStyle",
     "context": [
       "app",
       "badge",
@@ -20593,7 +20912,7 @@
     "category": "Cursor",
     "keywords": [],
     "parentLabel": "Appearance",
-    "conditionKey": "cursorCapable",
+    "conditionKey": "cursorHideAfterInactive",
     "context": [
       "cursor",
       "hide",
@@ -20610,7 +20929,7 @@
       "touch"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isHyprlandOrUmbriel",
+    "conditionKey": "cursorHideOnTouch",
     "context": [
       "cursor",
       "hide"
@@ -20626,7 +20945,7 @@
       "typing"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isNiriOrHyprlandOrUmbriel",
+    "conditionKey": "cursorHideWhenTyping",
     "context": [
       "cursor",
       "hide"
@@ -20641,7 +20960,7 @@
       "pointer"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "cursorCapable",
+    "conditionKey": "cursorHideAfterInactive",
     "context": [
       "cursor",
       "mouse",
@@ -20662,7 +20981,7 @@
       "remove"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "cursorCapable",
+    "conditionKey": "cursorHideAfterInactive",
     "context": [
       "appearance",
       "colors",
@@ -20685,7 +21004,7 @@
       "warp_on_monitor_change"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "isHyprland",
+    "conditionKey": "cursorWarpOnMonitorChange",
     "context": [
       "cursor",
       "display",
