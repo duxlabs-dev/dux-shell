@@ -11,6 +11,10 @@ Item {
         barId: SettingsUiState.selectedBarId
     }
 
+    BarSelectionState {
+        id: bar
+    }
+
     SettingsPage {
         SettingsCard {
             tab: "island_clock"
@@ -39,7 +43,7 @@ Item {
                 tags: ["island", "clock", "date", "format"]
                 resetStore: root.store
                 resetKeys: ["islandHomeClockDateFormat"]
-                visible: SettingsData.islandClockDisplay(root.store.config) !== "time"
+                visible: SettingsData.islandClockDisplay(bar.selectedBarConfig) !== "time"
                 text: I18n.tr("Date format", "date format setting label")
                 format: root.store.setting("islandHomeClockDateFormat") ?? ""
                 defaultLabel: I18n.tr("Default", "date format option")

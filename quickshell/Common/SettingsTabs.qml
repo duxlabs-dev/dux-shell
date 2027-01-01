@@ -219,10 +219,11 @@ Singleton {
                 {
                     "id": "island_clock",
                     "hidden": true,
+                    "searchable": false,
                     "backPage": "dankbar_widgets",
                     "text": I18n.tr("Clock", "island settings: pinned clock row in the home layout"),
                     "icon": "schedule",
-                    "tabIndex": 95,
+                    "tabIndex": 98,
                     "hint": I18n.tr("Current time and date display")
                 },
                 {
@@ -792,7 +793,7 @@ Singleton {
                     "id": "calendar",
                     "text": I18n.tr("Calendar", "settings page name for calendar backend and tasks"),
                     "icon": "event",
-                    "tabIndex": 94,
+                    "tabIndex": 97,
                     "hint": I18n.tr("Calendar backend, default task list", "settings sidebar hint for the calendar page")
                 }
             ]

@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from extract_translations import STR_DQ, STR_SQ, TR_REAL_CONTEXT_PATTERNS, decode_string_literal
-from settings_conditions import SHARED_PART, Conditions
+from settings_conditions import SHARED_PART, Conditions, fold
 
 ABBREVIATIONS = {
     "on-screen displays": ["osd"],
@@ -103,8 +103,8 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
-    "CalendarTab.qml": 94,
-    "IslandClockTab.qml": 95,
+    "CalendarTab.qml": 97,
+    "IslandClockTab.qml": 98,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,
@@ -201,7 +201,7 @@ PAGE_PART_FILES = {
 }
 
 # Whole pages that only work while a feature is on, though the sidebar does not gate them.
-PAGE_CONDITIONS = {"IslandClockTab.qml": "islandEnabled"}
+PAGE_CONDITIONS = {"IslandClockTab.qml": "(searchBar.selectedBarConfig?.enabled ?? false) && searchBar.selectedBarIsIsland"}
 
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
 TAB_INDEX_ALIASES = {70}
@@ -608,32 +608,9 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta, co
                 description = extract_i18n_string(desc_raw)
                 description_args = literal_args(desc_raw)
 
-            visible_raw = own_visible(content, match.start(), own)
-            page_meta = hub_meta.get(file_page) if file_page else None
-            page_condition = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
-            own_condition = visibility_condition(visible_raw) if visible_raw else None
-            condition_key = page_condition or PAGE_CONDITIONS.get(filename)
-            if visible_raw:
-                if filename == "WorkspacesTab.qml" and setting_key == "workspaceFollowFocus":
-                    condition_key = "workspaceFollowFocusCapable"
-                else:
-                    condition_key = own_condition or condition_key
-            if filename in BAR_TAB_FILES and not condition_key:
-                if setting_key.startswith("frame"):
-                    condition_key = "frameEnabled"
-                elif setting_key.startswith("island"):
-                    condition_key = "islandEnabled"
-            # Mango has no Popups row
-            if filename == "CompositorAnimationsTab.qml" and setting_key == "compositorAnimationPopups":
-                condition_key = "animationsPopupsCapable"
-            if filename == "DDotTab.qml" and not condition_key and setting_key != "dotEnabled":
-                condition_key = "dotEnabled"
-            if component == "SettingsCard":
-                card_conditions.append((match.start(), block_end, condition_key if visible_raw else None))
-            elif not own_condition:
-                card_condition = next((cond for start, end, cond in card_conditions if start < match.start() < end), None)
-                if card_condition:
-                    condition_key = card_condition
+            replaced_label = None
+            if label == GENERIC_LABEL and desc_raw and re.fullmatch(PLAIN_TR, desc_raw):
+                replaced_label, label, description = label, description, None
 
             condition = condition_of(setting_key)
             # A shared part's row that this page switches off. Under the parts' own prefix the key is still a setting's name
@@ -861,7 +838,7 @@ def extract_settings_index(root_dir, tab_meta, hub_meta, conditions):
         with open(qml_file, "r", encoding="utf-8") as f:
             content = inline_shared_cards(root_dir, f.read())
 
-        entries = find_settings_components(content, qml_file.name, wrappers, tab_meta, hub_meta, lambda key: conditions.of_setting(qml_file, key))
+        entries = find_settings_components(content, qml_file.name, wrappers, tab_meta, hub_meta, lambda key: fold(f"({PAGE_CONDITIONS.get(qml_file.name, 'true')}) && ({conditions.of_setting(qml_file, key)})"))
         for entry in entries:
             key = entry["section"]
             if key not in seen_keys:

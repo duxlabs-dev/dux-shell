@@ -186,6 +186,7 @@ QtObject {
     function islandHardwareNotch() { return searchBar.selectedBarConfig?.enabled && (SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(true); }
     function islandHighContrast() { return (searchBar.selectedBarConfig?.enabled ?? false) && (!searchBar.selectedBarFrameStyled || searchBar.selectedBarIsIsland) && searchBar.selectedBarIsIsland; }
     function islandHomeBrightnessDisplay() { return searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.enabled ?? false) && SettingsData.islandHomeGroupEnabled(searchBar.islandStore.config, "brightness") && BrightnessService.brightnessAvailable; }
+    function islandHomeClockDateFormat() { return (searchBar.selectedBarConfig?.enabled ?? false) && searchBar.selectedBarIsIsland && SettingsData.islandClockDisplay(searchBar.selectedBarConfig) !== "time"; }
     function islandHomeLayout() { return SettingsData.isIslandBarConfig(SettingsData.getBarConfig(searchBar.selectedBarId)); }
     function islandHomeStatusContent() { return searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.enabled ?? false) && SettingsData.islandHomeGroupEnabled(searchBar.islandStore.config, "status"); }
     function islandHomeVolumeDisplay() { return searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.enabled ?? false) && SettingsData.islandHomeGroupEnabled(searchBar.islandStore.config, "volume"); }
@@ -221,6 +222,7 @@ QtObject {
     function m3ElevationColorMode() { return SettingsData.m3ElevationEnabled ?? true; }
     function mangoLayoutGapsMode() { return CompositorService.isMango; }
     function mangoLayoutGapsOverride() { return CompositorService.isMango && SettingsData.mangoLayoutGapsOverride >= 0; }
+    function manualTime() { return TimeDateService.available; }
     function materialPresets() { return (SessionData.perMonitorWallpaper ? SessionData.getMonitorWallpaper(SettingsUiState.wallpaperScreenName) : SessionData.wallpaperPath) === ""; }
     function materialSeed() { return Theme.rawWallpaperPath === ""; }
     function materialSeedHue() { return Theme.rawWallpaperPath === "" && Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }
@@ -245,9 +247,11 @@ QtObject {
     function niriTabletLeftHanded() { return (CompositorService.isHyprland && hyprSupports("input:tablet:enabled") || CompositorService.isNiri) && CompositorService.isNiri; }
     function niriTabletMapToFocusedWindow() { return (CompositorService.isHyprland && hyprSupports("input:tablet:enabled") || CompositorService.isNiri) && CompositorService.isNiri && (NiriService.supports("tablet-map-to-focused-window") || SettingsData.niriTabletMapToFocusedWindow); }
     function notificationHideFromScreenShare() { return CompositorService.isNiri || CompositorService.isUmbriel; }
+    function ntp() { return TimeDateService.available && TimeDateService.canNtp; }
     function osdBrightnessExternalEnabled() { return SettingsData.osdBrightnessEnabled; }
     function osdInputMethodEnabled() { return Fcitx5Service.available; }
     function osdKeyboardLayoutEnabled() { return KeyboardLayoutService.available; }
+    function padHours12Hour() { return !SettingsData.use24HourClock; }
     function pluginDirectory() { return !AdminPolicy.disableUserPlugins; }
     function pluginManagerUnavailable() { return !DMSService.dmsAvailable; }
     function pluginRegistries() { return DMSService.dmsAvailable && DMSService.apiVersion >= 29; }
@@ -268,6 +272,7 @@ QtObject {
     function soundPluggedIn() { return !AudioService.soundsUnavailable && SettingsData.soundsEnabled && BatteryService.batteryAvailable; }
     function soundTheme() { return !AudioService.soundsUnavailable && SettingsData.soundsEnabled && AudioService.soundThemeSupported; }
     function suspendBehavior() { return SessionService.hibernateSupported || SettingsData.acSuspendBehavior !== SettingsData.SuspendBehavior.Suspend || SettingsData.batterySuspendBehavior !== SettingsData.SuspendBehavior.Suspend; }
+    function systemLocale() { return LocaleService.available; }
     function systemSounds() { return !AudioService.soundsUnavailable; }
     function systemTrayOptions7() { return ["primary", "secondary"].includes(SettingsData.systemTrayIconTintMode || "none"); }
     function systemUpdaterCheckInterval() { return SystemUpdateService.sysupdateAvailable; }
@@ -276,7 +281,6 @@ QtObject {
     function systemUpdaterUpgradeInWindow() { return SystemUpdateService.sysupdateAvailable && !(SettingsData.updaterUseCustomCommand && SettingsData.updaterCustomCommand.trim()); }
     function tabletSettings() { return CompositorService.isHyprland && hyprSupports("input:tablet:enabled") || CompositorService.isNiri; }
     function terminalOpacityOverride() { return SettingsData.terminalOpacityEnabled; }
-    function themeModeShareGammaSettings() { return !SettingsData.matugenSmartMode && SessionData.themeModeAutoEnabled; }
     function touchpadDisableOnExternalMouse() { return CompositorService.supportsInputConfig && (CompositorService.isNiri || CompositorService.isMango); }
     function touchpadPinchSensitivity() { return CompositorService.supportsInputConfig && CompositorService.isNiri && NiriService.supports("touchpad-pinch-sensitivity"); }
     function touchscreenMapToOutput() { return CompositorService.supportsInputConfig && (!CompositorService.isHyprland || hyprSupports("input:touchdevice:output")); }
