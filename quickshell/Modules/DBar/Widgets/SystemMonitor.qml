@@ -547,7 +547,7 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: clickArea
-        blocked: root.barConfig?.hoverPopouts ?? false
+        blocked: SettingsData.barOpensPopoutsOnHover(root.barConfig)
         text: root.tooltipText
     }
 

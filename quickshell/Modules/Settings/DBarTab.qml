@@ -19,7 +19,7 @@ Item {
 
     readonly property string appearancePage: I18n.tr("Appearance", "settings page and section title for visual options")
     readonly property bool selectedIslandEnabled: bar.selectedBarIsIsland && (bar.selectedBarConfig?.enabled ?? false)
-    readonly property bool clickThroughActive: bar.selectedBarConfig?.clickThrough ?? false
+    readonly property bool clickThroughActive: SettingsData.barClicksThrough(bar.selectedBarConfig)
     readonly property string clickThroughReason: clickThroughActive ? SettingsReason.disabledBy(I18n.tr("Click through")) : ""
     readonly property string manuallyHiddenReason: bar.selectedBarIsIsland || (bar.selectedBarConfig?.visible ?? true) ? "" : SettingsReason.requires(I18n.tr("Manual show/hide"))
     readonly property bool onOverlayLayer: SettingsData.barLayer(bar.selectedBarConfig) === WlrLayer.Overlay
@@ -523,21 +523,22 @@ Item {
             when: bar.selectedBarConfig?.enabled ?? false
 
             SettingsToggleCard {
+                id: hoverPopoutsCard
+
                 readonly property string blockedReason: dankBarTab.clickThroughReason || (dankBarTab.satellitesOff ? SettingsReason.requires(SettingsReason.path(dankBarTab.appearancePage, I18n.tr("Satellites", "island settings: satellite widgets card title"))) : "")
 
                 settingKey: "hoverPopouts"
                 tags: ["bar", "hover", "popout", "reveal", "widget", "delay"]
                 iconName: "touch_app"
                 title: I18n.tr("Hover popouts")
-                description: blockedReason
-                disabledReason: checked ? "" : blockedReason
+                disabledReason: blockedReason
                 checked: bar.selectedBarConfig?.hoverPopouts ?? false
                 onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                         hoverPopouts: checked
                     })
 
                 SettingsSliderRow {
-                    visible: bar.selectedBarConfig?.hoverPopouts ?? false
+                    visible: hoverPopoutsCard.checked && hoverPopoutsCard.blockedReason === ""
                     text: I18n.tr("Open delay")
                     resetStore: bar
                     resetKeys: ["hoverPopoutDelay"]
@@ -929,8 +930,7 @@ Item {
                     SettingsToggleRow {
                         settingKey: "barClickThrough"
                         tags: ["clickthrough", "click", "through", "mouse", "input", "mask", "passthrough"]
-                        // A connected frame takes the clicks of the bars it hosts. Stays while on: a value from before still blocks Hover popouts
-                        visible: !bar.selectedBarIsIsland && (!bar.selectedBarFrameStyled || !SettingsData.connectedFrameModeActive || (bar.selectedBarConfig?.useOverlayLayer ?? false)) || dankBarTab.clickThroughActive
+                        visible: SettingsData.barCanClickThrough(bar.selectedBarConfig)
                         text: I18n.tr("Click through")
                         description: I18n.tr("Clicks on empty bar space reach the windows below", "bar click through toggle description")
                         checked: dankBarTab.clickThroughActive
