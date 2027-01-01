@@ -11547,6 +11547,7 @@
     "category": "Greeter",
     "keywords": [
       "remember",
+      "user",
       "username"
     ],
     "parentLabel": "Security",
@@ -11554,8 +11555,7 @@
     "card": "Behavior",
     "context": [
       "greeter",
-      "login",
-      "user"
+      "login"
     ]
   },
   {
@@ -11779,32 +11779,6 @@
     "icon": "terminal",
     "context": [
       "terminal"
-    ]
-  },
-  {
-    "section": "_tab_35",
-    "label": "Accounts",
-    "tabIndex": 35,
-    "category": "Accounts",
-    "icon": "manage_accounts",
-    "keywords": [],
-    "parentLabel": "Users & accounts",
-    "description": "Users"
-  },
-  {
-    "section": "usersList",
-    "label": "Accounts",
-    "tabIndex": 35,
-    "category": "Accounts",
-    "keywords": [
-      "account",
-      "admin"
-    ],
-    "parentLabel": "Users & accounts",
-    "icon": "group",
-    "context": [
-      "login",
-      "user"
     ]
   },
   {
@@ -15614,7 +15588,8 @@
     "tabIndex": 50,
     "category": "App theming",
     "keywords": [
-      "templates"
+      "templates",
+      "user"
     ],
     "parentLabel": "Appearance",
     "description": "Also runs the templates in your %1",
@@ -15624,8 +15599,7 @@
     "conditionKey": "matugenAvailable",
     "card": "Matugen templates",
     "context": [
-      "matugen",
-      "user"
+      "matugen"
     ]
   },
   {
@@ -17231,38 +17205,24 @@
     ]
   },
   {
-    "section": "avatarRing",
-    "label": "Avatar ring",
-    "tabIndex": 60,
-    "category": "Users & accounts",
-    "keywords": [
-      "account",
-      "avatar",
-      "ring"
-    ],
-    "page": "user_accounts",
-    "card": "Profile",
-    "context": [
-      "border",
-      "color",
-      "profile",
-      "user"
-    ]
-  },
-  {
     "section": "userProfile",
     "label": "Profile",
     "tabIndex": 60,
     "category": "Users & accounts",
     "keywords": [
       "account",
-      "avatar"
+      "admin",
+      "avatar",
+      "ring",
+      "user"
     ],
     "page": "user_accounts",
     "context": [
+      "border",
+      "color",
       "image",
-      "profile",
-      "user"
+      "login",
+      "profile"
     ]
   },
   {
@@ -17275,6 +17235,21 @@
     "keywords": []
   },
   {
+    "section": "createUserAdmin",
+    "label": "Account type",
+    "tabIndex": 61,
+    "category": "Add user",
+    "keywords": [
+      "admin",
+      "administrator",
+      "sudo",
+      "user",
+      "wheel"
+    ],
+    "parentLabel": "Users & accounts",
+    "card": "Profile"
+  },
+  {
     "section": "_tab_61",
     "label": "Add user",
     "tabIndex": 61,
@@ -17284,27 +17259,13 @@
     "parentLabel": "Users & accounts"
   },
   {
-    "section": "createUser",
-    "label": "Add user",
-    "tabIndex": 61,
-    "category": "Add user",
-    "keywords": [
-      "admin",
-      "sudo",
-      "wheel"
-    ],
-    "parentLabel": "Users & accounts",
-    "icon": "person_add",
-    "context": [
-      "user"
-    ]
-  },
-  {
     "section": "createUserGreeter",
     "label": "Allow greeter login access",
     "tabIndex": 61,
     "category": "Add user",
-    "keywords": [],
+    "keywords": [
+      "user"
+    ],
     "parentLabel": "Users & accounts",
     "description": "Adds them to the %1 group so they can run %2",
     "descriptionArgs": [
@@ -17314,34 +17275,27 @@
       },
       "dms-greeter sync --profile"
     ],
+    "card": "Login",
     "context": [
       "greeter",
       "login",
-      "sync",
-      "user"
+      "sync"
     ]
   },
   {
-    "section": "createUserAdmin",
-    "label": "Grant administrator privileges",
+    "section": "createUser",
+    "label": "Profile",
     "tabIndex": 61,
     "category": "Add user",
     "keywords": [
       "admin",
+      "administrator",
       "sudo",
+      "user",
       "wheel"
     ],
     "parentLabel": "Users & accounts",
-    "description": "Adds them to the %1 group so they can use sudo",
-    "descriptionArgs": [
-      {
-        "service": "UsersService",
-        "property": "adminGroup"
-      }
-    ],
-    "context": [
-      "user"
-    ]
+    "icon": "account_circle"
   },
   {
     "section": "_tab_62",

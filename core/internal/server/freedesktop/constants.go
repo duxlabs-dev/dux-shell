@@ -5,6 +5,7 @@ const (
 	dbusAccountsPath          = "/org/freedesktop/Accounts"
 	dbusAccountsInterface     = "org.freedesktop.Accounts"
 	dbusAccountsUserInterface = "org.freedesktop.Accounts.User"
+	accountsIconsDir          = "/var/lib/AccountsService/icons/"
 
 	dbusPortalDest              = "org.freedesktop.portal.Desktop"
 	dbusPortalPath              = "/org/freedesktop/portal/desktop"

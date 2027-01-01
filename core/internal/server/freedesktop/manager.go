@@ -48,7 +48,11 @@ func NewManager() (*Manager, error) {
 }
 
 // SystemBus redials a lost connection, so the object is looked up per call.
-func accountsObject(path dbus.ObjectPath) (dbus.BusObject, error) {
+func (m *Manager) accountsObject(path dbus.ObjectPath) (dbus.BusObject, error) {
+	// Only tests set systemConn.
+	if m.systemConn != nil {
+		return m.systemConn.Object(dbusAccountsDest, path), nil
+	}
 	conn, err := dbus.SystemBus()
 	if err != nil {
 		return nil, fmt.Errorf("no system bus connection: %w", err)
@@ -64,12 +68,12 @@ func (m *Manager) accountsUser() (dbus.BusObject, error) {
 	if m.accountsObj != nil {
 		return m.accountsObj, nil
 	}
-	return accountsObject(dbus.ObjectPath(m.state.Accounts.UserPath))
+	return m.accountsObject(dbus.ObjectPath(m.state.Accounts.UserPath))
 }
 
 func (m *Manager) initializeAccounts() error {
 	var userPath dbus.ObjectPath
-	accountsManager, err := accountsObject(dbusAccountsPath)
+	accountsManager, err := m.accountsObject(dbusAccountsPath)
 	if err == nil {
 		err = accountsManager.Call(dbusAccountsInterface+".FindUserById", 0, int64(m.currentUID)).Store(&userPath)
 	}

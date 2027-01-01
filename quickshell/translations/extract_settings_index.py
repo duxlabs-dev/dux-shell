@@ -174,9 +174,9 @@ TAB_INDEX_MAP = {
     "GreeterTab.qml": 31,
     "MuxTab.qml": 32,
     "DefaultAppsTab.qml": 34,
-    "UsersTab.qml": 35,
     "UserAccountsTab.qml": 60,
     "CreateUserTab.qml": 61,
+    "UserDetailTab.qml": 99,
     "GreeterAuthTab.qml": 62,
     "PaletteInjectTab.qml": 64,
     "AutoStartTab.qml": 36,
@@ -193,6 +193,7 @@ PAGE_PART_FILES = {
     "DisplayConfig/OutputCard.qml": ("DisplayConfigTab.qml", None),
     "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "isNiri"),
     "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "isHyprland"),
+    "UserAccountForm.qml": ("CreateUserTab.qml", None),
 }
 
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
@@ -239,8 +240,8 @@ FILE_PAGE_MAP = {
 # The Appearance page's rows stay findable by what the page holds, which its name no longer says
 PAGE_TAGS = {"personalization": "wallpaper colors"}
 
-# Cards without a fixed title that share a page with others, so the page label alone would not tell them apart
-CARD_LABELS = {"materialPresets": "Material", "barLayout": "Layout"}
+# Cards and headers without a fixed title that share a page with others, so the page label alone would not tell them apart
+CARD_LABELS = {"materialPresets": "Material", "barLayout": "Layout", "userProfile": "Profile"}
 
 # A title that doesn't say on its own what it changes
 GENERIC_LABEL = "Override"
@@ -270,6 +271,7 @@ SEARCHABLE_COMPONENTS = [
     "SettingsNavRow",
     "SettingsRow",
     "ColorDropdownRow",
+    "UserHeader",
 ]
 
 STOPWORDS = {
@@ -643,7 +645,7 @@ def visibility_condition(visible_raw):
     return None
 
 
-def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
+def find_settings_components(content, filename, wrappers, tab_meta, hub_meta, part_file=None):
     results = []
     wrappers = {**wrappers, **local_components(content)}
     file_tab_index = TAB_INDEX_MAP.get(filename, -1)
@@ -667,6 +669,13 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
 
             setting_key = extract_property(own_scope(block), "settingKey") or defaults.get("settingKey")
             if setting_key:
+                setting_key = setting_key.strip()
+                if part_file and "?" in setting_key:
+                    # Keys only the create-mode user form registers
+                    conditional = re.fullmatch(r'root\.creating\s*\?\s*"(\w+)"\s*:\s*""', setting_key)
+                    if not conditional:
+                        sys.exit(f"{part_file}: unsupported conditional settingKey: {setting_key}")
+                    setting_key = conditional.group(1)
                 setting_key = setting_key.strip("\"'")
 
             if component in ("SettingsCard", "SettingsToggleCard"):
@@ -695,7 +704,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 label_context = isolated_context(title_raw)
             if not label and text_raw:
                 label = extract_i18n_string(text_raw)
-            if not label and component == "SettingsCard":
+            if not label and component in ("SettingsCard", "UserHeader"):
                 label = CARD_LABELS.get(setting_key)
             if not label and component == "SettingsCard":
                 page_label = hub_meta.get(file_page) if file_page else tab_meta.get(file_tab_index, TAB_META_DEFAULT)
@@ -831,6 +840,20 @@ def i18n_prop(block, name):
     return extract_i18n_string(match.group(1)) if match else None
 
 
+def single_i18n_prop(block, name):
+    """A value built from several strings (a joined list, a ternary) has no one text to show."""
+    match = re.search(rf'"{name}"\s*:\s*([^\n]+)', block)
+    if not match:
+        return None
+    value = match.group(1).strip().rstrip(",")
+    if not value.startswith("I18n.tr("):
+        return None
+    rest = value[match_bracket(value, len("I18n.tr"), "(", ")") + 1 :]
+    if rest and not rest.startswith(".arg("):
+        return None
+    return extract_i18n_string(value)
+
+
 def gate_condition(block):
     for qml_flag, key in SIDEBAR_GATE_CONDITIONS:
         if f'"{qml_flag}": true' in block:
@@ -855,7 +878,7 @@ def parse_structure_entry(block, parent=None):
         "runtimeLabel": label is None and re.search(r'"text"\s*:', own) is not None,
         "icon": string_prop(own, "icon"),
         "tabIndex": int(tab_index_match.group(1)) if tab_index_match else None,
-        "hint": i18n_prop(own, "hint"),
+        "hint": single_i18n_prop(own, "hint"),
         "separator": '"separator": true' in own,
         "dynamicTitle": '"titleFrom"' in own,
         "conditionKey": gate_condition(own) or (parent["conditionKey"] if parent else None),
@@ -982,7 +1005,7 @@ def extract_settings_index(root_dir, tab_meta, hub_meta):
 
     for part_file, (host_file, condition_key) in PAGE_PART_FILES.items():
         content = (settings_dir / part_file).read_text(encoding="utf-8")
-        for entry in find_settings_components(content, host_file, wrappers, tab_meta, hub_meta):
+        for entry in find_settings_components(content, host_file, wrappers, tab_meta, hub_meta, part_file):
             if entry["section"] in seen_keys:
                 continue
             seen_keys.add(entry["section"])
