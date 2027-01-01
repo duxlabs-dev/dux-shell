@@ -50,10 +50,9 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	case "org.freedesktop.DBus.NameOwnerChanged":
 		if len(sig.Body) == 3 {
 			name, _ := sig.Body[0].(string)
-			oldOwner, _ := sig.Body[1].(string)
 			newOwner, _ := sig.Body[2].(string)
-			if name == dbusDest && oldOwner != "" && newOwner != "" {
-				m.updateSessionState(false)
+			if name == dbusDest && newOwner != "" {
+				m.updateSessionState(true)
 				if !m.inSleepCycle.Load() {
 					m.acquireSleepInhibitor()
 				}

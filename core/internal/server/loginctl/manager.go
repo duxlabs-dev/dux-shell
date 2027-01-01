@@ -680,7 +680,7 @@ func sessionMatchRules(path dbus.ObjectPath) [][]dbus.MatchOption {
 func matchRules(sessionPath dbus.ObjectPath) [][]dbus.MatchOption {
 	return append(sessionMatchRules(sessionPath),
 		[]dbus.MatchOption{dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)), dbus.WithMatchInterface(dbusManagerInterface), dbus.WithMatchMember("PrepareForSleep")},
-		[]dbus.MatchOption{dbus.WithMatchObjectPath("/org/freedesktop/DBus"), dbus.WithMatchInterface("org.freedesktop.DBus"), dbus.WithMatchMember("NameOwnerChanged")},
+		[]dbus.MatchOption{dbus.WithMatchObjectPath("/org/freedesktop/DBus"), dbus.WithMatchInterface("org.freedesktop.DBus"), dbus.WithMatchMember("NameOwnerChanged"), dbus.WithMatchArg(0, dbusDest)},
 	)
 }
 

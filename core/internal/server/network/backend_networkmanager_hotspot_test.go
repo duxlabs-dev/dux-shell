@@ -475,6 +475,32 @@ func TestConfigureHotspotAllowsAutoDeviceWithoutCurrentAPCapableDevice(t *testin
 	assert.Empty(t, backend.state.HotspotDevice)
 }
 
+func TestConfigureHotspotLeavesRepurposedProfileAlone(t *testing.T) {
+	mockSettings := mock_gonetworkmanager.NewMockSettings(t)
+	repurposed := mock_gonetworkmanager.NewMockConnection(t)
+	created := mock_gonetworkmanager.NewMockConnection(t)
+
+	mockNM := mock_gonetworkmanager.NewMockNetworkManager(t)
+	mockNM.EXPECT().GetPropertyActiveConnections().Return(nil, nil).Maybe()
+	backend, err := NewNetworkManagerBackend(mockNM)
+	require.NoError(t, err)
+	backend.settings = mockSettings
+	backend.profiles = newProfileCache()
+
+	req := HotspotRequest{SSID: "DMS Hotspot"}
+	personal := gonetworkmanager.ConnectionSettings{"connection": {"type": "802-11-wireless"}, "802-11-wireless": {"mode": "infrastructure"}}
+	repurposed.EXPECT().GetPath().Return("/settings/1").Maybe()
+	repurposed.EXPECT().GetSettings().Return(buildHotspotSettings(req), nil).Once()
+	repurposed.EXPECT().GetSettings().Return(personal, nil)
+	_, err = backend.profiles.get(repurposed)
+	require.NoError(t, err)
+
+	mockSettings.EXPECT().ListConnections().Return([]gonetworkmanager.Connection{repurposed}, nil)
+	mockSettings.EXPECT().AddConnection(buildHotspotSettings(req)).Return(created, nil).Once()
+
+	require.NoError(t, backend.ConfigureHotspot(req))
+}
+
 func TestConfigureHotspotCreatesDMSProfile(t *testing.T) {
 	mockNM := mock_gonetworkmanager.NewMockNetworkManager(t)
 	mockSettings := mock_gonetworkmanager.NewMockSettings(t)
@@ -542,7 +568,7 @@ func TestGetSavedWiFiProfilesFiltersAPModeProfiles(t *testing.T) {
 	dmsHotspotConn.EXPECT().GetSettings().Return(dmsSettings, nil).Once()
 	userHotspotConn.EXPECT().GetSettings().Return(userAPSettings, nil).Once()
 
-	profiles := getSavedWiFiProfiles([]gonetworkmanager.Connection{clientConn, dmsHotspotConn, userHotspotConn})
+	profiles := getSavedWiFiProfiles([]gonetworkmanager.Connection{clientConn, dmsHotspotConn, userHotspotConn}, nil)
 
 	assert.Contains(t, profiles, "Home WiFi")
 	assert.NotContains(t, profiles, "DMS Hotspot")

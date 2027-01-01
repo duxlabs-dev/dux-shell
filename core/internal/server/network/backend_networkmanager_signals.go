@@ -64,6 +64,7 @@ func (b *NetworkManagerBackend) startSignalPump() error {
 		return err
 	}
 	b.signals = signals
+	b.profiles.clear()
 
 	// ModemManager is optional: without it cellular still works, just without
 	// radio metrics, so match failures are not fatal.
@@ -112,20 +113,17 @@ func (b *NetworkManagerBackend) stopSignalPump() {
 }
 
 func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
-	if sig.Name == dbusNMSettingsInterface+".NewConnection" ||
-		sig.Name == dbusNMSettingsInterface+".ConnectionRemoved" ||
-		sig.Name == dbusNMSettingsConnectionInterface+".Updated" {
-		b.bumpProfilesRevision()
-		b.ListVPNProfiles()
-		if err := b.updateSavedWiFiNetworks(); err != nil {
-			b.updateWiFiNetworks()
+	switch sig.Name {
+	case dbusNMSettingsConnectionInterface + ".Updated":
+		b.profiles.forget(sig.Path)
+		b.refreshProfiles()
+		return
+	case dbusNMSettingsInterface + ".NewConnection", dbusNMSettingsInterface + ".ConnectionRemoved":
+		if len(sig.Body) >= 1 {
+			path, _ := sig.Body[0].(dbus.ObjectPath)
+			b.profiles.forget(path)
 		}
-		b.updateHotspotState()
-		b.listEthernetConnections()
-		b.listCellularConnections()
-		if b.onStateChange != nil {
-			b.onStateChange()
-		}
+		b.refreshProfiles()
 		return
 	}
 
@@ -159,8 +157,13 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 		if len(sig.Body) >= 3 {
 			name, _ := sig.Body[0].(string)
 			newOwner, _ := sig.Body[2].(string)
-			if name == dbusNMInterface && newOwner != "" {
+			if name != dbusNMInterface {
+				return
+			}
+			b.profiles.clear()
+			if newOwner != "" {
 				b.resyncDevices()
+				b.refreshProfiles()
 			}
 		}
 		return
@@ -264,6 +267,20 @@ func (b *NetworkManagerBackend) handleNetworkManagerChange(changes map[string]db
 		}
 	}
 	if (needsUpdate || notify) && b.onStateChange != nil {
+		b.onStateChange()
+	}
+}
+
+func (b *NetworkManagerBackend) refreshProfiles() {
+	b.bumpProfilesRevision()
+	b.ListVPNProfiles()
+	if err := b.updateSavedWiFiNetworks(); err != nil {
+		b.updateWiFiNetworks()
+	}
+	b.updateHotspotState()
+	b.listEthernetConnections()
+	b.listCellularConnections()
+	if b.onStateChange != nil {
 		b.onStateChange()
 	}
 }
