@@ -49,12 +49,22 @@ Item {
 
     Process {
         id: thresholdProbe
+        property int appliedLimit: 0
         command: ChargeLimit.probeCommand()
         Component.onCompleted: running = Qt.platform.os === "linux"
         stdout: StdioCollector {
             onStreamFinished: {
-                root.thresholds = ChargeLimit.parseProbe(text);
+                const requested = thresholdProbe.appliedLimit;
+                thresholdProbe.appliedLimit = 0;
+                root.thresholds = ChargeLimit.parseProbe(text, requested);
                 root.persistLimit = root.thresholds.saved > 0;
+                if (root.thresholds.applyResult === "adjusted") {
+                    ToastService.showWarning(I18n.tr("Hardware adjusted the charge limit", "Battery settings, the reported limit differs from the requested value"), I18n.tr("Requested %1%. Hardware reports %2.", "Battery settings, %1 is the requested number and %2 lists the reported percentages").arg(requested).arg(root.thresholds.active));
+                } else if (root.thresholds.applyResult === "unknown") {
+                    ToastService.showWarning(I18n.tr("Charge limit"), I18n.tr("Could not verify the hardware limit.", "Battery settings, the write succeeded but at least one limit could not be read"));
+                } else if (root.thresholds.applyResult === "exact") {
+                    ToastService.showInfo(I18n.tr("Charge limit applied successfully"), I18n.tr("Limit set to %1%", "charge limit toast detail, %1 is a percentage number").arg(requested));
+                }
             }
         }
     }
@@ -68,13 +78,12 @@ Item {
             running = true;
         }
         onExited: exitCode => {
+            thresholdProbe.appliedLimit = exitCode === 0 ? applyLimitProcess.requestedLimit : 0;
             thresholdProbe.running = true;
             if (exitCode === 2) {
                 ToastService.showError(I18n.tr("Charge limit not supported on this hardware", "battery settings: toast title when sysfs has no charge threshold"), I18n.tr("No writable charge threshold file was found under /sys/class/power_supply.", "battery settings: why the charge limit could not be applied"));
             } else if (exitCode !== 0) {
                 ToastService.showError(I18n.tr("Failed to apply charge limit to system"), I18n.tr("Process exited with code %1", "charge limit error toast detail, %1 is the exit code").arg(exitCode));
-            } else {
-                ToastService.showInfo(I18n.tr("Charge limit applied successfully"), I18n.tr("Limit set to %1%", "charge limit toast detail, %1 is a percentage number").arg(applyLimitProcess.requestedLimit));
             }
         }
     }

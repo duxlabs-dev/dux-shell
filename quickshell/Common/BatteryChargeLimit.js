@@ -30,11 +30,21 @@ ${batteries}
 done`, "dms", rulePath];
 }
 
-function parseProbe(output) {
+function parseProbe(output, requested = 0) {
     const rows = output.trim().split("\n");
     const rule = rows.shift();
-    const values = rows.map(row => Number(row.replace(/^legacy:/, ""))).filter(Number.isFinite);
+    const values = rows.map(row => row.replace(/^legacy:/, "").trim()).filter(value => value !== "").map(Number).filter(Number.isFinite);
+    let applyResult = "";
+    if (requested > 0) {
+        if (values.some(value => value !== requested))
+            applyResult = "adjusted";
+        else if (!values.length || values.length !== rows.length)
+            applyResult = "unknown";
+        else
+            applyResult = "exact";
+    }
     return {
+        applyResult,
         saved: Number(rule) || 0,
         supported: rows.length > 0,
         canPersist: rule !== "unmanaged" && rows.length > 0 && rows.every(row => !row.startsWith("legacy:")),
@@ -67,7 +77,7 @@ if ${canManageRules}; then
 else
     [ -z "$3" ] || exit 1
 fi
-# Stage the rule before changing the live limit. Publish it only after readback.
+# Stage the rule before changing the live limit. Publish it only after all writes succeed.
 if [ -n "$3" ]; then
     tmp=$(mktemp "$2.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
@@ -78,7 +88,6 @@ found=0
 ${batteries}
         [ -z "$3" ] || [ "$file" = charge_control_end_threshold ] || exit 1
         echo "$1" > "$bat/$file"
-        [ "$(cat "$bat/$file")" = "$1" ] || exit 1
         found=1
         break
     done

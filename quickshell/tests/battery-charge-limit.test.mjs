@@ -42,3 +42,26 @@ test("settings search sends the restore option to its own row, not the Protectio
     assert.match(restore.description, /udev/);
     assert.notEqual(protection.description, restore.description);
 });
+
+test("a rounded limit reports the hardware value without changing the startup request", () => {
+    const probe = charge.parseProbe("75\n80\n", 75);
+    assert.equal(probe.applyResult, "adjusted");
+    assert.equal(probe.active, "80%");
+    assert.equal(probe.saved, 75);
+    assert.equal(charge.parseProbe("0\nlegacy:80\n", 95).applyResult, "adjusted");
+});
+
+test("one adjusted battery triggers a notice with all distinct hardware limits", () => {
+    const probe = charge.parseProbe("75\n75\n80\n80\n", 75);
+    assert.equal(probe.applyResult, "adjusted");
+    assert.equal(probe.active, "75%, 80%");
+});
+
+test("only a successful apply with a different reading signals adjustment", () => {
+    assert.equal(charge.parseProbe("75\n80\n").applyResult, "");
+    assert.equal(charge.parseProbe("0\n80\n80\n", 80).applyResult, "exact");
+    assert.equal(charge.parseProbe("0\nunknown\n", 80).applyResult, "unknown");
+    assert.equal(charge.parseProbe("0\nlegacy:\n", 80).applyResult, "unknown");
+    assert.equal(charge.parseProbe("0\n80\nunknown\n", 80).applyResult, "unknown");
+    assert.equal(charge.parseProbe("", 80).applyResult, "unknown");
+});
