@@ -1,9 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -32,49 +30,13 @@ Item {
 
     signal interacted
 
-    component ArtBackdrop: Item {
-        visible: TrackArtService.resolvedArtUrl !== ""
-
-        Image {
-            id: bgImage
-
-            sourceSize: Qt.size(root.watcher.artDecodeSize, root.watcher.artDecodeSize)
-            anchors.centerIn: parent
-            width: Math.max(parent.width, parent.height)
-            height: width
-            source: TrackArtService.resolvedArtUrl
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            retainWhileLoading: true
-            cache: true
-            visible: false
-        }
-
-        ClippingRectangle {
-            anchors.fill: parent
-            radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
-            color: "transparent"
-            opacity: 0.7
-
-            MultiEffect {
-                anchors.centerIn: parent
-                width: bgImage.width
-                height: bgImage.height
-                source: bgImage
-                blurEnabled: true
-                blurMax: 64
-                blur: 0.3
-                saturation: -0.2
-                brightness: -0.25
-            }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
-            color: Theme.hostSurface
-            opacity: 0.3
-        }
+    component ArtBackdrop: MediaArtBackdrop {
+        radius: root.backgroundRadius >= 0 ? root.backgroundRadius : Theme.fullRadius(width, height)
+        blurExtent: Math.max(width, height)
+        fadeDuration: Theme.expressiveDurations.expressiveSlowEffects
+        blurDecodeSize: root.watcher.artDecodeSize
+        blur: 0.3
+        tintColor: Theme.hostSurface
     }
 
     Loader {
@@ -216,23 +178,18 @@ Item {
                     anchors.centerIn: parent
                     spacing: root.gap / 2
 
-                    ClippingRectangle {
+                    MediaArtBackdrop {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: face.artSize
+                        visible: TrackArtService.resolvedArtUrl !== ""
                         height: width
                         radius: Theme.cornerRadiusS
-                        color: Theme.surfaceContainerHigh
-                        visible: TrackArtService.resolvedArtUrl !== ""
-
-                        Image {
-                            anchors.fill: parent
-                            sourceSize: Qt.size(root.watcher.artDecodeSize, root.watcher.artDecodeSize)
-                            source: TrackArtService.resolvedArtUrl
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            retainWhileLoading: true
-                            cache: true
-                        }
+                        blurExtent: width
+                        fadeDuration: Theme.expressiveDurations.expressiveSlowEffects
+                        blurDecodeSize: root.watcher.artDecodeSize
+                        blur: 0
+                        artOpacity: 1
+                        surfaceTint: 0
                     }
 
                     DActionButton {
