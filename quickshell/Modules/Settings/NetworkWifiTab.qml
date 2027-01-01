@@ -499,7 +499,7 @@ Item {
             tags: ["wifi", "wi-fi", "wireless", "network", "saved", "known", "ssid", "autoconnect", "forget"]
             collapsible: true
             expanded: false
-            visible: savedNetworks.length > 0 // search: NetworkService.savedWifiNetworks.length > 0
+            visible: savedNetworks.length > 0 // search: true
 
             headerActions: [
                 StyledText {

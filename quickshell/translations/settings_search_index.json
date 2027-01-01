@@ -14177,7 +14177,6 @@
     ],
     "parentLabel": "Network",
     "icon": "bookmark",
-    "conditionKey": "networkSavedWifi",
     "context": [
       "network",
       "wifi"

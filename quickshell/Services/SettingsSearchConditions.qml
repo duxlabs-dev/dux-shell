@@ -221,10 +221,9 @@ QtObject {
     function motionEffect() { return !Theme.reduceMotion; }
     function mouseAccelProfile() { return CompositorService.supportsInputConfig; }
     function networkAvailableWifi() { return NetworkService.wifiEnabled && !NetworkService.wifiToggling; }
-    function networkCellularProfiles() { return NetworkService.cellularEnabled && (NetworkService.cellularConnections?.length ?? 0) > 0; }
+    function networkCellularProfiles() { return NetworkService.cellularEnabled; }
     function networkConnectivityCheck() { return NetworkService.connectivitySupported && NetworkService.connectivityCheckAvailable; }
     function networkHotspot() { return NetworkService.hotspotAvailable; }
-    function networkSavedWifi() { return NetworkService.savedWifiNetworks.length > 0; }
     function nightModeExcludeFullscreen() { return NightModeService.gammaControlAvailable; }
     function nightModeHighTemperature() { return NightModeService.gammaControlAvailable && SessionData.nightModeAutoEnabled; }
     function nightModeTransitionMinutes() { return SessionData.nightModeAutoEnabled && NightModeService.gammaControlAvailable && !(SessionData.nightModeAutoMode === "location") && DMSService.apiVersion >= 32; }
