@@ -1635,10 +1635,12 @@ Singleton {
     // WAYLAND_DISPLAY falls back to "wayland-0", mirroring wl_display_connect.
     // /proc/net/unix: field 6 is state (01 = listening), 7 inode, 8 bound path.
     // The BSDs have no /proc/net; sockstat(1) -l -u lists listening unix
-    // sockets as USER COMMAND PID FD PROTO LOCAL-ADDRESS.
+    // sockets as USER COMMAND PID FD PROTO LOCAL-ADDRESS, COMMAND cut to 10 chars.
+    // Both also list sandboxes and jails using the same path, so prefer our own.
+    // Only FreeBSD's sockstat has -j.
     function detectCompositor() {
-        const procScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock" ;; esac; inode=$(awk -v p="$sock" \'$8 == p && $6 == 1 {print $7; exit}\' /proc/net/unix); [ -n "$inode" ] || exit 1; fd=$(find /proc/[0-9]*/fd/ -mindepth 1 -maxdepth 1 -lname "socket:\\[$inode\\]" 2>/dev/null | head -n1); [ -n "$fd" ] || exit 1; pid="${fd#/proc/}"; cat "/proc/${pid%%/*}/comm"';
-        const sockstatScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/var/run/user/$(id -u)}/$sock" ;; esac; sockstat -l -u | awk -v p="$sock" \'$6 == p {print $2; exit}\'';
+        const procScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock" ;; esac; owner=; for inode in $(awk -v p="$sock" \'$8 == p && $6 == 1 {print $7}\' /proc/net/unix); do fd=$(find /proc/[0-9]*/fd/ -mindepth 1 -maxdepth 1 -lname "socket:\\[$inode\\]" 2>/dev/null | head -n1); [ -n "$fd" ] || continue; pid="${fd#/proc/}"; pid="${pid%%/*}"; [ "/proc/$pid/ns/mnt" -ef /proc/self/ns/mnt ] && owner=$pid && break; owner="${owner:-$pid}"; done; [ -n "$owner" ] || exit 1; cat "/proc/$owner/comm"';
+        const sockstatScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/var/run/user/$(id -u)}/$sock" ;; esac; pid=$({ sockstat -j 0 -l -u 2>/dev/null; sockstat -l -u; } | awk -v p="$sock" \'$6 == p {print $3; exit}\'); [ -n "$pid" ] || exit 1; ps -o comm= -p "$pid"';
         const script = Qt.platform.os === "unix" ? sockstatScript : procScript;
         Proc.runCommand("waylandSocketOwner", ["sh", "-c", script], (output, exitCode) => {
             const comm = (exitCode === 0 && output) ? output.trim().toLowerCase() : "";
