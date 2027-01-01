@@ -443,29 +443,6 @@ Singleton {
         return withAlpha(lifted, alpha);
     }
 
-    function notchAdaptPalette() {
-        return {
-            "surfaceText": surfaceText,
-            "notchSurfaceText": notchSurfaceText,
-            "surfaceVariantText": surfaceVariantText,
-            "notchSurfaceVariantText": notchSurfaceVariantText,
-            "primary": primary,
-            "notchPrimary": notchPrimary,
-            "secondary": secondary,
-            "notchSecondary": notchSecondary,
-            "tertiary": tertiary,
-            "notchTertiary": notchTertiary,
-            "error": error,
-            "notchError": notchError,
-            "warning": warning,
-            "notchWarning": notchWarning,
-            "info": info,
-            "notchInfo": notchInfo,
-            "outline": outline,
-            "outlineVariant": outlineVariant,
-            "notchOutline": notchSurfaceVariantText
-        };
-    }
     readonly property real containerSaturation: typeof SettingsData === "undefined" ? 1 : SettingsData.containerSaturation / 100
     readonly property real containerTint: (currentThemeData.containerTint ?? Tonal.defaultTint(surfaceContainer)) * containerSaturation
     // softContainer steps below its base on light surfaces, and the dim host is the lowest role there

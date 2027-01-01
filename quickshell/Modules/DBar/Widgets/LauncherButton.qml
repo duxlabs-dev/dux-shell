@@ -26,7 +26,7 @@ BasePill {
                 size: Theme.barIconSize(root.barThickness, root.opt("launcherLogoSizeOffset"), root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                 appsIconSize: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                 appsIconColor: root.defaultIconColor
-                surfaceColor: root.defaultIconColor
+                surfaceColor: root.notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
                 accentColor: root.defaultAccentColor
                 colorOverride: root.opt("launcherLogoColorOverride")
                 brightness: root.opt("launcherLogoBrightness")

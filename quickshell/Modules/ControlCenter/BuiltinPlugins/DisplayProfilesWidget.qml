@@ -122,13 +122,13 @@ PluginComponent {
             spacing: Theme.spacingXS
             DIcon {
                 name: "monitor"
-                color: Theme.primary
+                color: root.pillPrimary
                 size: root.iconSize
                 anchors.verticalCenter: parent.verticalCenter
             }
             StyledText {
                 text: root.displayProfileLabel
-                color: Theme.surfaceText
+                color: root.pillSurfaceText
                 font.pixelSize: Theme.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -140,13 +140,13 @@ PluginComponent {
             spacing: Theme.spacingXXS
             DIcon {
                 name: "monitor"
-                color: Theme.primary
+                color: root.pillPrimary
                 size: root.iconSize
                 anchors.horizontalCenter: parent.horizontalCenter
             }
             StyledText {
                 text: root.displayProfileLabel
-                color: Theme.surfaceText
+                color: root.pillSurfaceText
                 font.pixelSize: Theme.fontSizeSmall
                 anchors.horizontalCenter: parent.horizontalCenter
             }

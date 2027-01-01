@@ -49,16 +49,18 @@ Singleton {
         return Resolver.resolveScreen(SettingsData.barConfigs.map(config => {
             const flattened = maximized && (config.maximizeDetection ?? true);
             const notchBlackout = NotchMenubar.isActive(config, screenCutout);
+            const gothRadius = config.gothCornersEnabled && !flattened ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0;
             const notchCornerWing = notchBlackout ? NotchMenubar.topCornerRadius(config, screenCutout, screen.scale) : 0;
-            const blackoutThickness = notchBlackout ? NotchMenubar.thickness(config, screenCutout, screen.scale) : 0;
             const islandNotch = SettingsData.islandMeetsNotch(config) ? notchHeight : 0;
             return {
                 config,
                 flattened,
                 notchBlackout,
-                barThickness: notchBlackout ? blackoutThickness : Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
-                wingSize: notchCornerWing > 0 ? notchCornerWing : (config.gothCornersEnabled && !flattened && (notchBlackout || root.barSpansEdge(config)) ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0),
-                popupThickness: notchBlackout ? blackoutThickness : Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
+                barThickness: Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
+                notchBlackoutThickness: notchBlackout ? NotchMenubar.thickness(config, screenCutout, screen.scale) : 0,
+                wingSize: root.barSpansEdge(config) ? gothRadius : 0,
+                notchBlackoutWingSize: notchBlackout ? (notchCornerWing > 0 ? notchCornerWing : gothRadius) : 0,
+                popupThickness: Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
                 islandThickness: Resolver.islandThickness(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandReserve: Resolver.islandReserve(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandFloating: SettingsData.islandSetting(config, "islandFloating"),
@@ -97,9 +99,7 @@ Singleton {
         if (!screenCutout)
             return null;
         for (const instance of layout.instances) {
-            if (instance.edge !== "top" || instance.kind !== "bar")
-                continue;
-            if ((instance.rowOffset ?? 0) >= screenCutout.height)
+            if (!instance.notchBlackout || instance.kind !== "bar")
                 continue;
             const config = layout.bars.find(input => input.config.id === instance.barId)?.config;
             if (!NotchMenubar.cornersActive(config, screenCutout))
@@ -265,7 +265,7 @@ Singleton {
             tucked = order(neighbour.config.id) < order(config?.id);
         return {
             reach: dockAdjacentThickness(screen, side),
-            wing: neighbour.wingSize ?? 0,
+            wing: layout.instances.find(instance => instance.barId === neighbour.config.id)?.wingSize ?? neighbour.wingSize ?? 0,
             tucked
         };
     }
@@ -277,11 +277,13 @@ Singleton {
     function barBounds(screen, thickness, position, config) {
         const appearance = config ?? primaryBar;
         const layout = forScreen(screen);
+        const instance = layout?.instances.find(entry => entry.barId === appearance?.id) ?? null;
+        const blackout = instance?.notchBlackout ?? false;
         const scale = layout?.screen?.scale || 1;
         const screenCutout = layout ? DMSService.notchCutout(layout.screen, scale) : null;
-        const notchCornerWing = !SettingsData.connectedFrameModeActive ? NotchMenubar.topCornerRadius(appearance, screenCutout, scale) : 0;
+        const notchCornerWing = blackout && !SettingsData.connectedFrameModeActive ? NotchMenubar.topCornerRadius(appearance, screenCutout, scale) : 0;
         const radius = (appearance?.gothCornerRadiusOverride ?? false) ? (appearance?.gothCornerRadiusValue ?? 12) : Theme.windowRadius;
-        const wing = notchCornerWing > 0 ? notchCornerWing : ((appearance?.gothCornersEnabled ?? false) && barSpansEdge(appearance) ? Math.max(0, radius) : 0);
+        const wing = notchCornerWing > 0 ? notchCornerWing : ((appearance?.gothCornersEnabled ?? false) && (blackout || barSpansEdge(appearance)) ? Math.max(0, radius) : 0);
         const edge = position === undefined ? (primaryBar?.position ?? 0) : position;
         return Resolver.barBounds(layout, thickness, edge, config, primaryBar, SettingsData.connectedFrameModeActive, wing);
     }

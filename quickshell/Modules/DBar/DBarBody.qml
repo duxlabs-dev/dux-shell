@@ -819,7 +819,7 @@ Item {
     readonly property bool isVertical: axis.isVertical
 
     readonly property var _rawScreenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top ? DMSService.notchCutout(screen, _dpr) : null
-    readonly property bool notchBlackoutActive: !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) && NotchMenubar.isActive(barConfig, _rawScreenNotch) && (layoutInstance?.rowOffset ?? 0) < (_rawScreenNotch?.height ?? 0)
+    readonly property bool notchBlackoutActive: (layoutInstance?.notchBlackout ?? false) && !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
     readonly property bool notchTopCornersActive: notchBlackoutActive && NotchMenubar.cornersActive(barConfig, _rawScreenNotch)
     readonly property real notchCornerRadius: notchTopCornersActive ? NotchMenubar.cornerRadius(barConfig, _dpr) : 0
 
