@@ -202,17 +202,10 @@ Item {
         cache: false
     }
 
-    Loader {
-        id: videoLoader
+    Item {
         anchors.fill: parent
-        active: root.videoActive
-        // By url, so without QtMultimedia only this layer fails and the still frame stays.
-        source: "../VideoWallpaperLayer.qml"
-        onStatusChanged: {
-            if (status === Loader.Error)
-                root.log.warn("QtMultimedia not available, lock screen video wallpaper shows its still frame");
-        }
 
+        // Blur the scrim with the video so blur bleed past contentRect is dimmed too.
         layer.enabled: Theme.lockScreenBlur > 0
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
@@ -222,57 +215,69 @@ Item {
             blurMultiplier: 1
         }
 
-        Binding {
-            target: videoLoader.item
-            property: "screenName"
-            value: root.screenName
-            when: videoLoader.item !== null
+        Loader {
+            id: videoLoader
+            anchors.fill: parent
+            active: root.videoActive
+            // By url, so without QtMultimedia only this layer fails and the still frame stays.
+            source: "../VideoWallpaperLayer.qml"
+            onStatusChanged: {
+                if (status === Loader.Error)
+                    root.log.warn("QtMultimedia not available, lock screen video wallpaper shows its still frame");
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "screenName"
+                value: root.screenName
+                when: videoLoader.item !== null
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "wantedSource"
+                value: root.wallpaperPath
+                when: videoLoader.item !== null
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "fillMode"
+                value: root.fillModeName
+                when: videoLoader.item !== null
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "settled"
+                value: true
+                when: videoLoader.item !== null
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "shouldPlay"
+                value: root.videoShouldPlay
+                when: videoLoader.item !== null
+            }
+
+            Binding {
+                target: videoLoader.item
+                property: "advancesOnEnd"
+                value: false
+                when: videoLoader.item !== null
+            }
         }
 
-        Binding {
-            target: videoLoader.item
-            property: "wantedSource"
-            value: root.wallpaperPath
-            when: videoLoader.item !== null
+        Rectangle {
+            x: root.videoContentRect.x
+            y: root.videoContentRect.y
+            width: root.videoContentRect.width
+            height: root.videoContentRect.height
+            color: Theme.screenOffColor
+            // Follows the video fade so the baked still underneath is not dimmed twice.
+            opacity: Theme.lockScreenScrimAlpha * (videoLoader.item?.opacity ?? 0)
+            visible: opacity > 0
         }
-
-        Binding {
-            target: videoLoader.item
-            property: "fillMode"
-            value: root.fillModeName
-            when: videoLoader.item !== null
-        }
-
-        Binding {
-            target: videoLoader.item
-            property: "settled"
-            value: true
-            when: videoLoader.item !== null
-        }
-
-        Binding {
-            target: videoLoader.item
-            property: "shouldPlay"
-            value: root.videoShouldPlay
-            when: videoLoader.item !== null
-        }
-
-        Binding {
-            target: videoLoader.item
-            property: "advancesOnEnd"
-            value: false
-            when: videoLoader.item !== null
-        }
-    }
-
-    Rectangle {
-        x: root.videoContentRect.x
-        y: root.videoContentRect.y
-        width: root.videoContentRect.width
-        height: root.videoContentRect.height
-        color: Theme.screenOffColor
-        // Follows the video fade so the baked still underneath is not dimmed twice.
-        opacity: Theme.lockScreenScrimAlpha * (videoLoader.item?.opacity ?? 0)
-        visible: opacity > 0
     }
 }
