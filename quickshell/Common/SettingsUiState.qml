@@ -145,6 +145,8 @@ Singleton {
     property string selectedConnectionUuid: ""
     property string selectedConnectionTitle: ""
     property string newConnectionType: ""
+    property string selectedUsername: ""
+    property string selectedUserTitle: ""
 
     // `where` is a SettingsData.locateBarWidget result.
     function selectBarWidget(widgetId, where) {
@@ -162,6 +164,11 @@ Singleton {
         selectedConnectionUuid = uuid ?? "";
         selectedConnectionTitle = title ?? "";
         newConnectionType = newType ?? "";
+    }
+
+    function selectUser(name, title) {
+        selectedUsername = name ?? "";
+        selectedUserTitle = title ?? "";
     }
 
     // mode: "password", "hidden" or "import"; empty means no pending connect.

@@ -14,13 +14,14 @@ DSettings.SettingsTokens {
     readonly property real windowMinWidth: 500
     readonly property real windowMinHeight: 400
     readonly property real formDialogWidth: 640
+    readonly property real searchSheetHeightRatio: 0.85
     readonly property real pagePaddingH: Theme.spacingXL + Theme.spacingL
     readonly property real panePadding: Theme.spacingXL
     readonly property real paneRadius: Theme.cornerRadiusL
     // Centers the page title on the sidebar search field
     readonly property real pageHeaderHeight: Theme.fieldHeightLarge + paneMargin * 2
     readonly property real heroPadding: rowPaddingV
-    readonly property real avatarSize: 64
+    readonly property real headerAvatarSize: 128
     readonly property real splitDividerHeight: Theme.iconSize
     readonly property real choiceCardPreviewRatio: 10 / 16
     readonly property real positionPickerMaxWidth: 360

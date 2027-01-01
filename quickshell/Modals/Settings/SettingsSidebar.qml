@@ -26,6 +26,13 @@ Item {
     property bool searchActive: searchField.text.length > 0
     property bool searchFocused: false
     property int searchSelectedIndex: 0
+    property var searchSelectedResult: null
+    readonly property var searchResults: SettingsSearchService.results
+    // A refresh can add or drop results above the selected one
+    onSearchResultsChanged: {
+        const kept = searchResults.findIndex(result => ["page", "section", "runtimeId", "label"].every(key => result[key] === searchSelectedResult?.[key]));
+        selectResultAt(kept < 0 ? searchSelectedIndex : kept);
+    }
     property bool searchStepped: false
     property string keyboardHighlightId: ""
     readonly property var categoryStructure: SettingsTabs.structure
@@ -166,11 +173,16 @@ Item {
         root.focusAfterNavigation(keyboard);
     }
 
+    function selectResultAt(index) {
+        searchSelectedIndex = Math.max(0, Math.min(index, searchResults.length - 1));
+        searchSelectedResult = searchResults[searchSelectedIndex] ?? null;
+    }
+
     function navigateSearchResults(delta) {
         if (SettingsSearchService.results.length === 0)
             return;
         searchStepped = true;
-        searchSelectedIndex = Math.max(0, Math.min(searchSelectedIndex + delta, SettingsSearchService.results.length - 1));
+        selectResultAt(searchSelectedIndex + delta);
         Qt.callLater(ensureSearchResultVisible);
     }
 
@@ -231,7 +243,7 @@ Item {
         }
         onTextChanged: {
             SettingsSearchService.search(text);
-            root.searchSelectedIndex = 0;
+            root.selectResultAt(0);
             root.searchStepped = false;
             sidebarFlickable.contentY = 0;
             Qt.callLater(root.ensureSearchResultVisible);
@@ -388,7 +400,7 @@ Item {
                             highlighted: root.searchSelectedIndex === index
                             highlightRing: root.searchStepped
                             onClicked: keyboard => {
-                                root.searchSelectedIndex = index;
+                                root.selectResultAt(index);
                                 root.selectSearchResult(modelData, keyboard);
                             }
                         }

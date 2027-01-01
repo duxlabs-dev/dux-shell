@@ -209,7 +209,7 @@ done
         }
 
         SettingsDeferred {
-            when: BatteryService.batteryAvailable && history.samples.filter(sample => sample[2] !== 0).length > 1
+            when: BatteryService.batteryAvailable && history.samples.filter(sample => sample[2] !== 0).length > 1 // search: false
 
             SettingsCard {
                 width: parent.width

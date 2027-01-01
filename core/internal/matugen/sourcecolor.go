@@ -51,15 +51,13 @@ const (
 	// second and the extra pixels move the result by less than the sampling
 	// noise already present.
 	sourceSampleMaxDim = 512
-	// Palette size, matching Caelestia's ImageQuantizeCelebi(image, 1, 128).
-	sourceMaxColors = 128
+	sourceMaxColors    = 128
 )
 
-// ExtractSourceColor picks a wallpaper's seed color the way caelestia-cli does:
-// quantize the image, then prefer the most colorful prominent color rather than
-// the most common one. matugen's own extraction tends to land on a large, dull
-// region (a sky, a wall), which is why a warm image can still produce a cold
-// palette. Returns a "#RRGGBB" hex to hand back to matugen as a color source.
+// ExtractSourceColor picks a wallpaper's seed color: quantize the image, then
+// prefer the most colorful prominent color rather than the most common one.
+// matugen's own extraction tends to land on a large, dull region (a sky, a
+// wall), which is why a warm image can still produce a cold palette. Returns a "#RRGGBB" hex to hand back to matugen as a color source.
 //
 // Formats are whatever image.Decode handles: jpeg, png, gif, bmp, tiff and
 // webp. DMS also accepts jxl, avif, heif and exr wallpapers, which fail here
@@ -79,7 +77,6 @@ func ExtractSourceColor(imagePath string) (string, error) {
 	}
 
 	population := quantizer.QuantizeCelebi(pixels, sourceMaxColors)
-	// The caelestia-cli Score port, which the icon tiles share.
 	seed, ok := colorseed.Score(population)
 	if !ok {
 		return "", fmt.Errorf("no usable color in %s", imagePath)

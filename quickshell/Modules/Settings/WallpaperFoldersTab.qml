@@ -73,7 +73,7 @@ Item {
 
     property bool editLight: SessionData.isLightMode
     readonly property bool editingLight: perMode ? editLight : SessionData.isLightMode
-    readonly property string editWallpaper: modeWallpaper(editingLight)
+    readonly property string editWallpaper: SessionData.getMonitorWallpaperForMode(selectedScreen, editingLight)
     readonly property bool wallpaperIsImage: editWallpaper !== "" && !editWallpaper.startsWith("#")
     readonly property string listedCurrent: WallpaperLibraryService.listedPath(editWallpaper)
 
@@ -515,7 +515,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.source === "builtin"
+            when: root.source === "builtin" // search: true
 
             SettingsCard {
                 tab: "wallpaper"
@@ -668,7 +668,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.source === "custom"
+            when: root.source === "custom" // search: true
 
             SettingsCard {
                 tab: "wallpaper"

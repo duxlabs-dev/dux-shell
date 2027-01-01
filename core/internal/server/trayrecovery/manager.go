@@ -7,6 +7,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -37,7 +38,7 @@ func NewManager() (*Manager, error) {
 	// After any suspend/resume cycle the difference grows by the time spent
 	// sleeping.  This avoids duplicate registrations on normal boot where apps
 	// are still starting up and will register their own tray icons shortly.
-	if timeSuspended() > 5*time.Second {
+	if utils.TimeSuspended() > 5*time.Second {
 		go m.scheduleRecovery(resumeDelay)
 	}
 

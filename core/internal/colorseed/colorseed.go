@@ -3,7 +3,6 @@
 package colorseed
 
 import (
-	"cmp"
 	"compress/gzip"
 	"fmt"
 	"image"
@@ -34,13 +33,8 @@ const (
 	HalfOpaque uint32 = 0x8000
 )
 
-// Scoring weights, ported from caelestia-cli's Score class.
-const (
-	scoreTargetChroma      = 48.0
-	scoreWeightProportion  = 0.7
-	scoreWeightChromaAbove = 0.3
-	scoreWeightChromaBelow = 0.1
-)
+// Pure black is the only neutral below this chroma.
+const minGrayChroma = 0.2
 
 // DecodePixels decodes a raster image and returns its pixels, downscaled to at most maxDim on the long edge.
 func DecodePixels(r io.Reader, name string, maxDim int, minAlpha uint32) ([]color.ARGB, error) {
@@ -169,72 +163,30 @@ func sortedKeys(population map[color.ARGB]int) []color.ARGB {
 	return keys
 }
 
-// Score ports caelestia-cli's Score.score. Unlike stock Material scoring it does no
-// filtering, and its descending cutoff loop pushes the pick toward a colorful, well-lit
-// color instead of the muted one that covers the most pixels.
+// Score picks a wallpaper's seed. Each color votes for its hue by chroma and tone as well as by area,
+// so a large dull or dark region does not outvote a smaller vivid one.
 func Score(population map[color.ARGB]int) (color.Hct, bool) {
-	keys := sortedKeys(population)
-
-	huePopulation := make([]int, 360)
-	total := 0
-	colors := make([]color.Hct, 0, len(keys))
-	for _, argb := range keys {
+	colors := make([]weightedColor, 0, len(population))
+	for _, argb := range sortedKeys(population) {
 		hct := argb.ToHct()
-		colors = append(colors, hct)
-		huePopulation[num.NormalizeDegreeInt(int(hct.Hue))] += population[argb]
-		total += population[argb]
-	}
-	if total == 0 {
-		return color.Hct{}, false
+		colors = append(colors, weightedColor{hct: hct, weight: float64(population[argb]) * hct.Chroma * hct.Tone})
 	}
 
-	// Hues with more usage in a neighboring 30 degree slice score higher.
-	excited := make([]float64, 360)
-	for hue := range 360 {
-		proportion := float64(huePopulation[hue]) / float64(total)
-		for i := hue - 14; i < hue+16; i++ {
-			excited[num.NormalizeDegreeInt(i)] += proportion
+	ranked, _ := rankColors(colors)
+	for _, r := range ranked {
+		if r.suitable() {
+			return dislike.FixIfDisliked(r.hct), true
 		}
 	}
-
-	type scoredColor struct {
-		hct   color.Hct
-		score float64
-	}
-	scored := make([]scoredColor, 0, len(colors))
-	for _, hct := range colors {
-		proportion := excited[num.NormalizeDegreeInt(int(math.Round(hct.Hue)))]
-		chromaWeight := scoreWeightChromaAbove
-		if hct.Chroma < scoreTargetChroma {
-			chromaWeight = scoreWeightChromaBelow
-		}
-		scored = append(scored, scoredColor{
-			hct:   hct,
-			score: proportion*100.0*scoreWeightProportion + (hct.Chroma-scoreTargetChroma)*chromaWeight,
-		})
-	}
-	slices.SortStableFunc(scored, func(a, b scoredColor) int { return cmp.Compare(b.score, a.score) })
-
-	for cutoff := 20.0; cutoff >= 0; cutoff-- {
-		for _, s := range scored {
-			if s.hct.Chroma > cutoff && s.hct.Tone > cutoff*3 {
-				return dislike.FixIfDisliked(s.hct), true
-			}
-		}
-	}
-	return color.Hct{}, false
+	return Common(population, minGrayChroma)
 }
 
 // ScoreIcon picks a representative brand color from an icon's quantized population and image.
 // Unlike wallpaper Score, it ignores neutral pixels in hue weighting, keeps dark primary colors,
 // and narrows balanced multi-hue icons to a dominant center color when present.
 func ScoreIcon(img image.Image, population map[color.ARGB]int, minChroma float64) (color.Hct, bool) {
-	keys := sortedKeys(population)
-
-	var huePopulation [360]int
-	total := 0
-	colors := make([]color.Hct, 0, len(keys))
-	for _, argb := range keys {
+	colors := make([]weightedColor, 0, len(population))
+	for _, argb := range sortedKeys(population) {
 		count := population[argb]
 		if count <= 0 {
 			continue
@@ -243,51 +195,20 @@ func ScoreIcon(img image.Image, population map[color.ARGB]int, minChroma float64
 		if hct.Chroma < minChroma {
 			continue
 		}
-		colors = append(colors, hct)
-		huePopulation[num.NormalizeDegreeInt(int(hct.Hue))] += count
-		total += count
+		colors = append(colors, weightedColor{hct: hct, weight: float64(count)})
 	}
-	if total == 0 {
+	ranked, peak := rankColors(colors)
+	if len(ranked) == 0 {
 		return color.Hct{}, false
 	}
 
-	var excited [360]float64
-	for hue := range 360 {
-		proportion := float64(huePopulation[hue]) / float64(total)
-		for i := hue - 14; i < hue+16; i++ {
-			excited[num.NormalizeDegreeInt(i)] += proportion
-		}
-	}
-	maxExcited := 0.0
-	for _, v := range excited {
-		maxExcited = max(maxExcited, v)
-	}
-
-	type scoredColor struct {
-		hct   color.Hct
-		score float64
-	}
-	scored := make([]scoredColor, 0, len(colors))
-	for _, hct := range colors {
-		proportion := excited[num.NormalizeDegreeInt(int(math.Round(hct.Hue)))]
-		chromaWeight := scoreWeightChromaAbove
-		if hct.Chroma < scoreTargetChroma {
-			chromaWeight = scoreWeightChromaBelow
-		}
-		scored = append(scored, scoredColor{
-			hct:   hct,
-			score: proportion*100.0*scoreWeightProportion + (hct.Chroma-scoreTargetChroma)*chromaWeight,
-		})
-	}
-	slices.SortStableFunc(scored, func(a, b scoredColor) int { return cmp.Compare(b.score, a.score) })
-
-	pool := scored
-	if maxExcited < 0.45 {
+	pool := ranked
+	if peak < 0.45 {
 		if focalHue, ok := interiorFocalHue(img, minChroma); ok {
-			var focused []scoredColor
-			for _, s := range scored {
-				if num.DifferenceDegrees(s.hct.Hue, focalHue) <= 25.0 {
-					focused = append(focused, s)
+			var focused []rankedColor
+			for _, r := range ranked {
+				if num.DifferenceDegrees(r.hct.Hue, focalHue) <= 25.0 {
+					focused = append(focused, r)
 				}
 			}
 			if len(focused) > 0 {
@@ -297,9 +218,9 @@ func ScoreIcon(img image.Image, population map[color.ARGB]int, minChroma float64
 	}
 
 	best := pool[0].hct
-	for _, s := range pool {
-		if s.hct.Chroma >= 20.0 {
-			best = s.hct
+	for _, r := range pool {
+		if r.hct.Chroma >= 20.0 {
+			best = r.hct
 			break
 		}
 	}

@@ -9,6 +9,8 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
+	"github.com/godbus/dbus/v5"
 	"github.com/yeqown/go-qrcode/v2"
 	"github.com/yeqown/go-qrcode/writer/standard"
 )
@@ -22,29 +24,21 @@ var ErrNoNetworkBackend = errors.New("no supported network backend found")
 // hotspot operations.
 var ErrHotspotNotSupported = errors.New("hotspot not supported by active network backend")
 
-func NewManager() (*Manager, error) {
-	detection, err := DetectNetworkStack()
-	if err != nil {
-		return nil, fmt.Errorf("failed to detect network stack: %w", err)
-	}
-
-	log.Infof("Network backend detection: %s", detection.ChosenReason)
-
-	var backend Backend
+func newBackend(detection *DetectResult) (Backend, error) {
 	switch detection.Backend {
 	case BackendNetworkManager:
 		nm, err := NewNetworkManagerBackend()
 		if err != nil {
 			return nil, fmt.Errorf("failed to create NetworkManager backend: %w", err)
 		}
-		backend = nm
+		return nm, nil
 
 	case BackendIwd:
 		iwd, err := NewIWDBackend()
 		if err != nil {
 			return nil, fmt.Errorf("failed to create iwd backend: %w", err)
 		}
-		backend = iwd
+		return iwd, nil
 
 	case BackendNetworkd:
 		if detection.HasIwd && !detection.HasNM {
@@ -60,13 +54,13 @@ func NewManager() (*Manager, error) {
 			if err != nil {
 				return nil, fmt.Errorf("failed to create hybrid backend: %w", err)
 			}
-			backend = hybrid
+			return hybrid, nil
 		} else {
 			nd, err := NewSystemdNetworkdBackend()
 			if err != nil {
 				return nil, fmt.Errorf("failed to create networkd backend: %w", err)
 			}
-			backend = nd
+			return nd, nil
 		}
 
 	case BackendWpaSupplicant:
@@ -74,14 +68,32 @@ func NewManager() (*Manager, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to create wpa_supplicant backend: %w", err)
 		}
-		backend = wpa
+		return wpa, nil
 
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrNoNetworkBackend, detection.ChosenReason)
 	}
+}
+
+func NewManager() (*Manager, error) {
+	// Taken first, so a loss while the backend starts is seen too.
+	conn, connErr := dbus.SystemBus()
+
+	detection, err := DetectNetworkStack()
+	if err != nil {
+		return nil, fmt.Errorf("failed to detect network stack: %w", err)
+	}
+
+	log.Infof("Network backend detection: %s", detection.ChosenReason)
+
+	backend, err := newBackend(detection)
+	if err != nil {
+		return nil, err
+	}
 
 	m := &Manager{
 		backend: backend,
+		stack:   detection,
 		state: &NetworkState{
 			NetworkStatus:     StatusDisconnected,
 			Preference:        PreferenceAuto,
@@ -97,8 +109,8 @@ func NewManager() (*Manager, error) {
 		closedSubscribers:     pubsub.Broker[CredentialClosed]{BufSize: 16},
 	}
 
-	broker := NewSubscriptionBroker(m.broadcastCredentialPrompt, m.broadcastCredentialClosed)
-	if err := backend.SetPromptBroker(broker); err != nil {
+	m.promptBroker = NewSubscriptionBroker(m.broadcastCredentialPrompt, m.broadcastCredentialClosed)
+	if err := backend.SetPromptBroker(m.promptBroker); err != nil {
 		return nil, fmt.Errorf("failed to set prompt broker: %w", err)
 	}
 
@@ -118,7 +130,72 @@ func NewManager() (*Manager, error) {
 		return nil, fmt.Errorf("failed to start monitoring: %w", err)
 	}
 
+	if connErr != nil {
+		conn, connErr = dbus.SystemBus()
+	}
+	if connErr == nil && detection.Backend != BackendWpaSupplicant {
+		m.followWG.Go(func() {
+			systembus.Follow("network", conn, m.stopChan, m.replaceBackend)
+		})
+	}
+
 	return m, nil
+}
+
+func (m *Manager) currentBackend() Backend {
+	m.backendMu.RLock()
+	defer m.backendMu.RUnlock()
+	return m.backend
+}
+
+// Backends cache bus objects throughout, so a lost connection needs a new backend.
+func (m *Manager) replaceBackend(conn *dbus.Conn) error {
+	// First, since both agents may end up on the same connection and path.
+	if !m.backendRetired {
+		m.backendRetired = true
+		m.promptBroker.Close()
+		m.backend.Close()
+	}
+
+	next, err := newBackend(m.stack)
+	if err != nil {
+		return err
+	}
+	// Live before the backend, whose agent may prompt while it is still starting.
+	broker := NewSubscriptionBroker(m.broadcastCredentialPrompt, m.broadcastCredentialClosed)
+	m.backendMu.Lock()
+	m.promptBroker = broker
+	m.backendMu.Unlock()
+	err = m.startBackend(next, broker)
+	if err == nil && !conn.Connected() {
+		err = errors.New("connection lost while starting the backend")
+	}
+	if err != nil {
+		broker.Close()
+		next.Close()
+		return err
+	}
+
+	m.backendMu.Lock()
+	m.backend = next
+	m.backendMu.Unlock()
+	m.backendRetired = false
+
+	m.onBackendStateChange()
+	return nil
+}
+
+func (m *Manager) startBackend(backend Backend, broker PromptBroker) error {
+	if err := backend.SetPromptBroker(broker); err != nil {
+		return fmt.Errorf("failed to set prompt broker: %w", err)
+	}
+	if err := backend.Initialize(); err != nil {
+		return fmt.Errorf("failed to initialize backend: %w", err)
+	}
+	if err := backend.StartMonitoring(m.onBackendStateChange); err != nil {
+		return fmt.Errorf("failed to start monitoring: %w", err)
+	}
+	return nil
 }
 
 // ErrConnectionEditorNotSupported is returned when the active backend does not
@@ -126,7 +203,7 @@ func NewManager() (*Manager, error) {
 var ErrConnectionEditorNotSupported = errors.New("connection editor not supported by active network backend")
 
 func (m *Manager) editorBackend() (ConnectionEditorBackend, bool) {
-	backend, ok := m.backend.(ConnectionEditorBackend)
+	backend, ok := m.currentBackend().(ConnectionEditorBackend)
 	return backend, ok
 }
 
@@ -301,12 +378,16 @@ func (m *Manager) SetConnectivityCheckEnabled(enabled bool) error {
 }
 
 func (m *Manager) hotspotBackend() (HotspotBackend, bool) {
-	backend, ok := m.backend.(HotspotBackend)
+	backend, ok := m.currentBackend().(HotspotBackend)
 	return backend, ok
 }
 
 func (m *Manager) syncStateFromBackend() error {
-	backendState, err := m.backend.GetCurrentState()
+	// A slow read of a replaced backend must not land on top of the new one.
+	m.syncMu.Lock()
+	defer m.syncMu.Unlock()
+
+	backendState, err := m.currentBackend().GetCurrentState()
 	if err != nil {
 		return err
 	}
@@ -763,27 +844,34 @@ func (m *Manager) notifySubscribers() {
 	}
 }
 
-func (m *Manager) SetPromptBroker(broker PromptBroker) error {
-	return m.backend.SetPromptBroker(broker)
-}
-
 func (m *Manager) SubmitCredentials(token string, secrets map[string]string, save bool) error {
-	return m.backend.SubmitCredentials(token, secrets, save)
+	return m.answerPrompt(token, PromptReply{Secrets: secrets, Save: save})
 }
 
 func (m *Manager) CancelCredentials(token string) error {
-	return m.backend.CancelCredentials(token)
+	return m.answerPrompt(token, PromptReply{Cancel: true})
+}
+
+func (m *Manager) answerPrompt(token string, reply PromptReply) error {
+	m.backendMu.RLock()
+	broker := m.promptBroker
+	m.backendMu.RUnlock()
+	if broker == nil {
+		return errors.New("prompt broker not initialized")
+	}
+	return broker.Resolve(token, reply)
 }
 
 func (m *Manager) GetPromptBroker() PromptBroker {
-	return m.backend.GetPromptBroker()
+	return m.currentBackend().GetPromptBroker()
 }
 
 func (m *Manager) Close() {
 	close(m.stopChan)
 	m.notifierWg.Wait()
+	m.followWG.Wait()
 
-	if m.backend != nil {
+	if m.backend != nil && !m.backendRetired {
 		m.backend.Close()
 	}
 
@@ -793,7 +881,7 @@ func (m *Manager) Close() {
 }
 
 func (m *Manager) ScanWiFi() error {
-	return m.backend.ScanWiFi()
+	return m.currentBackend().ScanWiFi()
 }
 
 func (m *Manager) GetWiFiNetworks() []WiFiNetwork {
@@ -818,15 +906,15 @@ func (m *Manager) GetNetworkInfo(ssid string) (*WiFiNetwork, error) {
 }
 
 func (m *Manager) GetNetworkInfoDetailed(ssid string) (*NetworkInfoResponse, error) {
-	return m.backend.GetWiFiNetworkDetails(ssid)
+	return m.currentBackend().GetWiFiNetworkDetails(ssid)
 }
 
 func (m *Manager) GetWiFiQRContent(ssid string) (string, error) {
-	return m.backend.GetWiFiQRCodeContent(ssid)
+	return m.currentBackend().GetWiFiQRCodeContent(ssid)
 }
 
 func (m *Manager) GetNetworkQRCode(ssid string) ([2]string, error) {
-	content, err := m.backend.GetWiFiQRCodeContent(ssid)
+	content, err := m.currentBackend().GetWiFiQRCodeContent(ssid)
 	if err != nil {
 		return [2]string{}, err
 	}
@@ -848,12 +936,12 @@ func (m *Manager) GetNetworkQRCode(ssid string) ([2]string, error) {
 }
 
 func (m *Manager) ToggleWiFi() error {
-	enabled, err := m.backend.GetWiFiEnabled()
+	enabled, err := m.currentBackend().GetWiFiEnabled()
 	if err != nil {
 		return fmt.Errorf("failed to get WiFi state: %w", err)
 	}
 
-	err = m.backend.SetWiFiEnabled(!enabled)
+	err = m.currentBackend().SetWiFiEnabled(!enabled)
 	if err != nil {
 		return fmt.Errorf("failed to toggle WiFi: %w", err)
 	}
@@ -862,7 +950,7 @@ func (m *Manager) ToggleWiFi() error {
 }
 
 func (m *Manager) EnableWiFi() error {
-	err := m.backend.SetWiFiEnabled(true)
+	err := m.currentBackend().SetWiFiEnabled(true)
 	if err != nil {
 		return fmt.Errorf("failed to enable WiFi: %w", err)
 	}
@@ -871,7 +959,7 @@ func (m *Manager) EnableWiFi() error {
 }
 
 func (m *Manager) DisableWiFi() error {
-	err := m.backend.SetWiFiEnabled(false)
+	err := m.currentBackend().SetWiFiEnabled(false)
 	if err != nil {
 		return fmt.Errorf("failed to disable WiFi: %w", err)
 	}
@@ -880,12 +968,12 @@ func (m *Manager) DisableWiFi() error {
 }
 
 func (m *Manager) ToggleCellular() error {
-	enabled, err := m.backend.GetCellularEnabled()
+	enabled, err := m.currentBackend().GetCellularEnabled()
 	if err != nil {
 		return fmt.Errorf("failed to get cellular state: %w", err)
 	}
 
-	err = m.backend.SetCellularEnabled(!enabled)
+	err = m.currentBackend().SetCellularEnabled(!enabled)
 	if err != nil {
 		return fmt.Errorf("failed to toggle cellular: %w", err)
 	}
@@ -894,7 +982,7 @@ func (m *Manager) ToggleCellular() error {
 }
 
 func (m *Manager) EnableCellular() error {
-	err := m.backend.SetCellularEnabled(true)
+	err := m.currentBackend().SetCellularEnabled(true)
 	if err != nil {
 		return fmt.Errorf("failed to enable cellular: %w", err)
 	}
@@ -903,7 +991,7 @@ func (m *Manager) EnableCellular() error {
 }
 
 func (m *Manager) DisableCellular() error {
-	err := m.backend.SetCellularEnabled(false)
+	err := m.currentBackend().SetCellularEnabled(false)
 	if err != nil {
 		return fmt.Errorf("failed to disable cellular: %w", err)
 	}
@@ -915,11 +1003,11 @@ func (m *Manager) ConnectWiFi(req ConnectionRequest) error {
 	if _, ok := m.editorBackend(); !ok && (req.SaveOnly || req.Enterprise != nil) {
 		return ErrConnectionEditorNotSupported
 	}
-	return m.backend.ConnectWiFi(req)
+	return m.currentBackend().ConnectWiFi(req)
 }
 
 func (m *Manager) DisconnectWiFi() error {
-	return m.backend.DisconnectWiFi()
+	return m.currentBackend().DisconnectWiFi()
 }
 
 func (m *Manager) ConfigureHotspot(req HotspotRequest) error {
@@ -986,7 +1074,7 @@ func (m *Manager) GetHotspotSecrets() (string, error) {
 }
 
 func (m *Manager) ForgetWiFiNetwork(ssid string) error {
-	return m.backend.ForgetWiFiNetwork(ssid)
+	return m.currentBackend().ForgetWiFiNetwork(ssid)
 }
 
 func (m *Manager) GetWiredConfigs() []WiredConnection {
@@ -998,23 +1086,23 @@ func (m *Manager) GetWiredConfigs() []WiredConnection {
 }
 
 func (m *Manager) GetWiredNetworkInfoDetailed(uuid string) (*WiredNetworkInfoResponse, error) {
-	return m.backend.GetWiredNetworkDetails(uuid)
+	return m.currentBackend().GetWiredNetworkDetails(uuid)
 }
 
 func (m *Manager) ConnectEthernet() error {
-	return m.backend.ConnectEthernet()
+	return m.currentBackend().ConnectEthernet()
 }
 
 func (m *Manager) ConnectEthernetDevice(device string) error {
-	return m.backend.ConnectEthernetDevice(device)
+	return m.currentBackend().ConnectEthernetDevice(device)
 }
 
 func (m *Manager) DisconnectEthernet() error {
-	return m.backend.DisconnectEthernet()
+	return m.currentBackend().DisconnectEthernet()
 }
 
 func (m *Manager) DisconnectEthernetDevice(device string) error {
-	return m.backend.DisconnectEthernetDevice(device)
+	return m.currentBackend().DisconnectEthernetDevice(device)
 }
 
 func (m *Manager) GetEthernetDevices() []EthernetDevice {
@@ -1026,15 +1114,15 @@ func (m *Manager) GetEthernetDevices() []EthernetDevice {
 }
 
 func (m *Manager) ConnectCellular() error {
-	return m.backend.ConnectCellular()
+	return m.currentBackend().ConnectCellular()
 }
 
 func (m *Manager) DisconnectCellular() error {
-	return m.backend.DisconnectCellular()
+	return m.currentBackend().DisconnectCellular()
 }
 
 func (m *Manager) DisconnectCellularDevice(device string) error {
-	return m.backend.DisconnectCellularDevice(device)
+	return m.currentBackend().DisconnectCellularDevice(device)
 }
 
 func (m *Manager) GetCellularDevices() []CellularDevice {
@@ -1046,63 +1134,63 @@ func (m *Manager) GetCellularDevices() []CellularDevice {
 }
 
 func (m *Manager) activateConnection(uuid, device string) error {
-	return m.backend.ActivateWiredConnection(uuid, device)
+	return m.currentBackend().ActivateWiredConnection(uuid, device)
 }
 
 func (m *Manager) activateCellularConnection(uuid string) error {
-	return m.backend.ActivateCellularConnection(uuid)
+	return m.currentBackend().ActivateCellularConnection(uuid)
 }
 
 func (m *Manager) ListVPNProfiles() ([]VPNProfile, error) {
-	return m.backend.ListVPNProfiles()
+	return m.currentBackend().ListVPNProfiles()
 }
 
 func (m *Manager) ListActiveVPN() ([]VPNActive, error) {
-	return m.backend.ListActiveVPN()
+	return m.currentBackend().ListActiveVPN()
 }
 
 func (m *Manager) ConnectVPN(uuidOrName string, singleActive bool) error {
-	return m.backend.ConnectVPN(uuidOrName, singleActive)
+	return m.currentBackend().ConnectVPN(uuidOrName, singleActive)
 }
 
 func (m *Manager) DisconnectVPN(uuidOrName string) error {
-	return m.backend.DisconnectVPN(uuidOrName)
+	return m.currentBackend().DisconnectVPN(uuidOrName)
 }
 
 func (m *Manager) DisconnectAllVPN() error {
-	return m.backend.DisconnectAllVPN()
+	return m.currentBackend().DisconnectAllVPN()
 }
 
 func (m *Manager) ClearVPNCredentials(uuidOrName string) error {
-	return m.backend.ClearVPNCredentials(uuidOrName)
+	return m.currentBackend().ClearVPNCredentials(uuidOrName)
 }
 
 func (m *Manager) ListVPNPlugins() ([]VPNPlugin, error) {
-	return m.backend.ListVPNPlugins()
+	return m.currentBackend().ListVPNPlugins()
 }
 
 func (m *Manager) ImportVPN(filePath string, name string) (*VPNImportResult, error) {
-	return m.backend.ImportVPN(filePath, name)
+	return m.currentBackend().ImportVPN(filePath, name)
 }
 
 func (m *Manager) GetVPNConfig(uuidOrName string) (*VPNConfig, error) {
-	return m.backend.GetVPNConfig(uuidOrName)
+	return m.currentBackend().GetVPNConfig(uuidOrName)
 }
 
 func (m *Manager) UpdateVPNConfig(uuid string, updates map[string]any) error {
-	return m.backend.UpdateVPNConfig(uuid, updates)
+	return m.currentBackend().UpdateVPNConfig(uuid, updates)
 }
 
 func (m *Manager) DeleteVPN(uuidOrName string) error {
-	return m.backend.DeleteVPN(uuidOrName)
+	return m.currentBackend().DeleteVPN(uuidOrName)
 }
 
 func (m *Manager) SetVPNCredentials(uuid, username, password string, save bool) error {
-	return m.backend.SetVPNCredentials(uuid, username, password, save)
+	return m.currentBackend().SetVPNCredentials(uuid, username, password, save)
 }
 
 func (m *Manager) SetWiFiAutoconnect(ssid string, autoconnect bool) error {
-	return m.backend.SetWiFiAutoconnect(ssid, autoconnect)
+	return m.currentBackend().SetWiFiAutoconnect(ssid, autoconnect)
 }
 
 func (m *Manager) GetWiFiDevices() []WiFiDevice {
@@ -1114,9 +1202,9 @@ func (m *Manager) GetWiFiDevices() []WiFiDevice {
 }
 
 func (m *Manager) ScanWiFiDevice(device string) error {
-	return m.backend.ScanWiFiDevice(device)
+	return m.currentBackend().ScanWiFiDevice(device)
 }
 
 func (m *Manager) DisconnectWiFiDevice(device string) error {
-	return m.backend.DisconnectWiFiDevice(device)
+	return m.currentBackend().DisconnectWiFiDevice(device)
 }

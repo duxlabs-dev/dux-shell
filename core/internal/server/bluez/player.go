@@ -9,6 +9,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 	"github.com/godbus/dbus/v5/introspect"
 )
@@ -83,6 +84,7 @@ type PlayerCommand struct {
 }
 
 type mprisPlayer struct {
+	connMu     sync.RWMutex
 	conn       *dbus.Conn
 	dispatch   func(PlayerCommand) *dbus.Error
 	stateMu    sync.RWMutex
@@ -203,18 +205,38 @@ func changedPlayerProperties(old, current PlayerSnapshot) map[string]dbus.Varian
 	return changed
 }
 
+func (p *mprisPlayer) bus() *dbus.Conn {
+	p.connMu.RLock()
+	defer p.connMu.RUnlock()
+	return p.conn
+}
+
+// rebind leaves registering with the adapters to the next reconcile.
+func (p *mprisPlayer) rebind(conn *dbus.Conn) error {
+	p.registerMu.Lock()
+	defer p.registerMu.Unlock()
+	if p.bus() != conn {
+		clear(p.registered)
+	}
+	p.connMu.Lock()
+	p.conn = conn
+	p.connMu.Unlock()
+	return p.export()
+}
+
 func (p *mprisPlayer) export() error {
-	if p.conn == nil {
+	conn := p.bus()
+	if conn == nil {
 		return fmt.Errorf("system bus connection not initialized")
 	}
-	if err := p.conn.ExportWithMap(&mprisPlayerMethods{player: p}, map[string]string{"SeekCommand": "Seek"}, mprisPlayerPath, mprisPlayerIface); err != nil {
+	if err := systembus.ExportWithMap(conn, &mprisPlayerMethods{player: p}, map[string]string{"SeekCommand": "Seek"}, mprisPlayerPath, mprisPlayerIface); err != nil {
 		return fmt.Errorf("MPRIS player export failed: %w", err)
 	}
-	if err := p.conn.Export(&mprisProperties{player: p}, mprisPlayerPath, propertiesIface); err != nil {
+	if err := systembus.Export(conn, &mprisProperties{player: p}, mprisPlayerPath, propertiesIface); err != nil {
 		p.unexport()
 		return fmt.Errorf("MPRIS properties export failed: %w", err)
 	}
-	if err := p.conn.Export(introspect.Introspectable(mprisPlayerIntrospection), mprisPlayerPath, introspectableIface); err != nil {
+	if err := systembus.Export(conn, introspect.Introspectable(mprisPlayerIntrospection), mprisPlayerPath, introspectableIface); err != nil {
 		p.unexport()
 		return fmt.Errorf("MPRIS introspection export failed: %w", err)
 	}
@@ -222,12 +244,13 @@ func (p *mprisPlayer) export() error {
 }
 
 func (p *mprisPlayer) unexport() {
-	if p.conn == nil {
+	conn := p.bus()
+	if conn == nil {
 		return
 	}
-	_ = p.conn.Export(nil, mprisPlayerPath, mprisPlayerIface)
-	_ = p.conn.Export(nil, mprisPlayerPath, propertiesIface)
-	_ = p.conn.Export(nil, mprisPlayerPath, introspectableIface)
+	_ = systembus.Export(conn, nil, mprisPlayerPath, mprisPlayerIface)
+	_ = systembus.Export(conn, nil, mprisPlayerPath, propertiesIface)
+	_ = systembus.Export(conn, nil, mprisPlayerPath, introspectableIface)
 }
 
 func (p *mprisPlayer) publish(snapshot PlayerSnapshot, adapters []dbus.ObjectPath) error {
@@ -260,8 +283,9 @@ func (p *mprisPlayer) updateSnapshot(snapshot PlayerSnapshot) (PlayerSnapshot, e
 
 func (p *mprisPlayer) publishSnapshotChange(old, snapshot PlayerSnapshot, adapters []dbus.ObjectPath) error {
 	var propertiesErr error
-	if changed := changedPlayerProperties(old, snapshot); len(changed) > 0 && p.conn != nil {
-		propertiesErr = p.conn.Emit(mprisPlayerPath, propertiesIface+".PropertiesChanged", mprisPlayerIface, changed, []string{})
+	conn := p.bus()
+	if changed := changedPlayerProperties(old, snapshot); len(changed) > 0 && conn != nil {
+		propertiesErr = conn.Emit(mprisPlayerPath, propertiesIface+".PropertiesChanged", mprisPlayerIface, changed, []string{})
 	}
 	return errors.Join(propertiesErr, p.reconcile(adapters))
 }
@@ -295,18 +319,19 @@ func registrationChanges(registered map[dbus.ObjectPath]struct{}, adapters []dbu
 }
 
 func (p *mprisPlayer) reconcile(adapters []dbus.ObjectPath) error {
-	if p.conn == nil {
-		return nil
-	}
-
 	p.registerMu.Lock()
 	defer p.registerMu.Unlock()
+
+	conn := p.bus()
+	if conn == nil {
+		return nil
+	}
 
 	snapshot := p.currentSnapshot()
 	add, remove := registrationChanges(p.registered, adapters, snapshot.Enabled)
 	var errs []error
 	for _, adapter := range remove {
-		obj := p.conn.Object(bluezService, adapter)
+		obj := conn.Object(bluezService, adapter)
 		err := obj.Call(media1Iface+".UnregisterPlayer", 0, mprisPlayerPath).Err
 		if err != nil {
 			errs = append(errs, fmt.Errorf("unregister MPRIS player from %s: %w", adapter, err))
@@ -316,7 +341,7 @@ func (p *mprisPlayer) reconcile(adapters []dbus.ObjectPath) error {
 		}
 	}
 	for _, adapter := range add {
-		obj := p.conn.Object(bluezService, adapter)
+		obj := conn.Object(bluezService, adapter)
 		if err := obj.Call(media1Iface+".RegisterPlayer", 0, mprisPlayerPath, playerProperties(snapshot)).Err; err != nil {
 			errs = append(errs, fmt.Errorf("register MPRIS player on %s: %w", adapter, err))
 			continue
@@ -345,9 +370,9 @@ func (p *mprisPlayer) close() error {
 	p.registerMu.Lock()
 	registered := maps.Clone(p.registered)
 	var errs []error
-	if p.conn != nil {
+	if conn := p.bus(); conn != nil {
 		for adapter := range registered {
-			obj := p.conn.Object(bluezService, adapter)
+			obj := conn.Object(bluezService, adapter)
 			if err := obj.Call(media1Iface+".UnregisterPlayer", 0, mprisPlayerPath).Err; err != nil {
 				errs = append(errs, fmt.Errorf("unregister MPRIS player from %s: %w", adapter, err))
 			}
