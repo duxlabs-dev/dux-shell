@@ -43,6 +43,7 @@ Column {
             resetStore: root.page
             resetKeys: ["separator"]
             text: I18n.tr("Separator", "bar system monitor widget option: what is drawn between entries")
+            description: root.page.value("separator") === "separate" && !root.page.pillShown && !root.page.dockHosted ? SettingsReason.requires(I18n.tr("Background")) : ""
             visible: root.metrics.length >= 2
             model: [I18n.tr("Gap", "bar system monitor widget separator option"), I18n.tr("Line", "bar system monitor widget separator option"), I18n.tr("Dot", "bar system monitor widget separator option"), I18n.tr("Separate", "bar system monitor widget separator option: one pill per entry")]
             values: root.choices.separator

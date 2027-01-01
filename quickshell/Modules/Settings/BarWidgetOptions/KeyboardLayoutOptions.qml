@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Modules.Settings.Widgets
 import qs.DCommon.Widgets
 
@@ -15,6 +16,8 @@ Column {
                 "raw": raw,
                 "label": overrides[raw]
             }))
+    // Vertical bars draw a short code, which only Hyprland's compact name changes.
+    readonly property bool compactApplies: !root.page.vertical || CompositorService.isHyprland
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -41,6 +44,7 @@ Column {
         settingKey: "barWidgetKeyboardLayout"
 
         SettingsToggleRow {
+            visible: root.compactApplies
             text: I18n.tr("Compact mode")
             checked: root.page.value("keyboardLayoutNameCompactMode")
             onToggled: checked => root.page.set("keyboardLayoutNameCompactMode", checked)

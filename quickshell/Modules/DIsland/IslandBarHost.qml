@@ -514,8 +514,9 @@ Item {
         systemsEnabled: SettingsData.islandSystemOsdHost(root.screen)?.id === root.barId
         notificationsEnabled: SettingsData.islandNotificationHost(root.screen)?.id === root.barId
         excludedSources: root.setting("islandExcludedSources")
-        sourceOverrides: root.setting("islandActivitySourceOverrides")
-        slotLimit: root.setting("islandActivitySlotLimit")
+        // The dot draws no slots, so values copied from its base bar must not decide which activity "live" opens.
+        sourceOverrides: root.dotMode ? SettingsData.islandDefaults.islandActivitySourceOverrides : root.setting("islandActivitySourceOverrides")
+        slotLimit: root.dotMode ? SettingsData.islandDefaults.islandActivitySlotLimit : root.setting("islandActivitySlotLimit")
         defaultDuration: root.setting("islandActivityDuration")
         // Built-in notifications, OSDs and open sheets keep the island; a preview waits, and an interrupted one resumes.
         blocked: controller.inputSuspended || controller.systemActivityActive || controller.notificationActive || (controller.expanded && !controller.liveActive)

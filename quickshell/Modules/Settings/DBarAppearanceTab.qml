@@ -13,7 +13,6 @@ Item {
     Component.onCompleted: BlurService.probe()
 
     property var parentModal: null
-    readonly property bool widgetBackgroundEnabled: !(bar.selectedBarConfig?.noBackground ?? false)
     readonly property var outlineColors: ["surfaceText", "secondary", "primary"]
     readonly property var outlineColorLabels: [I18n.tr("Surface"), I18n.tr("Secondary"), I18n.tr("Primary")]
     readonly property var paletteValues: ["default", "bright", "dim"]
@@ -23,18 +22,44 @@ Item {
     readonly property bool selectedIslandNotch: bar.selectedBarIsIsland && !root.selectedIslandFree && bar.islandSetting("islandNotch")
     readonly property int frameInsetPaddingDisplay: Math.round(SettingsData.frameBarContentGap)
     readonly property var frameBar: SettingsData.frameBarConfig
+    readonly property bool satelliteBackgroundShown: bar.selectedSatellitesShown && bar.islandSetting("islandSatelliteBackground")
+    // A free island is drawn outside the bar's window, so satellites at the display edges keep no gap to it.
+    readonly property bool satelliteGapUsed: bar.selectedSatellitesShown && !(root.selectedIslandFree && bar.islandSetting("islandSatellitePosition") === "edges")
+    readonly property bool barSectionsShown: !bar.selectedBarIsIsland || bar.selectedSatellitesShown
+    readonly property bool insetPaddingUsed: !bar.selectedBarFrameStyled && root.barSectionsShown
+    // The island takes its own corners from the widget style unless Pill shape is on.
+    readonly property bool widgetStyleUsed: bar.showsBarWidgets || !bar.islandSetting("islandPillShape")
+    readonly property string backgroundReason: {
+        const highContrast = SettingsReason.highContrast(bar.selectedBarConfig);
+        if (highContrast !== "" || !bar.selectedBarIsIsland)
+            return highContrast;
+        return ["bright", "dim"].includes(bar.islandSetting("islandPalette")) ? SettingsReason.disabledBy(I18n.tr("Palette", "island settings: surface tone choice")) : "";
+    }
+    // A flush bar with goth corners rounds nothing while it spans the whole edge.
+    readonly property string cornerStyleReason: {
+        const config = bar.selectedBarConfig;
+        if (!config?.attachToScreenEdge || !config.gothCornersEnabled)
+            return "";
+        if ((config.barLengthMode ?? "full") !== "full" || (config.barLengthPadding ?? 0) > 0)
+            return "";
+        return SettingsReason.disabledBy(I18n.tr("Goth corners"));
+    }
     readonly property string connectedPopoutsReason: {
-        const disabledBy = I18n.tr("Disabled by %1", "reason a setting is greyed out, %1 is a setting label or environment variable name");
-        const requires = I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label");
         switch (SettingsData.barPopoutsBlocker(bar.selectedBarConfig)) {
+        case "frame":
+            return SettingsReason.disabledBy(I18n.tr("Frame"));
+        case "disabled":
+            return SettingsReason.requires(bar.selectedBarName);
         case "hidden":
-            return requires.arg(I18n.tr("Manual show/hide"));
+            return SettingsReason.requires(I18n.tr("Manual show/hide"));
         case "layerEnv":
-            return disabledBy.arg(SettingsData.barLayerEnv(bar.selectedBarConfig));
+            return SettingsReason.disabledBy(SettingsData.barLayerEnv(bar.selectedBarConfig));
         case "opacity":
-            return disabledBy.arg(I18n.tr("Opacity"));
+            return SettingsReason.disabledBy(I18n.tr("Opacity"));
+        case "noSatellites":
+            return SettingsReason.requires(I18n.tr("Satellites", "island settings: satellite widgets card title"));
         case "background":
-            return requires.arg(I18n.tr("Background", "island settings: satellite background toggle"));
+            return SettingsReason.requires(I18n.tr("Background", "island settings: satellite background toggle"));
         default:
             return "";
         }
@@ -121,7 +146,7 @@ Item {
                     text: I18n.tr("Blur")
                     checked: SettingsData.frameBlurEnabled
                     onToggled: checked => SettingsData.set("frameBlurEnabled", checked)
-                    enabled: BlurService.available && SettingsData.blurEnabled
+                    disabledReason: SettingsData.blurEnabled ? "" : SettingsReason.requires(I18n.tr("Background blur"))
                     visible: BlurService.available
                 }
 
@@ -178,6 +203,7 @@ Item {
                     settingKey: "islandPalette"
                     tags: ["island", "appearance", "palette", "surface", "bright", "dim"]
                     visible: bar.selectedBarIsIsland
+                    disabledReason: SettingsReason.highContrast(bar.selectedBarConfig)
                     resetStore: bar
                     resetKeys: ["islandPalette"]
                     text: I18n.tr("Palette", "island settings: surface tone choice")
@@ -203,6 +229,7 @@ Item {
                     resetStore: bar
                     resetKeys: ["surfaceColor", "surfaceCustomColor"]
                     text: I18n.tr("Background")
+                    disabledReason: root.backgroundReason
                     defaultColor: Theme.hostSurface
                     currentMode: bar.selectedBarConfig?.surfaceColor ?? "default"
                     customColor: bar.selectedBarConfig?.surfaceCustomColor ?? SettingsData.barConfigDefault("surfaceCustomColor")
@@ -221,7 +248,8 @@ Item {
                     settingKey: "barCornerStyle"
                     tags: ["rounded", "square", "corners"]
                     text: I18n.tr("Corner style")
-                    visible: !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
+                    disabledReason: root.cornerStyleReason
                     resetStore: bar
                     resetKeys: ["squareCorners"]
                     model: [I18n.tr("Rounded", "bar corner style option"), I18n.tr("Square", "bar corner style option")]
@@ -236,7 +264,7 @@ Item {
                     settingKey: "barEdgePlacement"
                     tags: ["attached", "edge", "screen", "flush", "floating", "gap"]
                     text: I18n.tr("Placement", "bar settings: floating off the screen edge or flush against it")
-                    visible: !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
                     resetStore: bar
                     resetKeys: ["attachToScreenEdge"]
                     model: [I18n.tr("Floating", "bar placement option: gap between the bar and the screen edge"), I18n.tr("Flush", "bar placement option: bar touches the screen edge")]
@@ -252,7 +280,7 @@ Item {
                     tags: ["goth", "corners", "concave", "cutout"]
                     text: I18n.tr("Goth corners")
                     description: I18n.tr("Adds concave curves where the bar meets the screen edge", "bar goth corners toggle description")
-                    visible: !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
                     checked: bar.selectedBarConfig?.gothCornersEnabled ?? false
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                             gothCornersEnabled: checked
@@ -264,7 +292,7 @@ Item {
                     text: I18n.tr("Custom radius")
                     sliderText: I18n.tr("Radius")
                     tags: ["goth", "corners", "radius"]
-                    visible: (bar.selectedBarConfig?.gothCornersEnabled ?? false) && !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: (bar.selectedBarConfig?.gothCornersEnabled ?? false) && !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
                     valueKeys: ["gothCornerRadiusValue"]
                     checked: bar.selectedBarConfig?.gothCornerRadiusOverride ?? false
                     unit: "px"
@@ -283,9 +311,8 @@ Item {
                     settingKey: "connectedPopouts"
                     tags: ["connected", "popout", "popup", "gaps"]
                     text: I18n.tr("Connected popouts", "bar settings: popouts join the bar or satellite background")
-                    visible: !SettingsData.frameEnabled && !bar.islandOwnsSelectedBarTop
-                    description: root.connectedPopoutsReason
-                    enabled: SettingsData.barCanConnectPopouts(bar.selectedBarConfig)
+                    visible: !SettingsData.frameEnabled && !bar.selectedBarIsIsland
+                    disabledReason: root.connectedPopoutsReason
                     checked: bar.selectedBarConfig?.connectedPopouts ?? false
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                             connectedPopouts: checked
@@ -293,7 +320,7 @@ Item {
                 }
 
                 SettingsControlledBy {
-                    visible: !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
                     target: "shadows"
                     parentModal: root.parentModal
                     section: "barShadow"
@@ -301,7 +328,7 @@ Item {
                 }
 
                 SettingsControlledBy {
-                    visible: bar.selectedBarFrameSanitized && !bar.selectedBarFrameStyled && !bar.islandOwnsSelectedBarTop
+                    visible: bar.selectedBarFrameSanitized && !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland
                     parentModal: root.parentModal
                     section: "frameBorder"
                     settingLabel: [I18n.tr("Corner style"), I18n.tr("Border", "noun, settings toggle card title for an outline around a surface"), I18n.tr("Shadow", "bar shadow settings card")].join(" · ")
@@ -311,7 +338,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && !bar.selectedBarFrameSanitized && !bar.islandOwnsSelectedBarTop
+            when: (bar.selectedBarConfig?.enabled ?? false) && !bar.selectedBarFrameSanitized && !bar.selectedBarIsIsland
 
             SettingsToggleCard {
                 settingKey: "barBorder"
@@ -376,7 +403,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandCompactThickness"
                     tags: ["island", "placement", "compact", "height", "width", "thickness", "size", "satellite"]
-                    visible: bar.selectedBarIsIsland && !root.selectedIslandFree
+                    visible: bar.selectedBarIsIsland
                     resetStore: bar
                     resetKeys: ["islandCompactThickness"]
                     text: bar.selectedBarIsVertical ? I18n.tr("Width") : I18n.tr("Height")
@@ -391,7 +418,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "barSize"
                     tags: ["size", "thickness", "height", "inner"]
-                    visible: !bar.selectedBarIsIsland || bar.islandSetting("islandSatellitesEnabled")
+                    visible: root.barSectionsShown
                     text: I18n.tr("Size")
                     resetStore: bar
                     resetKeys: ["innerPadding"]
@@ -407,6 +434,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "barFontScale"
                     tags: ["font", "text", "scale", "size"]
+                    visible: bar.showsBarWidgets
                     text: I18n.tr("Font scale")
                     resetStore: bar
                     resetKeys: ["fontScale"]
@@ -421,6 +449,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "barIconScale"
                     tags: ["icon", "scale", "size"]
+                    visible: bar.showsBarWidgets
                     text: I18n.tr("Icon scale")
                     resetStore: bar
                     resetKeys: ["iconScale"]
@@ -433,7 +462,7 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    visible: !bar.selectedBarFrameStyled && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland
                     text: I18n.tr("Edge spacing")
                     tags: ["edge", "spacing", "gap", "margin"]
                     resetStore: bar
@@ -451,7 +480,7 @@ Item {
                     settingKey: "barLengthMode"
                     tags: ["bar", "width", "height", "length", "fit", "full", "custom", "percent", "compact", "widgets", "hug", "shrink"]
                     title: bar.selectedBarIsVertical ? I18n.tr("Height") : I18n.tr("Width")
-                    visible: !bar.selectedBarFrameStyled && !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland
                     resetStore: bar
                     resetKeys: ["barLengthMode", "barLengthPercent"]
 
@@ -482,7 +511,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "barLengthPercent"
                     tags: ["bar", "width", "height", "length", "percent", "custom"]
-                    visible: !bar.selectedBarFrameStyled && !bar.islandOwnsSelectedBarTop && (bar.selectedBarConfig?.barLengthMode ?? "full") === "percent"
+                    visible: !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland && (bar.selectedBarConfig?.barLengthMode ?? "full") === "percent"
                     text: I18n.tr("Percentage")
                     resetStore: bar
                     resetKeys: ["barLengthPercent"]
@@ -497,7 +526,7 @@ Item {
 
                 SettingsSliderRow {
                     settingKey: "barLengthPadding"
-                    visible: !bar.selectedBarFrameStyled && !bar.islandOwnsSelectedBarTop && (bar.selectedBarConfig?.barLengthMode ?? "full") === "full"
+                    visible: !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland && (bar.selectedBarConfig?.barLengthMode ?? "full") === "full"
                     text: I18n.tr("Length padding")
                     description: I18n.tr("Shortens the bar at both ends", "bar length padding slider description")
                     tags: ["bar", "length", "padding", "size", "shorter", "ends"]
@@ -513,7 +542,7 @@ Item {
                 }
 
                 SettingsSliderRow {
-                    visible: !bar.selectedBarFrameStyled
+                    visible: root.insetPaddingUsed
                     text: I18n.tr("Inset padding")
                     description: I18n.tr("Gap between the bar ends and the outermost widgets", "bar inset padding slider description")
                     tags: ["bar", "padding", "inset", "edge", "corner", "end", "gap"]
@@ -536,7 +565,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: !bar.selectedBarFrameStyled && SettingsData.barConfigs.length > 1
+                    visible: root.insetPaddingUsed && SettingsData.edgeBarConfigCount > 1
                     text: I18n.tr("Sync inset padding")
                     tags: ["bar", "padding", "inset", "edge", "sync", "all", "global"]
                     checked: SettingsData.barInsetPaddingSyncAll
@@ -590,7 +619,7 @@ Item {
                     values: root.satellitePositionValues
                     value: bar.islandSetting("islandSatellitePosition")
                     fallbackValue: "island"
-                    enabled: bar.islandSetting("islandSatellitesEnabled")
+                    visible: bar.selectedSatellitesShown
                     onValueSelected: value => bar.apply("islandSatellitePosition", value)
                 }
 
@@ -599,7 +628,7 @@ Item {
                     tags: ["island", "satellite", "widgets", "background", "chrome"]
                     text: I18n.tr("Background", "island settings: satellite background toggle")
                     checked: bar.islandSetting("islandSatelliteBackground")
-                    visible: bar.islandSetting("islandSatellitesEnabled")
+                    visible: bar.selectedSatellitesShown
                     onToggled: checked => bar.apply("islandSatelliteBackground", checked)
                 }
 
@@ -608,8 +637,7 @@ Item {
                     tags: ["island", "satellite", "goth", "corners", "wing", "sweep"]
                     text: I18n.tr("Goth corners", "island settings: satellite goth corners toggle")
                     checked: bar.islandSetting("islandSatelliteGothCorners")
-                    visible: bar.islandSetting("islandSatellitesEnabled")
-                    enabled: bar.islandSetting("islandSatelliteBackground")
+                    visible: root.satelliteBackgroundShown
                     onToggled: checked => bar.apply("islandSatelliteGothCorners", checked)
                 }
 
@@ -626,8 +654,7 @@ Item {
                     maximum: 64
                     step: 1
                     value: bar.selectedBarConfig?.gothCornerRadiusValue ?? SettingsData.barConfigDefault("gothCornerRadiusValue")
-                    visible: bar.islandSetting("islandSatellitesEnabled") || root.selectedIslandNotch
-                    enabled: (bar.islandSetting("islandSatelliteBackground") && bar.islandSetting("islandSatelliteGothCorners")) || root.selectedIslandNotch
+                    visible: (root.satelliteBackgroundShown && bar.islandSetting("islandSatelliteGothCorners")) || root.selectedIslandNotch
                     onToggled: checked => bar.apply("gothCornerRadiusOverride", checked)
                     onSliderDragFinished: finalValue => bar.apply("gothCornerRadiusValue", finalValue)
                 }
@@ -637,9 +664,8 @@ Item {
                     tags: ["island", "satellite", "connected", "popout", "popup", "widgets"]
                     text: I18n.tr("Connected popouts", "bar settings: popouts join the bar or satellite background")
                     checked: bar.selectedBarConfig?.connectedPopouts ?? false
-                    visible: !SettingsData.frameEnabled && bar.islandSetting("islandSatellitesEnabled")
-                    description: root.connectedPopoutsReason
-                    enabled: SettingsData.barCanConnectPopouts(bar.selectedBarConfig)
+                    visible: !SettingsData.frameEnabled && bar.selectedSatellitesShown
+                    disabledReason: root.connectedPopoutsReason
                     onToggled: checked => bar.apply("connectedPopouts", checked)
                 }
 
@@ -656,8 +682,7 @@ Item {
                     maximum: 100
                     step: 1
                     value: Math.round(SettingsData.islandSatelliteTransparency(bar.selectedBarConfig) * 100)
-                    visible: bar.islandSetting("islandSatellitesEnabled")
-                    enabled: bar.islandSetting("islandSatelliteBackground")
+                    visible: root.satelliteBackgroundShown
                     onToggled: checked => bar.apply("islandSatelliteFollowInterfaceStyle", !checked)
                     onSliderValueChanged: value => bar.apply("islandSatelliteTransparency", value / 100)
                 }
@@ -673,15 +698,14 @@ Item {
                     maximum: 48
                     step: 1
                     value: bar.islandSetting("islandSatelliteGap")
-                    visible: bar.islandSetting("islandSatellitesEnabled")
-                    enabled: bar.islandSetting("islandSatellitePosition") !== "edges" || bar.islandSetting("islandSatelliteBackground")
+                    visible: root.satelliteGapUsed
                     onSliderValueChanged: value => bar.apply("islandSatelliteGap", value)
                 }
             }
         }
 
         SettingsDeferred {
-            when: bar.selectedBarConfig?.enabled ?? false
+            when: (bar.selectedBarConfig?.enabled ?? false) && root.widgetStyleUsed
 
             SettingsCard {
                 iconName: "widgets"
@@ -693,7 +717,6 @@ Item {
                     settingKey: "barWidgetStyle"
                     tags: ["widget", "style", "segments", "pills", "flat", "connected", "group"]
                     title: I18n.tr("Widget style")
-                    enabled: root.widgetBackgroundEnabled
                     resetStore: bar
                     resetKeys: ["widgetStyle"]
 
@@ -723,6 +746,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barNoBackground"
                     tags: ["transparent", "background", "invisible"]
+                    visible: root.barSectionsShown
                     text: I18n.tr("Background")
                     checked: !(bar.selectedBarConfig?.noBackground ?? false)
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -736,7 +760,7 @@ Item {
                     sliderText: I18n.tr("Opacity")
                     description: I18n.tr("Opacity")
                     tags: ["widget", "opacity", "transparency", "override", "foreground", "interface", "style"]
-                    enabled: root.widgetBackgroundEnabled
+                    visible: bar.widgetPillsShown
                     valueKeys: ["widgetTransparency"]
                     checked: bar.selectedBarConfig?.widgetFollowInterfaceStyle === false
                     value: Math.round(SettingsData.barWidgetTransparency(bar.selectedBarConfig) * 100)
@@ -751,6 +775,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    visible: bar.showsBarWidgets
                     text: I18n.tr("Padding")
                     tags: ["widget", "padding", "spacing", "compact", "remove"]
                     resetStore: bar
@@ -767,6 +792,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barMaximizeWidgetIcons"
                     tags: ["maximize", "icons", "stretch"]
+                    visible: bar.showsBarWidgets
                     text: I18n.tr("Maximize widget icons")
                     checked: bar.selectedBarConfig?.maximizeWidgetIcons ?? false
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -777,6 +803,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barMaximizeWidgetText"
                     tags: ["maximize", "text", "stretch"]
+                    visible: bar.showsBarWidgets
                     text: I18n.tr("Maximize widget text")
                     checked: bar.selectedBarConfig?.maximizeWidgetText ?? false
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -787,13 +814,13 @@ Item {
         }
 
         SettingsDeferred {
-            when: bar.selectedBarConfig?.enabled ?? false
+            when: (bar.selectedBarConfig?.enabled ?? false) && bar.showsBarWidgets
 
             SettingsToggleCard {
                 settingKey: "barWidgetOutline"
                 iconName: "highlight"
                 title: I18n.tr("Widget outline")
-                enabled: root.widgetBackgroundEnabled
+                disabledReason: bar.widgetPillsShown ? "" : SettingsReason.requires(SettingsReason.path(root.barSectionsShown ? I18n.tr("Widgets") : I18n.tr("Island widgets", "bar widget settings: widgets in the collapsed island"), I18n.tr("Background")))
                 checked: bar.selectedBarConfig?.widgetOutlineEnabled ?? false
                 onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                         widgetOutlineEnabled: checked
@@ -909,13 +936,9 @@ Item {
                     onCustomColorSelected: selectedColor => SettingsData.set("widgetActiveCustomColor", selectedColor.toString())
                 }
 
-                WidgetBackgroundRow {
-                    enabled: root.widgetBackgroundEnabled
-                }
+                WidgetBackgroundRow {}
 
-                WidgetBackgroundStrengthRow {
-                    enabled: root.widgetBackgroundEnabled
-                }
+                WidgetBackgroundStrengthRow {}
             }
         }
     }

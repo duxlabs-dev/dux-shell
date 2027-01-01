@@ -3164,7 +3164,7 @@ Singleton {
     }
 
     function locateBarWidget(widgetId, preferredBarId) {
-        const ordered = barConfigs.slice().sort((a, b) => (b.id === preferredBarId) - (a.id === preferredBarId));
+        const ordered = barConfigs.filter(config => !isDotBarConfig(config)).sort((a, b) => (b.id === preferredBarId) - (a.id === preferredBarId));
         for (const config of ordered) {
             for (const sectionId of ["left", "center", "right"]) {
                 const list = config[sectionId + "Widgets"] ?? [];
@@ -3694,10 +3694,6 @@ Singleton {
         return ShellLayout.islandConfigs(screen).filter(cfg => cfg.visible !== false);
     }
 
-    function islandConfigForEdge(screen, edge) {
-        return ShellLayout.edge(screen, edge)?.island ?? null;
-    }
-
     // Every island on a screen would otherwise show the same notification or OSD.
     function _islandFeedHost(screen, takesFeed) {
         const configs = activeIslandConfigsForScreen(screen).filter(takesFeed);
@@ -3712,16 +3708,16 @@ Singleton {
         return _islandFeedHost(screen, cfg => islandSetting(cfg, "islandSystemOsd"));
     }
 
+    function islandWorkspaceHost(screen) {
+        return _islandFeedHost(screen, cfg => islandSetting(cfg, "islandWorkspaceOsd"));
+    }
+
     function dankIslandHandlesNotifications(screen) {
         return islandNotificationHost(screen) !== null;
     }
 
     function dankIslandHandlesSystemOsd(screen) {
         return islandSystemOsdHost(screen) !== null;
-    }
-
-    function dankIslandOwnsEdge(screen, edge) {
-        return islandConfigForEdge(screen, edge) !== null;
     }
 
     function dankIslandEdgeOffset(screen, edge) {

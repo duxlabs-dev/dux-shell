@@ -9,6 +9,8 @@ Column {
 
     required property var store
     property string keyPrefix: "island"
+    // A dot has no slots, so nothing that configures them applies.
+    property bool isDot: false
 
     readonly property bool activitiesEnabled: root.store.setting("islandActivitiesEnabled")
     readonly property var sourceOverrides: root.store.setting("islandActivitySourceOverrides") || {}
@@ -70,7 +72,7 @@ Column {
         SettingsSliderRow {
             settingKey: root.keyPrefix + "ActivitySlotLimit"
             tags: ["island", "activities", "persistent", "slots", "ongoing"]
-            visible: root.activitiesEnabled
+            visible: !root.isDot && root.activitiesEnabled
             resetStore: root.store
             resetKeys: ["islandActivitySlotLimit"]
             text: I18n.tr("Persistent activity slots", "island activity settings")
@@ -113,7 +115,7 @@ Column {
         title: I18n.tr("Activity sources", "island activity settings: per-source overrides card title")
         settingKey: root.keyPrefix + "ActivitySourceOverrides"
         tags: ["island", "activities", "sources", "position", "click", "plugins"]
-        visible: root.activitiesEnabled && root.overrideSources.length > 0
+        visible: !root.isDot && root.activitiesEnabled && root.store.setting("islandActivitySlotLimit") > 0 && root.overrideSources.length > 0
 
         SettingsRow {
             iconName: "info"

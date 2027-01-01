@@ -34,6 +34,15 @@ SettingsCard {
             "custom": I18n.tr("Custom", "workspace color option")
         })
 
+    // A stored Show apps or Names counts only where the compositor draws it
+    readonly property bool appsShown: CompositorService.supportsWorkspaces && root.store.get("showWorkspaceApps")
+    readonly property bool namesShown: !CompositorService.isMango && root.store.get("showWorkspaceName")
+    // Expressive draws the border only around app icons and labels wider than its shape.
+    // Index numbers count, a workspace without a number shows its name instead.
+    readonly property string borderBlocked: root.store.get("workspaceIndicatorStyle") === "expressive" && !appsShown && !namesShown && !root.store.get("showWorkspaceIndex") ? SettingsReason.disabledBy(I18n.tr("Style")) : ""
+    // The app highlight draws in the border color
+    readonly property bool appHighlightShown: appsShown && root.store.get("workspaceActiveAppHighlightEnabled")
+
     function colorOptions(values, defaultLabel) {
         return values.map(value => ({
                     "value": value,
@@ -52,6 +61,7 @@ SettingsCard {
     }
 
     SettingsRow {
+        visible: BarWidgetService.focusedScreenDetectionSupported
         body: Item {
             width: parent.width
             height: workspaceTabBar.height + Theme.spacingM
@@ -77,7 +87,7 @@ SettingsCard {
                         if (!section)
                             return;
 
-                        if (section.startsWith("workspaceUnfocusedMonitor")) {
+                        if (section.startsWith("workspaceUnfocusedMonitor") && BarWidgetService.focusedScreenDetectionSupported) {
                             root.expanded = true;
                             workspaceTabBar.currentIndex = 1;
                         } else if (root.isFocusedAppearanceSection(section)) {
@@ -118,32 +128,25 @@ SettingsCard {
         settingKey: "workspaceFocusedBorderEnabled"
         tags: ["workspace", "border", "outline", "focused", "ring"]
         text: I18n.tr("Focused border")
+        disabledReason: root.borderBlocked
         checked: root.store.get("workspaceFocusedBorderEnabled")
         onToggled: checked => root.store.set("workspaceFocusedBorderEnabled", checked)
     }
 
     WorkspaceAppearanceBorderFields {
+        readonly property bool borderShown: root.borderBlocked === "" && root.store.get("workspaceFocusedBorderEnabled")
+
         store: root.store
-        visible: (workspaceTabBar.currentIndex === 0) && (root.store.get("workspaceFocusedBorderEnabled"))
+        visible: workspaceTabBar.currentIndex === 0 && (borderShown || root.appHighlightShown)
+        thicknessShown: borderShown
         borderColorOptions: root.borderColorOptions
         borderColorKey: "workspaceFocusedBorderColor"
         borderCustomColorKey: "workspaceFocusedBorderCustomColor"
         borderThicknessKey: "workspaceFocusedBorderThickness"
     }
 
-    SettingsRow {
-        visible: (workspaceTabBar.currentIndex === 1) && (!BarWidgetService.focusedScreenDetectionSupported)
-        body: StyledText {
-            width: parent.width
-            text: I18n.tr("Separate appearance for unfocused displays is not supported on this compositor.")
-            wrapMode: Text.WordWrap
-            color: Theme.surfaceVariantText
-            font.pixelSize: Theme.fontSizeMedium
-        }
-    }
-
     SettingsToggleRow {
-        visible: (workspaceTabBar.currentIndex === 1) && (BarWidgetService.focusedScreenDetectionSupported)
+        visible: workspaceTabBar.currentIndex === 1
         settingKey: "workspaceUnfocusedMonitorSeparateAppearance"
         tags: ["workspace", "unfocused", "monitor", "display", "separate", "color"]
         text: I18n.tr("Separate appearance")
@@ -152,8 +155,7 @@ SettingsCard {
     }
 
     WorkspaceAppearanceColorOptions {
-        enabled: root.store.get("workspaceUnfocusedMonitorSeparateAppearance")
-        visible: (workspaceTabBar.currentIndex === 1) && (BarWidgetService.focusedScreenDetectionSupported)
+        visible: workspaceTabBar.currentIndex === 1 && root.store.get("workspaceUnfocusedMonitorSeparateAppearance")
         store: root.store
         focusedColorOptions: root.focusedColorOptions
         occupiedColorOptions: root.occupiedColorOptions
@@ -173,8 +175,8 @@ SettingsCard {
     }
 
     SettingsToggleRow {
-        enabled: root.store.get("workspaceUnfocusedMonitorSeparateAppearance")
-        visible: (workspaceTabBar.currentIndex === 1) && (BarWidgetService.focusedScreenDetectionSupported)
+        visible: workspaceTabBar.currentIndex === 1 && root.store.get("workspaceUnfocusedMonitorSeparateAppearance")
+        disabledReason: root.borderBlocked
         settingKey: "workspaceUnfocusedMonitorBorderEnabled"
         tags: ["workspace", "border", "outline", "focused", "ring", "unfocused", "monitor", "display"]
         text: I18n.tr("Focused border")
@@ -183,9 +185,11 @@ SettingsCard {
     }
 
     WorkspaceAppearanceBorderFields {
-        enabled: root.store.get("workspaceUnfocusedMonitorSeparateAppearance")
+        readonly property bool borderShown: root.borderBlocked === "" && root.store.get("workspaceUnfocusedMonitorBorderEnabled")
+
         store: root.store
-        visible: (workspaceTabBar.currentIndex === 1) && ((BarWidgetService.focusedScreenDetectionSupported) && (root.store.get("workspaceUnfocusedMonitorBorderEnabled")))
+        visible: workspaceTabBar.currentIndex === 1 && root.store.get("workspaceUnfocusedMonitorSeparateAppearance") && (borderShown || root.appHighlightShown)
+        thicknessShown: borderShown
         borderColorOptions: root.borderColorOptions
         extraTags: ["unfocused", "monitor", "display"]
         borderColorKey: "workspaceUnfocusedMonitorBorderColor"

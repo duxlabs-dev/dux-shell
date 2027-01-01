@@ -4622,26 +4622,26 @@
     "category": "General",
     "keywords": [
       "bar",
+      "components",
       "empty",
       "gap",
       "general",
-      "input",
       "island",
-      "overlay",
+      "modules",
+      "next",
       "panel",
-      "passes",
-      "placement",
+      "satellite",
       "scroll",
+      "space",
       "statusbar",
       "strip",
       "taskbar",
-      "through",
       "topbar",
       "wheel",
-      "windows"
+      "widgets"
     ],
     "parentLabel": "Bar",
-    "description": "Overlay placement passes empty strip input through to windows",
+    "description": "Scroll in the empty space next to the island and satellite widgets",
     "conditionKey": "islandDocked"
   },
   {
@@ -5158,7 +5158,8 @@
       "widget",
       "workspace"
     ],
-    "parentLabel": "Bar"
+    "parentLabel": "Bar",
+    "icon": "widgets"
   },
   {
     "section": "islandWorkspaceOsd",
@@ -6990,7 +6991,7 @@
       "width"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "islandDocked"
+    "conditionKey": "islandEnabled"
   },
   {
     "section": "networkConnectivityCheck",
@@ -21819,35 +21820,6 @@
       "topbar"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "dotEnabled"
-  },
-  {
-    "section": "dotActivitySlotLimit",
-    "label": "Persistent activity slots",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "activities",
-      "activity",
-      "bar",
-      "beside",
-      "content",
-      "dot",
-      "hides",
-      "icons",
-      "island",
-      "kept",
-      "ongoing",
-      "panel",
-      "persistent",
-      "slots",
-      "small",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "description": "Ongoing activities kept as small icons beside the island content. 0 hides them",
     "conditionKey": "dotEnabled"
   },
   {
