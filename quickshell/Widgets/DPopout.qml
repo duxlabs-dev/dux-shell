@@ -7,6 +7,8 @@ Item {
     readonly property var log: Log.scoped("DPopout")
 
     property string layerNamespace: "dms:popout"
+    // Opens on its own layer surface, so compositor rules can keep it out of screen shares.
+    property bool privateContent: false
     property Component content: null
     property Component overlayContent: null
     property real popupWidth: 400

@@ -236,7 +236,7 @@ function layoutConfig(settings, windowRadius, barSpacing, optionSchema) {
     if (settings?.notificationHideFromScreenShare === true) {
         blocks.push([
             "[[layer_rule]]",
-            "match.namespace = \"^dms:notification-popup$\"",
+            "match.namespace = \"^dms:(notification-popup|notification-center-modal|clipboard|popout-private)$\"",
             "block_capture = true"
         ].join("\n"));
     }

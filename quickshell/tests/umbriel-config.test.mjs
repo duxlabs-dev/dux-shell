@@ -98,7 +98,7 @@ test("layout fragment adds DMS layer rules for live blur and notification captur
     assert.match(config.content, /match\.namespace = "\^dms:\(blurwallpaper\|bar-exclusion\|dock-exclusion\|frame-exclusion\|desktop-input\|lock-placement\|profile-capture\)\$"\nblur = false/);
     assert.match(config.content, /match\.namespace = "\^dms:\(lock-curtain\|lock-capture\|fade-to-lock\|fade-to-dpms\)\$"\nblur_optimized = true/);
     assert.ok(config.content.indexOf("blur_optimized = false") < config.content.indexOf("blur = false"), "broad live blur must come before exclusions");
-    assert.match(config.content, /match\.namespace = "\^dms:notification-popup\$"\nblock_capture = true/);
+    assert.match(config.content, /match\.namespace = "\^dms:\(notification-popup\|notification-center-modal\|clipboard\|popout-private\)\$"\nblock_capture = true/);
 
     const noBlur = Umbriel.layoutConfig({ blurEnabled: false, notificationHideFromScreenShare: false }, 10, 6);
     assert.doesNotMatch(noBlur.content, /\[\[layer_rule\]\]\nmatch\.namespace = "\^dms:\.\*"/);

@@ -1270,7 +1270,7 @@ blur {
 }`;
     }
 
-    // niri 26.04 has no kind="hide", so the popup is blacked out instead
+    // niri 26.04 has no kind="hide", so the surfaces are blacked out instead
     function popupScreencastRule() {
         if (typeof SettingsData === "undefined" || !SettingsData.notificationHideFromScreenShare)
             return "";
@@ -1278,7 +1278,7 @@ blur {
         return `
 
 layer-rule {
-    match namespace="^dms:notification-popup$"
+    match namespace="^dms:(notification-popup|notification-center-modal|clipboard|popout-private)$"
     block-out-from "screencast"${kind}
 }`;
     }
