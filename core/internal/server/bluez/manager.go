@@ -12,6 +12,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/dbusutil"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -50,7 +51,6 @@ func NewManager() (*Manager, error) {
 
 		stopChan:           make(chan struct{}),
 		dbusConn:           conn,
-		signals:            make(chan *dbus.Signal, 256),
 		dirty:              make(chan struct{}, 1),
 		eventQueue:         make(chan func(), 32),
 		adapterRefresh:     make(chan struct{}, 1),
@@ -74,7 +74,7 @@ func NewManager() (*Manager, error) {
 		return nil, err
 	}
 
-	if err := m.startAgent(); err != nil {
+	if err := m.startAgent(conn); err != nil {
 		return nil, fmt.Errorf("agent start failed: %w", err)
 	}
 
@@ -84,7 +84,7 @@ func NewManager() (*Manager, error) {
 		return nil, err
 	}
 
-	if err := m.startSignalPump(); err != nil {
+	if err := m.startSignalPump(conn); err != nil {
 		m.Close()
 		return nil, err
 	}
@@ -95,7 +95,59 @@ func NewManager() (*Manager, error) {
 	m.eventWg.Add(1)
 	go m.eventWorker()
 
+	// Also how late the agent returns when bluetoothd starts after the bus did.
+	follower := systembus.Follower{Name: "bluez", MaxDelay: 10 * time.Second, Rebind: m.rebind}
+	m.sigWG.Go(func() { follower.Run(conn, m.stopChan) })
+
 	return m, nil
+}
+
+func (m *Manager) conn() *dbus.Conn {
+	m.connMu.RLock()
+	defer m.connMu.RUnlock()
+	return m.dbusConn
+}
+
+func (m *Manager) rebind(conn *dbus.Conn) error {
+	m.connMu.Lock()
+	m.dbusConn = conn
+	m.connMu.Unlock()
+
+	signals, err := systembus.Subscribe(conn, bluezMatchRules)
+	if err != nil {
+		return err
+	}
+	if err := m.reexport(conn); err != nil {
+		conn.RemoveSignal(signals)
+		systembus.RemoveMatches(conn, bluezMatchRules)
+		return err
+	}
+	m.pumpSignals(conn, signals)
+
+	// On the worker, so an older refresh cannot land on top of this one.
+	select {
+	case <-m.stopChan:
+	case m.eventQueue <- func() {
+		m.refreshAdapters()
+		if err := m.updateAdapterState(); err != nil {
+			log.Warnf("[BluezManager] adapter state refresh failed: %v", err)
+		}
+		m.notifySubscribers()
+	}:
+	}
+	return nil
+}
+
+func (m *Manager) reexport(conn *dbus.Conn) error {
+	if err := m.startAgent(conn); err != nil {
+		return fmt.Errorf("agent start failed: %w", err)
+	}
+	if err := m.mprisPlayer.rebind(conn); err != nil {
+		m.agent.Close()
+		m.agent = nil
+		return err
+	}
+	return nil
 }
 
 func scanAdapters(conn *dbus.Conn) ([]dbus.ObjectPath, error) {
@@ -139,7 +191,7 @@ func (m *Manager) resolveAdapter(adapterPath string) (dbus.ObjectPath, error) {
 }
 
 func (m *Manager) refreshAdapters() {
-	paths, err := scanAdapters(m.dbusConn)
+	paths, err := scanAdapters(m.conn())
 	if err != nil {
 		log.Warnf("[BluezManager] adapter scan failed: %v", err)
 		return
@@ -182,7 +234,7 @@ func (m *Manager) updateAdapterState() error {
 	adapters := make([]AdapterInfo, 0, len(paths))
 
 	for _, path := range paths {
-		obj := m.dbusConn.Object(bluezService, path)
+		obj := m.conn().Object(bluezService, path)
 
 		poweredVar, err := obj.GetProperty(adapter1Iface + ".Powered")
 		if err != nil {
@@ -214,7 +266,7 @@ func (m *Manager) updateAdapterState() error {
 }
 
 func (m *Manager) updateDevices() error {
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath("/"))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath("/"))
 	var objects map[dbus.ObjectPath]map[string]map[string]dbus.Variant
 
 	if err := obj.Call(objectMgrIface+".GetManagedObjects", 0).Store(&objects); err != nil {
@@ -282,12 +334,12 @@ func (m *Manager) deviceFromProps(path string, props map[string]dbus.Variant) De
 	}
 }
 
-func (m *Manager) startAgent() error {
+func (m *Manager) startAgent(conn *dbus.Conn) error {
 	if m.promptBroker == nil {
 		return fmt.Errorf("prompt broker not initialized")
 	}
 
-	agent, err := NewBluezAgent(m.promptBroker)
+	agent, err := NewBluezAgent(conn, m.promptBroker)
 	if err != nil {
 		return err
 	}
@@ -296,33 +348,20 @@ func (m *Manager) startAgent() error {
 	return nil
 }
 
-func (m *Manager) startSignalPump() error {
-	m.dbusConn.Signal(m.signals)
-
-	for _, rule := range bluezMatchRules {
-		if err := m.dbusConn.AddMatchSignal(rule...); err != nil {
-			return err
-		}
+func (m *Manager) startSignalPump(conn *dbus.Conn) error {
+	signals, err := systembus.Subscribe(conn, bluezMatchRules)
+	if err != nil {
+		return err
 	}
-
-	m.sigWG.Go(func() {
-		for {
-			select {
-			case <-m.stopChan:
-				return
-			case sig, ok := <-m.signals:
-				if !ok {
-					return
-				}
-				if sig == nil {
-					continue
-				}
-				m.handleSignal(sig)
-			}
-		}
-	})
-
+	m.pumpSignals(conn, signals)
 	return nil
+}
+
+func (m *Manager) pumpSignals(conn *dbus.Conn, signals chan *dbus.Signal) {
+	m.sigWG.Go(func() {
+		defer systembus.RemoveMatches(conn, bluezMatchRules)
+		systembus.Pump(conn, signals, m.stopChan, m.handleSignal)
+	})
 }
 
 func (m *Manager) handleSignal(sig *dbus.Signal) {
@@ -713,7 +752,7 @@ func (m *Manager) StartDiscovery(adapterPath string) error {
 	if err != nil {
 		return err
 	}
-	obj := m.dbusConn.Object(bluezService, path)
+	obj := m.conn().Object(bluezService, path)
 	return obj.Call(adapter1Iface+".StartDiscovery", 0).Err
 }
 
@@ -722,7 +761,7 @@ func (m *Manager) StopDiscovery(adapterPath string) error {
 	if err != nil {
 		return err
 	}
-	obj := m.dbusConn.Object(bluezService, path)
+	obj := m.conn().Object(bluezService, path)
 	return obj.Call(adapter1Iface+".StopDiscovery", 0).Err
 }
 
@@ -740,7 +779,7 @@ func (m *Manager) TogglePowered(adapterPath string) (bool, error) {
 		return false, err
 	}
 
-	poweredVar, err := m.dbusConn.Object(bluezService, path).GetProperty(adapter1Iface + ".Powered")
+	poweredVar, err := m.conn().Object(bluezService, path).GetProperty(adapter1Iface + ".Powered")
 	if err != nil {
 		return false, err
 	}
@@ -758,14 +797,14 @@ func (m *Manager) setPoweredAt(path dbus.ObjectPath, powered bool) error {
 			log.Debugf("[BluezManager] rfkill unblock failed: %v", err)
 		}
 	}
-	obj := m.dbusConn.Object(bluezService, path)
+	obj := m.conn().Object(bluezService, path)
 	return obj.Call(propertiesIface+".Set", 0, adapter1Iface, "Powered", dbus.MakeVariant(powered)).Err
 }
 
 func (m *Manager) PairDevice(devicePath string) error {
 	m.pendingPairings.Store(devicePath, true)
 
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath(devicePath))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath(devicePath))
 	err := obj.Call(device1Iface+".Pair", 0).Err
 
 	if err != nil {
@@ -776,12 +815,12 @@ func (m *Manager) PairDevice(devicePath string) error {
 }
 
 func (m *Manager) ConnectDevice(devicePath string) error {
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath(devicePath))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath(devicePath))
 	return obj.Call(device1Iface+".Connect", 0).Err
 }
 
 func (m *Manager) DisconnectDevice(devicePath string) error {
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath(devicePath))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath(devicePath))
 	return obj.Call(device1Iface+".Disconnect", 0).Err
 }
 
@@ -790,12 +829,12 @@ func (m *Manager) RemoveDevice(devicePath string) error {
 	if idx <= 0 {
 		return fmt.Errorf("invalid device path: %s", devicePath)
 	}
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath(devicePath[:idx]))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath(devicePath[:idx]))
 	return obj.Call(adapter1Iface+".RemoveDevice", 0, dbus.ObjectPath(devicePath)).Err
 }
 
 func (m *Manager) TrustDevice(devicePath string, trusted bool) error {
-	obj := m.dbusConn.Object(bluezService, dbus.ObjectPath(devicePath))
+	obj := m.conn().Object(bluezService, dbus.ObjectPath(devicePath))
 	return obj.Call(propertiesIface+".Set", 0, device1Iface, "Trusted", dbus.MakeVariant(trusted)).Err
 }
 
@@ -805,13 +844,6 @@ func (m *Manager) Close() {
 	m.eventWg.Wait()
 
 	m.sigWG.Wait()
-
-	if m.signals != nil {
-		m.dbusConn.RemoveSignal(m.signals)
-	}
-	for _, rule := range bluezMatchRules {
-		_ = m.dbusConn.RemoveMatchSignal(rule...)
-	}
 
 	if m.mprisPlayer != nil {
 		if err := m.mprisPlayer.close(); err != nil {

@@ -3,43 +3,83 @@ package bluez
 import (
 	"errors"
 	"fmt"
+	"sync"
+	"time"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
 var ErrNoAdapter = errors.New("no bluetooth adapter found")
 
+var errBusLost = errors.New("system bus connection lost")
+
+const (
+	minWatchRetryDelay = time.Second
+	maxWatchRetryDelay = 5 * time.Minute
+)
+
+// WaitForAdapter survives a lost system bus. Any other failure is returned.
 func WaitForAdapter() error {
+	delay := minWatchRetryDelay
+	for {
+		since := time.Now()
+		err := waitForAdapter()
+		if !errors.Is(err, errBusLost) {
+			return err
+		}
+		if time.Since(since) > maxWatchRetryDelay {
+			delay = minWatchRetryDelay
+		}
+		time.Sleep(delay)
+		delay = min(delay*2, maxWatchRetryDelay)
+	}
+}
+
+func waitForAdapter() error {
 	conn, err := dbus.SystemBus()
+	if err != nil {
+		return fmt.Errorf("%w: %w", errBusLost, err)
+	}
+
+	adapterAdded := [][]dbus.MatchOption{{dbus.WithMatchSender(bluezService), dbus.WithMatchInterface(objectMgrIface), dbus.WithMatchMember("InterfacesAdded")}}
+	signals, err := systembus.Subscribe(conn, adapterAdded)
+	if err != nil && systembus.Lost(conn, err) {
+		return fmt.Errorf("%w: %w", errBusLost, err)
+	}
 	if err != nil {
 		return err
 	}
-
-	signals := make(chan *dbus.Signal, 64)
-	conn.Signal(signals)
-	defer conn.RemoveSignal(signals)
-
-	adapterAdded := []dbus.MatchOption{dbus.WithMatchSender(bluezService), dbus.WithMatchInterface(objectMgrIface), dbus.WithMatchMember("InterfacesAdded")}
-	if err := conn.AddMatchSignal(adapterAdded...); err != nil {
-		return err
-	}
-	defer conn.RemoveMatchSignal(adapterAdded...)
+	defer systembus.RemoveMatches(conn, adapterAdded)
 
 	if paths, err := scanAdapters(conn); err == nil && len(paths) > 0 {
+		conn.RemoveSignal(signals)
 		return nil
 	}
 
-	for sig := range signals {
-		if sig == nil || sig.Name != objectMgrIface+".InterfacesAdded" || len(sig.Body) < 2 {
-			continue
+	found := make(chan struct{})
+	var once sync.Once
+	systembus.Pump(conn, signals, found, func(sig *dbus.Signal) {
+		if isAdapterAdded(sig) {
+			once.Do(func() { close(found) })
 		}
-		ifaces, ok := sig.Body[1].(map[string]map[string]dbus.Variant)
-		if !ok {
-			continue
-		}
-		if _, ok := ifaces[adapter1Iface]; ok {
-			return nil
-		}
+	})
+	select {
+	case <-found:
+		return nil
+	default:
+		return errBusLost
 	}
-	return fmt.Errorf("dbus signal stream closed")
+}
+
+func isAdapterAdded(sig *dbus.Signal) bool {
+	if sig.Name != objectMgrIface+".InterfacesAdded" || len(sig.Body) < 2 {
+		return false
+	}
+	ifaces, ok := sig.Body[1].(map[string]map[string]dbus.Variant)
+	if !ok {
+		return false
+	}
+	_, ok = ifaces[adapter1Iface]
+	return ok
 }

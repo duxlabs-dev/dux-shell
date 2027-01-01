@@ -30,21 +30,22 @@ type PkHelper interface {
 	JobSetHoldUntil(jobID int, holdUntil string) error
 }
 
-type DBusPkHelper struct {
-	conn *dbus.Conn
-	obj  dbus.BusObject
-}
+type DBusPkHelper struct{}
 
 func NewPkHelper() (*DBusPkHelper, error) {
-	conn, err := dbus.SystemBus()
-	if err != nil {
+	if _, err := dbus.SystemBus(); err != nil {
 		return nil, fmt.Errorf("failed to connect to system bus: %w", err)
 	}
+	return &DBusPkHelper{}, nil
+}
 
-	return &DBusPkHelper{
-		conn: conn,
-		obj:  conn.Object(pkHelperDest, pkHelperPath),
-	}, nil
+// SystemBus redials a lost connection, so it is looked up per call.
+func (p *DBusPkHelper) call(method string, args ...any) *dbus.Call {
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return &dbus.Call{Err: err}
+	}
+	return conn.Object(pkHelperDest, pkHelperPath).Call(pkHelperInterface+"."+method, 0, args...)
 }
 
 func (p *DBusPkHelper) DevicesGet(timeout, limit int, includeSchemes, excludeSchemes []string) ([]Device, error) {
@@ -58,7 +59,7 @@ func (p *DBusPkHelper) DevicesGet(timeout, limit int, includeSchemes, excludeSch
 	var errStr string
 	var devicesMap map[string]string
 
-	call := p.obj.Call(pkHelperInterface+".DevicesGet", 0, int32(timeout), int32(limit), includeSchemes, excludeSchemes)
+	call := p.call("DevicesGet", int32(timeout), int32(limit), includeSchemes, excludeSchemes)
 	if call.Err != nil {
 		return nil, call.Err
 	}
@@ -170,7 +171,7 @@ func (p *DBusPkHelper) JobSetHoldUntil(jobID int, holdUntil string) error {
 func (p *DBusPkHelper) callSimple(method string, args ...any) error {
 	var errStr string
 
-	call := p.obj.Call(pkHelperInterface+"."+method, 0, args...)
+	call := p.call(method, args...)
 	if call.Err != nil {
 		return call.Err
 	}

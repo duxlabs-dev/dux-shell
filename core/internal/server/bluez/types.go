@@ -72,8 +72,8 @@ type Manager struct {
 	stateMutex          sync.RWMutex
 	subscribers         pubsub.Broker[BluetoothState]
 	stopChan            chan struct{}
+	connMu              sync.RWMutex
 	dbusConn            *dbus.Conn
-	signals             chan *dbus.Signal
 	sigWG               sync.WaitGroup
 	agent               *BluezAgent
 	promptBroker        PromptBroker

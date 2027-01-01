@@ -78,7 +78,6 @@ type FreedeskState struct {
 type Manager struct {
 	state                         *FreedeskState
 	stateMutex                    sync.RWMutex
-	systemConn                    *dbus.Conn
 	sessionConn                   *dbus.Conn
 	accountsObj                   dbus.BusObject
 	settingsObj                   dbus.BusObject

@@ -16,14 +16,13 @@ import (
 const portalCallTimeout = 2 * time.Second
 
 func NewManager() (*Manager, error) {
-	systemConn, systemErr := dbus.SystemBus()
+	_, systemErr := dbus.SystemBus()
 	sessionConn, sessionErr := dbus.SessionBus()
 	if systemErr != nil && sessionErr != nil {
 		return nil, fmt.Errorf("failed to connect to system or session bus: %w", errors.Join(systemErr, sessionErr))
 	}
 	if systemErr != nil {
 		log.Warnf("Accounts service unavailable: %v", systemErr)
-		systemConn = nil
 	}
 	if sessionErr != nil {
 		sessionConn = nil
@@ -37,7 +36,6 @@ func NewManager() (*Manager, error) {
 		},
 		stateMutex:  sync.RWMutex{},
 		motionSeen:  map[string]motionSourceState{},
-		systemConn:  systemConn,
 		sessionConn: sessionConn,
 		currentUID:  uint64(os.Getuid()),
 	}
@@ -49,26 +47,38 @@ func NewManager() (*Manager, error) {
 	return m, nil
 }
 
-func (m *Manager) initializeAccounts() error {
-	if m.systemConn == nil {
-		m.stateMutex.Lock()
-		m.state.Accounts.Available = false
-		m.stateMutex.Unlock()
-		return fmt.Errorf("no system bus connection")
+// SystemBus redials a lost connection, so the object is looked up per call.
+func accountsObject(path dbus.ObjectPath) (dbus.BusObject, error) {
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return nil, fmt.Errorf("no system bus connection: %w", err)
 	}
+	return conn.Object(dbusAccountsDest, path), nil
+}
 
-	accountsManager := m.systemConn.Object(dbusAccountsDest, dbus.ObjectPath(dbusAccountsPath))
+func (m *Manager) accountsUser() (dbus.BusObject, error) {
+	if !m.state.Accounts.Available {
+		return nil, fmt.Errorf("accounts service not available")
+	}
+	// Only tests set accountsObj.
+	if m.accountsObj != nil {
+		return m.accountsObj, nil
+	}
+	return accountsObject(dbus.ObjectPath(m.state.Accounts.UserPath))
+}
 
+func (m *Manager) initializeAccounts() error {
 	var userPath dbus.ObjectPath
-	err := accountsManager.Call(dbusAccountsInterface+".FindUserById", 0, int64(m.currentUID)).Store(&userPath)
+	accountsManager, err := accountsObject(dbusAccountsPath)
+	if err == nil {
+		err = accountsManager.Call(dbusAccountsInterface+".FindUserById", 0, int64(m.currentUID)).Store(&userPath)
+	}
 	if err != nil {
 		m.stateMutex.Lock()
 		m.state.Accounts.Available = false
 		m.stateMutex.Unlock()
 		return err
 	}
-
-	m.accountsObj = m.systemConn.Object(dbusAccountsDest, userPath)
 
 	m.stateMutex.Lock()
 	m.state.Accounts.Available = true
@@ -319,12 +329,12 @@ func (m *Manager) handleColorSchemeChange(variant dbus.Variant) {
 }
 
 func (m *Manager) updateAccountsState() error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
-	ctx := context.Background()
-	props, err := m.getAccountProperties(ctx)
+	props, err := getAccountProperties(context.Background(), user)
 	if err != nil {
 		return err
 	}
@@ -382,9 +392,9 @@ func (m *Manager) updateSettingsState(record bool) error {
 	return nil
 }
 
-func (m *Manager) getAccountProperties(ctx context.Context) (map[string]dbus.Variant, error) {
+func getAccountProperties(ctx context.Context, user dbus.BusObject) (map[string]dbus.Variant, error) {
 	var props map[string]dbus.Variant
-	err := m.accountsObj.CallWithContext(ctx, dbusPropsInterface+".GetAll", 0, dbusAccountsUserInterface).Store(&props)
+	err := user.CallWithContext(ctx, dbusPropsInterface+".GetAll", 0, dbusAccountsUserInterface).Store(&props)
 	if err != nil {
 		return nil, err
 	}

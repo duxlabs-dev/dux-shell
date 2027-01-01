@@ -1339,7 +1339,7 @@ func formatUmbrielKey(key string) string {
 	if key != "" {
 		bare := true
 		for _, r := range key {
-			if !((r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' || r == '-') {
+			if (r < 'A' || r > 'Z') && (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '_' && r != '-' {
 				bare = false
 				break
 			}

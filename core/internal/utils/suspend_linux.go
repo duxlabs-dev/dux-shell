@@ -1,4 +1,4 @@
-package trayrecovery
+package utils
 
 import (
 	"time"
@@ -6,10 +6,10 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// timeSuspended returns how long the system has spent in suspend since boot.
+// TimeSuspended returns how long the system has spent in suspend since boot.
 // It is the difference between CLOCK_BOOTTIME (includes suspend) and
 // CLOCK_MONOTONIC (excludes suspend).
-func timeSuspended() time.Duration {
+func TimeSuspended() time.Duration {
 	var bt, mt unix.Timespec
 	if err := unix.ClockGettime(unix.CLOCK_BOOTTIME, &bt); err != nil {
 		return 0
