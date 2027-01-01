@@ -501,15 +501,15 @@ def load_wrapper_components(root_dir):
 
 SHARED_CARD_NAME = re.compile(r"Island\w+Card")
 SHARED_CARD_PATTERN = re.compile(r"\b(Island\w+Card)\s*\{")
-SHARED_CARD_ROW_PATTERN = re.compile(r"\b(?:Settings\w*Row|Loader)\s*\{")
+SHARED_CARD_ROW_PATTERN = re.compile(r"\b(?:Settings\w*Row|SettingsCard|Loader)\s*\{")
 
 
 def strip_hidden_rows(card_content, hosted, docked, dot):
-    """Drop rows the instance hides for good: `visible: !root.hosted` on a hosted page, `visible: root.docked` on an undocked one, `visible: !root.isDot` on the dot."""
+    """Drop rows and cards the instance hides for good: `visible: !root.hosted` on a hosted page, `visible: root.docked` on an undocked one, `visible: !root.isDot` on the dot."""
     result = card_content
     for match in reversed(list(SHARED_CARD_ROW_PATTERN.finditer(card_content))):
-        block = parse_component_block(card_content, match.start(), "")
-        visible = extract_property(block, "visible") or ""
+        block = parse_component_block(result, match.start(), "")
+        visible = extract_property(own_scope(block), "visible") or ""
         if (hosted and "!root.hosted" in visible) or (not docked and "root.docked" in visible) or (dot and "!root.isDot" in visible):
             result = result[: match.start()] + result[match.start() + len(block):]
     return result

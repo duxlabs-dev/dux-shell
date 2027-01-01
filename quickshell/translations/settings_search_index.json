@@ -20900,30 +20900,6 @@
     "conditionKey": "dotEnabled"
   },
   {
-    "section": "dotActivitySourceOverrides",
-    "label": "Activity sources",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "activities",
-      "activity",
-      "bar",
-      "click",
-      "dot",
-      "island",
-      "panel",
-      "plugins",
-      "position",
-      "sources",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ],
-    "parentLabel": "Bar",
-    "icon": "tune",
-    "conditionKey": "dotEnabled"
-  },
-  {
     "section": "dotActivityAppearance",
     "label": "Appearance",
     "tabIndex": 65,
