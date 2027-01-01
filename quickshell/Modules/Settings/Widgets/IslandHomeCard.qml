@@ -81,7 +81,7 @@ SettingsCard {
         resetStore: root.store
         resetKeys: ["islandHomeBrightnessDisplay"]
         text: I18n.tr("Brightness style", "island settings: brightness display mode row")
-        visible: SettingsData.islandHomeGroupEnabled(root.store.config, "brightness")
+        visible: SettingsData.islandHomeGroupEnabled(root.store.config, "brightness") && BrightnessService.brightnessAvailable
         model: [I18n.tr("Icon", "island settings: level shown as icon only"), I18n.tr("Percentage", "island settings: level shown as percentage only"), I18n.tr("Both", "island settings: level shown as icon and percentage")]
         values: root.systemLevelDisplayValues
         value: root.store.setting("islandHomeBrightnessDisplay")
@@ -99,32 +99,29 @@ SettingsCard {
 
         body: SettingsLayoutPicker {
             statusStyle: true
-            choices: [
+            choices: (BatteryService.batteryAvailable ? [
                 {
                     key: "solid",
-                    label: I18n.tr("Solid", "island settings: filled battery meter style"),
-                    enabled: BatteryService.batteryAvailable
+                    label: I18n.tr("Solid", "island settings: filled battery meter style")
                 },
                 {
                     key: "outline",
-                    label: I18n.tr("Outline", "island settings: outlined battery meter style"),
-                    enabled: BatteryService.batteryAvailable
+                    label: I18n.tr("Outline", "island settings: outlined battery meter style")
                 },
                 {
                     key: "ring",
-                    label: I18n.tr("Circle", "island settings: circular battery meter style"),
-                    enabled: BatteryService.batteryAvailable
+                    label: I18n.tr("Circle", "island settings: circular battery meter style")
                 },
                 {
                     key: "duo",
-                    label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph"),
-                    enabled: BatteryService.batteryAvailable
-                },
+                    label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
+                }
+            ] : []).concat([
                 {
                     key: "connectivity",
                     label: I18n.tr("Wi-Fi & Bluetooth", "island settings: status group connectivity content")
                 }
-            ]
+            ])
             selectedKey: SettingsData.islandHomeStatusContent(root.store.config) === "connectivity" ? "connectivity" : root.store.setting("islandBatteryStyle")
             onSelected: key => {
                 if (key === "connectivity") {
@@ -173,6 +170,7 @@ SettingsCard {
         visible: root.hosted
         text: I18n.tr("Background")
         description: I18n.tr("Bar widget background behind the compact face", "island widget settings: background toggle")
+        disabledReason: root.store.config?.noBackground ? SettingsReason.requires(SettingsReason.path(I18n.tr("Widgets"), I18n.tr("Background"))) : ""
         checked: root.store.setting("islandWidgetBackground") === true
         onToggled: checked => root.store.apply("islandWidgetBackground", checked)
     }

@@ -278,9 +278,7 @@ function resolveScreen(inputs, screen, options) {
         }
         for (const input of standIns)
             place(input, rowOffsets.get(overviewStandInHost(input, selected)));
-        const island = selected.find(input => isIsland(input.config));
         bands[edge] = {
-            island: island?.config ?? null,
             islandThickness: selected.filter(input => isIsland(input.config)).reduce((sum, input) => sum + input.islandThickness, 0),
             bars: active.map(input => input.config),
             hostedBars: hosted.map(input => input.config),
@@ -380,7 +378,7 @@ function adjacentInfo(layout, config, defaults, includeAutoHide) {
                 return sum;
             const spacing = option(other, "spacing", defaults, 4);
             const gap = option(other, "popupGapsAuto", defaults, true) ? Math.max(4, spacing) : option(other, "popupGapsManual", defaults, 4);
-            return sum + input.popupThickness + spacing + Math.max(-gap, other.bottomGap ?? 0) + gap;
+            return sum + input.popupThickness + spacing + Math.max(-gap, layout.frameStyled ? 0 : other.bottomGap ?? 0) + gap;
         }, 0);
     }
     return result;
@@ -430,6 +428,15 @@ function surfaceOrigin(layout, width, height, anchors, margins) {
         x,
         y
     };
+}
+
+// The frame reserves the space for its bars. Docks aren't in the layout and keep their offset.
+function popupConfig(layout, config) {
+    if (!layout?.frameStyled || (config && !layout.instances.some(instance => instance.barId === config.id)))
+        return config;
+    return Object.assign({}, config, {
+        bottomGap: 0
+    });
 }
 
 function popupTrigger(pos, screen, thickness, width, spacing, position, config, defaults, connected) {

@@ -60,8 +60,16 @@ Singleton {
 
     function markDevicePendingOsd(deviceId) {
         const newPending = Object.assign({}, pendingOsdDevices);
-        newPending[deviceId] = true;
+        newPending[deviceId] = Date.now();
         pendingOsdDevices = newPending;
+    }
+
+    function isDevicePendingOsd(deviceId) {
+        const pending = pendingOsdDevices[deviceId];
+        if (!pending) {
+            return false;
+        }
+        return (Date.now() - pending) < 2000;
     }
 
     function clearDevicePendingOsd(deviceId) {
@@ -133,11 +141,14 @@ Singleton {
         deviceBrightness = newBrightness;
         brightnessVersion++;
 
-        const isPendingOsd = pendingOsdDevices[device.id] === true;
+        const isPendingOsd = isDevicePendingOsd(device.id);
         if (isPendingOsd) {
             clearDevicePendingOsd(device.id);
             brightnessChanged(true, [device.id]);
             return;
+        }
+        if (pendingOsdDevices[device.id]) {
+            clearDevicePendingOsd(device.id);
         }
 
         if (!brightnessInitialized || oldValue === displayValue) {
@@ -146,7 +157,7 @@ Singleton {
         if (suppressOsd) {
             return;
         }
-        brightnessChanged(true, [device.id]);
+        brightnessChanged(SettingsData.osdBrightnessExternalEnabled !== false, [device.id]);
     }
 
     function updateFromBrightnessState(state) {
@@ -220,8 +231,18 @@ Singleton {
             brightnessInitialized = true;
         }
 
+        let hasPendingOsd = false;
+        for (const id of changedIds) {
+            if (isDevicePendingOsd(id)) {
+                clearDevicePendingOsd(id);
+                hasPendingOsd = true;
+            } else if (pendingOsdDevices[id]) {
+                clearDevicePendingOsd(id);
+            }
+        }
+
         if (shouldShowOsd) {
-            brightnessChanged(true, changedIds);
+            brightnessChanged(hasPendingOsd || SettingsData.osdBrightnessExternalEnabled !== false, changedIds);
         }
     }
 
@@ -290,6 +311,7 @@ Singleton {
 
         DMSService.sendRequest("brightness.setBrightness", params, response => {
             if (response.error) {
+                clearDevicePendingOsd(actualDevice);
                 log.error("Failed to set brightness:", response.error);
                 ToastService.showError(I18n.tr("Failed to set brightness"), response.error, "", "brightness");
             } else {

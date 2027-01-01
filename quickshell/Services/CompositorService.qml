@@ -147,7 +147,7 @@ Singleton {
     property bool dmsWindowRulesIncluded: true
     readonly property string dmsOpaqueRuleId: "dms-window-opaque"
     readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango || isUmbriel
-    readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsDisplayConfig: isNiri || isHyprland || isMango
     readonly property bool supportsBarAutoHideReveal: isNiri || isHyprland || isMango
@@ -513,6 +513,7 @@ Singleton {
                 if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
                     HyprlandService.exemptLockCurtainFromAnimation();
+                    BlurService.reapplyMasks();
                 }
                 root.refreshHyprlandMonitorLayout();
                 return;
@@ -753,6 +754,8 @@ Singleton {
             return x.wayland;
         }).filter(w => w !== null && w !== undefined);
     }
+
+    readonly property bool canFilterWorkspaces: isNiri || isHyprland || isMango || isUmbriel
 
     function filterCurrentWorkspace(toplevels, screen) {
         if (useNiriSorting)
@@ -1415,13 +1418,21 @@ Singleton {
         return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
     }
 
+    function _windowOnOtherScreen(screenName, toplevel) {
+        if (compositor !== "niri" || !screenName || !toplevel)
+            return false;
+        return WindowModel.niriWindowOnOtherScreen(NiriService.windows, NiriService.allWorkspaces, WindowModel.sortedWindowFor(sortedToplevels || [], toplevel), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
+        // Toplevel activation can outrun niri's output change, so previous may belong to another screen.
+        const foreign = _windowOnOtherScreen(screenName, previous);
         if (!active)
-            return _retainedWindow(screenName, previous);
+            return foreign ? _screenActiveWindow(screenName) : _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        if (previous !== active && _windowAlive(previous))
+        if (!foreign && previous !== active && _windowAlive(previous))
             return previous;
         return _screenActiveWindow(screenName);
     }
@@ -1801,7 +1812,7 @@ Singleton {
             actions = {
                 "opaque": true
             };
-        else if (isNiri)
+        else if (isNiri || isUmbriel)
             actions = {
                 "opacity": 1.0
             };
@@ -2346,7 +2357,7 @@ Singleton {
         }
     }
 
-    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "hyprland" || compositor === "mango"
+    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "umbriel" || compositor === "hyprland" || compositor === "mango"
 
     function stepWindowFocus(screenName, direction) {
         switch (compositor) {
@@ -2355,6 +2366,15 @@ Singleton {
                 NiriService.focusColumnRight(screenName);
             else
                 NiriService.focusColumnLeft(screenName);
+            return true;
+        case "umbriel":
+            if (screenName && screenName !== UmbrielService.focusedOutput) {
+                const ws = UmbrielService.workspaces.find(w => w.output === screenName && w.active);
+                if (!ws?.focused_window)
+                    return false;
+                UmbrielService.focusWindow(ws.focused_window);
+            }
+            UmbrielService.sendAction(direction > 0 ? "window-focus-right" : "window-focus-left");
             return true;
         case "hyprland":
             if (screenName && screenName !== Hyprland.focusedMonitor?.name)
@@ -2384,7 +2404,7 @@ Singleton {
             NiriService.focusWindow(windowId);
             return true;
         case "umbriel":
-            UmbrielService.action("window-focus", String(windowId));
+            UmbrielService.focusWindow(windowId);
             return true;
         default:
             return false;
@@ -2464,6 +2484,8 @@ Singleton {
                 MangoService.generateAnimationsConfig();
                 return;
             }
+            if (root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateAnimationsConfig();
         }
     }
 }

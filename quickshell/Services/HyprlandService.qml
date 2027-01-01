@@ -125,6 +125,27 @@ Singleton {
         });
     }
 
+    // Namespaces go into Lua source and a regex, and plugins choose their own.
+    function isMaskableNamespace(layerNamespace) {
+        return /^[A-Za-z0-9:_.-]+$/.test(layerNamespace);
+    }
+
+    // Threshold 0 turns the rule off: an ignore_alpha of 0 would still cut blur under fully transparent fills.
+    function setBlurMasks(masks, callback) {
+        const rules = masks.map(mask => {
+            const pattern = "^" + mask.layerNamespace.replace(/\./g, "[.]") + "$";
+            const effect = mask.threshold > 0 ? `ignore_alpha = ${mask.threshold}` : "enabled = false";
+            return `hl.layer_rule({ name = "dms-blur-${mask.layerNamespace}", match = { namespace = "${pattern}" }, ${effect} })`;
+        });
+        // Eval exits 0 with an error text when the config isn't Lua.
+        Proc.runCommand("hypr-blur-masks", ["hyprctl", "eval", rules.join("; ")], (output, exitCode) => {
+            const ok = exitCode === 0 && output.trim() === "ok";
+            if (!ok)
+                log.debug("Blur mask rules not applied:", output.trim());
+            callback(ok);
+        }, 0);
+    }
+
     Component.onCompleted: {
         if (CompositorService.isHyprland) {
             exemptLockCurtainFromAnimation();

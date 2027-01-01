@@ -440,6 +440,10 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorLayout"
     },
+    umbrielOptions: {
+        def: {},
+        onChange: "updateCompositorLayout"
+    },
     focusFollowsMouse: {
         def: -1,
         onChange: "updateCompositorInput"
@@ -1298,7 +1302,9 @@ var LOCAL_SPEC = {
         def: ""
     },
     notepadFontSize: {
-        def: 14
+        def: 14,
+        min: 8,
+        max: 48
     },
     notificationSummaryFontSize: {
         def: 0
@@ -1514,6 +1520,9 @@ var LOCAL_SPEC = {
     matugenTemplateMangowc: {
         def: true
     },
+    matugenTemplateUmbriel: {
+        def: true
+    },
     matugenTemplateQt5ct: {
         def: true
     },
@@ -1559,6 +1568,9 @@ var LOCAL_SPEC = {
         onChange: "regenSystemThemes"
     },
     matugenTemplateGhostty: {
+        def: true
+    },
+    matugenTemplateWitty: {
         def: true
     },
     matugenTemplateKitty: {
@@ -1789,6 +1801,9 @@ var LOCAL_SPEC = {
         def: true
     },
     osdBrightnessEnabled: {
+        def: true
+    },
+    osdBrightnessExternalEnabled: {
         def: true
     },
     osdIdleInhibitorEnabled: {

@@ -162,6 +162,7 @@ Singleton {
     }
 
     readonly property int sinkVolumePercent: Math.min(sinkMaxVolume, Math.round(getNodeVolume(sink) * 100))
+    readonly property int sinkOSDVolumePercent: sinkVolumeWrites.length > 0 ? sinkVolumeWrites[sinkVolumeWrites.length - 1] : Math.min(sinkMaxVolume, Math.round(getNodeVolume(sink) * 100))
     readonly property int sourceVolumePercent: Math.round((source?.audio?.volume ?? 0) * 100)
     readonly property int wheelVolumeStep: SettingsData.audioWheelScrollAmount
 
@@ -1857,8 +1858,7 @@ Singleton {
 
         const maxVol = root.sinkMaxVolume;
         const clampedVolume = Math.max(0, Math.min(maxVol, percentage));
-        root.sinkVolumeWrites = [];
-        root.setNodeVolume(root.sink, clampedVolume / 100);
+        root.writeSinkVolume(clampedVolume);
         return `Volume set to ${clampedVolume}%`;
     }
 
@@ -1871,7 +1871,15 @@ Singleton {
     property var sinkVolumeWrites: []
     property bool writingSinkVolume: false
 
+    Timer {
+        id: sinkVolumeWritesExpireTimer
+        interval: Timing.debounceLong
+        repeat: false
+        onTriggered: root.sinkVolumeWrites = []
+    }
+
     onSinkChanged: {
+        sinkVolumeWritesExpireTimer.stop();
         sinkVolumeWrites = [];
         root.applySavedBalance(root.sink);
     }
@@ -1881,6 +1889,8 @@ Singleton {
             return;
         const idx = root.sinkVolumeWrites.indexOf(Math.round(root.getNodeVolume(root.sink) * 100));
         root.sinkVolumeWrites = idx < 0 ? [] : root.sinkVolumeWrites.slice(idx + 1);
+        if (root.sinkVolumeWrites.length === 0)
+            sinkVolumeWritesExpireTimer.stop();
     }
 
     Connections {
@@ -1903,6 +1913,20 @@ Singleton {
         }
     }
 
+    function writeSinkVolume(percentage) {
+        const rounded = Math.round(percentage);
+        const pending = root.sinkVolumeWrites;
+        if (pending[pending.length - 1] !== rounded)
+            root.sinkVolumeWrites = pending.concat([rounded]).slice(-32);
+        sinkVolumeWritesExpireTimer.restart();
+        root.writingSinkVolume = true;
+        try {
+            root.setNodeVolume(root.sink, percentage / 100);
+        } finally {
+            root.writingSinkVolume = false;
+        }
+    }
+
     function adjustDefaultSinkVolume(step, direction) {
         const audio = root.sink?.audio;
         if (!audio)
@@ -1919,10 +1943,7 @@ Singleton {
         if (newVolume === currentVolume)
             return newVolume;
 
-        root.writingSinkVolume = true;
-        root.setNodeVolume(root.sink, newVolume / 100);
-        root.writingSinkVolume = false;
-        root.sinkVolumeWrites = pending.concat([newVolume]).slice(-8);
+        root.writeSinkVolume(newVolume);
         return newVolume;
     }
 

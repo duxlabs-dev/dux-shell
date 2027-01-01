@@ -12,6 +12,8 @@ Column {
     property var page: null
 
     readonly property bool showApps: page.value("showWorkspaceApps")
+    // Mango tags have no names and no occupied filter
+    readonly property bool hasNamesAndOccupancy: !CompositorService.isMango
     readonly property var indicatorStyleChoices: [
         {
             "key": "pills",
@@ -96,6 +98,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Names", "toggle to show workspace names")
+            visible: root.hasNamesAndOccupancy || root.page.value("showWorkspaceName")
             checked: root.page.value("showWorkspaceName")
             onToggled: checked => root.page.set("showWorkspaceName", checked)
         }
@@ -131,7 +134,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show occupied only")
-            visible: CompositorService.supportsWorkspaces
+            visible: CompositorService.supportsWorkspaces && root.hasNamesAndOccupancy
             checked: root.page.value("showOccupiedWorkspacesOnly")
             onToggled: checked => root.page.set("showOccupiedWorkspacesOnly", checked)
         }
@@ -139,7 +142,8 @@ Column {
         SettingsToggleRow {
             text: I18n.tr("Fill gaps", "workspace switcher toggle, hyprland: also show the unused workspace numbers between used ones")
             description: I18n.tr("With windows on 1 and 4, also shows 2 and 3", "workspace switcher fill gaps toggle description")
-            visible: CompositorService.isHyprland && !root.page.value("showOccupiedWorkspacesOnly")
+            visible: CompositorService.isHyprland
+            disabledReason: root.page.value("showOccupiedWorkspacesOnly") ? SettingsReason.disabledBy(I18n.tr("Show occupied only")) : ""
             checked: root.page.value("showEmptyWorkspaces")
             onToggled: checked => root.page.set("showEmptyWorkspaces", checked)
         }
@@ -173,34 +177,35 @@ Column {
                 value: root.page.value("workspacePaddingCount")
                 minimum: 2
                 maximum: 10
+                disabledReason: CompositorService.isMango && root.page.value("dwlShowAllTags") ? SettingsReason.disabledBy(I18n.tr("Show all tags")) : ""
                 onToggled: checked => root.page.set("showWorkspacePadding", checked)
                 onSliderValueChanged: newValue => root.page.set("workspacePaddingCount", newValue)
             }
 
             SettingsToggleRow {
-                enabled: root.showApps
                 text: I18n.tr("Group apps")
+                visible: CompositorService.supportsWorkspaces && root.showApps
                 checked: root.page.value("groupWorkspaceApps")
                 onToggled: checked => root.page.set("groupWorkspaceApps", checked)
             }
 
             SettingsToggleRow {
-                enabled: root.showApps && root.page.value("groupWorkspaceApps")
                 text: I18n.tr("Group on active workspace")
+                visible: CompositorService.supportsWorkspaces && root.showApps && root.page.value("groupWorkspaceApps")
                 checked: root.page.value("groupActiveWorkspaceApps")
                 onToggled: checked => root.page.set("groupActiveWorkspaceApps", checked)
             }
 
             SettingsToggleRow {
-                enabled: root.showApps
                 text: I18n.tr("Highlight focused app")
+                visible: CompositorService.supportsWorkspaces && root.showApps
                 checked: root.page.value("workspaceActiveAppHighlightEnabled")
                 onToggled: checked => root.page.set("workspaceActiveAppHighlightEnabled", checked)
             }
 
             SettingsToggleRow {
-                enabled: root.showApps
                 text: I18n.tr("Don't dim unfocused apps", "workspace switcher toggle: show icons of unfocused apps at full opacity")
+                visible: CompositorService.supportsWorkspaces && root.showApps
                 checked: root.page.value("workspaceUnfocusedAppsFullOpacity")
                 onToggled: checked => root.page.set("workspaceUnfocusedAppsFullOpacity", checked)
             }
@@ -216,22 +221,19 @@ Column {
             SettingsToggleRow {
                 text: I18n.tr("Move workspace to this display")
                 description: I18n.tr("Clicking a workspace from another display moves it to the display of the bar you clicked", "workspace switcher move to this display toggle description")
-                visible: CompositorService.isHyprland
+                visible: CompositorService.isHyprland && root.page.value("workspaceFollowFocus")
                 checked: root.page.value("workspaceMoveToOutput")
                 onToggled: checked => root.page.set("workspaceMoveToOutput", checked)
             }
 
             SettingsToggleRow {
                 text: I18n.tr("Scroll wheel")
-                visible: CompositorService.supportsWorkspaces
                 checked: root.page.value("scrollEnabled")
                 onToggled: checked => root.page.set("scrollEnabled", checked)
             }
 
             SettingsToggleRow {
-                enabled: root.page.value("scrollEnabled")
                 text: I18n.tr("Reverse scroll direction")
-                visible: CompositorService.supportsWorkspaces
                 checked: root.page.value("reverseScrolling")
                 onToggled: checked => root.page.set("reverseScrolling", checked)
             }

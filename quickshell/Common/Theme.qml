@@ -802,7 +802,8 @@ Singleton {
     readonly property real elevationBlurMax: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? Math.min(128, Math.max(32, SettingsData.m3ElevationIntensity * 2)) : 64
 
     readonly property real _elevMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? SettingsData.m3ElevationIntensity / 12 : 1
-    readonly property real _opMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1
+    // At intensity 0 the shaders would still draw a 1 px outline.
+    readonly property real _opMult: _elevMult === 0 ? 0 : (typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1)
     function normalizeElevationDirection(direction) {
         switch (direction) {
         case "top":
@@ -905,19 +906,15 @@ Singleton {
         })
 
     function elevationOffsetMagnitude(level, fallback, direction) {
-        if (!level) {
+        if (level?.offsetX === undefined && level?.offsetY === undefined)
             return fallback !== undefined ? Math.abs(fallback) : 0;
-        }
         const yMag = Math.abs(level.offsetY !== undefined ? level.offsetY : 0);
         if (yMag > 0)
             return yMag;
         const xMag = Math.abs(level.offsetX !== undefined ? level.offsetX : 0);
-        if (xMag > 0) {
-            if (direction === "left" || direction === "right")
-                return xMag;
-            return xMag / _elevDiagRatio;
-        }
-        return fallback !== undefined ? Math.abs(fallback) : 0;
+        if (direction === "left" || direction === "right")
+            return xMag;
+        return xMag / _elevDiagRatio;
     }
 
     function elevationOffsetXFor(level, direction, fallback) {
@@ -1016,6 +1013,10 @@ Singleton {
             spreadPx: 1,
             alpha: alpha
         };
+    }
+    // Key and ambient shadow at full strength, rounded up to an 8-bit alpha.
+    function elevationShadowAlpha(level, keyAlpha = elevationShadowColor(level).a) {
+        return Math.ceil((1 - (1 - keyAlpha) * (1 - elevationAmbient(level).alpha)) * 255) / 255;
     }
 
     readonly property var motionDurationScales: [0.5, 0.75, 1, 1.5, 2]
@@ -1926,7 +1927,7 @@ Singleton {
         if (typeof SettingsData !== "undefined") {
             const skipTemplates = [];
             if (!SettingsData.runDmsMatugenTemplates) {
-                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
+                skipTemplates.push("gtk", "nvim", "niri", "hyprland", "mangowc", "umbriel", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "witty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
             } else {
                 if (!SettingsData.matugenTemplateGtk)
                     skipTemplates.push("gtk");
@@ -1936,6 +1937,8 @@ Singleton {
                     skipTemplates.push("hyprland");
                 if (!SettingsData.matugenTemplateMangowc)
                     skipTemplates.push("mangowc");
+                if (!SettingsData.matugenTemplateUmbriel)
+                    skipTemplates.push("umbriel");
                 if (!SettingsData.matugenTemplateQt5ct)
                     skipTemplates.push("qt5ct");
                 if (!SettingsData.matugenTemplateQt6ct)
@@ -1962,6 +1965,8 @@ Singleton {
                     skipTemplates.push("equibop");
                 if (!SettingsData.matugenTemplateGhostty)
                     skipTemplates.push("ghostty");
+                if (!SettingsData.matugenTemplateWitty)
+                    skipTemplates.push("witty");
                 if (!SettingsData.matugenTemplateKitty)
                     skipTemplates.push("kitty");
                 if (!SettingsData.matugenTemplateFoot)

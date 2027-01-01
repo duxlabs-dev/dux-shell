@@ -129,7 +129,7 @@ func findTerminal(override string) string {
 	if t := os.Getenv("TERMINAL"); t != "" && commandExists(t) {
 		return t
 	}
-	for _, t := range []string{"ghostty", "kitty", "foot", "alacritty", "wezterm", "konsole", "gnome-terminal", "xterm"} {
+	for _, t := range []string{"ghostty", "kitty", "foot", "alacritty", "wezterm", "witty", "konsole", "gnome-terminal", "xterm"} {
 		if commandExists(t) {
 			return t
 		}
@@ -164,7 +164,7 @@ exit "$dms_update_status"`
 		execFlag = "--"
 	case "foot":
 		argv = []string{term, "--app-id=" + appID, "--title=" + title}
-	case "ghostty":
+	case "ghostty", "witty":
 		argv = []string{term, "--class=" + appID, "--title=" + title}
 	case "xterm":
 		argv = []string{term, "-class", appID, "-T", title}

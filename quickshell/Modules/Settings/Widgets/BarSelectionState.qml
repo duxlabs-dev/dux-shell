@@ -37,15 +37,25 @@ Item {
         selectedBarId;
         return SettingsData.isIslandBarConfig(selectedBarConfig);
     }
-    readonly property int islandShadowedScreenCount: {
+    readonly property bool selectedSatellitesShown: {
         SettingsData.barConfigs;
-        if (!selectedBarConfig || root.selectedBarIsIsland)
-            return 0;
-        const edge = SettingsData.positionToSide(selectedBarConfig.position ?? SettingsData.Position.Top);
-        return root.selectedBarScreens.filter(screen => SettingsData.dankIslandOwnsEdge(screen, edge)).length;
+        return root.selectedBarIsIsland && !SettingsData.isDotBarConfig(root.selectedBarConfig) && root.islandSetting("islandSatellitesEnabled");
     }
-    readonly property bool islandShadowsSelectedBar: root.islandShadowedScreenCount > 0 && root.islandShadowedScreenCount === root.selectedBarScreens.length
-    readonly property bool islandOwnsSelectedBarTop: root.selectedBarIsIsland || root.islandShadowsSelectedBar
+    readonly property bool showsBarWidgets: {
+        SettingsData.barConfigs;
+        if (!root.selectedBarIsIsland || root.selectedSatellitesShown)
+            return true;
+        return SettingsData.islandWidgetEntries(root.selectedBarConfig).some(entry => entry.enabled && !SettingsData.isIslandHomeGroup(entry.id));
+    }
+    // Widgets inside the island draw a pill only through their own Background option.
+    readonly property bool widgetPillsShown: {
+        SettingsData.barConfigs;
+        const drawsSections = !root.selectedBarIsIsland || root.selectedSatellitesShown;
+        if (drawsSections && !(root.selectedBarConfig?.noBackground ?? false))
+            return true;
+        const sections = (drawsSections ? ["left", "right"] : []).concat(root.selectedBarIsIsland ? "island" : "center");
+        return sections.some(section => SettingsData.barSectionWidgets(root.selectedBarConfig, section).some(entry => entry?.enabled !== false && entry?.background === true));
+    }
     readonly property int frameStyledScreenCount: {
         SettingsData.frameScreenPreferences;
         if (!SettingsData.frameEnabled)

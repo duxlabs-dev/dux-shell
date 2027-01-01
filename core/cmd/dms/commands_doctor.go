@@ -1621,7 +1621,7 @@ func checkOptionalDependencies() []checkResult {
 	results = append(results, checkI2CAvailability())
 	results = append(results, checkImageFormatPlugins()...)
 
-	terminals := []string{"ghostty", "kitty", "alacritty", "foot", "wezterm"}
+	terminals := []string{"ghostty", "kitty", "alacritty", "foot", "wezterm", "witty"}
 	terminals = slices.DeleteFunc(terminals, func(t string) bool {
 		return !utils.CommandExists(t)
 	})

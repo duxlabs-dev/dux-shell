@@ -164,6 +164,38 @@ func runtimeSwitchEnv(settings []byte) []string {
 // creating it, which overflows the 4 MiB default and breaks early handlers (#4175).
 const qmlJSStackSize = 16 << 20
 
+// glibc raises these limits after the first large free, and then keeps freed pictures
+// in the heap. It reads them only at process start.
+var mallocLimits = []string{"MALLOC_MMAP_THRESHOLD_", "MALLOC_TRIM_THRESHOLD_"}
+
+const mallocLimit = "131072"
+
+func mallocLimitEnv() []string {
+	if strings.Contains(os.Getenv("GLIBC_TUNABLES"), "glibc.malloc.") {
+		return nil
+	}
+	var env []string
+	for _, key := range mallocLimits {
+		if _, set := os.LookupEnv(key); set {
+			return nil
+		}
+		env = append(env, key+"="+mallocLimit)
+	}
+	return env
+}
+
+// The limits are in effect by now and must not reach the apps the shell starts.
+func dropMallocLimitEnv() {
+	for _, key := range mallocLimits {
+		if os.Getenv(key) != mallocLimit {
+			return
+		}
+	}
+	for _, key := range mallocLimits {
+		os.Unsetenv(key)
+	}
+}
+
 func dmsExtraEnv(string) []string {
 	var env []string
 	if selfPath, err := os.Executable(); err == nil {
@@ -177,6 +209,7 @@ func dmsExtraEnv(string) []string {
 	if _, set := os.LookupEnv("MALLOC_CONF"); !set {
 		env = append(env, "MALLOC_CONF=thp:never,narenas:4,dirty_decay_ms:3000")
 	}
+	env = append(env, mallocLimitEnv()...)
 	if os.Getenv("QV4_JS_MAX_STACK_SIZE") == "" {
 		env = append(env, "QV4_JS_MAX_STACK_SIZE="+strconv.Itoa(qmlJSStackSize))
 	}

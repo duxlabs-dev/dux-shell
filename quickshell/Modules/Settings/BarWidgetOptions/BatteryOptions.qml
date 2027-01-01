@@ -24,11 +24,7 @@ Column {
             }
         })
 
-    readonly property bool verticalHost: {
-        const host = page?.dockHosted ? SettingsData.getDockConfig(page.dockId) : barConfig;
-        return host?.position === SettingsData.Position.Left || host?.position === SettingsData.Position.Right;
-    }
-    readonly property string defaultDirection: SettingsData.defaultBatteryDirection(page?.value("batteryStyle") ?? "", verticalHost)
+    readonly property string defaultDirection: SettingsData.defaultBatteryDirection(page?.value("batteryStyle") ?? "", page?.vertical ?? false)
     readonly property string direction: page?.value("batteryDirection") ?? defaultDirection
     readonly property var directionStore: ({
             "isDefault": () => root.direction === root.defaultDirection,
@@ -82,6 +78,7 @@ Column {
             resetStore: root.page
             resetKeys: ["batterySeparator"]
             text: I18n.tr("Separator", "battery bar widget: what sits between its entries")
+            description: root.page.value("batterySeparator") === "separate" && !root.page.pillShown && !root.page.dockHosted ? SettingsReason.requires(I18n.tr("Background")) : ""
             model: [I18n.tr("Gap", "battery bar widget separator: plain space"), I18n.tr("Line", "battery bar widget separator: thin line"), I18n.tr("Dot", "battery bar widget separator: small dot"), I18n.tr("Separate", "battery bar widget separator: each entry gets its own background")]
             values: ["gap", "line", "dot", "separate"]
             value: root.page.value("batterySeparator")
@@ -120,7 +117,7 @@ Column {
 
                     BarToggle {
                         key: "showBatteryPercentOnlyOnBattery"
-                        enabled: root.page.value("showBatteryPercent")
+                        visible: root.page.value("showBatteryPercent")
                         text: I18n.tr("Only on battery")
                     }
 
@@ -131,7 +128,7 @@ Column {
 
                     BarToggle {
                         key: "showBatteryTimeOnlyOnBattery"
-                        enabled: root.page.value("showBatteryTime")
+                        visible: root.page.value("showBatteryTime")
                         text: I18n.tr("Only on battery")
                     }
 

@@ -443,7 +443,7 @@ Singleton {
                 const typeLabel = VPNService.getVpnTypeFromProfile(profile);
                 return {
                     name: profile.name || I18n.tr("VPN", "virtual private network, widget and page title"),
-                    icon: active ? "material:vpn_lock" : "material:vpn_key_off",
+                    icon: active ? "material:vpn_key" : "material:vpn_key_off",
                     comment: typeLabel,
                     action: "vpn:" + id,
                     keywords: ["vpn", typeLabel],
@@ -477,7 +477,9 @@ Singleton {
         if (pluginId !== "dms_settings_search")
             return [];
 
-        const results = SettingsSearchService.searchForLauncher(query);
+        const typed = (query || "").toString().trim().toLowerCase();
+        const namesApp = _visibleSearchIndex().entries.some(entry => entry.name.lower.includes(typed) || entry.genericName.includes(typed) || entry.id.includes(typed) || entry.comment.includes(typed) || entry.keywords.some(keyword => keyword.includes(typed)));
+        const results = SettingsSearchService.searchForLauncher(query, !namesApp);
         const items = [];
         for (let i = 0; i < results.length; i++) {
             const r = results[i];
@@ -486,10 +488,12 @@ Singleton {
                 type: "setting",
                 section: "settings",
                 icon: "material:" + r.icon,
-                comment: r.description || r.category,
-                action: r.page ? "settings_page:" + r.page : "settings_nav:" + r.tabIndex + ":" + r.section,
+                comment: r.category,
+                // The launcher tells items apart by their action
+                action: ["settings_result", r.page, r.section, r.runtimeType, r.runtimeId, r.label].join(":"),
+                result: r,
+                _preScored: 890 - i,
                 categories: ["Settings"],
-                keywords: r.keywords || [],
                 source: I18n.tr("Settings", "settings window title"),
                 badgeLabel: I18n.tr("Setting"),
                 isCore: true,
@@ -506,17 +510,14 @@ Singleton {
 
         const parts = item.action.split(":");
         switch (parts[0]) {
-        case "settings_nav":
+        case "settings_result":
             {
-                const tabIndex = parseInt(parts[1]);
-                const section = parts.slice(2).join(":");
-                SettingsSearchService.navigateToSection(section, true);
-                PopoutService.openSettingsWithTabIndex(tabIndex);
+                const page = SettingsSearchService.openResult(item.result);
+                if (!page)
+                    return false;
+                PopoutService.openSettingsWithTab(page);
                 return true;
             }
-        case "settings_page":
-            PopoutService.openSettingsWithTab(parts.slice(1).join(":"));
-            return true;
         case "qr_generate":
             PopoutService.showQRGeneratorModal(parts.slice(1).join(":"));
             return true;

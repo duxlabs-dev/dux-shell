@@ -187,6 +187,7 @@ Item {
         if (!screen || !configs)
             return offsets;
         const defaultBar = SettingsData.getPrimaryBarConfig();
+        const framed = CompositorService.frameWindowVisibleForScreen(screen);
         for (var i = 0; i < configs.length; i++) {
             const bc = configs[i];
             if (!bc || !(bc.enabled ?? true) || !(bc.visible ?? true))
@@ -198,7 +199,7 @@ Item {
             const innerPadding = bc.innerPadding ?? (defaultBar?.innerPadding ?? SettingsData.barInnerPaddingDefault);
             const thickness = Theme.barThickness(innerPadding, dpr);
             const spacing = bc.spacing ?? (defaultBar?.spacing ?? 4);
-            const bottomGap = bc.bottomGap ?? (defaultBar?.bottomGap ?? 0);
+            const bottomGap = framed ? 0 : (bc.bottomGap ?? (defaultBar?.bottomGap ?? 0));
             const offset = thickness + spacing + bottomGap;
             switch (bc.position ?? SettingsData.Position.Top) {
             case SettingsData.Position.Top:

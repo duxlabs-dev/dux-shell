@@ -46,7 +46,6 @@ function service(globals) {
         currentDevice: "",
         lastIpcGroup: [],
         lastIpcDevice: "",
-        clearDevicePendingOsd() {},
         linearToExponential: value => value,
         deviceSwitched() {},
         brightnessChanged() {}
@@ -54,6 +53,9 @@ function service(globals) {
     context.root = context;
     for (const name of [
         "isDeviceUserControlled",
+        "markDevicePendingOsd",
+        "isDevicePendingOsd",
+        "clearDevicePendingOsd",
         "updateSingleDevice",
         "updateFromBrightnessState",
         "getDeviceBrightness",
@@ -500,4 +502,52 @@ test("state updates refresh devices current and percentage while preserving disp
     assert.equal(context.devices[1].current, 45);
     assert.equal(context.devices[1].percentage, 90);
     assert.equal(context.devices[1].displayMax, 50);
+});
+
+test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight updates while preserving DMS-initiated OSD", () => {
+    const events = [];
+    const context = service({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 300, percentage: 50, max: 600, backend: "sysfs", displayMax: 100 }
+        ],
+        deviceBrightness: { "backlight:intel_backlight": 50 },
+        brightnessChanged(showOsd, deviceIds) {
+            events.push({ showOsd, deviceIds: plain(deviceIds) });
+        }
+    });
+    context.SettingsData.osdBrightnessExternalEnabled = false;
+
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 330, currentPercent: 55, max: 600, backend: "sysfs" });
+    assert.equal(context.deviceBrightness["backlight:intel_backlight"], 55);
+    assert.deepEqual(events, [{ showOsd: false, deviceIds: ["backlight:intel_backlight"] }]);
+
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 360, currentPercent: 60, max: 600, backend: "sysfs" }
+        ]
+    });
+    assert.equal(context.deviceBrightness["backlight:intel_backlight"], 60);
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+
+    context.markDevicePendingOsd("backlight:intel_backlight");
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 390, currentPercent: 65, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
+
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 402, currentPercent: 67, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+
+    context.pendingOsdDevices = { "backlight:intel_backlight": Date.now() - 5000 };
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 420, currentPercent: 70, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
+
+    context.markDevicePendingOsd("backlight:intel_backlight");
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 438, currentPercent: 73, max: 600, backend: "sysfs" }
+        ]
+    });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
 });

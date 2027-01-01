@@ -105,6 +105,12 @@ Item {
                 }
 
                 IncludeRow {
+                    kind: "colors"
+                    page: "theme_apps"
+                    title: I18n.tr("Colors")
+                }
+
+                IncludeRow {
                     kind: "animations"
                     page: "compositor_animations"
                     title: I18n.tr("Animations")

@@ -26,7 +26,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Single-line popup")
-            enabled: !root.inlineExpansion
+            disabledReason: root.inlineExpansion ? SettingsReason.disabledBy(I18n.tr("Use inline expansion")) : ""
             checked: root.page.value("trayPopupSingleLine")
             onToggled: checked => root.page.set("trayPopupSingleLine", checked)
         }
@@ -38,12 +38,12 @@ Column {
         }
 
         SettingsSliderRow {
+            visible: root.autoOverflow
             resetStore: root.page
             resetKeys: ["trayMaxVisibleItems"]
             text: I18n.tr("Max visible")
             unit: ""
             minimumLabel: I18n.tr("Auto")
-            enabled: root.autoOverflow
             value: root.page.value("trayMaxVisibleItems")
             minimum: 0
             maximum: 20

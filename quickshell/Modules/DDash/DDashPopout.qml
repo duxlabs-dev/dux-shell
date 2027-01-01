@@ -225,6 +225,15 @@ DPopout {
             CacheData.set("dashFocusCardId", overviewFocusId);
     }
 
+    // Plugins close the dash through dashHost, and dashVisible has to follow.
+    function close() {
+        if (dashVisible) {
+            dashVisible = false;
+            return;
+        }
+        _close(false);
+    }
+
     onPopoutClosed: {
         editMode = false;
         detailTabId = "";

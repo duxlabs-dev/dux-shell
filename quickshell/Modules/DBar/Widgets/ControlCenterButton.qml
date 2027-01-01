@@ -129,27 +129,10 @@ BasePill {
         }
     }
 
-    function getNetworkIconName() {
-        if (NetworkService.wifiToggling)
-            return "sync";
-        switch (NetworkService.networkStatus) {
-        case "ethernet":
-            return "lan";
-        case "cellular":
-            return "network_cell";
-        case "vpn":
-            return NetworkService.ethernetConnected ? "lan" : (NetworkService.cellularConnected ? "network_cell" : NetworkService.wifiSignalIcon);
-        default:
-            return NetworkService.wifiSignalIcon;
-        }
-    }
-
     function getNetworkIconColor() {
-        if (NetworkService.wifiToggling)
-            return Theme.widgetActiveIconColor;
         if (NetworkService.isConnecting && !NetworkService.ethernetConnected)
             return Theme.widgetActiveIconColor;
-        return NetworkService.networkStatus !== "disconnected" ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+        return NetworkService.linkConnected ? Theme.widgetActiveIconColor : Theme.widgetInactiveIconColor;
     }
 
     function groupIconColor(id) {
@@ -171,6 +154,10 @@ BasePill {
         default:
             return Theme.widgetIconColor;
         }
+    }
+
+    function groupIconFilled(id) {
+        return ["vpn", "printer", "idleInhibitor", "doNotDisturb"].includes(id);
     }
 
     function getIconBlinking(id) {
@@ -493,11 +480,11 @@ BasePill {
                                 case "screenSharing":
                                     return "screen_record";
                                 case "network":
-                                    return root.getNetworkIconName();
+                                    return NetworkService.networkIcon;
                                 case "vpn":
-                                    return "vpn_lock";
+                                    return "vpn_key";
                                 case "bluetooth":
-                                    return BluetoothService.connected ? "bluetooth_connected" : "bluetooth";
+                                    return BluetoothService.statusIcon;
                                 case "battery":
                                     return Theme.getBatteryIcon(BatteryService.displayBatteryLevel, BatteryService.isCharging, BatteryService.batteryAvailable);
                                 case "printer":
@@ -511,6 +498,7 @@ BasePill {
                                 }
                             }
                             size: root.vIconSize
+                            filled: root.groupIconFilled(verticalGroupItem.modelData.id)
                             color: root.groupIconColor(verticalGroupItem.modelData.id)
 
                             DBlink {
@@ -657,11 +645,11 @@ BasePill {
                                 case "screenSharing":
                                     return "screen_record";
                                 case "network":
-                                    return root.getNetworkIconName();
+                                    return NetworkService.networkIcon;
                                 case "vpn":
-                                    return "vpn_lock";
+                                    return "vpn_key";
                                 case "bluetooth":
-                                    return BluetoothService.connected ? "bluetooth_connected" : "bluetooth";
+                                    return BluetoothService.statusIcon;
                                 case "battery":
                                     return Theme.getBatteryIcon(BatteryService.displayBatteryLevel, BatteryService.isCharging, BatteryService.batteryAvailable);
                                 case "printer":
@@ -675,6 +663,7 @@ BasePill {
                                 }
                             }
                             size: root.getControlCenterIconSize()
+                            filled: root.groupIconFilled(horizontalGroupItem.modelData.id)
                             color: root.groupIconColor(horizontalGroupItem.modelData.id)
 
                             DBlink {

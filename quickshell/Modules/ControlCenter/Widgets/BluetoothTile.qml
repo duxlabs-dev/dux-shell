@@ -41,7 +41,7 @@ CcTile {
         return battery ? `${name} • ${battery}` : name;
     }
 
-    iconName: "bluetooth"
+    iconName: BluetoothService.statusIcon
     iconBlinking: BluetoothService.connecting
 
     Ref {

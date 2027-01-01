@@ -28,6 +28,7 @@ Item {
     property var _pendingHoverHit: null
     property var _activeHoverWidgetItem: null
     property string _pendingHoverTrigger: ""
+    property QtObject _loadingHoverLoader: null
     property real _dwellX: NaN
     property real _dwellY: NaN
     property string _hoverReopenSuppressedTrigger: ""
@@ -107,6 +108,16 @@ Item {
         function onWidgetUnregistered(_widgetId, screenName) {
             if (screenName === root.barWindow?.screen?.name)
                 root.invalidateCandidateCache();
+        }
+    }
+
+    // A resting pointer sends no further points, so test again once the popout it waits for has loaded.
+    Connections {
+        target: root._loadingHoverLoader
+
+        function onItemChanged() {
+            root._loadingHoverLoader = null;
+            root._hitTestPending = true;
         }
     }
 
@@ -935,6 +946,7 @@ Item {
         _safeZoneDwellTimer.stop();
         _pendingHoverHit = null;
         _pendingHoverTrigger = "";
+        _loadingHoverLoader = null;
     }
 
     function _hitTargetsActivePopout(hit) {
@@ -976,7 +988,9 @@ Item {
             }
         }
 
-        if (!openHoverPopoutForHit(hit)) {
+        const opened = openHoverPopoutForHit(hit);
+        _loadingHoverLoader = barContent.resolvePopoutFromLoader(targetLoader) ? null : targetLoader;
+        if (!opened) {
             if (activeHoverTrigger !== "")
                 closeHoverSurfaces();
             return;

@@ -29,6 +29,7 @@ Column {
 
     IslandAppearanceCard {
         store: widgetStore
+        hosted: true
         keyPrefix: "islandWidget"
     }
 

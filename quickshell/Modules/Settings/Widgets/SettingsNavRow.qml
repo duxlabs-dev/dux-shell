@@ -5,8 +5,10 @@ SettingsRow {
     id: root
 
     property string hint: ""
+    property string disabledReason: ""
 
-    subtitle: hint
+    enabled: disabledReason === ""
+    subtitle: !enabled && disabledReason !== "" ? disabledReason : hint
     resetKeys: []
     clickable: true
     showChevron: true

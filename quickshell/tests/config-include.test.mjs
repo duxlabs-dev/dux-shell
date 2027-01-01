@@ -193,6 +193,25 @@ test("umbriel disable splits a one-line optional files array and leaves other en
     assert.equal(readFileSync(paths.configFile, "utf8"), "[include.optional]\nfiles = [\n    \"other.toml\",\n    \"dms/cursor.toml\",\n]\n");
 });
 
+test("colors setup leaves the starter configs from dms setup alone and extends a hand-written config", t => {
+    const directory = mkdtempSync(join(tmpdir(), "dms-colors-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const embedded = name => readFileSync(new URL("../../core/internal/config/embedded/" + name, import.meta.url), "utf8");
+    for (const [compositor, starter] of [["niri", "niri.kdl"], ["hyprland", "hyprland.lua"], ["mango", "mango.conf"]]) {
+        const configDir = join(directory, compositor);
+        const paths = resolve.includePaths("colors", compositor, configDir);
+        mkdirSync(dirname(paths.configFile), { recursive: true });
+        const repair = () => {
+            execFileSync("sh", ["-c", resolve.repairScriptFor("colors", compositor, configDir, "")]);
+            return readFileSync(paths.configFile, "utf8");
+        };
+        writeFileSync(paths.configFile, embedded(starter));
+        assert.equal(repair(), embedded(starter), compositor + " starter config");
+        writeFileSync(paths.configFile, "\n");
+        assert.ok(repair().split("\n").includes(paths.includes[0].includeLine), compositor + " hand-written config");
+    }
+});
+
 test("animations include resolves for every compositor that writes a fragment", () => {
     for (const [compositor, configName, fragment, includeLine] of [
         ["hyprland", undefined, "/c/hypr/dms/animations.lua", 'require("dms.animations")'],

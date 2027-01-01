@@ -5,13 +5,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from extract_translations import STR_DQ, STR_SQ, decode_string_literal
+from extract_translations import STR_DQ, STR_SQ, TR_REAL_CONTEXT_PATTERNS, decode_string_literal
 
 ABBREVIATIONS = {
     "on-screen displays": ["osd"],
     "on-screen display": ["osd"],
     "do not disturb": ["dnd"],
-    "keyboard shortcuts": ["keybinds", "hotkeys", "bindings", "keys"],
+    "keyboard shortcuts": ["keybinds", "keybindings", "hotkeys", "bindings", "keys"],
     "notifications": ["notif", "notifs", "alerts"],
     "notification": ["notif", "alert"],
     "wallpaper": ["background", "bg", "image", "picture", "desktop"],
@@ -222,6 +222,7 @@ SIDEBAR_GATE_CONDITIONS = [
     ("tailscaleOnly", "tailscaleAvailable"),
     ("fcitx5Only", "fcitx5Available"),
     ("firewallOnly", "firewallAvailable"),
+    ("dotOnly", "dotEnabled"),
 ]
 
 FILE_PAGE_MAP = {
@@ -238,10 +239,21 @@ FILE_PAGE_MAP = {
 # The Appearance page's rows stay findable by what the page holds, which its name no longer says
 PAGE_TAGS = {"personalization": "wallpaper colors"}
 
-# Untitled cards that share a page with others, so the page label alone would not tell them apart
-CARD_LABELS = {"materialPresets": "Material"}
+# Cards without a fixed title that share a page with others, so the page label alone would not tell them apart
+CARD_LABELS = {"materialPresets": "Material", "barLayout": "Layout"}
+
+# A title that doesn't say on its own what it changes
+GENERIC_LABEL = "Override"
 
 TAB_META_DEFAULT = ("Settings", None, None)
+
+# A word used in more places than this would list too much, so on those rows it only counts as context
+SHARED_WORD_LIMIT = 5
+
+# Rows match these by keyword, which would push their page down if it only had them as context
+PAGE_KEYWORDS = {"Audio": ["speaker"]}
+
+PLAIN_TR = rf"I18n\.tr\(\s*(?:{STR_DQ}|{STR_SQ})(?:\s*,\s*(?:{STR_DQ}|{STR_SQ}))?(?:\s*,\s*(?:true|false))?\s*\)"
 
 # Frame and island rows live on the bar pages; ungated ones still need their feature on.
 BAR_TAB_FILES = {"DBarTab.qml", "DBarAppearanceTab.qml"}
@@ -310,30 +322,35 @@ def alias_keywords(text):
     return aliases
 
 
-def enrich_keywords(label, description, category, existing_tags, parent_label=None):
-    keywords = set(existing_tags)
+def row_words(label, tags):
+    return [*tags, *alias_keywords(label.lower())]
 
-    label_lower = label.lower()
-    label_words = re.split(r"[\s\-_&/\"]+", label_lower)
-    keywords.update(w for w in label_words if len(w) > 2)
-    keywords.update(alias_keywords(label_lower))
 
-    if description:
-        desc_lower = description.lower()
-        desc_words = re.split(r"[\s\-_&/,.]+", desc_lower)
-        keywords.update(w for w in desc_words if len(w) > 3 and w.isalpha())
-        keywords.update(alias_keywords(desc_lower))
+def page_words(page):
+    phrase = PAGE_TAGS.get(page, "")
+    return phrase.split() + sorted(alias_keywords(phrase))
 
-    for name in (category, parent_label):
-        if not name:
-            continue
-        keywords.update(CATEGORY_KEYWORDS.get(name, []))
-        name_lower = name.lower()
-        keywords.update(w for w in re.split(r"[\s\-_&/]+", name_lower) if len(w) > 2)
-        keywords.update(alias_keywords(name_lower))
 
-    keywords = {k for k in keywords if k not in STOPWORDS and len(k) > 1}
-    return sorted(keywords)
+def set_words(entry, keywords, context):
+    def clean(words):
+        return {w.lower() for w in words if len(w) > 1} - STOPWORDS
+
+    entry["keywords"] = sorted(clean(keywords))
+    rest = clean(context) - clean(keywords)
+    if rest:
+        entry["context"] = sorted(rest)
+
+
+def demote_shared_words(entries):
+    # A card counts once unless it is named like its page, or its rows for each compositor would crowd each other out
+    places = {(word, entry["tabIndex"], entry.get("page"), entry.get("card") or entry["label"]) for entry in entries for word in entry["keywords"]}
+    counts = Counter(word for word, *_ in places)
+    for entry in entries:
+        shared = {word for word in entry["keywords"] if counts[word] > SHARED_WORD_LIMIT}
+        # A replaced label still finds its row on its own
+        own = [entry.pop("replacedLabel")] if "replacedLabel" in entry else []
+        if shared or own:
+            set_words(entry, [*(set(entry["keywords"]) - shared), *own], [*shared, *entry.pop("context", [])])
 
 
 def literal_args(value):
@@ -354,18 +371,26 @@ def literal_args(value):
     return args
 
 
-def apply_args(text, args):
-    for index, arg in enumerate(args, start=1):
-        if isinstance(arg, str):
-            text = text.replace(f"%{index}", arg)
-    return text
-
-
 def extract_i18n_string(value):
     for literal, quote in ((STR_DQ, '"'), (STR_SQ, "'")):
         match = re.search(rf"I18n\.tr\(\s*{literal}", value) or re.fullmatch(literal, value.strip())
         if match and match.group(1):
             return decode_string_literal(match.group(1), quote)
+    return None
+
+
+def card_title(value, setting_key):
+    if not value:
+        return CARD_LABELS.get(setting_key)
+    return extract_i18n_string(value) if re.fullmatch(PLAIN_TR, value) else None
+
+
+def isolated_context(value):
+    """The context of an I18n.tr() whose translation has its own slot."""
+    for pattern, quote in TR_REAL_CONTEXT_PATTERNS:
+        match = pattern.search(value or "")
+        if match:
+            return decode_string_literal(match.group(2), quote)
     return None
 
 
@@ -501,16 +526,16 @@ def load_wrapper_components(root_dir):
 
 SHARED_CARD_NAME = re.compile(r"Island\w+Card")
 SHARED_CARD_PATTERN = re.compile(r"\b(Island\w+Card)\s*\{")
-SHARED_CARD_ROW_PATTERN = re.compile(r"\b(?:Settings\w*Row|Loader)\s*\{")
+SHARED_CARD_ROW_PATTERN = re.compile(r"\b(?:Settings\w*Row|SettingsCard|Loader)\s*\{")
 
 
 def strip_hidden_rows(card_content, hosted, docked, dot):
-    """Drop rows the instance hides for good: `visible: !root.hosted` on a hosted page, `visible: root.docked` on an undocked one, `visible: !root.isDot` on the dot."""
+    """Drop rows and cards the instance hides for good: `visible: !root.hosted` on a hosted page, `visible: root.hosted` alone elsewhere, `visible: root.docked` on an undocked one, `visible: !root.isDot` or its config check on the dot."""
     result = card_content
     for match in reversed(list(SHARED_CARD_ROW_PATTERN.finditer(card_content))):
-        block = parse_component_block(card_content, match.start(), "")
-        visible = extract_property(block, "visible") or ""
-        if (hosted and "!root.hosted" in visible) or (not docked and "root.docked" in visible) or (dot and "!root.isDot" in visible):
+        block = parse_component_block(result, match.start(), "")
+        visible = extract_property(own_scope(block), "visible") or ""
+        if (hosted and "!root.hosted" in visible) or (not hosted and visible == "root.hosted") or (not docked and "root.docked" in visible) or (dot and re.search(r"!(root\.isDot|SettingsData\.isDotBarConfig\()", visible)):
             result = result[: match.start()] + result[match.start() + len(block):]
     return result
 
@@ -527,7 +552,7 @@ def inline_shared_cards(root_dir, content):
         prefix = prefix_match.group(1) if prefix_match else "island"
         hosted = "hosted: true" in instance
         docked = "docked: false" not in instance
-        dot = "isDot: true" in instance
+        dot = prefix == "dot"
         card = strip_hidden_rows(card_file.read_text(encoding="utf-8"), hosted, docked, dot)
         content += "\n" + card.replace('settingKey: root.keyPrefix + "', f'settingKey: "{prefix}')
     return content
@@ -624,6 +649,8 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
         return results
 
     card_conditions = []
+    card_titles = []
+    starts = []
 
     for component in SEARCHABLE_COMPONENTS + sorted(wrappers):
         defaults = wrappers.get(component, {})
@@ -638,6 +665,13 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             if setting_key:
                 setting_key = setting_key.strip("\"'")
 
+            if component in ("SettingsCard", "SettingsToggleCard"):
+                raw = extract_property(own_scope(block), "title")
+                title = card_title(raw, setting_key)
+                # A generic or changing title doesn't say what the rows belong to, so the outer card's title is used
+                if component == "SettingsCard" or title not in (None, GENERIC_LABEL):
+                    card_titles.append((match.start(), block_end, title, isolated_context(raw)))
+
             if not setting_key or not re.fullmatch(r"\w+", setting_key):
                 # An unindexed card still hides its rows
                 if component == "SettingsCard":
@@ -651,8 +685,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             title_raw = extract_property(own, "title") or defaults.get("title")
             text_raw = extract_property(own, "text") or defaults.get("text")
             label = None
+            label_context = None
             if title_raw:
                 label = extract_i18n_string(title_raw)
+                label_context = isolated_context(title_raw)
             if not label and text_raw:
                 label = extract_i18n_string(text_raw)
             if not label and component == "SettingsCard":
@@ -683,6 +719,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 description = extract_i18n_string(desc_raw)
                 description_args = literal_args(desc_raw)
 
+            replaced_label = None
+            if label == GENERIC_LABEL and desc_raw and re.fullmatch(PLAIN_TR, desc_raw):
+                replaced_label, label, description = label, description, None
+
             visible_raw = own_visible(content, match.start(), own)
             page_meta = hub_meta.get(file_page) if file_page else None
             page_condition = page_meta[2] if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)[2]
@@ -701,8 +741,6 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             # Mango has no Popups row
             if filename == "CompositorAnimationsTab.qml" and setting_key == "compositorAnimationPopups":
                 condition_key = "animationsPopupsCapable"
-            if filename == "DDotTab.qml" and not condition_key and setting_key != "dotEnabled":
-                condition_key = "dotEnabled"
             if component == "SettingsCard":
                 card_conditions.append((match.start(), block_end, condition_key if visible_raw else None))
             elif not own_condition:
@@ -713,22 +751,20 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 condition_key = "islandUnframed" if condition_key == "islandEnabled" else "frameDisabled"
 
             category, parent_label, _ = page_meta if page_meta else tab_meta.get(tab_index, TAB_META_DEFAULT)
-            page_phrase = PAGE_TAGS.get(file_page, "")
-            page_tags = page_phrase.split() + sorted(alias_keywords(page_phrase))
-            enriched_keywords = enrich_keywords(label, apply_args(description, description_args) if description else description, category, tags + page_tags, parent_label)
-
             entry = {
                 "section": setting_key,
                 "label": label,
                 "tabIndex": tab_index,
                 "category": category,
-                "keywords": enriched_keywords,
             }
+            set_words(entry, row_words(label, tags), page_words(file_page))
 
             if file_page:
                 entry["page"] = file_page
             if parent_label:
                 entry["parentLabel"] = parent_label
+            if label_context:
+                entry["labelContext"] = label_context
             if icon:
                 entry["icon"] = icon
             if description:
@@ -737,8 +773,19 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
                 entry["descriptionArgs"] = description_args
             if condition_key:
                 entry["conditionKey"] = condition_key
+            if replaced_label:
+                entry["replacedLabel"] = replaced_label
 
             results.append(entry)
+            starts.append(match.start())
+
+    for position, entry in zip(starts, results):
+        around = [(start, title, context) for start, end, title, context in card_titles if start < position < end]
+        card, context = max(around)[1:] if around else (None, None)
+        if card and card not in (entry["label"], entry["category"]):
+            entry["card"] = card
+            if context:
+                entry["cardContext"] = context
 
     return results
 
@@ -859,24 +906,16 @@ def build_hub_meta(hubs):
 def generate_hub_entries(hubs):
     entries = []
     for hub in hubs:
-        # Connection-editor pages may not exist at runtime, so they don't feed the hub's keywords.
-        child_labels = [
-            child["label"]
-            for child in hub["children"]
-            if child["label"] and child["conditionKey"] != "connectionEditorAvailable" and '"searchable": false' not in child["own"]
-        ]
-        keywords = set(enrich_keywords(hub["label"], " ".join(child_labels + [hub["hint"] or ""]), hub["label"], []))
-        for child_label in child_labels:
-            keywords.update(w for w in re.split(r"[\s\-_&/]+", child_label.lower()) if len(w) > 2)
         entry = {
             "section": f"_hub_{hub['id']}",
             "label": hub["label"],
             "tabIndex": hub["tabIndex"] if hub["tabIndex"] is not None else -1,
             "page": hub["id"],
             "category": hub["label"],
-            "keywords": sorted(k for k in keywords if k not in STOPWORDS),
             "icon": hub["icon"],
         }
+        context = CATEGORY_KEYWORDS.get(hub["label"], []) + page_words(hub["id"])
+        set_words(entry, alias_keywords(hub["label"].lower()), context)
         if hub["hint"]:
             entry["description"] = hub["hint"]
         if hub["conditionKey"]:
@@ -885,27 +924,13 @@ def generate_hub_entries(hubs):
     return entries
 
 
-def generate_tab_entries(leaves, settings_entries):
-    highlightable_labels = {
-        (entry["tabIndex"], entry["label"])
-        for entry in settings_entries
-        if not str(entry["section"]).startswith("_tab_")
-    }
-    label_counts = Counter(leaf["label"] for leaf in leaves if leaf["label"] and '"searchable": false' not in leaf["own"])
-
+def generate_tab_entries(leaves):
     entries = []
     for leaf in leaves:
-        base_label = leaf["label"] or ""
-        if leaf["children"] or leaf["dynamicTitle"] or not (base_label or leaf["runtimeLabel"]) or leaf["tabIndex"] in UNSEARCHABLE_TABS:
+        label = leaf["label"] or ""
+        if leaf["children"] or leaf["dynamicTitle"] or not (label or leaf["runtimeLabel"]) or leaf["tabIndex"] in UNSEARCHABLE_TABS:
             continue
         if '"searchable": false' in leaf["own"]:
-            continue
-        label = (
-            f"{leaf['parentLabel']}: {base_label}"
-            if label_counts[base_label] > 1 and leaf["parentLabel"]
-            else base_label
-        )
-        if (leaf["tabIndex"], label) in highlightable_labels:
             continue
 
         category, parent_label = leaf_category(leaf)
@@ -914,9 +939,10 @@ def generate_tab_entries(leaves, settings_entries):
             "label": label,
             "tabIndex": leaf["tabIndex"],
             "category": category,
-            "keywords": enrich_keywords(base_label, leaf["hint"], category, [], parent_label),
             "icon": leaf["icon"],
         }
+        keywords = [*alias_keywords(label.lower()), *PAGE_KEYWORDS.get(label, [])]
+        set_words(entry, keywords, CATEGORY_KEYWORDS.get(label, []))
         if parent_label:
             entry["parentLabel"] = parent_label
         if leaf["hint"]:
@@ -963,49 +989,38 @@ def extract_settings_index(root_dir, tab_meta, hub_meta):
 
     if "windowRules" not in seen_keys:
         category, parent_label, _ = tab_meta.get(38, TAB_META_DEFAULT)
-        all_entries.append(
-            {
-                "section": "windowRules",
-                "label": "Window Rules",
-                "tabIndex": 38,
-                "category": category,
-                "parentLabel": parent_label,
-                "keywords": enrich_keywords(
-                    "Window Rules",
-                    "Define compositor rules for window behavior",
-                    category,
-                    ["matching", "floating", "fullscreen", "opacity"],
-                    parent_label,
-                ),
-                "icon": "select_window",
-                "description": "Define compositor rules for window behavior",
-                "conditionKey": "windowRulesCapable",
-            }
-        )
+        entry = {
+            "section": "windowRules",
+            "label": "Window Rules",
+            "tabIndex": 38,
+            "category": category,
+            "parentLabel": parent_label,
+            "icon": "select_window",
+            "description": "Define compositor rules for window behavior",
+            "conditionKey": "windowRulesCapable",
+        }
+        set_words(entry, row_words("Window Rules", ["matching", "floating", "fullscreen", "opacity"]), [])
+        all_entries.append(entry)
 
     # The island bar's widget list is a section on the Bar widgets page, not a card.
     if "islandHomeLayout" not in seen_keys:
-        all_entries.append(
-            {
-                "section": "islandHomeLayout",
-                "label": "Island widgets",
-                "tabIndex": 22,
-                "category": "Bar widgets",
-                "keywords": enrich_keywords(
-                    "Island widgets",
-                    "",
-                    "Bar widgets",
-                    ["home", "compact", "layout", "groups", "order", "activities", "media", "launcher", "weather", "battery", "volume", "brightness", "notifications", "clock"],
-                ),
-                "icon": "view_in_ar",
-                "conditionKey": "islandEnabled",
-            }
-        )
+        entry = {
+            "section": "islandHomeLayout",
+            "label": "Island widgets",
+            "tabIndex": 22,
+            "category": "Bar widgets",
+            "icon": "view_in_ar",
+            "conditionKey": "islandEnabled",
+        }
+        tags = ["home", "compact", "layout", "groups", "order", "activities", "media", "launcher", "weather", "battery", "volume", "brightness", "notifications", "clock"]
+        set_words(entry, row_words("Island widgets", tags), [])
+        all_entries.append(entry)
 
     for entry in all_entries:
         if entry.get("parentLabel") is None:
             entry.pop("parentLabel", None)
 
+    demote_shared_words(all_entries)
     return all_entries
 
 
@@ -1132,7 +1147,7 @@ def main():
     tab_meta = build_tab_meta(leaves)
     hub_meta = build_hub_meta(hubs)
     settings_entries = extract_settings_index(root_dir, tab_meta, hub_meta)
-    tab_entries = generate_tab_entries(leaves, settings_entries) + generate_hub_entries(hubs)
+    tab_entries = generate_tab_entries(leaves) + generate_hub_entries(hubs)
 
     option_entries = extract_bar_widget_option_labels(root_dir)
 

@@ -286,6 +286,7 @@ Singleton {
     property int umbrielLayoutGapsOverride: Spec.SPEC.umbrielLayoutGapsOverride.def
     property int umbrielLayoutRadiusOverride: Spec.SPEC.umbrielLayoutRadiusOverride.def
     property int umbrielLayoutBorderSize: Spec.SPEC.umbrielLayoutBorderSize.def
+    property var umbrielOptions: Spec.SPEC.umbrielOptions.def
     property int focusFollowsMouse: Spec.SPEC.focusFollowsMouse.def
     property bool niriFocusFollowsMouseOutputsOnly: Spec.SPEC.niriFocusFollowsMouseOutputsOnly.def
     property bool niriTabletMapToFocusedWindow: Spec.SPEC.niriTabletMapToFocusedWindow.def
@@ -765,6 +766,12 @@ Singleton {
     property bool notepadUseMonospace: Spec.SPEC.notepadUseMonospace.def
     property string notepadFontFamily: Spec.SPEC.notepadFontFamily.def
     property real notepadFontSize: Spec.SPEC.notepadFontSize.def
+    readonly property int notepadFontSizeMin: Spec.SPEC.notepadFontSize.min
+    readonly property int notepadFontSizeMax: Spec.SPEC.notepadFontSize.max
+
+    function adjustNotepadFontSize(delta) {
+        notepadFontSize = Math.max(notepadFontSizeMin, Math.min(notepadFontSizeMax, notepadFontSize + delta));
+    }
     property real notificationSummaryFontSize: Spec.SPEC.notificationSummaryFontSize.def
     property real notificationBodyFontSize: Spec.SPEC.notificationBodyFontSize.def
     property bool notepadShowLineNumbers: Spec.SPEC.notepadShowLineNumbers.def
@@ -886,6 +893,7 @@ Singleton {
     property bool matugenTemplateNiri: Spec.SPEC.matugenTemplateNiri.def
     property bool matugenTemplateHyprland: Spec.SPEC.matugenTemplateHyprland.def
     property bool matugenTemplateMangowc: Spec.SPEC.matugenTemplateMangowc.def
+    property bool matugenTemplateUmbriel: Spec.SPEC.matugenTemplateUmbriel.def
     property bool matugenTemplateQt5ct: Spec.SPEC.matugenTemplateQt5ct.def
     property bool matugenTemplateQt6ct: Spec.SPEC.matugenTemplateQt6ct.def
     property bool matugenTemplateFcitx5: Spec.SPEC.matugenTemplateFcitx5.def
@@ -901,6 +909,7 @@ Singleton {
     property bool matugenChromiumPolicy: Spec.SPEC.matugenChromiumPolicy.def
     property bool matugenBrowserProfiles: Spec.SPEC.matugenBrowserProfiles.def
     property bool matugenTemplateGhostty: Spec.SPEC.matugenTemplateGhostty.def
+    property bool matugenTemplateWitty: Spec.SPEC.matugenTemplateWitty.def
     property bool matugenTemplateKitty: Spec.SPEC.matugenTemplateKitty.def
     property bool matugenTemplateFoot: Spec.SPEC.matugenTemplateFoot.def
     property bool matugenTemplateNeovim: Spec.SPEC.matugenTemplateNeovim.def
@@ -1332,6 +1341,7 @@ Singleton {
     property bool osdMediaPlaybackEnabled: Spec.SPEC.osdMediaPlaybackEnabled.def
     property bool osdBreakReminderEnabled: Spec.SPEC.osdBreakReminderEnabled.def
     property bool osdBrightnessEnabled: Spec.SPEC.osdBrightnessEnabled.def
+    property bool osdBrightnessExternalEnabled: Spec.SPEC.osdBrightnessExternalEnabled.def
     property bool osdIdleInhibitorEnabled: Spec.SPEC.osdIdleInhibitorEnabled.def
     property bool osdDoNotDisturbEnabled: Spec.SPEC.osdDoNotDisturbEnabled.def
     property bool osdMicMuteEnabled: Spec.SPEC.osdMicMuteEnabled.def
@@ -3156,7 +3166,7 @@ Singleton {
     }
 
     function locateBarWidget(widgetId, preferredBarId) {
-        const ordered = barConfigs.slice().sort((a, b) => (b.id === preferredBarId) - (a.id === preferredBarId));
+        const ordered = barConfigs.filter(config => !isDotBarConfig(config)).sort((a, b) => (b.id === preferredBarId) - (a.id === preferredBarId));
         for (const config of ordered) {
             for (const sectionId of ["left", "center", "right"]) {
                 const list = config[sectionId + "Widgets"] ?? [];
@@ -3224,7 +3234,10 @@ Singleton {
     }
 
     function setBarIpcReveal(barId, revealed) {
-        if (!barId || isIslandBarConfig(getBarConfig(barId)))
+        if (!barId)
+            return;
+        const config = getBarConfig(barId);
+        if (revealed && isIslandBarConfig(config) && !isIslandOverlayBarConfig(config))
             return;
         const nextRevealed = !!revealed;
         if (!!barIpcRevealStates[barId] === nextRevealed)
@@ -3413,6 +3426,10 @@ Singleton {
 
     function isIslandBarConfig(bc) {
         return !!bc && (bc.island === true || bc.dot === true);
+    }
+
+    function isIslandOverlayBarConfig(bc) {
+        return isIslandBarConfig(bc) && !!islandSetting(bc, "islandFloating") && !islandFreePlacement(bc);
     }
 
     function islandWidgetEntry(bc) {
@@ -3686,10 +3703,6 @@ Singleton {
         return ShellLayout.islandConfigs(screen).filter(cfg => cfg.visible !== false);
     }
 
-    function islandConfigForEdge(screen, edge) {
-        return ShellLayout.edge(screen, edge)?.island ?? null;
-    }
-
     // Every island on a screen would otherwise show the same notification or OSD.
     function _islandFeedHost(screen, takesFeed) {
         const configs = activeIslandConfigsForScreen(screen).filter(takesFeed);
@@ -3704,16 +3717,16 @@ Singleton {
         return _islandFeedHost(screen, cfg => islandSetting(cfg, "islandSystemOsd"));
     }
 
+    function islandWorkspaceHost(screen) {
+        return _islandFeedHost(screen, cfg => islandSetting(cfg, "islandWorkspaceOsd"));
+    }
+
     function dankIslandHandlesNotifications(screen) {
         return islandNotificationHost(screen) !== null;
     }
 
     function dankIslandHandlesSystemOsd(screen) {
         return islandSystemOsdHost(screen) !== null;
-    }
-
-    function dankIslandOwnsEdge(screen, edge) {
-        return islandConfigForEdge(screen, edge) !== null;
     }
 
     function dankIslandEdgeOffset(screen, edge) {

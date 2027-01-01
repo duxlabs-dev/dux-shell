@@ -231,6 +231,15 @@ test("a negative bottomGap pulls popup triggers in without crossing the bar", ()
     assert.deepEqual([trigger(-20, 0), trigger(-20, 1)], [44, 1036]);
 });
 
+test("a framed bar ignores its bottomGap, a dock keeps its own", () => {
+    const config = bar("main", 0, { bottomGap: 8 });
+    const [screen] = screens;
+    const layout = resolve([config], { effectiveFrameEnabled: true, framePreferences: ["DP-1"] }, screen);
+    const popupY = config => resolver.popupTrigger({ x: 20, y: 30 }, screen, 40, 24, 4, 0, resolver.popupConfig(layout, config), null, false).y;
+    assert.equal(popupY(config), 48);
+    assert.equal(popupY({ id: "dock", bottomGap: 8 }), 56);
+});
+
 test("painted wings keep rows apart and only the final wing extends past reservation", () => {
     const layout = resolve([bar("outer", 0, { gothCornersEnabled: true }), bar("inner", 0, { gothCornersEnabled: true })]);
     assert.deepEqual(plain(layout.instances.map(instance => instance.rowOffset)), [0, 56]);
@@ -272,10 +281,9 @@ test("free islands and dots keep their key but leave every band, reservation and
         const dot = layout.instances.find(instance => instance.barId === "dot");
         assert.deepEqual(plain({ ...dot, paintedBounds: undefined, margins: undefined }), { key: JSON.stringify(["DP-1", "dot"]), screenName: "DP-1", barId: "dot", configOrder: 1, edge: "", kind: "island", free: true, dot: true, hostsIsland: true, satelliteEdge: "", row: 0, rowThickness: 0, rowOffset: 0, reservation: 0, manualPlacement: false, exclusiveZone: -1, exclusionSize: 0 });
         assert.equal(layout.instances.find(instance => instance.barId === "free").dot, false);
-        assert.equal(layout.edges.top.island, null);
         assert.equal(layout.edges.top.islandThickness, 0);
         assert.equal(layout.edges.top.occupancy, resolve([configs[0]], options).edges.top.occupancy);
-        assert.equal(layout.edges.bottom.island.id, "edge");
+        assert.ok(layout.edges.bottom.islandThickness > 0);
         assert.equal(layout.manualPlacement, false);
         assert.equal(layout.islands.length, 3);
     }
@@ -297,7 +305,6 @@ test("a free island keeps a bar window for its satellites on its edge without re
         assert.equal(instance.exclusiveZone, -1);
         assert.equal(resolver.hostsBarWindow(instance), true);
         assert.equal(resolver.hostsBarWindow(layout.instances.find(instance => instance.barId === "dot")), false);
-        assert.equal(layout.edges.bottom.island, null);
         assert.equal(layout.edges.bottom.islandThickness, 0);
         assert.deepEqual(plain(layout.edges), plain(resolve([top, bar("dot", 1, { dot: true })], options).edges));
         assert.equal(layout.edges.top.occupancy, baseline.edges.top.occupancy);
@@ -320,7 +327,6 @@ test("a bar hosting the island widget keeps its band and joins the islands witho
         assert.equal(main.kind, options.effectiveConnected ? "frame" : "bar");
         assert.equal(layout.instances.find(instance => instance.barId === "side").hostsIsland, false);
         assert.deepEqual(plain(layout.islands.map(input => input.config.id)), ["main"]);
-        assert.equal(layout.edges.top.island, null);
         assert.equal(layout.edges.top.islandThickness, 0);
         assert.deepEqual(plain(layout.bars.map(input => input.config.id)), ["main", "side"]);
     }

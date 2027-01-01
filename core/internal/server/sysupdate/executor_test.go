@@ -29,3 +29,11 @@ func TestTerminalWrapperWezterm(t *testing.T) {
 		})
 	}
 }
+
+func TestTerminalWrapperWitty(t *testing.T) {
+	want := []string{"witty", "--class=dev.duxlabs.shell", "--title=Test", "-e", "sh", "-c"}
+	argv := wrapInTerminal("witty", "Test", "true", nil)
+	if len(argv) != len(want)+1 || !slices.Equal(argv[:len(argv)-1], want) {
+		t.Fatalf("argv = %q, want %q followed by the update script", argv, want)
+	}
+}

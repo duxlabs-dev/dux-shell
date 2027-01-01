@@ -14,6 +14,7 @@ Item {
 
     property string text: ""
     property string description: ""
+    property string disabledReason: ""
     property string sliderText: ""
     property bool checked: false
     property bool sliderVisible: true
@@ -43,6 +44,7 @@ Item {
     signal resetRequested
     signal valueResetRequested
 
+    enabled: disabledReason === ""
     width: parent?.width ?? 0
     height: column.height
 
@@ -74,6 +76,8 @@ Item {
             }
             text: root.text
             description: root.description
+            disabledReason: root.disabledReason
+            enabled: root.enabled
             checked: root.checked
             paintBackground: false
             onToggled: value => {

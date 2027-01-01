@@ -39,6 +39,8 @@ const KEY_MAP = {
     16777328: "XF86AudioLowerVolume",
     16777329: "XF86AudioMute",
     16842808: "XF86AudioMicMute",
+    16777457: "XF86Tools", // inet(evdev): physical F13 emits XF86Tools
+    16777491: "XF86AudioMicMute", // inet(evdev): physical F20 emits XF86AudioMicMute (same keysym as mic mute)
     16777488: "XF86TouchpadToggle",
     16777489: "XF86TouchpadOn",
     16777490: "XF86TouchpadOff",
@@ -493,7 +495,7 @@ function qtKeyFromName(name) {
         return Qt.Key_0 + (n.charCodeAt(0) - 48);
     if (n.length >= 2 && n[0] === "F") {
         var f = parseInt(n.slice(1), 10);
-        if (f >= 1 && f <= 12)
+        if (f >= 1 && f <= 24)
             return Qt.Key_F1 + (f - 1);
     }
     var named = {
@@ -508,9 +510,50 @@ function qtKeyFromName(name) {
         "UP": Qt.Key_Up,
         "DOWN": Qt.Key_Down,
         "LEFT": Qt.Key_Left,
-        "RIGHT": Qt.Key_Right
+        "RIGHT": Qt.Key_Right,
+        "XF86TOOLS": Qt.Key_Tools,
+        "TOOLS": Qt.Key_Tools,
+        "XF86LAUNCH5": Qt.Key_Launch5,
+        "XF86LAUNCH6": Qt.Key_Launch6,
+        "XF86LAUNCH7": Qt.Key_Launch7,
+        "XF86LAUNCH8": Qt.Key_Launch8,
+        "XF86LAUNCH9": Qt.Key_Launch9,
+        "XF86AUDIOMICMUTE": Qt.Key_MicMute,
+        "MICMUTE": Qt.Key_MicMute,
+        "XF86TOUCHPADTOGGLE": Qt.Key_TouchpadToggle,
+        "XF86TOUCHPADON": Qt.Key_TouchpadOn,
+        "XF86TOUCHPADOFF": Qt.Key_TouchpadOff
     };
     return named[n] || 0;
+}
+
+// inet(evdev) remaps F13/14-18/20/21-23 to XF86Tools/Launch5-9/AudioMicMute/Touchpad*.
+// Qt reports the mapped XF86 key values instead of Qt.Key_F13-23.
+const QT_KEY_ALIASES = (typeof Qt === "undefined") ? {} : {
+    [Qt.Key_F13]: Qt.Key_Tools,
+    [Qt.Key_Tools]: Qt.Key_F13,
+    [Qt.Key_F14]: Qt.Key_Launch5,
+    [Qt.Key_Launch5]: Qt.Key_F14,
+    [Qt.Key_F15]: Qt.Key_Launch6,
+    [Qt.Key_Launch6]: Qt.Key_F15,
+    [Qt.Key_F16]: Qt.Key_Launch7,
+    [Qt.Key_Launch7]: Qt.Key_F16,
+    [Qt.Key_F17]: Qt.Key_Launch8,
+    [Qt.Key_Launch8]: Qt.Key_F17,
+    [Qt.Key_F18]: Qt.Key_Launch9,
+    [Qt.Key_Launch9]: Qt.Key_F18,
+    [Qt.Key_F20]: Qt.Key_MicMute,
+    [Qt.Key_MicMute]: Qt.Key_F20,
+    [Qt.Key_F21]: Qt.Key_TouchpadToggle,
+    [Qt.Key_TouchpadToggle]: Qt.Key_F21,
+    [Qt.Key_F22]: Qt.Key_TouchpadOn,
+    [Qt.Key_TouchpadOn]: Qt.Key_F22,
+    [Qt.Key_F23]: Qt.Key_TouchpadOff,
+    [Qt.Key_TouchpadOff]: Qt.Key_F23
+};
+
+function qtKeysMatch(eventKey, expectedKey) {
+    return eventKey === expectedKey || QT_KEY_ALIASES[expectedKey] === eventKey;
 }
 
 // Mirrors QPlatformInputContextFactory::requested(): QT_IM_MODULES wins, Qt loads the first entry that exists.
@@ -546,7 +589,7 @@ function eventMatchesCombo(event, combo) {
         return false;
     if (((event.modifiers & Qt.ShiftModifier) !== 0) !== wantsShift)
         return false;
-    return event.key === qtKeyFromName(keyName);
+    return qtKeysMatch(event.key, qtKeyFromName(keyName));
 }
 
 const KEY_GLYPH_MAP_COMMON = {

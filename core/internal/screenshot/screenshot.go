@@ -113,6 +113,7 @@ type Screenshoter struct {
 	shm        *client.Shm
 	screencopy *wlr_screencopy.ZwlrScreencopyManagerV1
 	colorMgr   *wp_color_management.WpColorManagerV1
+	toplevels  toplevelCapturer
 
 	outputs   map[uint32]*WaylandOutput
 	outputsMu sync.Mutex
@@ -1104,6 +1105,10 @@ func (s *Screenshoter) setupRegistry() error {
 }
 
 func (s *Screenshoter) handleGlobal(e client.RegistryGlobalEvent) {
+	if s.config.Mode == ModeWindow && DetectCompositor() == CompositorNiri {
+		s.bindToplevelCapture(e)
+	}
+
 	switch e.Interface {
 	case client.CompositorInterfaceName:
 		comp := client.NewCompositor(s.ctx)

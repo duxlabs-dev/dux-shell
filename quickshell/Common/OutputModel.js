@@ -72,6 +72,22 @@ function lacksEdid(output) {
     return output?.make === "Unknown" && output.model === "Unknown" && !output.serial;
 }
 
+// niri ignores case, and matches a monitor without EDID (reported here as Unknown Unknown) by connector only
+function niriOutputNameMatches(target, output, name) {
+    const want = target.toLowerCase();
+    if (want === name.toLowerCase())
+        return true;
+    const make = output.make || "Unknown";
+    const model = output.model || "Unknown";
+    if (make === "Unknown" && model === "Unknown" && !output.serial)
+        return false;
+    return want === niriModelName({
+        "make": make,
+        "model": model,
+        "serial": output.serial
+    }).toLowerCase();
+}
+
 function niriIdentifier(output, name, displayNameMode) {
     if (!identifiesByModel(output, displayNameMode))
         return name;

@@ -43,7 +43,7 @@ DModal {
         if (parentBounds.width > 0) {
             const bar = SettingsData.getPrimaryBarConfig();
             const effectiveBarThickness = Theme.barThickness(bar?.innerPadding ?? SettingsData.barInnerPaddingDefault, CompositorService.getScreenScale(parentScreen));
-            const barExclusionZone = effectiveBarThickness + (bar?.spacing ?? 4) + (bar?.bottomGap ?? 0);
+            const barExclusionZone = effectiveBarThickness + (bar?.spacing ?? 4) + (CompositorService.frameWindowVisibleForScreen(parentScreen) ? 0 : (bar?.bottomGap ?? 0));
             const barPosition = bar?.position ?? SettingsData.Position.Top;
             const screenW = parentScreen?.width ?? 1920;
             const screenH = parentScreen?.height ?? 1080;

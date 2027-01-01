@@ -23,6 +23,13 @@ Column {
         return TimezoneData.TIMEZONES.filter(entry => entry.label.toLowerCase().includes(q) || entry.id.toLowerCase().includes(q));
     }
 
+    // The clock shows no tooltip while its bar opens popouts on hover.
+    readonly property string tooltipReason: {
+        if (root.page.dockHosted)
+            return "";
+        return SettingsData.barConfigs.find(config => config.id === root.page.barId)?.hoverPopouts ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Hover popouts"))) : "";
+    }
+
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
@@ -116,7 +123,7 @@ Column {
             resetStore: root.page
             resetKeys: ["clockDateOrder"]
             text: I18n.tr("Order", "noun, clock widget option for time and date order")
-            enabled: !root.page.value("clockCompactMode")
+            disabledReason: root.page.value("clockCompactMode") ? SettingsReason.disabledBy(I18n.tr("Compact mode")) : ""
             model: [I18n.tr("Time first"), I18n.tr("Date first")]
             currentIndex: root.page.value("clockDateOrder") === "dateFirst" ? 1 : 0
             onSelectionChanged: (index, selected) => {
@@ -213,6 +220,7 @@ Column {
 
         headerActions: DButton {
             id: addTzBtn
+            enabled: root.tooltipReason === ""
             text: I18n.tr("Add")
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
@@ -220,11 +228,13 @@ Column {
         }
 
         SettingsRow {
-            subtitle: I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
+            enabled: root.tooltipReason === ""
+            subtitle: root.tooltipReason || I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
         }
 
         SettingsReorderList {
             id: tzReorderList
+            enabled: root.tooltipReason === ""
             visible: root.tooltipTimezones.length > 0
             model: root.tooltipTimezones
             onReordered: indices => root.reorderTimezones(indices)

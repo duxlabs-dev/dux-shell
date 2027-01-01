@@ -47,6 +47,8 @@ FocusScope {
             pam.lockMessage = "";
     }
 
+    readonly property bool powerMenuOpen: powerMenu.isVisible
+
     function focusPasswordField() {
         if (demoMode)
             return;
@@ -94,7 +96,7 @@ FocusScope {
                 if (resp?.error)
                     log.warn("lockerReady failed:", resp.error);
                 else
-                    log.debug("lockerReady sent (afterAnimating/afterRendering)");
+                    log.debug("lockerReady sent");
             });
         }
     }
@@ -127,9 +129,6 @@ FocusScope {
         enabled: target !== null
 
         function onAfterAnimating() {
-            maybeSend();
-        }
-        function onAfterRendering() {
             maybeSend();
         }
     }

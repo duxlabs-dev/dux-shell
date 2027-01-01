@@ -11,7 +11,7 @@ PluginComponent {
     readonly property bool vpnActivating: DMSNetworkService.vpnIsBusy || DMSNetworkService.vpnConnecting
     readonly property bool vpnActivated: DMSNetworkService.connected && DMSNetworkService.activeState === "activated"
 
-    ccWidgetIcon: "vpn_key"
+    ccWidgetIcon: DMSNetworkService.vpnIcon
     ccWidgetPrimaryText: I18n.tr("VPN", "virtual private network, widget and page title")
     ccWidgetSecondaryText: {
         if (vpnActivating)

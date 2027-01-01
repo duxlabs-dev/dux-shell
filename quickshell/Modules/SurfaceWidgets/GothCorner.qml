@@ -1,5 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
+import qs.Services
 
 Item {
     id: root
@@ -9,6 +13,14 @@ Item {
     property real radiusY: radius
     property color color: "transparent"
     property string corner: "topLeft"
+    property bool maskSafe: false
+    // Strongest alpha of a shadow painted under the edge.
+    property real shadowAlpha: 0
+    // That shadow is another shape's and reaches all the way under the edge.
+    property bool outerShadow: false
+
+    readonly property real maskCut: maskSafe ? BlurService.maskCut(QsWindow.window) : 0
+    readonly property bool masked: BlurService.maskable(maskCut) && color.a > maskCut + 0.03
 
     readonly property rect discRect: {
         const rx = radiusX;
@@ -47,6 +59,7 @@ Item {
 
     Shape {
         anchors.fill: parent
+        visible: !effect.item || (effect.item as ShaderEffect).status === ShaderEffect.Error
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -57,6 +70,22 @@ Item {
             PathSvg {
                 path: root.path
             }
+        }
+    }
+
+    Loader {
+        id: effect
+
+        anchors.fill: parent
+        anchors.margins: -1
+        active: root.masked
+        sourceComponent: MaskSafeEffect {
+            fill: root.color
+            disc: Qt.vector4d(root.discRect.x + root.radiusX, root.discRect.y + root.radiusY, root.radiusX, root.radiusY)
+            cut: root.maskCut
+            // A blurred, offset shadow reaches about 0.8 of its peak at the edge.
+            shadow: 0.8 * root.shadowAlpha
+            outerShadow: root.outerShadow ? 1 : 0
         }
     }
 }

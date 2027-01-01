@@ -75,8 +75,7 @@ LabelOSD {
     }
 
     function publishToIsland() {
-        const hosts = SettingsData.activeIslandConfigsForScreen(root.screen).filter(cfg => SettingsData.islandSetting(cfg, "islandWorkspaceOsd"));
-        const host = hosts.find(cfg => !SettingsData.isDotBarConfig(cfg)) ?? hosts[0];
+        const host = SettingsData.islandWorkspaceHost(root.screen);
         if (!host)
             return false;
         const screenName = root.screen?.name ?? "";

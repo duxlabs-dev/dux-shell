@@ -1,22 +1,27 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import qs.Modules.ControlCenter
 import qs.Services
 import qs.DCommon.Widgets
+import "../../../DCommon/Common/WheelInput.js" as WheelInput
 
 CcTile {
     id: root
 
     property bool isInput: false
+    property real wheelDistance: 0
 
     readonly property var node: isInput ? AudioService.source : AudioService.sink
     readonly property var audio: node?.audio ?? null
+    readonly property bool isDefaultSink: !isInput && !!node && node === AudioService.sink
     readonly property real maxVolume: isInput ? 100 : AudioService.sinkMaxVolume
 
     iconName: {
         if (!isInput)
             return AudioService.sinkVolumeIconName;
-        return audio && !audio.muted ? "mic" : "mic_off";
+        return audio && !AudioService.isSilent(node) ? "mic" : "mic_off";
     }
     title: node?.description || (isInput ? I18n.tr("No input device", "audio status") : I18n.tr("No output device", "audio status"))
     subtitle: {
@@ -61,11 +66,19 @@ CcTile {
     onWheel: wheelEvent => {
         if (!audio)
             return;
-        const current = AudioService.getNodeVolume(root.node) * 100;
-        const step = wheelEvent.angleDelta.y > 0 ? AudioService.wheelVolumeStep : -AudioService.wheelVolumeStep;
-        audio.muted = false;
-        AudioService.setNodeVolume(root.node, Math.max(0, Math.min(maxVolume, current + step)) / 100);
         wheelEvent.accepted = true;
+        const res = WheelInput.verticalNotchSteps(wheelEvent, wheelDistance);
+        wheelDistance = res.distance;
+        if (res.steps === 0)
+            return;
+        if (root.isDefaultSink) {
+            AudioService.adjustDefaultSinkVolume(AudioService.wheelVolumeStep, res.steps);
+        } else {
+            const current = AudioService.getNodeVolume(root.node) * 100;
+            const step = res.steps * AudioService.wheelVolumeStep;
+            audio.muted = false;
+            AudioService.setNodeVolume(root.node, Math.max(0, Math.min(maxVolume, current + step)) / 100);
+        }
     }
     expandedContent: Component {
         Item {
