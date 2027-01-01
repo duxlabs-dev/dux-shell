@@ -37,7 +37,11 @@ CcTile {
         }
         if (NetworkService.wifiOn || !NetworkService.networkAvailable)
             return I18n.tr("Not connected", "network status");
-        return NetworkService.wifiEnabled ? I18n.tr("No adapters") : I18n.tr("Wi-Fi is off", "network status");
+        if (!NetworkService.wifiEnabled)
+            return I18n.tr("Wi-Fi is off", "network status");
+        if (NetworkService.ethernetInterface || NetworkService.cellularInterface)
+            return I18n.tr("Not connected", "network status");
+        return I18n.tr("No adapters");
     }
     subtitle: {
         if (NetworkService.wifiToggling)
