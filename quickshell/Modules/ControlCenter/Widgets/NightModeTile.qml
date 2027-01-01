@@ -6,12 +6,44 @@ import qs.DCommon.Widgets
 CcTile {
     id: root
 
-    iconName: NightModeService.nightModeEnabled ? "nightlight" : "dark_mode"
+    iconName: "nightlight"
+    iconFilled: true
     title: I18n.tr("Night mode")
     active: NightModeService.nightModeEnabled || false
     available: NightModeService.automationAvailable
 
-    onClicked: NightModeService.toggleNightMode()
+    onClicked: {
+        NightModeService.toggleNightMode();
+        if (!Theme.reduceMotion)
+            moonSwing.restart();
+    }
+
+    SequentialAnimation {
+        id: moonSwing
+
+        NumberAnimation {
+            target: root
+            property: "iconRotation"
+            to: -40
+            duration: Theme.motionMs(230)
+            easing.type: Easing.InOutCubic
+        }
+        NumberAnimation {
+            target: root
+            property: "iconRotation"
+            to: 8
+            duration: Theme.motionMs(250)
+            easing.type: Easing.InOutCubic
+        }
+        NumberAnimation {
+            target: root
+            property: "iconRotation"
+            to: 0
+            duration: Theme.motionMs(230)
+            easing.type: Easing.InOutCubic
+        }
+    }
+
     expandedContent: Component {
         Column {
             spacing: Theme.spacingS

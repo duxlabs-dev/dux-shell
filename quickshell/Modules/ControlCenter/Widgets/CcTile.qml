@@ -71,6 +71,7 @@ Item {
     property bool iconBlinking: false
     property bool tooltips: true
     property real iconRotation: 0
+    property bool iconFilled: showsActive
 
     signal clicked
     signal expandClicked
@@ -266,8 +267,10 @@ Item {
             name: root.iconName
             size: root.small ? CcMetrics.iconBoxIconSize : CcMetrics.tileIconSize
             color: root.iconColor
-            filled: root.showsActive
+            filled: root.iconFilled
             rotation: root.iconRotation
+            layer.enabled: root.iconRotation % 180 !== 0
+            layer.smooth: true
             visible: root.compact && root.bodyContent === null && root.iconContent === null
 
             DBlink {
@@ -341,8 +344,10 @@ Item {
                     name: root.iconName
                     size: root.hasIconBox ? CcMetrics.iconBoxIconSize : CcMetrics.tileIconSize
                     color: root.iconColor
-                    filled: root.showsActive
+                    filled: root.iconFilled
                     rotation: root.iconRotation
+                    layer.enabled: root.iconRotation % 180 !== 0
+                    layer.smooth: true
                     visible: root.iconContent === null
 
                     DBlink {
