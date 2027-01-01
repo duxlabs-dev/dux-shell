@@ -258,19 +258,6 @@ Item {
         Item {
             id: face
 
-            readonly property string networkIcon: {
-                if (NetworkService.wifiToggling)
-                    return "sync";
-                switch (NetworkService.networkStatus) {
-                case "ethernet":
-                    return "lan";
-                case "cellular":
-                    return "network_cell";
-                case "vpn":
-                    return NetworkService.ethernetConnected ? "lan" : (NetworkService.cellularConnected ? "network_cell" : NetworkService.wifiSignalIcon);
-                }
-                return NetworkService.wifiEnabled && NetworkService.wifiAvailable ? NetworkService.wifiSignalIcon : "wifi_off";
-            }
             // Inner pair first so a partial signal stays symmetric.
             readonly property int litDots: NetworkService.wifiConnected ? (NetworkService.wifiSignalStrength > 50 ? 4 : 2) : 0
             readonly property real dotSize: Math.max(2, Math.round(root.ringStroke * 1.25))
@@ -281,13 +268,13 @@ Item {
 
                 x: face.glyphInset
                 y: face.glyphInset
-                name: face.networkIcon
+                name: NetworkService.networkIcon
                 size: root.ringDiameter - 2 * face.glyphInset
-                color: NetworkService.networkStatus !== "disconnected" ? root.foreground : Theme.withAlpha(root.foreground, Theme.surfaceTextMedium.a)
+                color: NetworkService.linkConnected ? root.foreground : Theme.withAlpha(root.foreground, Theme.surfaceTextMedium.a)
 
                 DBlink {
                     target: glyph
-                    running: face.visible && (NetworkService.wifiToggling || NetworkService.isWifiConnecting)
+                    running: face.visible && NetworkService.isWifiConnecting
                 }
             }
 

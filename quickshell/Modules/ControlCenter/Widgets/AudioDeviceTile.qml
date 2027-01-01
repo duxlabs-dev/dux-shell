@@ -20,7 +20,7 @@ CcTile {
     iconName: {
         if (!isInput)
             return AudioService.sinkVolumeIconName;
-        return audio && !audio.muted ? "mic" : "mic_off";
+        return audio && !AudioService.isSilent(node) ? "mic" : "mic_off";
     }
     title: node?.description || (isInput ? I18n.tr("No input device", "audio status") : I18n.tr("No output device", "audio status"))
     subtitle: {

@@ -71,7 +71,7 @@ CcListRow {
         return fields;
     }
 
-    iconName: isConnecting ? "" : (isActive ? "vpn_lock" : (hasError ? "error" : "vpn_key_off"))
+    iconName: isConnecting ? "" : (isActive ? "vpn_key" : (hasError ? "error" : "vpn_key_off"))
     iconColor: hasError ? Theme.error : contentColor
     active: isActive
     title: profile?.name ?? ""

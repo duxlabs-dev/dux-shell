@@ -52,7 +52,17 @@ Singleton {
     property var wifiNetworks: activeService?.wifiNetworks ?? []
     property var savedConnections: activeService?.savedConnections ?? []
     property var ssidToConnectionName: activeService?.ssidToConnectionName ?? ({})
+    readonly property bool wifiOn: activeService?.wifiOn ?? false
+    // A VPN can stay active, and the status "vpn", after the network under it drops.
+    readonly property bool linkConnected: networkStatus === "vpn" ? ethernetConnected || wifiConnected || cellularConnected : networkStatus !== "disconnected"
     property var wifiSignalIcon: activeService?.wifiSignalIcon ?? "wifi_off"
+    readonly property string networkIcon: {
+        if (networkStatus === "ethernet" || (networkStatus === "vpn" && ethernetConnected))
+            return "lan";
+        if (networkStatus === "cellular" || (networkStatus === "vpn" && cellularConnected))
+            return "network_cell";
+        return wifiSignalIcon;
+    }
 
     property string userPreference: activeService?.userPreference ?? "auto"
     property bool isConnecting: activeService?.isConnecting ?? false

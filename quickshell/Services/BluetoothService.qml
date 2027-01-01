@@ -59,6 +59,17 @@ Singleton {
         });
         return busy;
     }
+    readonly property string statusIcon: {
+        if (!enabled)
+            return "bluetooth_disabled";
+        if (connecting)
+            return "bluetooth_searching";
+        if (connected)
+            return "bluetooth_connected";
+        if (discovering)
+            return "bluetooth_searching";
+        return "bluetooth";
+    }
     readonly property var pairedDevices: {
         if (!adapter || !adapter.devices) {
             return [];
