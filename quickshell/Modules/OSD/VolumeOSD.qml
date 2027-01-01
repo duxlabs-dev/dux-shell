@@ -15,7 +15,7 @@ LevelOSD {
     endIconLabel: I18n.tr("Audio Output")
     iconInteractive: true
     iconLabel: audio?.muted ? I18n.tr("Unmute", "verb, button to unmute audio or a muted app") : I18n.tr("Mute")
-    value: AudioService.sinkVolumePercent
+    value: AudioService.sinkOSDVolumePercent
     maximum: AudioService.sinkMaxVolume
     available: !!audio
     displayText: audio?.muted ? I18n.tr("Muted") : ""
@@ -25,7 +25,7 @@ LevelOSD {
     onIconClicked: AudioService.toggleMute()
     onLevelRequested: level => {
         SessionData.suppressOSDTemporarily();
-        AudioService.setNodeVolume(AudioService.sink, level / 100);
+        AudioService.setVolume(level);
     }
 
     Connections {
