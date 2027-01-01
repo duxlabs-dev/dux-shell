@@ -909,6 +909,7 @@ Singleton {
     property bool matugenChromiumPolicy: Spec.SPEC.matugenChromiumPolicy.def
     property bool matugenBrowserProfiles: Spec.SPEC.matugenBrowserProfiles.def
     property bool matugenTemplateGhostty: Spec.SPEC.matugenTemplateGhostty.def
+    property bool matugenTemplateWitty: Spec.SPEC.matugenTemplateWitty.def
     property bool matugenTemplateKitty: Spec.SPEC.matugenTemplateKitty.def
     property bool matugenTemplateFoot: Spec.SPEC.matugenTemplateFoot.def
     property bool matugenTemplateNeovim: Spec.SPEC.matugenTemplateNeovim.def

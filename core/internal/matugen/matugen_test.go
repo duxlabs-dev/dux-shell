@@ -516,7 +516,7 @@ func TestBuildMergedConfigMangoSession(t *testing.T) {
 		ShellDir:      shellDir,
 		ConfigDir:     filepath.Join(tempDir, "config"),
 		StateDir:      filepath.Join(tempDir, "state"),
-		SkipTemplates: "gtk,niri,hyprland,qt5ct,qt6ct,firefox,pywalfox,zenbrowser,vesktop,vencord,equicord,betterdiscord,equibop,ghostty,kitty,foot,alacritty,wezterm,nvim,dgop,kcolorscheme,vscode,emacs,zed",
+		SkipTemplates: "gtk,niri,hyprland,qt5ct,qt6ct,firefox,pywalfox,zenbrowser,vesktop,vencord,equicord,betterdiscord,equibop,ghostty,witty,kitty,foot,alacritty,wezterm,nvim,dgop,kcolorscheme,vscode,emacs,zed",
 	}
 
 	if err := buildMergedConfig(opts, cfgFile, filepath.Join(tempDir, "templates")); err != nil {
@@ -1160,6 +1160,7 @@ func TestApplyTerminalTemplate(t *testing.T) {
 		{"kitty", "kitty.conf", "a\n", "a\nbackground_opacity 0.85\ndynamic_background_opacity yes\n", opts(85, false)},
 		{"foot", "foot.ini", "a\n", "a\nalpha=0.85\n", opts(85, false)},
 		{"ghostty", "ghostty.conf", "a\n", "a\nbackground-opacity = 0.85\n", opts(85, false)},
+		{"witty", "witty.conf", "a\n", "a\nbackground-opacity = 0.85\n", opts(85, false)},
 		{"alacritty", "alacritty.toml", "a\n", "a\n[window]\nopacity = 0.85\n", opts(85, false)},
 		{"no trailing newline", "foot.ini", "a", "a\nalpha=0.5\n", opts(50, false)},
 		{"100", "kitty.conf", "a\n", "a\nbackground_opacity 1\ndynamic_background_opacity yes\n", opts(100, false)},

@@ -1570,6 +1570,9 @@ var LOCAL_SPEC = {
     matugenTemplateGhostty: {
         def: true
     },
+    matugenTemplateWitty: {
+        def: true
+    },
     matugenTemplateKitty: {
         def: true
     },

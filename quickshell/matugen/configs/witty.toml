@@ -1,0 +1,3 @@
+[templates.dmswitty]
+input_path = 'SHELL_DIR/matugen/templates/witty.conf'
+output_path = 'CONFIG_DIR/witty/themes/dankcolors'
