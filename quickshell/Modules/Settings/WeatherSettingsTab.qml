@@ -164,6 +164,7 @@ Item {
         }
 
         SettingsDeferred {
+            when: SettingsData.weatherEnabled
             SettingsCard {
                 title: I18n.tr("Weather providers", "Weather data source priority settings")
                 tab: "weather"
@@ -208,6 +209,7 @@ Item {
         }
 
         SettingsDeferred {
+            when: SettingsData.weatherEnabled
             SettingsCard {
                 title: I18n.tr("Display")
                 tab: "weather"

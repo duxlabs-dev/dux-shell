@@ -28,6 +28,28 @@ Item {
 
     property bool chargeLimitSupported: Qt.platform.os === "linux"
 
+    readonly property string powerProfileReason: PowerProfileWatcher.available ? "" : SettingsReason.requires("power-profiles-daemon")
+    readonly property bool refreshRateSupported: CompositorService.isNiri || WlrOutputService.wlrOutputAvailable
+
+    component ProfileDropdown: SettingsDropdownRow {
+        // Performance is offered only where the hardware has it, a stored one stays listed
+        readonly property var profileValues: {
+            const values = [""].concat(PowerProfileWatcher.availableProfiles.map(String));
+            const stored = SettingsData[settingKey];
+            if (["0", "1", "2"].includes(stored) && !values.includes(stored))
+                values.push(stored);
+            return values;
+        }
+
+        options: profileValues.map(value => value === "" ? I18n.tr("Don't change") : Theme.getPowerProfileLabel(Number(value)))
+        currentValue: options[Math.max(0, profileValues.indexOf(SettingsData[settingKey]))]
+        onValueChanged: value => {
+            const idx = options.indexOf(value);
+            if (idx >= 0)
+                SettingsData.set(settingKey, profileValues[idx]);
+        }
+    }
+
     Component.onCompleted: BatteryService.addRef()
     Component.onDestruction: BatteryService.removeRef()
 
@@ -75,6 +97,8 @@ done
         id: mainColumn
 
         SettingsDeferred {
+            when: BatteryService.batteryAvailable
+
             SettingsCard {
                 width: parent.width
                 title: I18n.tr("Status")
@@ -231,6 +255,8 @@ done
         }
 
         SettingsDeferred {
+            when: BatteryService.batteryAvailable
+
             SettingsCard {
                 width: parent.width
                 iconName: "tune"
@@ -252,6 +278,7 @@ done
                     text: I18n.tr("Scale battery level to charge limit", "battery settings: toggle to scale the displayed percentage so the charge limit represents 100%")
                     description: I18n.tr("Scale the displayed battery level to the configured charge limit", "battery settings: explains that the displayed battery percentage is scaled relative to the charge limit")
                     checked: SettingsData.batteryScaleToChargeLimit
+                    disabledReason: SettingsData.batteryChargeLimit < 100 ? "" : SettingsReason.requires(I18n.tr("Charge limit"))
                     onToggled: checked => SettingsData.set("batteryScaleToChargeLimit", checked)
                 }
 
@@ -260,7 +287,7 @@ done
                     text: I18n.tr("Scale low and critical alert thresholds", "battery settings: toggle to apply low and critical alert thresholds to the charge-limit-scaled battery percentage")
                     description: I18n.tr("Use the scaled battery level for alert thresholds and percentages", "battery settings: explains that low and critical alerts trigger and report percentages on the scaled battery level")
                     checked: SettingsData.batteryScaleAlertThresholds
-                    visible: SettingsData.batteryScaleToChargeLimit
+                    visible: SettingsData.batteryScaleToChargeLimit && SettingsData.batteryChargeLimit < 100
                     onToggled: checked => SettingsData.set("batteryScaleAlertThresholds", checked)
                 }
 
@@ -341,6 +368,7 @@ done
                 SettingsToggleRow {
                     settingKey: "batteryNotifyLow"
                     text: I18n.tr("Low notification")
+                    visible: BatteryService.batteryAvailable
                     checked: SettingsData.batteryNotifyLow
                     onToggled: checked => SettingsData.set("batteryNotifyLow", checked)
                 }
@@ -349,7 +377,7 @@ done
                     settingKey: "batteryLowNotificationType"
                     text: I18n.tr("Alert style")
                     model: [I18n.tr("Toast"), I18n.tr("Notification")]
-                    enabled: SettingsData.batteryNotifyLow
+                    visible: BatteryService.batteryAvailable && SettingsData.batteryNotifyLow
                     currentIndex: SettingsData.batteryLowNotificationType
                     onSelectionChanged: (index, selected) => {
                         if (selected) {
@@ -381,6 +409,7 @@ done
                     settingKey: "batteryCriticalAnimation"
                     tags: ["battery", "critical", "indicator", "animation", "pulse", "blink"]
                     text: I18n.tr("Pulse animation", "critical battery indicator animation toggle")
+                    visible: BatteryService.batteryAvailable
                     checked: SettingsData.batteryCriticalAnimation
                     onToggled: checked => SettingsData.set("batteryCriticalAnimation", checked)
                 }
@@ -388,6 +417,7 @@ done
                 SettingsToggleRow {
                     settingKey: "batteryNotifyCritical"
                     text: I18n.tr("Critical notification")
+                    visible: BatteryService.batteryAvailable
                     checked: SettingsData.batteryNotifyCritical
                     onToggled: checked => SettingsData.set("batteryNotifyCritical", checked)
                 }
@@ -396,7 +426,7 @@ done
                     settingKey: "batteryCriticalNotificationType"
                     text: I18n.tr("Alert style")
                     model: [I18n.tr("Toast"), I18n.tr("Notification")]
-                    enabled: SettingsData.batteryNotifyCritical
+                    visible: BatteryService.batteryAvailable && SettingsData.batteryNotifyCritical
                     currentIndex: SettingsData.batteryCriticalNotificationType
                     onSelectionChanged: (index, selected) => {
                         if (selected) {
@@ -408,6 +438,8 @@ done
         }
 
         SettingsDeferred {
+            when: BatteryService.batteryAvailable
+
             SettingsCard {
                 width: parent.width
                 iconName: "power"
@@ -419,6 +451,7 @@ done
                     text: I18n.tr("Auto power saver")
                     description: I18n.tr("Switches to power saver at the low battery threshold", "battery auto power saver toggle description")
                     checked: SettingsData.batteryAutoPowerSaver
+                    disabledReason: root.powerProfileReason
                     onToggled: checked => SettingsData.set("batteryAutoPowerSaver", checked)
                 }
 
@@ -426,43 +459,21 @@ done
                     settingKey: "lowerDisplayRefreshRateOnBattery"
                     tags: ["power", "battery", "display", "refresh", "rate", "60hz", "hz", "vrr"]
                     text: I18n.tr("Lower display refresh rate on battery")
-                    visible: BatteryService.batteryAvailable
+                    visible: BatteryService.batteryAvailable && root.refreshRateSupported
                     checked: SettingsData.lowerDisplayRefreshRateOnBattery
                     onToggled: checked => SettingsData.set("lowerDisplayRefreshRateOnBattery", checked)
                 }
 
-                SettingsDropdownRow {
+                ProfileDropdown {
                     settingKey: "acProfileName"
                     text: I18n.tr("Profile on AC")
-                    options: [I18n.tr("Don't change"), Theme.getPowerProfileLabel(0), Theme.getPowerProfileLabel(1), Theme.getPowerProfileLabel(2)]
-                    currentValue: {
-                        const val = SettingsData.acProfileName;
-                        const idx = ["", "0", "1", "2"].indexOf(val);
-                        return idx >= 0 ? options[idx] : options[0];
-                    }
-                    onValueChanged: value => {
-                        const idx = options.indexOf(value);
-                        if (idx >= 0) {
-                            SettingsData.set("acProfileName", ["", "0", "1", "2"][idx]);
-                        }
-                    }
+                    disabledReason: root.powerProfileReason
                 }
 
-                SettingsDropdownRow {
+                ProfileDropdown {
                     settingKey: "batteryProfileName"
                     text: I18n.tr("Profile on battery")
-                    options: [I18n.tr("Don't change"), Theme.getPowerProfileLabel(0), Theme.getPowerProfileLabel(1), Theme.getPowerProfileLabel(2)]
-                    currentValue: {
-                        const val = SettingsData.batteryProfileName;
-                        const idx = ["", "0", "1", "2"].indexOf(val);
-                        return idx >= 0 ? options[idx] : options[0];
-                    }
-                    onValueChanged: value => {
-                        const idx = options.indexOf(value);
-                        if (idx >= 0) {
-                            SettingsData.set("batteryProfileName", ["", "0", "1", "2"][idx]);
-                        }
-                    }
+                    disabledReason: root.powerProfileReason
                 }
             }
         }

@@ -23,7 +23,8 @@ Item {
     readonly property bool queryable: TailscaleService.canWritePrefs
     readonly property bool profilesLoaded: TailscaleService.profilesLoaded
     readonly property bool canOperate: TailscaleService.canOperate
-    readonly property bool writable: queryable && canOperate && backendState !== "Unreachable"
+    readonly property bool reachable: TailscaleService.available && backendState !== "Unreachable"
+    readonly property bool writable: queryable && canOperate && reachable
     readonly property bool tsConnected: TailscaleService.connected
     readonly property string backendState: TailscaleService.backendState
     readonly property string prefOperator: TailscaleService.prefs.operatorUser ?? ""
@@ -48,7 +49,7 @@ Item {
         return choices;
     }
 
-    readonly property bool showAccounts: TailscaleService.available && backendState !== "Unreachable" && canOperate
+    readonly property bool showAccounts: reachable && canOperate
     property string busyId: ""
 
     onQueryableChanged: {
@@ -169,17 +170,17 @@ Item {
                 tags: ["tailscale", "vpn", "tailnet", "exit node", "magicdns", "ssh", "subnet", "account", "login"]
 
                 SettingsRow {
-                    visible: !TailscaleService.available || networkTailscaleTab.backendState === "Unreachable"
+                    visible: !networkTailscaleTab.reachable
                     subtitle: I18n.tr("Tailscale not available", "Warning when Tailscale service is not running")
                 }
 
                 SettingsNoteRow {
-                    visible: TailscaleService.available && networkTailscaleTab.profilesLoaded && !networkTailscaleTab.canOperate
+                    visible: networkTailscaleTab.reachable && networkTailscaleTab.profilesLoaded && !networkTailscaleTab.canOperate
                     text: I18n.tr("Operator permission needed", "Tailscale settings note, followed by a grant button and a terminal command")
                 }
 
                 SettingsRow {
-                    visible: TailscaleService.available && networkTailscaleTab.profilesLoaded && !networkTailscaleTab.canOperate
+                    visible: networkTailscaleTab.reachable && networkTailscaleTab.profilesLoaded && !networkTailscaleTab.canOperate
                     body: Row {
                         width: parent.width
                         spacing: Theme.spacingS
@@ -220,7 +221,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: TailscaleService.available
+                    visible: networkTailscaleTab.reachable
                     enabled: networkTailscaleTab.writable && networkTailscaleTab.backendState !== "NeedsLogin"
                     text: I18n.tr("Status", "Tailscale connection switch title")
                     description: networkTailscaleTab.statusText
@@ -234,7 +235,7 @@ Item {
                 }
 
                 PeerRow {
-                    visible: TailscaleService.available && (TailscaleService.selfNode?.id ?? "") !== ""
+                    visible: networkTailscaleTab.reachable && (TailscaleService.selfNode?.id ?? "") !== ""
                     peer: TailscaleService.selfNode
                     onCopyRequested: text => networkTailscaleTab.copyText(text)
                 }
@@ -312,7 +313,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: TailscaleService.available
+            when: networkTailscaleTab.reachable
 
             SettingsCard {
                 title: I18n.tr("Exit node")
@@ -363,7 +364,7 @@ Item {
         }
 
         SettingsCard {
-            visible: TailscaleService.available
+            visible: networkTailscaleTab.reachable
             title: I18n.tr("Settings")
 
             SettingsToggleRow {
@@ -434,7 +435,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: TailscaleService.available
+            when: networkTailscaleTab.reachable
 
             SettingsCard {
                 title: I18n.tr("Devices")

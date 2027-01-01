@@ -370,11 +370,10 @@ Item {
                     }
 
                     DButton {
-                        visible: !hotspotCard.showForm
+                        visible: !hotspotCard.showForm && !NetworkService.hotspotEnabled && !hotspotCard.starting
                         text: I18n.tr("Edit", "edit hotspot action")
                         iconName: "edit"
                         buttonHeight: 36
-                        enabled: !NetworkService.hotspotEnabled && !hotspotCard.starting
                         backgroundColor: SettingsMetrics.controlSurface
                         textColor: Theme.surfaceText
                         onClicked: hotspotCard.beginEditing()

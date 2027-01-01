@@ -58,6 +58,8 @@ Singleton {
     property string fingerprintProbeOutput: ""
     property int fingerprintProbeExitCode: 0
     property bool fingerprintProbeFinalized: false
+    // Kept while the next probe runs, so rows bound to it don't flash.
+    property bool fingerprintReaderMissing: false
 
     property string pamProbeOutput: ""
     property bool pamProbeFinalized: false
@@ -262,6 +264,7 @@ Singleton {
                 fingerprintProbeOutput = output || "";
                 fingerprintProbeExitCode = exitCode;
                 fingerprintProbeFinalized = true;
+                fingerprintReaderMissing = fingerprintProbeState === "missing_reader";
             }, 0);
         }
 

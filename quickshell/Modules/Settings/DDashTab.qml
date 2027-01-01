@@ -313,6 +313,8 @@ FocusScope {
         }
 
         SettingsFabBar {
+            shown: !AdminPolicy.disableUserPlugins
+
             DFab {
                 text: I18n.tr("Browse plugins")
                 iconName: "store"

@@ -13,7 +13,26 @@ Item {
     property var parentModal: null
     property var stats: Wellbeing.breakStats([])
 
-    readonly property bool breaksEnabled: SettingsData.wellbeingBreaksEnabled
+    readonly property string breaksReason: SettingsData.wellbeingBreaksEnabled ? "" : SettingsReason.requires(I18n.tr("Break reminders", "settings page title and main toggle, reminders to rest from the screen"))
+    readonly property string warningReason: {
+        if (breaksReason !== "")
+            return breaksReason;
+        if (!SettingsData.osdBreakReminderEnabled)
+            return SettingsReason.requires(SettingsReason.path(I18n.tr("On-screen displays"), I18n.tr("Break reminder")));
+        if (SettingsData.wellbeingBreakWarning > 0)
+            return "";
+        return SettingsReason.requires(I18n.tr("Pre-break warning", "break reminder setting, a heads-up shown shortly before a break"));
+    }
+    readonly property string testSoundReason: {
+        if (!SettingsData.wellbeingBreakSound && breaksReason !== "")
+            return breaksReason;
+        // ahead of Sound alerts, which is greyed out itself without system sounds
+        if (!SettingsData.soundsEnabled)
+            return SettingsReason.requires(I18n.tr("System sounds"));
+        if (SettingsData.wellbeingBreakSound)
+            return "";
+        return SettingsReason.requires(I18n.tr("Sound alerts", "break reminder setting"));
+    }
     readonly property bool statsAvailable: BreakReminderService.statsAvailable
     readonly property int revision: BreakReminderService.statsRevision
 
@@ -100,7 +119,8 @@ Item {
                 SettingsRow {
                     iconName: "notifications"
                     title: I18n.tr("Preview pre-break warning", "break reminder test action")
-                    enabled: root.breaksEnabled && SettingsData.wellbeingBreakWarning > 0
+                    subtitle: root.warningReason
+                    enabled: root.warningReason === ""
                     clickable: true
                     onClicked: BreakReminderService.previewWarning()
                 }
@@ -115,7 +135,8 @@ Item {
                 SettingsRow {
                     iconName: "volume_up"
                     title: I18n.tr("Test alert sound", "break reminder test action")
-                    enabled: SettingsData.wellbeingBreakSound && SettingsData.soundsEnabled
+                    subtitle: root.testSoundReason
+                    enabled: root.testSoundReason === ""
                     clickable: true
                     onClicked: BreakReminderService.playSound(true)
                 }

@@ -16,6 +16,21 @@ Item {
     readonly property var gracePeriodValues: [1, 2, 3, 4, 5, 10, 15, 20, 30]
     readonly property var gracePeriodOptions: gracePeriodValues.map(seconds => I18n.duration(seconds))
     readonly property string managedNote: I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value")
+    readonly property string customLockerReason: {
+        if (SettingsData.customPowerActionLock === "")
+            return "";
+        if (SettingsData.isManaged("customPowerActionLock"))
+            return managedNote;
+        return SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Custom commands"), I18n.tr("Lock")));
+    }
+    readonly property bool locksWhenIdle: SettingsData.acLockTimeout > 0 || (BatteryService.batteryAvailable && SettingsData.batteryLockTimeout > 0)
+    readonly property string lockFadeReason: {
+        if (locksWhenIdle)
+            return "";
+        const keys = BatteryService.batteryAvailable ? ["acLockTimeout", "batteryLockTimeout"] : ["acLockTimeout"];
+        return keys.every(key => SettingsData.isManaged(key)) ? managedNote : SettingsReason.requires(I18n.tr("Automatically lock after"));
+    }
+    readonly property bool hibernateUsed: SessionService.hibernateSupported || [SettingsData.acSuspendBehavior, SettingsData.batterySuspendBehavior].includes(SettingsData.SuspendBehavior.Hibernate)
 
     function sourceKey(suffix) {
         return (onAc ? "ac" : "battery") + suffix;
@@ -94,6 +109,7 @@ Item {
                     settingKey: "postLockMonitorTimeout"
                     tags: ["monitor", "display", "screen", "timeout", "off", "lock", "after", "post"]
                     text: I18n.tr("Turn off displays after lock")
+                    disabledReason: root.customLockerReason
                     resetKeys: [root.sourceKey("PostLockMonitorTimeout")]
                     options: root.timeoutOptions
                     currentValue: root.timeoutText(root.sourceKey("PostLockMonitorTimeout"))
@@ -113,7 +129,7 @@ Item {
                 SettingsDropdownRow {
                     settingKey: "suspendBehavior"
                     tags: ["suspend", "hibernate", "sleep", "behavior"]
-                    visible: SessionService.hibernateSupported
+                    visible: SessionService.hibernateSupported || SettingsData[root.sourceKey("SuspendBehavior")] !== SettingsData.SuspendBehavior.Suspend // search: SessionService.hibernateSupported || SettingsData.acSuspendBehavior !== SettingsData.SuspendBehavior.Suspend || SettingsData.batterySuspendBehavior !== SettingsData.SuspendBehavior.Suspend
                     text: I18n.tr("Suspend behavior")
                     resetKeys: [root.sourceKey("SuspendBehavior")]
                     options: [I18n.tr("Suspend"), I18n.tr("Hibernate"), I18n.tr("Suspend then hibernate")]
@@ -133,7 +149,6 @@ Item {
                     description: SettingsData.isManaged("lockBeforeSuspend") ? root.managedNote : ""
                     enabled: !SettingsData.isManaged("lockBeforeSuspend")
                     checked: SettingsData.lockBeforeSuspend
-                    visible: SessionService.loginctlAvailable && SettingsData.loginctlLockIntegration
                     onToggled: checked => SettingsData.set("lockBeforeSuspend", checked)
                 }
             }
@@ -151,8 +166,8 @@ Item {
                     settingKey: "fadeToLockEnabled"
                     tags: ["fade", "lock", "screen", "idle", "grace period"]
                     text: I18n.tr("Fade to lock screen")
-                    description: SettingsData.isManaged("fadeToLockEnabled") ? root.managedNote : I18n.tr("Fades the screen out first. Input during the fade cancels it", "idle fade toggle description")
-                    enabled: !SettingsData.isManaged("fadeToLockEnabled")
+                    description: I18n.tr("Fades the screen out first. Input during the fade cancels it", "idle fade toggle description")
+                    disabledReason: SettingsData.isManaged("fadeToLockEnabled") ? root.managedNote : root.lockFadeReason
                     checked: SettingsData.fadeToLockEnabled
                     onToggled: checked => SettingsData.set("fadeToLockEnabled", checked)
                 }
@@ -163,7 +178,7 @@ Item {
                     text: I18n.tr("Lock fade grace period")
                     description: SettingsData.isManaged("fadeToLockGracePeriod") ? root.managedNote : ""
                     enabled: !SettingsData.isManaged("fadeToLockGracePeriod")
-                    visible: SettingsData.fadeToLockEnabled
+                    visible: SettingsData.fadeToLockEnabled && root.locksWhenIdle
                     options: root.gracePeriodOptions
                     currentValue: root.gracePeriodText("fadeToLockGracePeriod")
                     onValueChanged: value => root.setGracePeriodFromText("fadeToLockGracePeriod", value)
@@ -206,15 +221,29 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    readonly property var actionValues: ["reboot", "logout", "poweroff", "lock", "suspend", "restart", "hibernate", "softreboot"]
+                    readonly property var actionLabels: ({
+                            "reboot": I18n.tr("Reboot"),
+                            "logout": I18n.tr("Log out"),
+                            "poweroff": I18n.tr("Power off"),
+                            "lock": I18n.tr("Lock"),
+                            "suspend": I18n.tr("Suspend"),
+                            "restart": I18n.tr("Restart DMS"),
+                            "hibernate": I18n.tr("Hibernate"),
+                            "softreboot": I18n.tr("Soft reboot")
+                        })
+                    readonly property var menuActions: SettingsData.powerMenuActions.filter(action => SessionService.isPowerActionSupported(action)).concat(SessionService.extraPowerActions)
+                    readonly property var actionValues: Object.keys(actionLabels).filter(action => menuActions.includes(action))
 
                     settingKey: "powerMenuDefaultAction"
                     tags: ["power", "menu", "default", "action", "reboot", "logout", "shutdown"]
                     text: I18n.tr("Default selected action")
-                    options: [I18n.tr("Reboot"), I18n.tr("Log out"), I18n.tr("Power off"), I18n.tr("Lock"), I18n.tr("Suspend"), I18n.tr("Restart DMS"), I18n.tr("Hibernate"), I18n.tr("Soft reboot")]
+                    visible: actionValues.length > 0
+                    options: actionValues.map(action => actionLabels[action])
+                    // The menu opens on its first action when the stored one isn't in it
                     currentValue: {
-                        const index = actionValues.indexOf(SettingsData.powerMenuDefaultAction || "logout");
-                        return index >= 0 ? options[index] : I18n.tr("Log out");
+                        const stored = SettingsData.powerMenuDefaultAction || "logout";
+                        const selected = menuActions.includes(stored) ? stored : (menuActions[0] ?? "");
+                        return actionLabels[selected] ?? SessionService.getPowerActionData(selected).label;
                     }
                     onValueChanged: value => {
                         const index = options.indexOf(value);
@@ -399,7 +428,7 @@ Item {
                 SettingsDropdownRow {
                     readonly property var durationValues: [0.25, 0.5, 0.75, 1, 2, 3, 5, 10]
 
-                    enabled: SettingsData.powerActionConfirm
+                    visible: SettingsData.powerActionConfirm
                     settingKey: "powerActionHoldDuration"
                     tags: ["power", "hold", "duration", "confirm", "time"]
                     text: I18n.tr("Hold duration")
@@ -472,6 +501,7 @@ Item {
                         settingKey: modelData.key
                         tags: ["power", "command", "override", modelData.label]
                         text: modelData.label
+                        visible: modelData.key !== "customPowerActionHibernate" || root.hibernateUsed
                         leftIconName: modelData.icon
                         description: SettingsData.isManaged(modelData.key) ? root.managedNote : ""
                         enabled: !SettingsData.isManaged(modelData.key)

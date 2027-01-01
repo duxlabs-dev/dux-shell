@@ -175,6 +175,7 @@ Item {
         id: mainColumn
 
         SettingsDeferred {
+            when: AudioService.monoSettingSupported // search: !AudioService.monoSettingUnavailable
             SettingsCard {
                 tab: "audio"
                 tags: ["audio", "accessibility", "mono"]
@@ -188,7 +189,6 @@ Item {
                     settingKey: "audioMono"
                     text: I18n.tr("Mono Audio", "Audio settings: mono audio toggle")
                     description: I18n.tr("Mix all stereo content into a single channel", "Audio settings mono description")
-                    enabled: AudioService.monoSettingSupported
                     checked: SettingsData.audioMono
                     onToggled: checked => {
                         SettingsData.set("audioMono", checked);
@@ -264,6 +264,7 @@ Item {
                         }
 
                         SettingsSliderRow {
+                            visible: !AudioService.freebsdAudio
                             text: I18n.tr("Max volume")
                             unit: "%"
                             minimum: 100

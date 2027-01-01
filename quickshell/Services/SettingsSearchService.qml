@@ -96,6 +96,10 @@ Singleton {
         function onSettingsSaved() {
             refreshTimer.restart();
         }
+
+        function onFingerprintReaderMissingChanged() {
+            refreshTimer.restart();
+        }
     }
 
     Connections {
@@ -125,6 +129,14 @@ Singleton {
     Connections {
         target: root._checksStarted ? AudioService : null
 
+        function onSoundsUnavailableChanged() {
+            refreshTimer.restart();
+        }
+
+        function onMonoSettingUnavailableChanged() {
+            refreshTimer.restart();
+        }
+
         function onSoundThemeSupportedChanged() {
             refreshTimer.restart();
         }
@@ -150,6 +162,9 @@ Singleton {
         _checksStarted = true;
         HyprlandService.loadHyprOptionNames();
         MultimediaService.ensureProbed();
+        AudioService.probeSounds();
+        AudioService.queryMonoSetting(() => {});
+        SettingsData.refreshAuthAvailability();
     }
 
     // The index reads as settings opens, and its cache builds in short slices between events.
