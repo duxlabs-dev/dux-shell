@@ -1360,9 +1360,6 @@ var LOCAL_SPEC = {
     muteSoundsWhenMediaPlaying: {
         def: true
     },
-    acMonitorTimeout: {
-        def: 0
-    },
     acLockTimeout: {
         def: 0
     },
@@ -1375,12 +1372,6 @@ var LOCAL_SPEC = {
     acProfileName: {
         def: ""
     },
-    acPostLockMonitorTimeout: {
-        def: 0
-    },
-    batteryMonitorTimeout: {
-        def: 0
-    },
     batteryLockTimeout: {
         def: 0
     },
@@ -1392,9 +1383,6 @@ var LOCAL_SPEC = {
     },
     batteryProfileName: {
         def: ""
-    },
-    batteryPostLockMonitorTimeout: {
-        def: 0
     },
     batteryChargeLimit: {
         def: 100
