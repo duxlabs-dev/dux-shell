@@ -3,6 +3,7 @@ package network
 import (
 	"context"
 	"fmt"
+	"sync/atomic"
 
 	"github.com/duxlabs-dev/dux-go/syncmap"
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
@@ -13,6 +14,7 @@ type SubscriptionBroker struct {
 	pending            syncmap.Map[string, chan PromptReply]
 	requests           syncmap.Map[string, PromptRequest]
 	pathSettingToToken syncmap.Map[string, string]
+	closed             atomic.Bool
 	broadcastPrompt    func(CredentialPrompt)
 	broadcastClosed    func(CredentialClosed)
 }
@@ -41,6 +43,10 @@ func (b *SubscriptionBroker) Ask(ctx context.Context, req PromptRequest) (string
 	b.pending.Store(token, replyChan)
 	b.requests.Store(token, req)
 	b.pathSettingToToken.Store(pathSettingKey, token)
+	if b.closed.Load() {
+		b.cleanup(token)
+		return "", errdefs.ErrSecretPromptCancelled
+	}
 
 	if b.broadcastPrompt != nil {
 		prompt := CredentialPrompt{
@@ -128,11 +134,15 @@ func (b *SubscriptionBroker) Cancel(path string, setting string) error {
 	}
 
 	log.Infof("[SubscriptionBroker] Cancelling prompt for %s (token=%s)", pathSettingKey, token)
+	return b.Resolve(token, PromptReply{Cancel: true, closedByBackend: true})
+}
 
-	reply := PromptReply{
-		Cancel:          true,
-		closedByBackend: true,
-	}
-
-	return b.Resolve(token, reply)
+func (b *SubscriptionBroker) Close() {
+	b.closed.Store(true)
+	b.pending.Range(func(token string, _ chan PromptReply) bool {
+		if err := b.Resolve(token, PromptReply{Cancel: true, closedByBackend: true}); err != nil {
+			log.Debugf("[SubscriptionBroker] Close: %v", err)
+		}
+		return true
+	})
 }

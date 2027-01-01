@@ -32,6 +32,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/matugen"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/coredump"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
@@ -1633,6 +1634,29 @@ func checkFcitx5(url string) checkResult {
 	}
 }
 
+func checkCoredump(url string) checkResult {
+	const name, desc = "systemd-coredump", "Crash reports"
+	if !utils.CommandExists("coredumpctl") {
+		return checkResult{catOptionalFeatures, name, statusInfo, "Not installed", desc, url}
+	}
+	if err := coredump.CheckAvailable(); err != nil {
+		return checkResult{catOptionalFeatures, name, statusWarn, "Installed but not usable", fmt.Sprintf("%s: %v", desc, err), url}
+	}
+	return checkResult{catOptionalFeatures, name, statusOK, "Available", desc, url}
+}
+
+func checkDebugSymbols(url string) checkResult {
+	const name, desc = "eu-stack", "Debug symbols in crash reports"
+	switch {
+	case !utils.CommandExists("eu-stack"):
+		return checkResult{catOptionalFeatures, name, statusInfo, "Not installed", desc + " (part of elfutils)", url}
+	case coredump.AvailableDebuginfod() == "":
+		return checkResult{catOptionalFeatures, name, statusInfo, "No debuginfod server configured", desc + ". Set DEBUGINFOD_URLS or add a .urls file to /etc/debuginfod", url}
+	default:
+		return checkResult{catOptionalFeatures, name, statusOK, "Available", desc, url}
+	}
+}
+
 func checkOptionalDependencies() []checkResult {
 	var results []checkResult
 
@@ -1717,6 +1741,7 @@ func checkOptionalDependencies() []checkResult {
 	results = append(results, checkAdwGtk3())
 	results = append(results, checkFcitx5(optionalFeaturesURL))
 	results = append(results, checkFirewall()...)
+	results = append(results, checkCoredump(optionalFeaturesURL), checkDebugSymbols(optionalFeaturesURL))
 
 	return results
 }

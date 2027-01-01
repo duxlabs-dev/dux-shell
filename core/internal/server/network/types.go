@@ -210,7 +210,13 @@ type PriorityUpdate struct {
 }
 
 type Manager struct {
+	backendMu             sync.RWMutex
+	syncMu                sync.Mutex
 	backend               Backend
+	stack                 *DetectResult
+	promptBroker          PromptBroker
+	backendRetired        bool
+	followWG              sync.WaitGroup
 	state                 *NetworkState
 	stateMutex            sync.RWMutex
 	subscribers           pubsub.Broker[NetworkState]

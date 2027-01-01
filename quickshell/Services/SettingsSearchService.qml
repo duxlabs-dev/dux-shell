@@ -8,7 +8,6 @@ import qs.Common
 import qs.Services
 import qs.Modules.DDash
 import qs.DCommon.Common as DC
-import "../Common/CompositorAnimations.js" as CompositorAnimations
 
 Singleton {
     id: root
@@ -37,6 +36,7 @@ Singleton {
     property int _stablePasses: 0
     property real _appliedY: 0
     property string _lastGeometry: ""
+    property bool _checksStarted: false
     readonly property int settleInterval: 250
     readonly property int stablePassesNeeded: 4
     readonly property int maxScrollPasses: 12
@@ -90,10 +90,66 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SettingsData
+
+        function onSettingsSaved() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: SessionData
+
+        function onSaved() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? HyprlandService : null
+
+        function onHyprOptionsReadyChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? MultimediaService : null
+
+        function onUnavailableChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? AudioService : null
+
+        function onSoundThemeSupportedChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    // A slider saves on every step, and the checks answer one by one
+    Timer {
+        id: refreshTimer
+        interval: Timing.debounceShort
+        onTriggered: root._refreshResults()
+    }
+
     // Settings creates this service, so its first open lands here rather than in onSettingsModalChanged.
     Component.onCompleted: {
         DC.Host.settingsSearch = root;
         _prepareIndex();
+    }
+
+    // Conditions read these, but only their own pages ask for them. They run programs, so the launcher's search doesn't.
+    function _startChecks() {
+        if (_checksStarted)
+            return;
+        _checksStarted = true;
+        HyprlandService.loadHyprOptionNames();
+        MultimediaService.ensureProbed();
     }
 
     // The index reads as settings opens, and its cache builds in short slices between events.
@@ -107,86 +163,14 @@ Singleton {
         _refreshResults();
     }
 
-    readonly property var conditionMap: ({
-            "isNiri": () => CompositorService.isNiri,
-            "pointerCapable": () => CompositorService.supportsPointerConfig,
-            "inputCapable": () => CompositorService.supportsInputConfig,
-            "cursorCapable": () => CompositorService.supportsCursorConfig,
-            "isHyprland": () => CompositorService.isHyprland,
-            "isMango": () => CompositorService.isMango,
-            "nativeOverviewCapable": () => CompositorService.supportsNativeOverview,
-            "smartDockCapable": () => CompositorService.supportsSmartDock,
-            "workspaceFollowFocusCapable": () => CompositorService.supportsWorkspaceFollowFocus,
-            "isHyprlandOrNiri": () => CompositorService.isHyprland || CompositorService.isNiri,
-            "isNiriOrMango": () => CompositorService.isNiri || CompositorService.isMango,
-            "isUmbriel": () => CompositorService.isUmbriel,
-            "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
-            "isHyprlandOrUmbriel": () => CompositorService.isHyprland || CompositorService.isUmbriel,
-            "isNiriOrHyprlandOrUmbriel": () => CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel,
-            "windowRulesCapable": () => CompositorService.supportsWindowRules,
-            "layoutCapable": () => CompositorService.supportsLayoutConfig,
-            "includesCapable": () => CompositorService.supportsLayoutConfig,
-            "animationsCapable": () => CompositorService.supportsAnimationsConfig,
-            "animationsPopupsCapable": () => CompositorAnimations.groups(CompositorService.compositor).includes("popups"),
-            "keybindsAvailable": () => KeybindsService.available,
-            "globalShortcutsAvailable": () => GlobalShortcutsService.available,
-            "soundsAvailable": () => !MultimediaService.unavailable,
-            "cupsAvailable": () => CupsService.cupsAvailable,
-            "networkAvailable": () => NetworkService.networkAvailable,
-            "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
-            "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,
-            "matugenAvailable": () => Theme.matugenAvailable,
-            "greeterAvailable": () => GreeterService.available,
-            "frameEnabled": () => SettingsData.frameEnabled,
-            "frameDisabled": () => !SettingsData.frameEnabled,
-            "islandEnabled": () => root.conditionBarFor("islandEnabled") !== null,
-            "islandFree": () => root.conditionBarFor("islandFree") !== null,
-            "islandDocked": () => root.conditionBarFor("islandDocked") !== null,
-            "islandUnframed": () => !SettingsData.frameEnabled && root.conditionBarFor("islandUnframed") !== null,
-            "dotEnabled": () => SettingsData.dotBarConfig?.enabled ?? false,
-            "cellularAvailable": () => NetworkService.cellularAvailable,
-            "connectionEditorAvailable": () => NetworkService.connectionEditorSupported,
-            "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
-            "hotspotAvailable": () => NetworkService.hotspotAvailable,
-            "tailscaleAvailable": () => TailscaleService.available,
-            "firewallAvailable": () => FirewallService.available,
-            "fcitx5Available": () => Fcitx5Service.configurable,
-            "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
-            "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
-            "islandNotchDisplay": () => root.conditionBarFor("islandNotchDisplay") !== null,
-            "islandNotchWraps": () => root.conditionBarFor("islandNotchWraps") !== null,
-            "shellMotionEnabled": () => !Theme.reduceMotion,
-            "islandWidgetAddable": () => {
-                const bar = root._barForNewWidget();
-                return !SettingsData.isIslandBarConfig(bar) && !SettingsData.islandWidgetBlocked(bar);
-            }
-        })
+    // By url, or the shell would compile the conditions of every page as it starts.
+    // Loads while the cache builds, and at once when a search has to wait for that.
+    Loader {
+        id: visibility
 
-    readonly property var islandBarFilters: ({
-            "islandEnabled": cfg => true,
-            "islandUnframed": cfg => true,
-            "islandFree": cfg => SettingsData.islandFreePlacement(cfg),
-            "islandDocked": cfg => !SettingsData.islandFreePlacement(cfg)
-        })
-
-    function notchBarConfigs(islands) {
-        const ids = [];
-        for (const layout of ShellLayout.layouts) {
-            if (!DMSService.notchCutout(layout.screen, layout.screen.scale))
-                continue;
-            for (const instance of layout.instances) {
-                if (instance.edge === "top" && !instance.free && (instance.kind === "island") === islands)
-                    ids.push(instance.barId);
-            }
-        }
-        return SettingsData.barConfigs.filter(cfg => ids.includes(cfg.id));
-    }
-
-    // Bar rows show only for the selected bar, so pick one that meets the condition.
-    function conditionBarFor(conditionKey, preferredId) {
-        const filter = islandBarFilters[conditionKey];
-        const bars = filter ? SettingsData.enabledIslandBarConfigs.filter(filter) : conditionKey === "notchDisplay" ? notchBarConfigs(false) : conditionKey === "islandNotchDisplay" ? notchBarConfigs(true) : conditionKey === "islandNotchWraps" ? notchBarConfigs(true).filter(cfg => SettingsData.islandSetting(cfg, "islandHardwareNotch") !== "below") : [];
-        return bars.find(cfg => cfg.id === preferredId) ?? bars[0] ?? null;
+        active: root.indexLoaded
+        asynchronous: root._building
+        source: "SettingsSearchVisibility.qml"
     }
 
     property var pluginSettingLabels: ({})
@@ -222,8 +206,6 @@ Singleton {
     readonly property string presentBarWidgetsKey: Object.keys(presentBarWidgets).sort().join()
 
     onPresentBarWidgetsKeyChanged: _refreshTranslatedCache()
-    // The conditions of listed results read the bars, and those bindings may update later
-    onPresentBarWidgetsChanged: Qt.callLater(_refreshResults)
 
     function _barLayoutSearchEntries() {
         return [["island", "Island", "view_in_ar"], ["frame", "Frame", "border_outer"]].map(([id, label, icon]) => ({
@@ -252,7 +234,7 @@ Singleton {
                 context: ["widget", "bar"],
                 icon: widget.icon,
                 description: widget.description,
-                conditionKey: !present && widget.id === "island" ? "islandWidgetAddable" : "",
+                shown: !present && widget.id === "island" ? _islandAddable : null,
                 runtimeType: present ? "barWidget" : "barWidgetAdd",
                 runtimeId: widget.id
             });
@@ -268,7 +250,8 @@ Singleton {
                     context: [widget.id],
                     icon: widget.icon,
                     description: "",
-                    conditionKey: option.conditionKey ?? "",
+                    conditionKey: option.conditionKey,
+                    selects: option.selects,
                     runtimeType: "barWidget",
                     runtimeId: widget.id
                 });
@@ -336,8 +319,8 @@ Singleton {
                 return false;
             });
             barWidgetOptions = options;
-            indexLoaded = true;
             _startBuild();
+            indexLoaded = true;
         } catch (e) {
             log.warn("Failed to parse index:", e);
             settingsIndex = [];
@@ -410,15 +393,20 @@ Singleton {
         const type = result.runtimeType;
         if (type === "barWidget" || type === "barWidgetAdd")
             return _openBarWidget(result.runtimeId, type === "barWidgetAdd");
-        const opensIsland = type === "barLayout" && result.runtimeId === "island";
-        let bar = conditionBarFor(opensIsland ? "islandEnabled" : result.conditionKey, SettingsUiState.selectedBarId);
-        if (!bar && opensIsland)
-            bar = SettingsData.barConfigs.find(cfg => cfg.island === true);
-        if (bar)
-            SettingsUiState.selectedBarId = bar.id;
+        if (type === "barLayout" && result.runtimeId === "island")
+            _selectIsland();
+        const state = result.selects ? visibility.item?.matchingState(result) : null;
+        state?.select(state.modelData);
         if (result.section)
             navigateToSection(result.section, true);
         return result.page;
+    }
+
+    function _selectIsland() {
+        const enabled = SettingsData.enabledIslandBarConfigs;
+        const bar = enabled.find(cfg => cfg.id === SettingsUiState.selectedBarId) ?? enabled[0] ?? SettingsData.barConfigs.find(cfg => cfg.island === true);
+        if (bar)
+            SettingsUiState.selectedBarId = bar.id;
     }
 
     function _openBarWidget(widgetId, addIfMissing) {
@@ -438,6 +426,11 @@ Singleton {
             return "";
         SettingsUiState.selectBarWidget(widgetId, where);
         return BarWidgetCatalog.hasOptions(widgetId) ? "bar_widget" : "dankbar_widgets";
+    }
+
+    function _islandAddable() {
+        const bar = _barForNewWidget();
+        return !SettingsData.isIslandBarConfig(bar) && !SettingsData.islandWidgetBlocked(bar);
     }
 
     function _barForNewWidget() {
@@ -532,15 +525,6 @@ Singleton {
         onTriggered: root.highlightSection = ""
     }
 
-    function checkCondition(item) {
-        if (!item.conditionKey)
-            return true;
-        const condFn = conditionMap[item.conditionKey];
-        if (!condFn)
-            return true;
-        return condFn();
-    }
-
     function _itemLabel(item) {
         switch (item.runtimeType) {
         case "plugin":
@@ -598,6 +582,8 @@ Singleton {
             card: item.card ? path[path.length - 1] : "",
             icon: item.icon || "settings",
             conditionKey: item.conditionKey,
+            selects: item.selects,
+            shown: item.shown,
             runtimeType: item.runtimeType || "",
             runtimeId: item.runtimeId || "",
             page: page,
@@ -668,7 +654,6 @@ Singleton {
                 keywords: [plugin.id || ""],
                 icon: plugin.icon || "extension",
                 description: plugin.description || "",
-                conditionKey: "",
                 runtimeType: "plugin",
                 runtimeId: plugin.id || ""
             });
@@ -682,7 +667,6 @@ Singleton {
                     context: [plugin.id || ""],
                     icon: plugin.icon || "extension",
                     description: "",
-                    conditionKey: "",
                     runtimeType: "plugin",
                     runtimeId: plugin.id || ""
                 });
@@ -850,7 +834,7 @@ Singleton {
             return false;
         if (word.whole.test(text))
             return true;
-        word.isName = word.isName ?? _translatedCache.some(entry => entry.level > 0 && entry.nameSquash.includes(word.line) && checkCondition(entry));
+        word.isName = word.isName ?? _translatedCache.some(entry => entry.level > 0 && entry.nameSquash.includes(word.line) && visibility.item?.isListed(entry, {}, {}) !== false);
         return !word.isName;
     }
 
@@ -884,7 +868,7 @@ Singleton {
     }
 
     function _refreshResults() {
-        if (query)
+        if (query && PopoutService.settingsModal)
             results = _searchEntries(query, 15);
     }
 
@@ -988,13 +972,16 @@ Singleton {
         if (_translatedCache.length === 0)
             ensureIndex();
 
+        const rows = visibility.item;
+        const pages = {};
+        const conditions = {};
         let matches = [];
         let matched = false;
         for (const entry of _translatedCache) {
             if (!_mayMatch(entry, query))
                 continue;
             const score = _matchScore(entry, query);
-            if (score === 0 || (matched && score < matchScores.fallback) || !checkCondition(entry))
+            if (score === 0 || (matched && score < matchScores.fallback) || rows?.isListed(entry, pages, conditions) === false)
                 continue;
             const adds = entry.runtimeType === "barWidgetAdd";
             matched = matched || (!adds && score >= matchScores.fallback);
@@ -1073,12 +1060,13 @@ Singleton {
         }
     }
 
-    // The switch that turns a page on comes before it. Its settingKey is the condition of the page.
+    // The switch that turns a page on comes before it
     function _putSwitchesFirst(matches) {
         for (const page of matches) {
-            if (page.level === 0 || !page.entry.conditionKey)
+            const switchKey = page.level === 0 ? "" : SettingsTabs.page(page.entry.page)?.switchKey;
+            if (!switchKey)
                 continue;
-            const toggle = matches.find(match => match.rank === page.rank && match.entry.section === page.entry.conditionKey);
+            const toggle = matches.find(match => match.rank === page.rank && match.entry.section === switchKey);
             if (!toggle)
                 continue;
             toggle.level = page.level;
@@ -1087,7 +1075,7 @@ Singleton {
     }
 
     function _needsExtraBar(entry) {
-        return entry.conditionKey === "dotEnabled" || !!islandBarFilters[entry.conditionKey];
+        return /^(island|dot)/.test(entry.section);
     }
 
     // "Palette" of the theme comes before "Palette" in a card of the island or the Dot. Only for equal names, or those rows would sink in other searches.
@@ -1154,6 +1142,7 @@ Singleton {
             return;
         }
         results = _searchEntries(text, 15);
+        _startChecks();
     }
 
     function clear() {

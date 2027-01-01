@@ -192,7 +192,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: NetworkService.cellularEnabled && (NetworkService.cellularConnections?.length ?? 0) > 0
+            when: NetworkService.cellularEnabled && (NetworkService.cellularConnections?.length ?? 0) > 0 // search: NetworkService.cellularEnabled
 
             SettingsCard {
                 title: I18n.tr("Saved configurations")

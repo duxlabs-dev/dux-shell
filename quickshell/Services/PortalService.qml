@@ -15,11 +15,7 @@ Singleton {
     property bool accountsServiceAvailable: false
     property string systemProfileImage: ""
     property string profileImage: ""
-    readonly property string profileImageUrl: {
-        if (!profileImage.startsWith("/"))
-            return profileImage;
-        return "file://" + profileImage.split("/").map(part => encodeURIComponent(part)).join("/");
-    }
+    readonly property string profileImageUrl: imageUrl(profileImage)
     property bool settingsPortalAvailable: false
     property int systemColorScheme: 0
     property string systemIconTheme: ""
@@ -41,6 +37,13 @@ Singleton {
     readonly property string socketPath: Quickshell.env("DMS_SOCKET")
 
     function init() {
+    }
+
+    // Image reads a plain path as a URL, where "#" and "%" mean something else.
+    function imageUrl(path) {
+        if (!path.startsWith("/"))
+            return path;
+        return "file://" + path.split("/").map(part => encodeURIComponent(part)).join("/");
     }
 
     function getSystemProfileImage() {

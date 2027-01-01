@@ -15,7 +15,6 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
-	"github.com/godbus/dbus/v5"
 )
 
 // outputBrightnessFloor is the ramp scale at 0%, so a software-dimmed output
@@ -156,9 +155,6 @@ type Manager struct {
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}
 	notifierWg  sync.WaitGroup
-
-	dbusConn   *dbus.Conn
-	dbusSignal chan *dbus.Signal
 
 	geoClient geolocation.Client
 }

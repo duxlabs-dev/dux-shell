@@ -12,6 +12,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -137,11 +138,11 @@ func NewSecretAgent(prompts PromptBroker, manager *Manager, backend *NetworkMana
 		backend: backend,
 	}
 
-	if err := c.Export(sa, sa.objPath, nmSecretAgentIface); err != nil {
+	if err := systembus.Export(c, sa, sa.objPath, nmSecretAgentIface); err != nil {
 		return nil, fmt.Errorf("failed to export secret agent: %w", err)
 	}
 
-	if err := c.Export(sa, sa.objPath, "org.freedesktop.DBus.Introspectable"); err != nil {
+	if err := systembus.Export(c, sa, sa.objPath, "org.freedesktop.DBus.Introspectable"); err != nil {
 		sa.unexport()
 		return nil, fmt.Errorf("failed to export introspection: %w", err)
 	}
@@ -167,8 +168,8 @@ func (a *SecretAgent) Close() {
 }
 
 func (a *SecretAgent) unexport() {
-	_ = a.conn.Export(nil, a.objPath, nmSecretAgentIface)
-	_ = a.conn.Export(nil, a.objPath, "org.freedesktop.DBus.Introspectable")
+	_ = systembus.Export(a.conn, nil, a.objPath, nmSecretAgentIface)
+	_ = systembus.Export(a.conn, nil, a.objPath, "org.freedesktop.DBus.Introspectable")
 }
 
 func (a *SecretAgent) GetSecrets(

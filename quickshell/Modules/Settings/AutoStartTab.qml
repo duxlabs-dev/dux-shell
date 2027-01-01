@@ -588,7 +588,7 @@ Item {
                 width: parent.width
                 iconName: "handyman"
                 title: I18n.tr("Tray icon fix")
-                visible: root.autostartController === "systemd" || root.needsSetup
+                visible: root.autostartController === "systemd" || root.needsSetup // search: true
 
                 SettingsRow {
                     body: Column {

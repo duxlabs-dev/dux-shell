@@ -10,6 +10,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/bluez"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/clipboard"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/coredump"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/cups"
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
@@ -267,6 +268,14 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 		}
 		wellbeing.HandleRequest(conn, req, wellbeingManager)
 	}))
+
+	mux.HandlePrefix("coredump.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
+		if coredumpManager == nil {
+			conn.RespondError(req.ID, "coredump manager not initialized")
+			return
+		}
+		coredump.HandleRequest(ctx, conn, req, coredumpManager)
+	})
 
 	mux.HandlePrefix("globalshortcuts.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
 		if globalShortcutsManager == nil {

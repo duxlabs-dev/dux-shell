@@ -96,7 +96,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: DisplayConfigState.hasOutputBackend
+            when: WlrOutputService.wlrOutputAvailable
 
             SettingsCard {
                 width: parent.width
@@ -309,7 +309,7 @@ Item {
             iconName: "monitor"
             settingKey: "displayArrangement"
             title: I18n.tr("Arrangement", "card title for monitor arrangement")
-            visible: DisplayConfigState.hasOutputBackend
+            visible: WlrOutputService.wlrOutputAvailable
 
             SettingsNoteRow {
                 visible: DisplayConfigState.overridingOutputBlocks.length > 0
@@ -319,7 +319,7 @@ Item {
 
             SettingsToggleRow {
                 settingKey: "displaySnapToEdge"
-                visible: monitorCanvas.filteredOutputs.length > 1
+                visible: monitorCanvas.filteredOutputs.length > 1 // search: Quickshell.screens.length > 1 || SettingsData.displayShowDisconnected
                 text: I18n.tr("Snap", "verb, toggle to snap monitors to edges when arranging")
                 description: I18n.tr("Dragged displays line up with neighboring edges without overlapping", "display arrangement snap toggle description")
                 checked: SettingsData.displaySnapToEdge

@@ -5,36 +5,20 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/dbusutil"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
 )
 
 func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 	switch sig.Name {
 	case dbusSessionInterface + ".Lock":
-		m.stateMutex.Lock()
-		m.state.Locked = true
-		m.state.LockRequests++
-		m.state.LockedHint = true
-		m.stateMutex.Unlock()
-		m.notifySubscribers()
-
-		if m.sleepInhibitorEnabled.Load() && m.inSleepCycle.Load() {
-			id := m.sleepCycleID.Load()
-			m.lockTimerMu.Lock()
-			if m.lockTimer != nil {
-				m.lockTimer.Stop()
-			}
-			m.lockTimer = time.AfterFunc(m.fallbackDelay, func() {
-				m.releaseForCycle(id)
-			})
-			m.lockTimerMu.Unlock()
-		}
+		m.lockRequested()
 
 	case dbusSessionInterface + ".Unlock":
 		if m.keepLockOnUnlock {
 			// Only the locker clears LockedHint, so take both from logind, and
 			// keep the cached state when logind cannot be read.
-			if m.sessionObj != nil && m.updateSessionState() == nil && !m.snapshotState().Locked {
+			if m.session() != nil && m.updateSessionState(false) == nil && !m.snapshotState().Locked {
 				m.prelockedReady.Store(false)
 			}
 			m.notifySubscribers()
@@ -58,43 +42,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			return
 		}
 		preparing, _ := sig.Body[0].(bool)
-
-		if preparing {
-			cycleID := m.sleepCycleID.Add(1)
-			m.inSleepCycle.Store(true)
-
-			m.stateMutex.RLock()
-			alreadyLocked := m.state.Locked
-			m.stateMutex.RUnlock()
-
-			if m.lockBeforeSuspend.Load() && !alreadyLocked {
-				m.Lock()
-			}
-
-			// Locked is logind's Lock hint, before the surface is up.
-			// Only lockerReady may release early, and it stays set until unlock.
-			if m.prelockedReady.Load() {
-				m.releaseSleepInhibitor()
-			} else {
-				readyCh := m.newLockerReadyCh()
-				go func(id uint64, ch <-chan struct{}) {
-					<-ch
-					if m.inSleepCycle.Load() && m.sleepCycleID.Load() == id {
-						m.releaseSleepInhibitor()
-					}
-				}(cycleID, readyCh)
-			}
-		} else {
-			m.inSleepCycle.Store(false)
-			m.signalLockerReady()
-			m.refreshSessionBinding()
-			m.acquireSleepInhibitor()
-		}
-
-		m.stateMutex.Lock()
-		m.state.PreparingForSleep = preparing
-		m.stateMutex.Unlock()
-		m.notifySubscribers()
+		m.handlePrepareForSleep(preparing)
 
 	case dbusPropsInterface + ".PropertiesChanged":
 		m.handlePropertiesChanged(sig)
@@ -105,7 +53,7 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			oldOwner, _ := sig.Body[1].(string)
 			newOwner, _ := sig.Body[2].(string)
 			if name == dbusDest && oldOwner != "" && newOwner != "" {
-				m.updateSessionState()
+				m.updateSessionState(false)
 				if !m.inSleepCycle.Load() {
 					m.acquireSleepInhibitor()
 				}
@@ -113,6 +61,69 @@ func (m *Manager) handleDBusSignal(sig *dbus.Signal) {
 			}
 		}
 	}
+}
+
+func (m *Manager) lockRequested() {
+	m.stateMutex.Lock()
+	m.state.Locked = true
+	m.state.LockRequests++
+	m.state.LockedHint = true
+	m.stateMutex.Unlock()
+	m.notifySubscribers()
+
+	if m.sleepInhibitorEnabled.Load() && m.inSleepCycle.Load() {
+		id := m.sleepCycleID.Load()
+		m.lockTimerMu.Lock()
+		if m.lockTimer != nil {
+			m.lockTimer.Stop()
+		}
+		m.lockTimer = time.AfterFunc(m.fallbackDelay, func() {
+			m.releaseForCycle(id)
+		})
+		m.lockTimerMu.Unlock()
+	}
+}
+
+func (m *Manager) handlePrepareForSleep(preparing bool) {
+	if preparing {
+		cycleID := m.sleepCycleID.Add(1)
+		m.inSleepCycle.Store(true)
+
+		m.stateMutex.RLock()
+		alreadyLocked := m.state.Locked
+		m.stateMutex.RUnlock()
+
+		if m.lockBeforeSuspend.Load() && !alreadyLocked {
+			m.lockOrRequest()
+		}
+
+		// Locked is logind's Lock hint, before the surface is up.
+		// Only lockerReady may release early, and it stays set until unlock.
+		if m.prelockedReady.Load() {
+			m.releaseSleepInhibitor()
+		} else {
+			readyCh := m.newLockerReadyCh()
+			go func(id uint64, ch <-chan struct{}) {
+				<-ch
+				if m.inSleepCycle.Load() && m.sleepCycleID.Load() == id {
+					m.releaseSleepInhibitor()
+				}
+			}(cycleID, readyCh)
+		}
+	} else {
+		if !m.inSleepCycle.Swap(false) {
+			m.lockAfterMissedSuspend()
+		}
+		m.handledSuspend.Store(int64(utils.TimeSuspended()))
+		m.signalLockerReady()
+		m.refreshSessionBinding()
+		m.acquireSleepInhibitor()
+	}
+
+	m.stateMutex.Lock()
+	m.state.PreparingForSleep = preparing
+	m.stateMutex.Unlock()
+	m.notifySubscribers()
 }
 
 func (m *Manager) clearLocked() {
@@ -131,7 +142,7 @@ func (m *Manager) clearLocked() {
 // logind's Unlock does not clear LockedHint, the locker does. Report logind's
 // value so a shell restarted while still locked can take the lock back.
 func (m *Manager) sessionLockedHint() bool {
-	if m.sessionObj == nil {
+	if m.session() == nil {
 		return false
 	}
 	props, err := m.getSessionProperties(context.Background())

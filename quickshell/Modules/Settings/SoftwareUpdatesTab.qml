@@ -775,7 +775,7 @@ Item {
                 settingKey: "systemUpdaterFlatpak"
                 tags: ["flatpak", "include"]
                 text: I18n.tr("Include Flatpak updates")
-                visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak") // search: true
                 checked: SettingsData.updaterIncludeFlatpak
                 onToggled: checked => SettingsData.set("updaterIncludeFlatpak", checked)
             }
@@ -784,7 +784,7 @@ Item {
                 settingKey: "systemUpdaterHomebrew"
                 tags: ["homebrew", "brew", "include"]
                 text: I18n.tr("Include Homebrew updates", "software updates setting, toggle to include homebrew packages in updates")
-                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew") // search: true
                 checked: SettingsData.updaterIncludeHomebrew
                 onToggled: checked => SettingsData.set("updaterIncludeHomebrew", checked)
             }
@@ -793,7 +793,7 @@ Item {
                 settingKey: "systemUpdaterAUR"
                 tags: ["aur", "paru", "yay", "shelly"]
                 text: I18n.tr("Include AUR updates")
-                visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id))
+                visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id)) // search: true
                 checked: SettingsData.updaterAllowAUR
                 onToggled: checked => SettingsData.set("updaterAllowAUR", checked)
             }
@@ -802,7 +802,7 @@ Item {
                 settingKey: "systemUpdaterReopenAfterUpgrade"
                 tags: ["reopen", "popout", "terminal", "upgrade"]
                 text: I18n.tr("Reopen panel after update")
-                visible: root.upgradeRunsInTerminal
+                visible: root.upgradeRunsInTerminal // search: true
                 checked: SettingsData.updaterReopenAfterUpgrade
                 onToggled: checked => SettingsData.set("updaterReopenAfterUpgrade", checked)
             }
@@ -812,7 +812,7 @@ Item {
                 tags: ["window", "popout", "floating", "log", "output"]
                 text: I18n.tr("Show upgrade in a window", "software updates toggle")
                 description: I18n.tr("Opens a floating window with the live output", "show upgrade in a window toggle description")
-                visible: !root.upgradeRunsInTerminal
+                visible: !root.upgradeRunsInTerminal // search: !(SettingsData.updaterUseCustomCommand && SettingsData.updaterCustomCommand.trim())
                 checked: SettingsData.updaterUpgradeInWindow
                 onToggled: checked => SettingsData.set("updaterUpgradeInWindow", checked)
             }

@@ -12,6 +12,7 @@ type DBusConn interface {
 }
 
 type LogindBackend struct {
+	// Test seam. SystemBus redials a lost connection, a cached one stays dead.
 	conn DBusConn
 }
 
@@ -27,7 +28,7 @@ func NewLogindBackend() (*LogindBackend, error) {
 		return nil, fmt.Errorf("logind not available: %w", call.Err)
 	}
 
-	return &LogindBackend{conn: conn}, nil
+	return &LogindBackend{}, nil
 }
 
 func NewLogindBackendWithConn(conn DBusConn) *LogindBackend {
@@ -37,15 +38,16 @@ func NewLogindBackendWithConn(conn DBusConn) *LogindBackend {
 }
 
 func (b *LogindBackend) SetBrightness(subsystem, name string, brightness uint32) error {
-	if b.conn == nil {
-		conn, err := dbus.SystemBus()
+	conn := b.conn
+	if conn == nil {
+		shared, err := dbus.SystemBus()
 		if err != nil {
 			return fmt.Errorf("connect to system bus: %w", err)
 		}
-		b.conn = conn
+		conn = shared
 	}
 
-	obj := b.conn.Object("org.freedesktop.login1", "/org/freedesktop/login1/session/auto")
+	obj := conn.Object("org.freedesktop.login1", "/org/freedesktop/login1/session/auto")
 	call := obj.Call("org.freedesktop.login1.Session.SetBrightness", 0, subsystem, name, brightness)
 	if call.Err != nil {
 		return fmt.Errorf("dbus call failed: %w", call.Err)

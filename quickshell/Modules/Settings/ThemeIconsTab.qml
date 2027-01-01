@@ -227,7 +227,7 @@ Item {
 
             // -1 is the pack's own strength.
             SettingsToggleSliderRow {
-                visible: root.offersIconFinishStrength && root.iconTilesDrawn && (SettingsData.iconFinish !== "flat" || root.glassAppTiles)
+                visible: root.offersIconFinishStrength && root.iconTilesDrawn && (SettingsData.iconFinish !== "flat" || root.glassAppTiles) // search: root.pickedSelfBuiltIcons && root.iconTilesDrawn && (SettingsData.iconFinish !== "flat" || root.glassAppTiles)
                 tab: "theme"
                 tags: ["icon", "finish", "strength", "shade", "highlight", "glass", "frost", "frosted", "clear", "liquid", "transparency", "opacity", "dux"]
                 settingKey: "iconFinishStrength"
