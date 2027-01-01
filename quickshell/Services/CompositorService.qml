@@ -1812,7 +1812,7 @@ Singleton {
             actions = {
                 "opaque": true
             };
-        else if (isNiri)
+        else if (isNiri || isUmbriel)
             actions = {
                 "opacity": 1.0
             };
@@ -2357,7 +2357,7 @@ Singleton {
         }
     }
 
-    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "hyprland" || compositor === "mango"
+    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "umbriel" || compositor === "hyprland" || compositor === "mango"
 
     function stepWindowFocus(screenName, direction) {
         switch (compositor) {
@@ -2366,6 +2366,15 @@ Singleton {
                 NiriService.focusColumnRight(screenName);
             else
                 NiriService.focusColumnLeft(screenName);
+            return true;
+        case "umbriel":
+            if (screenName && screenName !== UmbrielService.focusedOutput) {
+                const ws = UmbrielService.workspaces.find(w => w.output === screenName && w.active);
+                if (!ws?.focused_window)
+                    return false;
+                UmbrielService.focusWindow(ws.focused_window);
+            }
+            UmbrielService.sendAction(direction > 0 ? "window-focus-right" : "window-focus-left");
             return true;
         case "hyprland":
             if (screenName && screenName !== Hyprland.focusedMonitor?.name)
@@ -2395,7 +2404,7 @@ Singleton {
             NiriService.focusWindow(windowId);
             return true;
         case "umbriel":
-            UmbrielService.action("window-focus", String(windowId));
+            UmbrielService.focusWindow(windowId);
             return true;
         default:
             return false;

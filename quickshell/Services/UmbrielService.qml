@@ -557,6 +557,21 @@ Singleton {
         return true;
     }
 
+    function focusWindow(windowId) {
+        const id = String(windowId ?? "");
+        if (!id)
+            return;
+        if (!socket.linkUp) {
+            action("window-focus", id);
+            return;
+        }
+        socket.send({
+            "cmd": "action",
+            "action": "window-focus",
+            "window": id
+        });
+    }
+
     function closeOverview() {
         if (!overviewOpen || _overviewClosing)
             return;
