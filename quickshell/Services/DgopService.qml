@@ -316,15 +316,27 @@ Singleton {
         if (!pciId)
             return;
         const ids = SessionData.enabledGpuPciIds ? SessionData.enabledGpuPciIds.slice() : [];
-        const idx = ids.indexOf(pciId);
-        if (on && idx === -1) {
+        const want = String(pciId).toLowerCase();
+        const gpu = (availableGpus || []).find(g => SysmonDevices.gpuMonitored([pciId], g.pciId, g.busId)) ?? null;
+        const matches = id => gpu ? SysmonDevices.gpuMonitored([id], gpu.pciId, gpu.busId) : String(id).toLowerCase() === want;
+
+        if (on) {
+            if (ids.some(matches))
+                return;
             ids.push(pciId);
             addGpuPciId(pciId);
-        } else if (!on && idx !== -1) {
-            ids.splice(idx, 1);
-            removeGpuPciId(pciId);
         } else {
-            return;
+            const removed = [];
+            for (let i = ids.length - 1; i >= 0; i--) {
+                if (matches(ids[i])) {
+                    removed.push(ids[i]);
+                    ids.splice(i, 1);
+                }
+            }
+            if (removed.length === 0)
+                return;
+            for (const id of removed)
+                removeGpuPciId(id);
         }
         SessionData.setEnabledGpuPciIds(ids);
         if (refCount > 0)
@@ -332,12 +344,18 @@ Singleton {
     }
 
     function gpuHeldByWidget(pciId) {
+        if (!pciId)
+            return false;
         const id = String(pciId).toLowerCase();
-        const held = Object.keys(gpuPciIdRefCounts).some(k => k.toLowerCase() === id && gpuPciIdRefCounts[k] > 0);
-        return held && !(SessionData.enabledGpuPciIds || []).some(e => String(e).toLowerCase() === id);
+        const gpu = (availableGpus || []).find(g => SysmonDevices.gpuMonitored([pciId], g.pciId, g.busId)) ?? null;
+        const matches = k => gpu ? SysmonDevices.gpuMonitored([k], gpu.pciId, gpu.busId) : String(k).toLowerCase() === id;
+        const held = Object.keys(gpuPciIdRefCounts).some(k => matches(k) && gpuPciIdRefCounts[k] > 0);
+        return held && !(SessionData.enabledGpuPciIds || []).some(matches);
     }
 
     function addGpuPciId(pciId) {
+        if (!pciId)
+            return;
         ensureMeta();
         const currentCount = gpuPciIdRefCounts[pciId] || 0;
         gpuPciIdRefCounts[pciId] = currentCount + 1;
@@ -351,6 +369,8 @@ Singleton {
     }
 
     function removeGpuPciId(pciId) {
+        if (!pciId)
+            return;
         const currentCount = gpuPciIdRefCounts[pciId] || 0;
         if (currentCount > 1) {
             gpuPciIdRefCounts[pciId] = currentCount - 1;
@@ -369,7 +389,7 @@ Singleton {
             if (availableGpus && availableGpus.length > 0) {
                 const updatedGpus = availableGpus.slice();
                 for (var i = 0; i < updatedGpus.length; i++) {
-                    if (updatedGpus[i].pciId === pciId) {
+                    if (SysmonDevices.gpuMonitored([pciId], updatedGpus[i].pciId, updatedGpus[i].busId) && !SysmonDevices.gpuMonitored(gpuPciIds, updatedGpus[i].pciId, updatedGpus[i].busId)) {
                         updatedGpus[i] = Object.assign({}, updatedGpus[i], {
                             "temperature": 0
                         });
@@ -886,18 +906,22 @@ Singleton {
             gpuCursor = data.gpu.cursor ?? "";
             const read = data.gpu.gpus.filter(g => g.state);
             for (const g of read) {
-                if (g.state !== "active" || g.usage === undefined)
+                if (g.state !== "active")
                     continue;
-                const key = SysmonDevices.deviceKey("gpu", SysmonDevices.gpuSlot(g));
-                samples.push([SysmonHistory.key(key, "usage"), g.usage]);
-                if (g.memoryUsed !== undefined && g.memoryTotal > 0)
+                const slot = SysmonDevices.gpuSlot(g);
+                if (!slot)
+                    continue;
+                const key = SysmonDevices.deviceKey("gpu", slot);
+                if (Number.isFinite(g.usage))
+                    samples.push([SysmonHistory.key(key, "usage"), g.usage]);
+                if (Number.isFinite(g.memoryUsed) && g.memoryTotal > 0)
                     samples.push([SysmonHistory.key(key, "vram"), g.memoryUsed / g.memoryTotal * 100]);
-                if (g.temperature > 0)
+                if (Number.isFinite(g.temperature) && g.temperature > 0)
                     samples.push([SysmonHistory.key(key, "temp"), g.temperature]);
-                if (g.power !== undefined)
+                if (Number.isFinite(g.power))
                     samples.push([SysmonHistory.key(key, "power"), g.power]);
             }
-            departed.push(["gpu", data.gpu.gpus.map(g => SysmonDevices.deviceKey("gpu", SysmonDevices.gpuSlot(g)))]);
+            departed.push(["gpu", data.gpu.gpus.map(g => SysmonDevices.gpuSlot(g)).filter(Boolean).map(slot => SysmonDevices.deviceKey("gpu", slot))]);
         }
 
         if (hasModule("sensors") && data.sensors && Array.isArray(data.sensors.sensors))
@@ -1126,6 +1150,15 @@ Singleton {
             historyRetentionTimer.restart();
     }
 
+    function seedSessionGpuIds() {
+        if (sessionGpuIdsSeeded)
+            return;
+        sessionGpuIdsSeeded = true;
+        for (const pciId of SessionData.enabledGpuPciIds || []) {
+            addGpuPciId(pciId);
+        }
+    }
+
     onDgopAvailableChanged: {
         if (!dgopAvailable) {
             availableModules = [];
@@ -1136,12 +1169,6 @@ Singleton {
         if (_metaWanted)
             ensureMeta();
         initializeDiskMounts();
-
-        if (!sessionGpuIdsSeeded && SessionData.enabledGpuPciIds && SessionData.enabledGpuPciIds.length > 0) {
-            sessionGpuIdsSeeded = true;
-            for (const pciId of SessionData.enabledGpuPciIds) {
-                addGpuPciId(pciId);
-            }
-        }
+        seedSessionGpuIds();
     }
 }

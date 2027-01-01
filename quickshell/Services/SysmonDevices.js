@@ -82,7 +82,7 @@ function memoryModulesSummary(modules) {
 }
 
 function formatTemp(celsius) {
-    if (celsius === null || celsius === undefined)
+    if (!Number.isFinite(celsius))
         return "—";
     return Math.round(celsius) + " °C";
 }
@@ -95,7 +95,35 @@ function gpuMonitored(ids, pciId, busId) {
 
 // Bus id tells identical cards apart; dgop leaves it empty where the platform has none.
 function gpuSlot(gpu) {
-    return gpu.busId || gpu.pciId || "";
+    return gpu ? (gpu.busId || gpu.pciId || "") : "";
+}
+
+// Saved settings keep vendor:device id for PCI GPUs and fall back to bus id for non-PCI GPUs.
+function gpuMonitorId(gpu) {
+    return gpu ? (gpu.pciId || gpu.busId || "") : "";
+}
+
+// A slot match wins, so a PCI id shared by twin cards only resolves to the first.
+function gpuFor(gpus, id) {
+    const want = String(id || "").toLowerCase();
+    if (!want)
+        return null;
+    const list = gpus || [];
+    return list.find(g => gpuSlot(g).toLowerCase() === want) ?? list.find(g => String(g.pciId || "").toLowerCase() === want) ?? null;
+}
+
+function requiredGpuIds(active, metrics, gpus) {
+    if (!active)
+        return [];
+    const ids = [];
+    for (const m of metrics || []) {
+        if (!m || !m.on || typeof m.device !== "string" || !m.device.startsWith("gpu:"))
+            continue;
+        const id = gpuMonitorId(gpuFor(gpus, m.device.slice(4)));
+        if (id && ids.indexOf(id) < 0)
+            ids.push(id);
+    }
+    return ids;
 }
 
 // A card bound to one of these belongs to a VM, so the host has nothing to show for it.
@@ -151,6 +179,6 @@ function memoryChannelCount(modules) {
 // Drops the vendor and brand words GPU names carry ("AMD Radeon RX 7900 XTX" -> "RX 7900 XTX") for tight captions.
 function shortGpuName(name) {
     const full = String(name ?? "");
-    const short = full.replace(/[[\]]/g, "").replace(/\b(Advanced Micro Devices|AMD|ATI|NVIDIA|Intel|Corporation|Radeon|GeForce|Graphics)\b/gi, "").replace(/\s+/g, " ").trim();
+    const short = full.replace(/[[\]]/g, "").replace(/\b(Advanced Micro Devices|AMD|ATI|NVIDIA|Intel|Qualcomm|Corporation|Radeon|GeForce|Graphics)\b/gi, "").replace(/\s+/g, " ").trim();
     return short || full;
 }

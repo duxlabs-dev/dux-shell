@@ -47,11 +47,7 @@ Singleton {
 
     // A slot match wins, so a PCI id shared by twin cards only resolves to the first.
     function gpuFor(id) {
-        const want = String(id || "").toLowerCase();
-        if (!want)
-            return null;
-        const gpus = DgopService.availableGpus ?? [];
-        return gpus.find(g => Devices.gpuSlot(g).toLowerCase() === want) ?? gpus.find(g => String(g.pciId || "").toLowerCase() === want) ?? null;
+        return Devices.gpuFor(DgopService.availableGpus, id);
     }
 
     function gpuSleepNote() {
@@ -449,13 +445,13 @@ Singleton {
                 if (!g)
                     return null;
                 if (id === "usage")
-                    return g.usage ?? null;
+                    return Number.isFinite(g.usage) ? g.usage : null;
                 if (id === "temp")
                     return positive(g.temperature);
                 if (id === "vram")
-                    return g.memoryUsed != null && g.memoryTotal > 0 ? g.memoryUsed / g.memoryTotal * 100 : null;
+                    return Number.isFinite(g.memoryUsed) && g.memoryTotal > 0 ? g.memoryUsed / g.memoryTotal * 100 : null;
                 if (id === "power")
-                    return g.power ?? null;
+                    return Number.isFinite(g.power) ? g.power : null;
                 return null;
             }
         case "disk":
@@ -530,7 +526,7 @@ Singleton {
                 const suspended = g.state === "suspended";
                 const off = !Devices.gpuMonitored(DgopService.gpuPciIds, g.pciId, g.busId);
                 return {
-                    value: off ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : suspended ? I18n.tr("Idle", "device state") : (g.usage != null ? Math.round(g.usage) + "%" : "—"),
+                    value: off ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : suspended ? I18n.tr("Idle", "device state") : (Number.isFinite(g.usage) ? Math.round(g.usage) + "%" : "—"),
                     values: suspended || off ? [] : DgopService.history(e.key, "usage"),
                     maximum: 100
                 };

@@ -41,23 +41,24 @@ DevicePane {
     }
 
     function num(v, unit) {
-        return v === null || v === undefined ? null : Math.round(v) + " " + unit;
+        return !Number.isFinite(v) ? null : Math.round(v) + " " + unit;
     }
 
     function pct(v) {
-        return v === null || v === undefined ? null : Math.round(v) + "%";
+        return !Number.isFinite(v) ? null : Math.round(v) + "%";
     }
 
     function temp(v) {
-        return v === null || v === undefined ? null : Devices.formatTemp(v);
+        return !Number.isFinite(v) ? null : Devices.formatTemp(v);
     }
 
     function usedOf(usedKB, totalKB) {
-        return usedKB === null || usedKB === undefined || !(totalKB > 0) ? null : Format.formatBytes(usedKB * 1024, true) + " / " + Format.formatBytes(totalKB * 1024, true);
+        return !Number.isFinite(usedKB) || !(totalKB > 0) ? null : Format.formatBytes(usedKB * 1024, true) + " / " + Format.formatBytes(totalKB * 1024, true);
     }
 
     function withMax(max, unit) {
-        return max === null || max === undefined ? "" : I18n.tr("Max clock", "highest clock speed of a CPU or GPU") + ": " + num(max, unit);
+        const text = num(max, unit);
+        return text === null ? "" : I18n.tr("Max clock", "highest clock speed of a CPU or GPU") + ": " + text;
     }
 
     loaded: off || suspended || historyA.length > 0
@@ -68,7 +69,7 @@ DevicePane {
     chartLabel: I18n.tr("Usage", "chart legend: CPU or GPU utilization")
     chartValue: pct(stat?.usage) ?? "—"
     chartSecondaryLabel: historyB.length > 0 ? I18n.tr("VRAM", "GPU video memory") : ""
-    chartSecondaryValue: stat?.memoryTotal > 0 && stat?.memoryUsed != null ? Math.round(stat.memoryUsed / stat.memoryTotal * 100) + "%" : ""
+    chartSecondaryValue: stat?.memoryTotal > 0 && Number.isFinite(stat?.memoryUsed) ? Math.round(stat.memoryUsed / stat.memoryTotal * 100) + "%" : ""
     values: live ? historyA : []
     secondaryValues: live ? historyB : []
     maximum: 100
@@ -76,7 +77,7 @@ DevicePane {
 
     typeKey: "gpu"
     mainValue: live ? chartValue : "—"
-    mainFraction: live && stat.usage != null ? stat.usage / 100 : -1
+    mainFraction: live && Number.isFinite(stat.usage) ? stat.usage / 100 : -1
     shortSubtitle: stat?.driver ?? ""
     idleText: off ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : suspended ? I18n.tr("Idle", "device state") : ""
     idleIcon: off ? "visibility_off" : "bedtime"
@@ -123,11 +124,11 @@ DevicePane {
             tile: true,
             label: I18n.tr("Power", "battery stat label, charge or discharge rate in watts", true),
             value: root.num(stat.power, "W"),
-            tooltip: stat.powerLimit != null ? I18n.tr("Power limit", "GPU power limit in watts") + ": " + root.num(stat.powerLimit, "W") : ""
+            tooltip: root.num(stat.powerLimit, "W") !== null ? I18n.tr("Power limit", "GPU power limit in watts") + ": " + root.num(stat.powerLimit, "W") : ""
         },
         {
             label: I18n.tr("Fan", "GPU fan speed"),
-            value: stat.fanRpm != null ? stat.fanRpm + " rpm" : root.pct(stat.fanPercent)
+            value: Number.isFinite(stat.fanRpm) ? Math.round(stat.fanRpm) + " rpm" : root.pct(stat.fanPercent)
         },
         {
             label: I18n.tr("Top process", "process using the most of a resource, e.g. GPU memory"),
@@ -164,12 +165,13 @@ DevicePane {
         width: parent.width
 
         SettingsToggleRow {
-            readonly property bool heldByWidget: root.stat !== null && DgopService.gpuHeldByWidget(root.stat.pciId)
+            readonly property string gpuId: Devices.gpuMonitorId(root.stat)
+            readonly property bool heldByWidget: gpuId !== "" && DgopService.gpuHeldByWidget(gpuId)
             text: I18n.tr("GPU Monitoring")
             checked: root.monitored || heldByWidget
             enabled: !heldByWidget
             description: heldByWidget ? I18n.tr("Widgets") : ""
-            onToggled: on => DgopService.setGpuMonitoring(root.stat.pciId, on)
+            onToggled: on => DgopService.setGpuMonitoring(gpuId, on)
         }
     }
 }

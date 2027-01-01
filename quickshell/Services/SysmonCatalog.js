@@ -88,7 +88,7 @@ function legacyGpuKey(entry, gpus) {
     const list = Array.isArray(gpus) ? gpus : [];
     const index = entry && Number.isInteger(entry.selectedGpuIndex) && entry.selectedGpuIndex >= 0 ? entry.selectedGpuIndex : 0;
     const want = entry && typeof entry.pciId === "string" ? entry.pciId.toLowerCase() : "";
-    const same = g => String(g.pciId || "").toLowerCase() === want;
+    const same = g => Devices.gpuMonitored([want], g.pciId, g.busId);
     const card = want ? (list[index] && same(list[index]) ? list[index] : list.find(same)) : (list[index] || list[0]);
     const key = card ? "gpu:" + Devices.gpuSlot(card) : list.length > 0 && want ? "gpu:" + entry.pciId : "";
     return typeOf(key) === "gpu" ? key : "";
