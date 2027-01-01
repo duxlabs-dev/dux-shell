@@ -115,7 +115,9 @@ QtObject {
         Proc.runCommand("fix-" + procTag, ["sh", "-c", script], (output, exitCode) => {
             fixing = false;
             if (exitCode !== 0) {
-                if (CompositorService.isUmbriel)
+                if (ConfigIncludeResolve.isMissingConfigExit(exitCode))
+                    ToastService.showWarning(I18n.tr("%1 not found").arg(paths.configFile));
+                else if (CompositorService.isUmbriel)
                     ToastService.showError(I18n.tr("Could not update %1", "setup failed toast title, %1 is a dms config file").arg(fragmentLabel), I18n.tr("Check your compositor config and try again.", "setup failed toast body"), "", warningCategory);
                 return;
             }

@@ -43,8 +43,10 @@ var resolveIncludeCmd = &cobra.Command{
 				"input.lua",
 				"windowrules.lua",
 				"animations.lua",
+				"environment.lua",
 				"animations.kdl",
 				"colors.kdl",
+				"environment.kdl",
 				"cursor.kdl",
 				"layout.kdl",
 				"outputs.kdl",
@@ -57,6 +59,7 @@ var resolveIncludeCmd = &cobra.Command{
 				"binds.conf",
 				"animations.conf",
 				"colors.conf",
+				"environment.conf",
 			}
 			if strings.EqualFold(args[0], "umbriel") {
 				names = append(names, "layout.toml", "cursor.toml", "windowrules.toml", "colors.toml", "animations.toml")

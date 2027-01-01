@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
+# Exit codes: 0 applied, 1 failure, 3 nothing to configure (no qt5ct, qt6ct or kwriteconfig).
 CONFIG_DIR="$1"
 
 if [ -z "$CONFIG_DIR" ]; then
@@ -10,11 +11,11 @@ fi
 apply_qt_colors() {
     local config_dir="$1"
     local color_scheme_path
-    color_scheme_path="$(dirname "$config_dir")/.local/share/color-schemes/DankMatugen.colors"
+    color_scheme_path="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/DankMatugen.colors"
 
     if [ ! -f "$color_scheme_path" ]; then
-        echo "Error: Qt color scheme not found at $color_scheme_path" >&2
-        echo "Run matugen first to generate theme files" >&2
+        echo "Error: Qt color scheme not found at $color_scheme_path"
+        echo "Run matugen first to generate theme files"
         exit 1
     fi
 
@@ -79,9 +80,9 @@ apply_qt_colors() {
     esac
 
     if [ "$qt5_applied" = false ] && [ "$qt6_applied" = false ] && [ "$kde_applied" = false ]; then
-        echo "Warning: Neither qt5ct nor qt6ct found" >&2
-        echo "Install qt5ct or qt6ct for Qt application theming" >&2
-        exit 1
+        echo "Warning: Neither qt5ct nor qt6ct found"
+        echo "Install qt5ct or qt6ct for Qt application theming"
+        exit 3
     fi
 }
 
