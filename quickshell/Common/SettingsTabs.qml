@@ -562,6 +562,7 @@ Singleton {
                     "text": I18n.tr("Ethernet"),
                     "icon": "settings_ethernet",
                     "tabIndex": 39,
+                    "ethernetOnly": true,
                     "hint": I18n.tr("Adapters and saved configurations")
                 },
                 {
@@ -569,6 +570,7 @@ Singleton {
                     "text": I18n.tr("VPN", "virtual private network, widget and page title"),
                     "icon": "vpn_key",
                     "tabIndex": 41,
+                    "vpnOnly": true,
                     "hint": I18n.tr("Connections and autoconnect")
                 },
                 {
@@ -1020,7 +1022,7 @@ Singleton {
             return false;
         if (entry.globalShortcutsOnly && !GlobalShortcutsService.available)
             return false;
-        if (entry.soundsOnly && MultimediaService.unavailable)
+        if (entry.soundsOnly && AudioService.soundsUnavailable)
             return false;
         if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
             return false;
@@ -1043,6 +1045,10 @@ Singleton {
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;
         if (entry.wifiOnly && !NetworkService.wifiDevicePresent)
+            return false;
+        if (entry.ethernetOnly && NetworkService.ethernetDevices.length === 0 && NetworkService.wiredConnections.length === 0)
+            return false;
+        if (entry.vpnOnly && !NetworkService.vpnAvailable)
             return false;
         if (entry.hotspotOnly && !NetworkService.hotspotAvailable)
             return false;

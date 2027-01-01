@@ -123,5 +123,7 @@ Singleton {
     Component.onCompleted: {
         root.currentProfile = PowerProfiles.profile;
         root.previousProfile = PowerProfiles.profile;
+        // Created after the capabilities arrived, nothing else would ask
+        root.checkDaemon();
     }
 }

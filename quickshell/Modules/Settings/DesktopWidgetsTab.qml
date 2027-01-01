@@ -264,6 +264,7 @@ Item {
 
         SettingsFabBar {
             DFab {
+                visible: !AdminPolicy.disableUserPlugins
                 text: I18n.tr("Browse plugins")
                 iconName: "store"
                 colorRole: "secondaryContainer"

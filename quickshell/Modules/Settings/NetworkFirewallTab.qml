@@ -75,7 +75,7 @@ Item {
         return !!z && !z.builtin && !z.readOnly;
     }
 
-    // Mirrors the backend checks, so the controls only enable where the change can succeed.
+    // Mirrors the backend checks, so the controls only show where the change can succeed.
     function canChangeZone(z) {
         return isCustomZone(z) && z.name !== FirewallService.defaultZone && z.interfaces.length === 0;
     }
@@ -319,12 +319,12 @@ Item {
                     summary: root.zoneSummary(modelData)
                     selected: root.zoneName === modelData.name
                     toggleVisible: false
-                    deletable: root.isCustomZone(modelData)
-                    deleteEnabled: root.canChangeZone(modelData) && !FirewallService.busy
+                    deletable: root.canChangeZone(modelData)
+                    deleteEnabled: !FirewallService.busy
                     onClicked: SettingsUiState.selectedFirewallZone = modelData.name
                     onDeleteRequested: FirewallService.removeZone(modelData.name)
-                    renameVisible: root.isCustomZone(modelData)
-                    renameEnabled: root.canChangeZone(modelData) && !FirewallService.busy
+                    renameVisible: root.canChangeZone(modelData)
+                    renameEnabled: !FirewallService.busy
                     onRenameRequested: {
                         zoneDialog.renaming = modelData.name;
                         zoneDialog.show(modelData.name);

@@ -1138,6 +1138,10 @@ Singleton {
                 retryTimer.stop();
                 persistentRetryTimer.stop();
                 root.cancelFetch();
+                root.weather = Object.assign(emptyWeather(), {
+                    loading: false
+                });
+                root.lastFetchTime = 0;
             }
         });
     }

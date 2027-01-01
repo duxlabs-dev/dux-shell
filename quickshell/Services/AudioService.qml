@@ -110,6 +110,8 @@ Singleton {
     readonly property string soundNodeName: "dms-sound"
     property bool soundCommandProbed: false
     property bool soundCommandAvailable: false
+    // False until both probes have answered.
+    readonly property bool soundsUnavailable: soundCommandProbed && !soundCommandAvailable && MultimediaService.unavailable
     property bool playersRequested: false
     property bool soundThemeSupported: false
     property bool soundThemeResolved: false
@@ -167,6 +169,9 @@ Singleton {
     readonly property int wheelVolumeStep: SettingsData.audioWheelScrollAmount
 
     property bool monoSettingSupported: false
+    property bool monoSettingQueried: false
+    // False until the query has answered.
+    readonly property bool monoSettingUnavailable: monoSettingQueried && !monoSettingSupported
     property string monoSettingBackend: ""
 
     signal micMuteChanged
@@ -1295,6 +1300,8 @@ Singleton {
     function resolveSoundCommand(available) {
         soundCommandAvailable = available;
         soundCommandProbed = true;
+        if (!available)
+            MultimediaService.ensureProbed();
         replayPendingSound();
     }
 
@@ -1357,6 +1364,11 @@ Singleton {
 
     function shouldMuteForMedia() {
         return SettingsData.muteSoundsWhenMediaPlaying && isMediaPlaying();
+    }
+
+    function probeSounds() {
+        if (!soundCommandProbed)
+            soundCommandProbe.running = true;
     }
 
     function ensurePlayers() {
@@ -1958,6 +1970,10 @@ Singleton {
 
     // Mono audio toggle
     property bool _monoQueryInProgress: false
+    on_MonoQueryInProgressChanged: {
+        if (!_monoQueryInProgress)
+            monoSettingQueried = true;
+    }
 
     function queryMonoSetting(callback) {
         if (root._monoQueryInProgress) {

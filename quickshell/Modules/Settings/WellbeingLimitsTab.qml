@@ -16,6 +16,7 @@ Item {
     property var parentModal: null
     property var desktopApps: []
 
+    readonly property string trackingReason: SettingsData.wellbeingEnabled ? "" : SettingsReason.requires(I18n.tr("Track screen time", "digital wellbeing main toggle"))
     readonly property var limits: SettingsData.wellbeingAppLimits ?? {}
     readonly property var limitedApps: Object.keys(limits).filter(appId => Number(limits[appId]) > 0).sort((a, b) => WellbeingService.appName(a).localeCompare(WellbeingService.appName(b)))
 
@@ -53,10 +54,12 @@ Item {
                 tab: "wellbeing_limits"
                 tags: ["wellbeing", "screen time", "limit", "daily"]
                 title: I18n.tr("Daily limit", "screen time limit per day, total or for one app")
-                subtitle: SettingsData.wellbeingDailyLimit > 0 ? I18n.tr("Notifies when today's screen time passes the limit", "daily screen time limit description") : I18n.tr("Off")
+                subtitle: root.trackingReason || (SettingsData.wellbeingDailyLimit > 0 ? I18n.tr("Notifies when today's screen time passes the limit", "daily screen time limit description") : I18n.tr("Off"))
+                enabled: root.trackingReason === ""
 
                 body: SettingsDurationPicker {
                     width: parent.width
+                    visible: root.trackingReason === ""
                     minutes: SettingsData.wellbeingDailyLimit
                     onCommitted: next => SettingsData.set("wellbeingDailyLimit", next)
                 }
@@ -75,16 +78,17 @@ Item {
                     text: I18n.tr("Add", "verb, button that adds a new item to a list")
                     iconName: "add"
                     buttonHeight: Theme.buttonHeightXS
+                    enabled: root.trackingReason === ""
                     onClicked: appBrowser.show()
                 }
 
                 SettingsEmptyRow {
-                    visible: root.limitedApps.length === 0
-                    text: I18n.tr("No app limits", "empty state, per-app screen time limits list")
+                    visible: root.trackingReason !== "" || root.limitedApps.length === 0
+                    text: root.trackingReason || I18n.tr("No app limits", "empty state, per-app screen time limits list")
                 }
 
                 Repeater {
-                    model: root.limitedApps
+                    model: root.trackingReason === "" ? root.limitedApps : []
 
                     SettingsRow {
                         id: limitRow

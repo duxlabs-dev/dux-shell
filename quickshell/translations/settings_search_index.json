@@ -7156,6 +7156,7 @@
       "unlock"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockScreenAnimations",
     "card": "Behavior",
     "context": [
       "animate",
@@ -7197,6 +7198,7 @@
     ],
     "parentLabel": "Security",
     "icon": "key",
+    "conditionKey": "lockAuthSource",
     "context": [
       "external",
       "lock",
@@ -7215,6 +7217,7 @@
     ],
     "parentLabel": "Security",
     "description": "Which PAM service the lock screen uses to authenticate",
+    "conditionKey": "lockAuthSource",
     "card": "Advanced",
     "context": [
       "lock",
@@ -7346,6 +7349,7 @@
     "keywords": [],
     "parentLabel": "Security",
     "icon": "monitor",
+    "conditionKey": "lockAuthSource",
     "context": [
       "blur",
       "display",
@@ -7372,7 +7376,7 @@
       "fprint"
     ],
     "parentLabel": "Security",
-    "description": "Managed by the primary PAM source",
+    "conditionKey": "enableFprint",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7421,7 +7425,6 @@
     "category": "Lock screen",
     "keywords": [],
     "parentLabel": "Security",
-    "conditionKey": "lockBeforeSuspend",
     "card": "Behavior",
     "context": [
       "automatic",
@@ -7460,6 +7463,7 @@
       "video"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Video screensaver",
     "context": [
       "animation",
@@ -7476,6 +7480,7 @@
       "dpms"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Behavior",
     "context": [
       "display",
@@ -7509,7 +7514,7 @@
       "yubikey"
     ],
     "parentLabel": "Security",
-    "description": "Managed by the primary PAM source",
+    "conditionKey": "lockAuthSource",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7596,6 +7601,7 @@
       "policy"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Authentication",
     "context": [
       "external",
@@ -7615,6 +7621,7 @@
     ],
     "parentLabel": "Security",
     "icon": "movie",
+    "conditionKey": "lockAuthSource",
     "context": [
       "animation",
       "lock",
@@ -7964,7 +7971,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundLogin",
+    "conditionKey": "systemSounds",
     "context": [
       "audio",
       "notification",
@@ -7982,7 +7989,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundLogin",
+    "conditionKey": "systemSounds",
     "context": [
       "audio",
       "enable",
@@ -8546,6 +8553,7 @@
       "poll"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "interval"
     ]
@@ -8560,6 +8568,7 @@
       "check"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "startup"
     ]
@@ -8609,7 +8618,8 @@
       "shelly",
       "yay"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterFlatpak",
@@ -8620,7 +8630,8 @@
       "flatpak",
       "include"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterHomebrew",
@@ -8632,7 +8643,8 @@
       "homebrew",
       "include"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterNotifyMin",
@@ -8660,6 +8672,7 @@
     ],
     "parentLabel": "System & integrations",
     "description": "Checks in the background at the check interval. Notifies only when the count grows.",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "alert",
       "notification"
@@ -8692,6 +8705,7 @@
       "upgrade"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "popout",
       "terminal"
@@ -8808,6 +8822,7 @@
       "menu"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "powerMenuDefaultAction",
     "card": "Power menu",
     "context": [
       "default",
@@ -8944,6 +8959,7 @@
       "hold"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "powerActionHoldDuration",
     "card": "Confirmation",
     "context": [
       "duration",
@@ -9366,7 +9382,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "systemUpdaterPauseOnBattery"
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:54",
@@ -11497,6 +11513,7 @@
     ],
     "parentLabel": "Plugins",
     "icon": "folder",
+    "conditionKey": "pluginDirectory",
     "context": [
       "folder",
       "plugins"
@@ -11578,6 +11595,7 @@
     "parentLabel": "Sound & media",
     "icon": "a11y",
     "description": "Mix all stereo content into a single channel",
+    "conditionKey": "audioMono",
     "context": [
       "audio"
     ]
@@ -11686,6 +11704,7 @@
     ],
     "parentLabel": "Security",
     "icon": "tune",
+    "conditionKey": "greeterAdvanced",
     "context": [
       "greeter",
       "login",
@@ -14254,6 +14273,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryCriticalNotificationType",
     "card": "Critical"
   },
   {
@@ -14263,6 +14283,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryLowNotificationType",
     "card": "Alerts"
   },
   {
@@ -14289,6 +14310,7 @@
     "keywords": [],
     "parentLabel": "Power & battery",
     "description": "Switches to power saver at the low battery threshold",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles",
     "context": [
       "hibernate",
@@ -14323,6 +14345,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection"
   },
   {
@@ -14347,6 +14370,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Critical",
     "context": [
       "alert",
@@ -14386,6 +14410,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Alerts",
     "context": [
       "alert",
@@ -14414,7 +14439,7 @@
       "vrr"
     ],
     "parentLabel": "Power & battery",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "lowerDisplayRefreshRateOnBattery",
     "card": "Power profiles",
     "context": [
       "battery",
@@ -14434,6 +14459,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection"
   },
   {
@@ -14450,6 +14476,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "power",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "display",
@@ -14469,6 +14496,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles"
   },
   {
@@ -14478,6 +14506,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles",
     "context": [
       "charge",
@@ -14495,6 +14524,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "tune",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "charge",
@@ -14513,6 +14543,7 @@
       "pulse"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Critical",
     "context": [
       "animate",
@@ -14531,6 +14562,7 @@
     "keywords": [],
     "parentLabel": "Power & battery",
     "description": "Scale the displayed battery level to the configured charge limit",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection",
     "context": [
       "charge",
@@ -14558,6 +14590,7 @@
       "health"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "charge",
@@ -16876,6 +16909,7 @@
     "category": "Weather",
     "keywords": [],
     "parentLabel": "Date, time & region",
+    "conditionKey": "weatherDisplay",
     "context": [
       "lock",
       "monitor",
@@ -16995,6 +17029,7 @@
       "provider"
     ],
     "parentLabel": "Date, time & region",
+    "conditionKey": "weatherDisplay",
     "context": [
       "order",
       "priority",
@@ -17645,6 +17680,7 @@
       "fprintd"
     ],
     "parentLabel": "Security",
+    "conditionKey": "greeterEnableFprint",
     "context": [
       "greeter",
       "login"
@@ -17851,7 +17887,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Show the battery briefly when power is connected or removed",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Notifications",
     "context": [
       "battery",
@@ -19135,7 +19171,7 @@
       "video"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -20194,6 +20230,7 @@
       "plan"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "context": [
       "break",
       "light",
@@ -20253,6 +20290,7 @@
     ],
     "parentLabel": "Digital wellbeing",
     "icon": "schedule",
+    "conditionKey": "wellbeingBreakPlan",
     "context": [
       "break",
       "duration",
@@ -20270,6 +20308,7 @@
       "long"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20290,6 +20329,7 @@
     ],
     "parentLabel": "Digital wellbeing",
     "description": "How long before a break the heads-up appears",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20306,6 +20346,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20323,6 +20364,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20342,6 +20384,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",

@@ -41,7 +41,22 @@ FocusScope {
     SettingsPage {
         id: mainColumn
 
+        // Without registries the policy would leave this page empty
         SettingsDeferred {
+            when: AdminPolicy.disableUserPlugins && !(DMSService.dmsAvailable && DMSService.apiVersion >= 29)
+
+            SettingsCard {
+                SettingsRow {
+                    iconName: "info"
+                    title: I18n.tr("Plugins")
+                    subtitle: I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: !AdminPolicy.disableUserPlugins
+
             SettingsCard {
                 iconName: "folder"
                 title: I18n.tr("Directory", "plugin settings card title, folder where plugins are placed")

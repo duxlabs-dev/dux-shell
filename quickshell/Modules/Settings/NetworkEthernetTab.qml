@@ -220,7 +220,8 @@ Item {
                                                     iconColor: Theme.surfaceVariantText
                                                     stateColor: Theme.error
                                                     tooltipText: I18n.tr("Disconnect")
-                                                    visible: isConnected
+                                                    // systemd-networkd can't disconnect a device
+                                                    visible: isConnected && !NetworkService.backend.includes("networkd")
                                                     onClicked: NetworkService.disconnectEthernetDevice(modelData.name)
                                                 }
                                             }

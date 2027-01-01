@@ -44,7 +44,7 @@ Item {
     }
 
     Component.onCompleted: {
-        MultimediaService.ensureProbed();
+        AudioService.probeSounds();
         AudioService.refreshSoundThemes();
     }
 
@@ -52,7 +52,7 @@ Item {
         id: mainColumn
 
         SettingsDeferred {
-            when: !MultimediaService.unavailable
+            when: !AudioService.soundsUnavailable
 
             SettingsCard {
                 tab: "sounds"
@@ -71,8 +71,7 @@ Item {
                 SettingsDropdownRow {
                     readonly property string builtIn: I18n.tr("Built-in", "sound theme option, the sounds bundled with the shell")
 
-                    enabled: SettingsData.soundsEnabled
-                    visible: AudioService.soundThemeSupported
+                    visible: SettingsData.soundsEnabled && AudioService.soundThemeSupported
                     tab: "sounds"
                     tags: ["sound", "theme", "system", "gsettings", "select"]
                     settingKey: "soundTheme"
@@ -88,7 +87,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.soundsEnabled
+                    visible: SettingsData.soundsEnabled
                     tab: "sounds"
                     tags: ["sound", "login", "startup", "boot"]
                     settingKey: "soundLogin"
@@ -98,7 +97,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.soundsEnabled
+                    visible: SettingsData.soundsEnabled
                     tab: "sounds"
                     tags: ["sound", "notification", "new"]
                     settingKey: "soundNewNotification"
@@ -108,7 +107,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.soundsEnabled
+                    visible: SettingsData.soundsEnabled
                     tab: "sounds"
                     tags: ["sound", "volume", "changed"]
                     settingKey: "soundVolumeChanged"
@@ -118,18 +117,17 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    enabled: (SettingsData.soundsEnabled) && (BatteryService.batteryAvailable)
                     tab: "sounds"
                     tags: ["sound", "power", "plugged", "cable", "charger"]
                     settingKey: "soundPluggedIn"
-                    visible: BatteryService.batteryAvailable
+                    visible: SettingsData.soundsEnabled && BatteryService.batteryAvailable
                     text: I18n.tr("Plugged in")
                     checked: SettingsData.soundPluggedIn
                     onToggled: checked => SettingsData.set("soundPluggedIn", checked)
                 }
 
                 SettingsToggleRow {
-                    enabled: SettingsData.soundsEnabled
+                    visible: SettingsData.soundsEnabled
                     tab: "sounds"
                     tags: ["sound", "media", "playback", "mute", "mpris", "music"]
                     settingKey: "muteSoundsWhenMediaPlaying"
@@ -142,7 +140,7 @@ Item {
 
         SettingsNoteRow {
             paintBackground: false
-            visible: MultimediaService.unavailable
+            visible: AudioService.soundsUnavailable
             text: I18n.tr("System sounds are not available. Install %1 for sound support.", "sounds settings warning, %1 is a package name").arg(root.multimediaPackage)
         }
     }

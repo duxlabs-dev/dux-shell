@@ -952,6 +952,7 @@ Singleton {
     readonly property bool lockFingerprintCanEnable: Processes.lockFingerprintCanEnable
     readonly property bool lockFingerprintReady: Processes.lockFingerprintReady
     readonly property string lockFingerprintReason: Processes.lockFingerprintReason
+    readonly property bool fingerprintReaderMissing: Processes.fingerprintReaderMissing
     readonly property bool greeterFingerprintCanEnable: Processes.greeterFingerprintCanEnable
     readonly property bool greeterFingerprintReady: Processes.greeterFingerprintReady
     readonly property string greeterFingerprintReason: Processes.greeterFingerprintReason
