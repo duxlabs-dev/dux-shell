@@ -2366,6 +2366,12 @@ Singleton {
                 NiriService.focusColumnLeft(screenName);
             return true;
         case "umbriel":
+            if (screenName && screenName !== UmbrielService.focusedOutput) {
+                const ws = UmbrielService.workspaces.find(w => w.output === screenName && w.active);
+                if (!ws?.focused_window)
+                    return false;
+                UmbrielService.focusWindow(ws.focused_window);
+            }
             UmbrielService.sendAction(direction > 0 ? "window-focus-right" : "window-focus-left");
             return true;
         case "hyprland":
