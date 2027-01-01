@@ -3227,7 +3227,7 @@ Singleton {
         if (!barId)
             return;
         const config = getBarConfig(barId);
-        if (isIslandBarConfig(config) && !isIslandOverlayBarConfig(config))
+        if (revealed && isIslandBarConfig(config) && !isIslandOverlayBarConfig(config))
             return;
         const nextRevealed = !!revealed;
         if (!!barIpcRevealStates[barId] === nextRevealed)
