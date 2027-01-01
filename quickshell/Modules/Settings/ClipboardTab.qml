@@ -265,7 +265,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: configLoaded
+            when: configLoaded // search: true
 
             SettingsCard {
                 tab: "clipboard"
@@ -428,7 +428,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: configLoaded
+            when: configLoaded // search: true
 
             SettingsCard {
                 tab: "clipboard"
@@ -487,7 +487,7 @@ Item {
         }
 
         SettingsAdvancedSection {
-            visible: configLoaded
+            visible: configLoaded // search: true
 
             SettingsDeferred {
                 SettingsCard {

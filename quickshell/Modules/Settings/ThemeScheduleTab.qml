@@ -21,7 +21,7 @@ Item {
             return "manual";
         return SessionData.themeModeAutoMode === "location" ? "location" : "time";
     }
-    readonly property bool scheduled: mode === "time" || mode === "location"
+    readonly property bool scheduled: !SettingsData.matugenSmartMode && SessionData.themeModeAutoEnabled
     readonly property bool ownSchedule: scheduled && !SessionData.themeModeShareGammaSettings
     readonly property bool darkMode: !SessionData.isLightMode
     readonly property bool pureBlack: SettingsData.darkSurfaceStyle === "black"

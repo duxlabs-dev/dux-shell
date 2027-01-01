@@ -27,7 +27,7 @@ Item {
         property string hint: ""
         readonly property bool locked: UmbrielService.options.isLocked(option)
 
-        visible: shown && UmbrielService.options.supports(option)
+        visible: shown && UmbrielService.options.supports(option) // search: true
         resetStore: UmbrielService.options
         resetKeys: [option]
         enabled: !locked
@@ -42,7 +42,7 @@ Item {
         property string hint: ""
         readonly property bool locked: UmbrielService.options.isLocked(option)
 
-        visible: shown && UmbrielService.options.supports(option)
+        visible: shown && UmbrielService.options.supports(option) // search: true
         resetStore: UmbrielService.options
         resetKeys: [option]
         enabled: !locked
@@ -58,7 +58,7 @@ Item {
         property bool shown: true
         readonly property bool locked: UmbrielService.options.isLocked(option)
 
-        visible: shown && UmbrielService.options.supports(option)
+        visible: shown && UmbrielService.options.supports(option) // search: true
         resetStore: UmbrielService.options
         resetKeys: [option]
         enabled: !locked
@@ -73,7 +73,7 @@ Item {
         readonly property string actionOption: "hot_corners." + corner + ".action"
         readonly property bool locked: UmbrielService.options.isLocked(enabledOption) || UmbrielService.options.isLocked(actionOption)
 
-        visible: UmbrielService.options.supports(actionOption)
+        visible: UmbrielService.options.supports(actionOption) // search: true
         resetStore: UmbrielService.options
         resetKeys: [enabledOption, actionOption]
         enabled: !locked
@@ -361,7 +361,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("layout.mode")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("layout.mode") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -456,7 +456,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
 
         // Dwindle and stacking windows cannot be grouped into tabs.
         SettingsDeferred {
-            when: CompositorService.isUmbriel && (root.umbrielLayoutMode === "scrolling" || root.umbrielLayoutMode === "master")
+            when: CompositorService.isUmbriel && (root.umbrielLayoutMode === "scrolling" || root.umbrielLayoutMode === "master") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -500,7 +500,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("workspaces.back_and_forth")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("workspaces.back_and_forth") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -534,7 +534,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("animation.windows_drag.physics")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("animation.windows_drag.physics") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -616,7 +616,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("hot_corners.top_left.action")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("hot_corners.top_left.action") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -659,7 +659,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
                     readonly property var editable: delayOptions.filter(option => !UmbrielService.options.isLocked(option))
                     tags: ["umbriel", "hot corner", "delay", "time"]
                     settingKey: "umbrielHotCornerDelay"
-                    visible: root.umbrielCorners.some(corner => UmbrielService.options.setting("hot_corners." + corner + ".enabled") === true)
+                    visible: root.umbrielCorners.some(corner => UmbrielService.options.setting("hot_corners." + corner + ".enabled") === true) // search: true
                     resetStore: UmbrielService.options
                     resetKeys: delayOptions
                     enabled: editable.length > 0
@@ -681,7 +681,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("overview.zoom")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("overview.zoom") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 width: parent.width
@@ -744,7 +744,7 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
         }
 
         SettingsDeferred {
-            when: CompositorService.isUmbriel && UmbrielService.options.supports("appearance.title_bar.mode")
+            when: CompositorService.isUmbriel && UmbrielService.options.supports("appearance.title_bar.mode") // search: CompositorService.isUmbriel
 
             SettingsCard {
                 id: titleBarCard

@@ -41,10 +41,6 @@ Item {
     readonly property bool satellitesOff: bar.selectedBarIsIsland && !bar.selectedSatellitesShown
     readonly property bool freeWithoutSatellites: selectedIslandFree && satellitesOff
     readonly property bool selectedIslandOverviewToggle: bar.selectedBarIsIsland && CompositorService.supportsNativeOverview && !freeWithoutSatellites && !bar.selectedBarFrameStyled
-    readonly property bool islandScrollsBrightness: {
-        SettingsData.barConfigs;
-        return SettingsData.islandWidgetEntries(bar.selectedBarConfig).some(entry => entry.enabled && scrollsBrightness(entry.id, entry));
-    }
     readonly property bool popoutsConnected: SettingsData.barConnectsPopouts(bar.selectedBarConfig)
     readonly property bool popupGapsZeroed: popoutsConnected || (SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && bar.selectedBarFrameStyled && !(bar.selectedBarConfig?.useOverlayLayer ?? false))
     readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null)
@@ -55,14 +51,6 @@ Item {
     readonly property bool selectedIslandWraps: selectedIslandAllNotched && bar.islandSetting("islandHardwareNotch") !== "below"
     readonly property bool cameraNotchBelow: selectedIslandHasNotch && bar.islandSetting("islandHardwareNotch") === "below"
     readonly property int placementIndex: !bar.islandSetting("islandFloating") ? 0 : (bar.islandSetting("islandPlacement") === "free" ? 2 : 1)
-
-    function scrollsBrightness(widgetType, entry) {
-        if (widgetType !== "battery" && widgetType !== "controlCenterButton")
-            return false;
-        if (!SettingsData.widgetOption(widgetType, entry, "scrollEnabled"))
-            return false;
-        return widgetType === "battery" || Boolean(SettingsData.widgetOption(widgetType, entry, "showBrightnessIcon"));
-    }
 
     function setBarScreenPreferences(barId, prefs) {
         SettingsData.updateBarConfig(barId, {
@@ -564,31 +552,13 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && (!dankBarTab.freeWithoutSatellites || (dankBarTab.islandScrollsBrightness && BrightnessService.brightnessAvailable))
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!dankBarTab.freeWithoutSatellites || (bar.widgetsScrollBrightness && BrightnessService.brightnessAvailable))
 
             Column {
                 id: scrollCards
 
                 width: parent?.width ?? 0
                 spacing: SettingsMetrics.cardGap
-
-                readonly property var scrollableWidgetSpecs: ({
-                        "workspaceSwitcher": {
-                            "visible": true
-                        },
-                        "runningApps": {
-                            "visible": true
-                        },
-                        "music": {
-                            "visible": true
-                        },
-                        "battery": {
-                            "visible": BrightnessService.brightnessAvailable
-                        },
-                        "controlCenterButton": {
-                            "visible": true
-                        }
-                    })
 
                 function widgetScrollActionText(widgetType, entry) {
                     switch (widgetType) {
@@ -645,53 +615,22 @@ Item {
                 }
 
                 readonly property var scrollableWidgets: {
-                    SettingsData.barConfigs;
-                    const config = bar.selectedBarConfig;
-                    if (!config)
-                        return [];
-                    if (dankBarTab.satellitesOff)
-                        return [];
-                    const sections = bar.selectedBarIsIsland ? ["left", "right"] : ["left", "center", "right"];
                     const catalogById = {};
                     for (let i = 0; i < BarWidgetCatalog.widgets.length; i++) {
                         const w = BarWidgetCatalog.widgets[i];
                         catalogById[w.id] = w;
                     }
-                    const rawMatches = [];
                     const countByType = {};
                     const countByTypeSection = {};
-                    for (let s = 0; s < sections.length; s++) {
-                        const sectionId = sections[s];
-                        const list = config[sectionId + "Widgets"] ?? [];
-                        for (let idx = 0; idx < list.length; idx++) {
-                            const raw = list[idx];
-                            const entry = typeof raw === "string" ? {
-                                "id": raw,
-                                "enabled": true
-                            } : raw;
-                            if (!entry || entry.enabled === false)
-                                continue;
-                            const widgetType = entry.widgetId ?? entry.id ?? "";
-                            const spec = scrollCards.scrollableWidgetSpecs[widgetType];
-                            if (!spec || !spec.visible)
-                                continue;
-                            if (widgetType === "music" && SettingsData.widgetOption("music", entry, "mediaStyle") === "activity")
-                                continue;
-                            countByType[widgetType] = (countByType[widgetType] || 0) + 1;
-                            const secKey = widgetType + ":" + sectionId;
-                            countByTypeSection[secKey] = (countByTypeSection[secKey] || 0) + 1;
-                            rawMatches.push({
-                                "widgetType": widgetType,
-                                "sectionId": sectionId,
-                                "index": idx,
-                                "entry": entry,
-                                "catalog": catalogById[widgetType] ?? null
-                            });
-                        }
+                    for (const match of bar.scrollableEntries) {
+                        countByType[match.widgetType] = (countByType[match.widgetType] || 0) + 1;
+                        const secKey = match.widgetType + ":" + match.sectionId;
+                        countByTypeSection[secKey] = (countByTypeSection[secKey] || 0) + 1;
                     }
                     const seenSectionOrdinal = {};
-                    return rawMatches.map(item => {
-                        const baseLabel = item.catalog?.text ?? item.widgetType;
+                    return bar.scrollableEntries.map(item => {
+                        const catalog = catalogById[item.widgetType];
+                        const baseLabel = catalog?.text ?? item.widgetType;
                         let label = baseLabel;
                         if (countByType[item.widgetType] > 1) {
                             const secKey = item.widgetType + ":" + item.sectionId;
@@ -711,22 +650,18 @@ Item {
                             "index": item.index,
                             "entry": item.entry,
                             "label": label,
-                            "catalogDescription": item.catalog?.description ?? "",
-                            "icon": item.catalog?.icon ?? "widgets",
+                            "catalogDescription": catalog?.description ?? "",
+                            "icon": catalog?.icon ?? "widgets",
                             "actionSummary": scrollCards.widgetScrollActionText(item.widgetType, item.entry),
                             "scrollEnabled": scrollOn
                         };
                     });
                 }
 
-                readonly property bool widgetsScrollBrightness: {
-                    SettingsData.barConfigs;
-                    return scrollableWidgets.some(item => dankBarTab.scrollsBrightness(item.widgetType, item.entry)) || dankBarTab.islandScrollsBrightness;
-                }
                 readonly property bool scrollWheelShown: !dankBarTab.freeWithoutSatellites && (bar.selectedBarConfig?.scrollEnabled ?? true)
-                readonly property bool stepWithWidgets: !scrollWheelShown && widgetsScrollBrightness && BrightnessService.brightnessAvailable
+                readonly property bool stepWithWidgets: !scrollWheelShown && bar.widgetsScrollBrightness && BrightnessService.brightnessAvailable
 
-                Component {
+                Component { // search: scrollCards.scrollWheelShown && scrollCard.usesBrightnessScroll || scrollCards.stepWithWidgets
                     id: brightnessStepRow
 
                     SettingsSliderRow {
@@ -763,7 +698,7 @@ Item {
                     readonly property string effectiveYBehavior: bar.selectedBarConfig?.scrollYBehavior || "workspace"
                     readonly property string effectiveXBehavior: bar.selectedBarConfig?.scrollXBehavior || "focusWindow"
                     readonly property bool showBrightnessOption: BrightnessService.brightnessAvailable || effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness"
-                    readonly property bool usesBrightnessScroll: BrightnessService.brightnessAvailable && (effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness" || scrollCards.widgetsScrollBrightness)
+                    readonly property bool usesBrightnessScroll: BrightnessService.brightnessAvailable && (effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness" || bar.widgetsScrollBrightness)
                     readonly property var behaviors: {
                         const list = ["none"];
                         if (CompositorService.hasWorkspaceIpc)
@@ -862,7 +797,7 @@ Item {
                     settingKey: "barScrollableWidgets"
                     tags: ["bar", "scroll", "wheel", "widget", "override", "workspace", "media", "volume", "brightness"]
                     title: I18n.tr("Widget scroll", "bar scroll wheel section header for per-widget scroll toggles")
-                    visible: scrollCards.scrollableWidgets.length > 0 || scrollCards.stepWithWidgets
+                    visible: bar.scrollableEntries.length > 0 || scrollCards.stepWithWidgets
 
                     SettingsRow {
                         visible: scrollCards.scrollWheelShown

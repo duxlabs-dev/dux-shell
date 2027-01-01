@@ -190,6 +190,7 @@ Singleton {
                     "id": "dankbar_dot",
                     "hidden": true,
                     "dotOnly": true,
+                    "switchKey": "dotEnabled",
                     "aliases": ["dot", "dankdot"],
                     "text": I18n.tr("Dot", "bar layout: free-floating dot that opens island activities"),
                     "icon": "blur_on",
