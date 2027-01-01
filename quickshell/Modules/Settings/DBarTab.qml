@@ -21,6 +21,7 @@ Item {
     readonly property bool selectedIslandEnabled: bar.selectedBarIsIsland && (bar.selectedBarConfig?.enabled ?? false)
     readonly property bool clickThroughActive: bar.selectedBarConfig?.clickThrough ?? false
     readonly property string clickThroughReason: clickThroughActive ? SettingsReason.disabledBy(I18n.tr("Click through")) : ""
+    readonly property string manuallyHiddenReason: bar.selectedBarIsIsland || (bar.selectedBarConfig?.visible ?? true) ? "" : SettingsReason.requires(I18n.tr("Manual show/hide"))
     readonly property bool onOverlayLayer: SettingsData.barLayer(bar.selectedBarConfig) === WlrLayer.Overlay
     // A bar that hides itself keeps a 1px strip at the display edge, which still takes scroll input under Click through
     readonly property bool edgeStripKept: (bar.selectedBarConfig?.autoHide ?? false) || (CompositorService.isNiri && onOverlayLayer && (bar.selectedBarConfig?.hideOnFullscreen ?? false))
@@ -353,6 +354,7 @@ Item {
                     tags: ["autohide", "strict", "popout"]
                     text: I18n.tr("Strict auto-hide", "Dank bar setting: hide the bar when the pointer leaves even if a menu or bar popover is still open")
                     description: I18n.tr("Hides even while a bar popout or menu is open", "bar strict auto-hide toggle description")
+                    disabledReason: dankBarTab.manuallyHiddenReason
                     checked: bar.selectedBarConfig?.autoHideStrict ?? false
                     onToggled: toggled => {
                         SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -368,6 +370,7 @@ Item {
                     visible: (bar.selectedBarConfig?.autoHide ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay) && CompositorService.supportsBarAutoHideReveal
                     text: I18n.tr("Hide when windows open")
                     description: I18n.tr("Stays visible while the workspace has no windows", "bar hide when windows open toggle description")
+                    disabledReason: dankBarTab.manuallyHiddenReason
                     checked: bar.selectedBarConfig?.showOnWindowsOpen ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
                             showOnWindowsOpen: toggled

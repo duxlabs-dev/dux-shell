@@ -1266,6 +1266,9 @@ Item {
             if (inOverviewWithShow)
                 return true;
 
+            if (!barWindow.configVisible)
+                return islandPinsReveal;
+
             if (barWindow.fullscreenAutoHide)
                 return hoverReveal || popoutPinsReveal || revealSticky || ipcReveal;
 
@@ -1279,7 +1282,7 @@ Item {
             if (CompositorService.overviewActiveOnScreen(barWindow.screenName))
                 return hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
 
-            return ((barConfig?.visible ?? true) || islandPinsReveal) && (!autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal);
+            return !autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
         }
 
         readonly property var rootWindowBarConfig: rootWindow.barConfig
