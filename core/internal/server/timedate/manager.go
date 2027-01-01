@@ -47,8 +47,12 @@ func fetch(obj dbus.BusObject) (State, error) {
 }
 
 func (m *Manager) ListTimezones() ([]string, error) {
+	obj, err := m.Object()
+	if err != nil {
+		return nil, err
+	}
 	var zones []string
-	if err := m.Obj.Call(dbusInterface+".ListTimezones", 0).Store(&zones); err != nil {
+	if err := obj.Call(dbusInterface+".ListTimezones", 0).Store(&zones); err != nil {
 		return nil, err
 	}
 	return zones, nil
@@ -56,14 +60,14 @@ func (m *Manager) ListTimezones() ([]string, error) {
 
 // SetTimezone without interactive fails instead of opening a polkit prompt when the change needs authentication.
 func (m *Manager) SetTimezone(tz string, interactive bool) error {
-	return m.Obj.Call(dbusInterface+".SetTimezone", 0, tz, interactive).Err
+	return m.Call(dbusInterface+".SetTimezone", tz, interactive)
 }
 
 // SetTime sets the clock to an absolute UTC time. timedated rejects it while NTP is on.
 func (m *Manager) SetTime(usec int64) error {
-	return m.Obj.Call(dbusInterface+".SetTime", 0, usec, false, true).Err
+	return m.Call(dbusInterface+".SetTime", usec, false, true)
 }
 
 func (m *Manager) SetNTP(enabled bool) error {
-	return m.Obj.Call(dbusInterface+".SetNTP", 0, enabled, true).Err
+	return m.Call(dbusInterface+".SetNTP", enabled, true)
 }

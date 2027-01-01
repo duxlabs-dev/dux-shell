@@ -104,7 +104,7 @@ func (m *Manager) SetLocale(vars map[string]string) error {
 	if err != nil {
 		return err
 	}
-	return m.Obj.Call(dbusInterface+".SetLocale", 0, entries, true).Err
+	return m.Call(dbusInterface+".SetLocale", entries, true)
 }
 
 func buildEntries(vars map[string]string) ([]string, error) {

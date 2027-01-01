@@ -2,25 +2,18 @@ package propwatch
 
 import (
 	"testing"
-	"time"
 
 	"github.com/godbus/dbus/v5"
 )
 
-func TestWatchStopsWhenBusConnectionIsLost(t *testing.T) {
-	w := &Watcher[int]{signals: make(chan *dbus.Signal), done: make(chan struct{})}
-	defer close(w.done)
-	close(w.signals)
+func TestGetStateKeepsLastStateWithoutBus(t *testing.T) {
+	t.Setenv("DBUS_SYSTEM_BUS_ADDRESS", "unix:path=/nonexistent")
+	w := &Watcher[int]{state: 7, fetch: func(dbus.BusObject) (int, error) { return 0, nil }}
 
-	stopped := make(chan struct{})
-	go func() {
-		w.watch()
-		close(stopped)
-	}()
-
-	select {
-	case <-stopped:
-	case <-time.After(5 * time.Second):
-		t.Fatal("watch keeps spinning on the closed signal channel")
+	if got := w.GetState(); got != 7 {
+		t.Fatalf("GetState() = %d, want the last known state 7", got)
+	}
+	if err := w.Call("org.example.Method"); err == nil {
+		t.Fatal("Call() succeeded without a system bus")
 	}
 }
