@@ -1502,7 +1502,6 @@
     "category": "Interface style",
     "keywords": [
       "corner",
-      "follow",
       "link",
       "match",
       "menu"
@@ -1512,6 +1511,7 @@
     "card": "Corners",
     "context": [
       "compositor",
+      "follow",
       "hyprland",
       "mango",
       "modal",
@@ -2786,7 +2786,6 @@
     "keywords": [
       "advanced",
       "exclusive",
-      "gaps",
       "maximize",
       "through",
       "zone"
@@ -2798,6 +2797,7 @@
     "context": [
       "bar",
       "click",
+      "gaps",
       "island",
       "layer",
       "motion",
@@ -3600,7 +3600,6 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "gaps",
       "maximize"
     ],
     "parentLabel": "Bar",
@@ -3609,7 +3608,8 @@
     "card": "Advanced",
     "context": [
       "border",
-      "fullscreen"
+      "fullscreen",
+      "gaps"
     ],
     "selects": "bar"
   },
@@ -5090,13 +5090,13 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "connected",
-      "gaps"
+      "connected"
     ],
     "parentLabel": "Bar",
     "conditionKey": "connectedPopouts",
     "card": "Surface",
     "context": [
+      "gaps",
       "popout",
       "popup"
     ],
@@ -5242,7 +5242,6 @@
     "category": "Appearance",
     "keywords": [
       "corner",
-      "follow",
       "frame",
       "match",
       "rounding"
@@ -5252,6 +5251,7 @@
     "conditionKey": "frameEnabled",
     "context": [
       "border",
+      "follow",
       "radius",
       "strength",
       "window"
@@ -5592,7 +5592,6 @@
     "category": "Appearance",
     "keywords": [
       "corner",
-      "follow",
       "frame",
       "match",
       "rounding"
@@ -5602,6 +5601,7 @@
     "card": "Frame",
     "context": [
       "border",
+      "follow",
       "radius",
       "strength",
       "window"
@@ -5789,7 +5789,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "gaps",
       "inset",
       "length",
       "margin",
@@ -5803,6 +5802,7 @@
     "context": [
       "font",
       "gap",
+      "gaps",
       "icon",
       "padding",
       "scale",
@@ -5857,6 +5857,26 @@
       "palette",
       "rounded",
       "shadow"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandTray",
+    "label": "System tray",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "icons",
+      "max",
+      "overflow",
+      "tray",
+      "visible"
+    ],
+    "parentLabel": "Bar",
+    "icon": "density_medium",
+    "conditionKey": "islandInteraction",
+    "context": [
+      "island"
     ],
     "selects": "bar"
   },
@@ -6020,6 +6040,34 @@
       "size",
       "thickness",
       "width"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspaces",
+    "label": "Workspace switcher",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "minimum",
+      "occupied",
+      "reverse",
+      "scratchpads",
+      "tags",
+      "workspaces"
+    ],
+    "parentLabel": "Bar",
+    "icon": "view_module",
+    "conditionKey": "islandInteraction",
+    "context": [
+      "desktop",
+      "focus",
+      "follow",
+      "gaps",
+      "island",
+      "padding",
+      "scroll",
+      "virtual"
     ],
     "selects": "bar"
   },
@@ -9182,7 +9230,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:34",
+    "section": "barWidgetOption:IslandOptions.qml:46",
     "label": "Activity colors",
     "tabIndex": 22,
     "keywords": [],
@@ -9190,7 +9238,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:35",
+    "section": "barWidgetOption:IslandOptions.qml:47",
     "label": "Activity icon animation",
     "tabIndex": 22,
     "keywords": [],
@@ -9198,7 +9246,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:45",
+    "section": "barWidgetOption:IslandOptions.qml:57",
     "label": "Activity position",
     "tabIndex": 22,
     "keywords": [],
@@ -9206,7 +9254,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:43",
+    "section": "barWidgetOption:IslandOptions.qml:55",
     "label": "Activity sources",
     "tabIndex": 22,
     "keywords": [],
@@ -9246,7 +9294,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:10",
     "label": "Advanced",
     "tabIndex": 22,
     "keywords": [],
@@ -9262,7 +9310,7 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:29",
+    "section": "barWidgetOption:IslandOptions.qml:41",
     "label": "Appearance",
     "tabIndex": 22,
     "keywords": [],
@@ -9294,7 +9342,15 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:3",
+    "section": "barWidgetOption:IslandOptions.qml:18",
+    "label": "Auto overflow",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemTrayOptions.qml:7",
     "label": "Auto overflow",
     "tabIndex": 22,
     "keywords": [],
@@ -9335,7 +9391,7 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:8",
+    "section": "barWidgetOption:IslandOptions.qml:20",
     "label": "Behavior",
     "tabIndex": 22,
     "keywords": [],
@@ -9376,7 +9432,7 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:52",
+    "section": "barWidgetOption:IslandOptions.qml:64",
     "label": "Charging",
     "tabIndex": 22,
     "keywords": [],
@@ -9385,7 +9441,7 @@
     "conditionKey": "batteryAutoPowerSaver"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:54",
+    "section": "barWidgetOption:IslandOptions.qml:66",
     "label": "Clear badge on open",
     "tabIndex": 22,
     "keywords": [],
@@ -9401,7 +9457,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:47",
+    "section": "barWidgetOption:IslandOptions.qml:59",
     "label": "Click action",
     "tabIndex": 22,
     "keywords": [],
@@ -9409,7 +9465,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:12",
+    "section": "barWidgetOption:IslandOptions.qml:24",
     "label": "Clipboard",
     "tabIndex": 22,
     "keywords": [],
@@ -9425,7 +9481,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:31",
+    "section": "barWidgetOption:IslandOptions.qml:43",
     "label": "Collapsed background",
     "tabIndex": 22,
     "keywords": [],
@@ -9433,7 +9489,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:46",
+    "section": "barWidgetOption:IslandOptions.qml:58",
     "label": "Collapsed content",
     "tabIndex": 22,
     "keywords": [],
@@ -9530,7 +9586,7 @@
     "optionFile": "LauncherButtonOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:10",
+    "section": "barWidgetOption:IslandOptions.qml:22",
     "label": "Control Center",
     "tabIndex": 22,
     "keywords": [],
@@ -9595,7 +9651,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:14",
+    "section": "barWidgetOption:IslandOptions.qml:26",
     "label": "Dashboard",
     "tabIndex": 22,
     "keywords": [],
@@ -9603,7 +9659,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:23",
+    "section": "barWidgetOption:IslandOptions.qml:35",
     "label": "Dashboard opens to",
     "tabIndex": 22,
     "keywords": [],
@@ -9611,7 +9667,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:22",
+    "section": "barWidgetOption:IslandOptions.qml:34",
     "label": "Dashboard tabs",
     "tabIndex": 22,
     "keywords": [],
@@ -9635,16 +9691,16 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:18",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:14",
     "label": "Don't dim unfocused apps",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:16",
     "label": "Drag to reorder",
     "tabIndex": 22,
     "keywords": [],
@@ -9677,7 +9733,7 @@
     "optionFile": "SystemMonitorOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:53",
+    "section": "barWidgetOption:IslandOptions.qml:65",
     "label": "Expand by default",
     "tabIndex": 22,
     "keywords": [],
@@ -9685,7 +9741,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:32",
+    "section": "barWidgetOption:IslandOptions.qml:44",
     "label": "Expanded background",
     "tabIndex": 22,
     "keywords": [],
@@ -9693,7 +9749,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:33",
+    "section": "barWidgetOption:IslandOptions.qml:45",
     "label": "Expanded opacity",
     "tabIndex": 22,
     "keywords": [],
@@ -9701,7 +9757,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:18",
+    "section": "barWidgetOption:IslandOptions.qml:30",
     "label": "Expansion mode",
     "tabIndex": 22,
     "keywords": [],
@@ -9709,7 +9765,16 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
+    "section": "barWidgetOption:IslandOptions.qml:11",
+    "label": "Fill gaps",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "displayHyprland10Bit"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:18",
     "label": "Fill gaps",
     "tabIndex": 22,
     "keywords": [],
@@ -9718,13 +9783,22 @@
     "conditionKey": "displayHyprland10Bit"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
+    "section": "barWidgetOption:IslandOptions.qml:14",
+    "label": "Follow display focus",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions14"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:21",
     "label": "Follow display focus",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions19"
+    "conditionKey": "islandOptions14"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:1",
@@ -9735,13 +9809,13 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:15",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
     "label": "Group apps",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:4",
@@ -9760,16 +9834,16 @@
     "optionFile": "RunningAppsOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:16",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:12",
     "label": "Group on active workspace",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:42",
+    "section": "barWidgetOption:IslandOptions.qml:54",
     "label": "Hidden activity sources",
     "tabIndex": 22,
     "keywords": [],
@@ -9777,7 +9851,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:21",
+    "section": "barWidgetOption:IslandOptions.qml:33",
     "label": "Hide delay",
     "tabIndex": 22,
     "keywords": [],
@@ -9801,13 +9875,13 @@
     "optionFile": "SystemUpdateOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:17",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
     "label": "Highlight focused app",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:1",
@@ -9818,7 +9892,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:19",
+    "section": "barWidgetOption:IslandOptions.qml:31",
     "label": "Hybrid peeks the current compact face on hover. Click pins a destination so it stays open",
     "tabIndex": 22,
     "keywords": [],
@@ -9842,7 +9916,7 @@
     "optionFile": "LauncherButtonOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:37",
+    "section": "barWidgetOption:IslandOptions.qml:49",
     "label": "Icon animation intensity",
     "tabIndex": 22,
     "keywords": [],
@@ -9850,7 +9924,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:36",
+    "section": "barWidgetOption:IslandOptions.qml:48",
     "label": "Icon animation speed",
     "tabIndex": 22,
     "keywords": [],
@@ -9872,10 +9946,10 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:5",
+    "section": "barWidgetOption:SystemTrayOptions.qml:3",
     "label": "Icon spacing",
     "tabIndex": 22,
     "keywords": [],
@@ -9936,7 +10010,7 @@
     "selects": "bar"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:24",
+    "section": "barWidgetOption:IslandOptions.qml:36",
     "label": "Keep clock with media",
     "tabIndex": 22,
     "keywords": [],
@@ -9968,7 +10042,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:9",
+    "section": "barWidgetOption:IslandOptions.qml:21",
     "label": "Launcher",
     "tabIndex": 22,
     "keywords": [],
@@ -9984,7 +10058,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:38",
+    "section": "barWidgetOption:IslandOptions.qml:50",
     "label": "Live activities",
     "tabIndex": 22,
     "keywords": [],
@@ -10000,13 +10074,13 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:26",
+    "section": "barWidgetOption:IslandOptions.qml:38",
     "label": "Lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions38"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:4",
@@ -10015,7 +10089,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions38"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:25",
@@ -10032,7 +10106,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:7",
@@ -10051,7 +10125,15 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:4",
+    "section": "barWidgetOption:IslandOptions.qml:19",
+    "label": "Max visible",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemTrayOptions.qml:8",
     "label": "Max visible",
     "tabIndex": 22,
     "keywords": [],
@@ -10067,7 +10149,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:15",
+    "section": "barWidgetOption:IslandOptions.qml:27",
     "label": "Media",
     "tabIndex": 22,
     "keywords": [],
@@ -10091,16 +10173,8 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:14",
+    "section": "barWidgetOption:IslandOptions.qml:13",
     "label": "Minimum workspaces",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:IslandOptions.qml:55",
-    "label": "Motion",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -10108,6 +10182,31 @@
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:20",
+    "label": "Minimum workspaces",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "WorkspaceSwitcherOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:IslandOptions.qml:67",
+    "label": "Motion",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:IslandOptions.qml:15",
+    "label": "Move workspace to this display",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "displayHyprland10Bit"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
     "label": "Move workspace to this display",
     "tabIndex": 22,
     "keywords": [],
@@ -10140,7 +10239,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:11",
+    "section": "barWidgetOption:IslandOptions.qml:23",
     "label": "Notification Center",
     "tabIndex": 22,
     "keywords": [],
@@ -10156,7 +10255,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:48",
+    "section": "barWidgetOption:IslandOptions.qml:60",
     "label": "Notifications",
     "tabIndex": 22,
     "keywords": [],
@@ -10172,7 +10271,7 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:20",
+    "section": "barWidgetOption:IslandOptions.qml:32",
     "label": "Open delay",
     "tabIndex": 22,
     "keywords": [],
@@ -10212,7 +10311,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:44",
+    "section": "barWidgetOption:IslandOptions.qml:56",
     "label": "Overrides",
     "tabIndex": 22,
     "keywords": [],
@@ -10220,7 +10319,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:41",
+    "section": "barWidgetOption:IslandOptions.qml:53",
     "label": "Persistent activity slots",
     "tabIndex": 22,
     "keywords": [],
@@ -10228,7 +10327,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:30",
+    "section": "barWidgetOption:IslandOptions.qml:42",
     "label": "Pill shape",
     "tabIndex": 22,
     "keywords": [],
@@ -10236,7 +10335,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:25",
+    "section": "barWidgetOption:IslandOptions.qml:37",
     "label": "Playback controls",
     "tabIndex": 22,
     "keywords": [],
@@ -10244,7 +10343,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:39",
+    "section": "barWidgetOption:IslandOptions.qml:51",
     "label": "Plugin activities",
     "tabIndex": 22,
     "keywords": [],
@@ -10269,7 +10368,7 @@
     "optionFile": "SystemMonitorOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:13",
+    "section": "barWidgetOption:IslandOptions.qml:25",
     "label": "Power menu",
     "tabIndex": 22,
     "keywords": [],
@@ -10286,7 +10385,7 @@
     "conditionKey": "batteryOptions15"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:40",
+    "section": "barWidgetOption:IslandOptions.qml:52",
     "label": "Preview duration",
     "tabIndex": 22,
     "keywords": [],
@@ -10294,7 +10393,15 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
+    "section": "barWidgetOption:IslandOptions.qml:16",
+    "label": "Reverse scroll direction",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
     "label": "Reverse scroll direction",
     "tabIndex": 22,
     "keywords": [],
@@ -10310,13 +10417,13 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:27",
+    "section": "barWidgetOption:IslandOptions.qml:39",
     "label": "Scroll lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions38"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:7",
@@ -10360,7 +10467,7 @@
     "optionFile": "RunningAppsOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:21",
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:15",
     "label": "Scroll wheel",
     "tabIndex": 22,
     "keywords": [],
@@ -10416,6 +10523,15 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
+    "section": "barWidgetOption:IslandOptions.qml:17",
+    "label": "Show all tags",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "mangoLayoutGapsMode"
+  },
+  {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:24",
     "label": "Show all tags",
     "tabIndex": 22,
@@ -10439,7 +10555,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions18"
+    "conditionKey": "workspaceSwitcherOptions14"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:9",
@@ -10498,13 +10614,22 @@
     "optionFile": "InputMethodOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:10",
+    "section": "barWidgetOption:IslandOptions.qml:10",
+    "label": "Show occupied only",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions10"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:17",
     "label": "Show occupied only",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions10"
+    "conditionKey": "islandOptions10"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:6",
@@ -10531,13 +10656,22 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:12",
+    "section": "barWidgetOption:IslandOptions.qml:12",
+    "label": "Show scratchpads",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml",
+    "conditionKey": "islandOptions12"
+  },
+  {
+    "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
     "label": "Show scratchpads",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions12"
+    "conditionKey": "islandOptions12"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:3",
@@ -10628,7 +10762,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:56",
+    "section": "barWidgetOption:IslandOptions.qml:68",
     "label": "Spring",
     "tabIndex": 22,
     "keywords": [],
@@ -10636,7 +10770,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:58",
+    "section": "barWidgetOption:IslandOptions.qml:70",
     "label": "Spring damping",
     "tabIndex": 22,
     "keywords": [],
@@ -10644,7 +10778,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:59",
+    "section": "barWidgetOption:IslandOptions.qml:71",
     "label": "Spring mass",
     "tabIndex": 22,
     "keywords": [],
@@ -10652,7 +10786,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:57",
+    "section": "barWidgetOption:IslandOptions.qml:69",
     "label": "Spring stiffness",
     "tabIndex": 22,
     "keywords": [],
@@ -10701,7 +10835,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:28",
+    "section": "barWidgetOption:IslandOptions.qml:40",
     "label": "Switch to media when playback starts",
     "tabIndex": 22,
     "keywords": [],
@@ -10709,22 +10843,30 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:7",
+    "section": "barWidgetOption:IslandOptions.qml:9",
+    "label": "System tray",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:SystemTrayOptions.qml:5",
     "label": "Tint saturation",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "SystemTrayOptions.qml",
-    "conditionKey": "systemTrayOptions7"
+    "conditionKey": "systemTrayOptions5"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:8",
+    "section": "barWidgetOption:SystemTrayOptions.qml:6",
     "label": "Tint strength",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "SystemTrayOptions.qml",
-    "conditionKey": "systemTrayOptions7"
+    "conditionKey": "systemTrayOptions5"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:11",
@@ -10751,7 +10893,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:SystemTrayOptions.qml:6",
+    "section": "barWidgetOption:SystemTrayOptions.qml:4",
     "label": "Tray icon tint",
     "tabIndex": 22,
     "keywords": [],
@@ -10767,7 +10909,7 @@
     "optionFile": "SystemTrayOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:50",
+    "section": "barWidgetOption:IslandOptions.qml:62",
     "label": "Use standard OSDs",
     "tabIndex": 22,
     "keywords": [],
@@ -10775,7 +10917,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:49",
+    "section": "barWidgetOption:IslandOptions.qml:61",
     "label": "Use standard popups",
     "tabIndex": 22,
     "keywords": [],
@@ -10799,7 +10941,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:17",
+    "section": "barWidgetOption:IslandOptions.qml:29",
     "label": "Wallpapers",
     "tabIndex": 22,
     "keywords": [],
@@ -10807,7 +10949,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:16",
+    "section": "barWidgetOption:IslandOptions.qml:28",
     "label": "Weather",
     "tabIndex": 22,
     "keywords": [],
@@ -10815,8 +10957,16 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:51",
+    "section": "barWidgetOption:IslandOptions.qml:63",
     "label": "Workspace Switch",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:IslandOptions.qml:8",
+    "label": "Workspace switcher",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -11776,13 +11926,13 @@
     "tabIndex": 31,
     "category": "Greeter",
     "keywords": [
-      "follow",
       "lockscreen"
     ],
     "parentLabel": "Security",
     "description": "The login screen shows the lock screen widgets it supports and its own session picker. Turn off to arrange it separately.",
     "card": "Widgets",
     "context": [
+      "follow",
       "greeter",
       "layout",
       "lock",
@@ -12433,7 +12583,6 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "follow",
       "follow_focus",
       "scrolling"
     ],
@@ -12442,6 +12591,7 @@
     "context": [
       "click",
       "focus",
+      "follow",
       "hyprland",
       "scroll"
     ]
@@ -12522,7 +12672,6 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "inner",
       "outer",
       "unmanaged"
@@ -12530,6 +12679,7 @@
     "conditionKey": "displayHyprland10Bit",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "hyprland",
       "override"
     ]
@@ -12540,7 +12690,6 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "inner",
       "mangowc",
       "outer",
@@ -12553,6 +12702,7 @@
     "conditionKey": "mangoLayoutGapsMode",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "mango",
       "override"
     ]
@@ -12563,7 +12713,6 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "unmanaged"
     ],
     "description": "Auto follows bar spacing, Off keeps your %1 config",
@@ -12573,6 +12722,7 @@
     "conditionKey": "blurredWallpaperLayer",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "niri",
       "override"
     ]
@@ -12583,12 +12733,12 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "unmanaged"
     ],
     "conditionKey": "umbrielTitleBarAlign",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "override",
       "umbriel"
     ]
@@ -12685,13 +12835,13 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "gaps_in",
       "inner"
     ],
     "conditionKey": "hyprlandLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "hyprland",
       "override"
     ]
@@ -12706,13 +12856,13 @@
       "gap_inner_vertical",
       "gappih",
       "gappiv",
-      "gaps",
       "inner",
       "mangowc"
     ],
     "conditionKey": "mangoLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "mango",
       "override"
     ]
@@ -12809,13 +12959,13 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "rounding"
     ],
     "icon": "crop_square",
     "conditionKey": "displayHyprland10Bit",
     "context": [
       "border",
+      "gaps",
       "hyprland",
       "layout",
       "radius",
@@ -12829,13 +12979,13 @@
     "category": "System & integrations",
     "keywords": [
       "dwl",
-      "gaps",
       "mangowc"
     ],
     "icon": "crop_square",
     "conditionKey": "mangoLayoutGapsMode",
     "context": [
       "border",
+      "gaps",
       "layout",
       "mango",
       "radius",
@@ -12847,13 +12997,12 @@
     "label": "Layout overrides",
     "tabIndex": 37,
     "category": "System & integrations",
-    "keywords": [
-      "gaps"
-    ],
+    "keywords": [],
     "icon": "layers",
     "conditionKey": "blurredWallpaperLayer",
     "context": [
       "border",
+      "gaps",
       "layout",
       "niri",
       "radius",
@@ -12865,13 +13014,12 @@
     "label": "Layout overrides",
     "tabIndex": 37,
     "category": "System & integrations",
-    "keywords": [
-      "gaps"
-    ],
+    "keywords": [],
     "icon": "layers",
     "conditionKey": "umbrielTitleBarAlign",
     "context": [
       "border",
+      "gaps",
       "layout",
       "radius",
       "umbriel",
@@ -13104,7 +13252,6 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "gaps",
       "gaps_out",
       "outer"
     ],
@@ -13112,6 +13259,7 @@
     "card": "Layout overrides",
     "context": [
       "edge",
+      "gaps",
       "hyprland",
       "override"
     ]
@@ -13126,7 +13274,6 @@
       "gap_outer_vertical",
       "gappoh",
       "gappov",
-      "gaps",
       "mangowc",
       "outer"
     ],
@@ -13134,6 +13281,7 @@
     "card": "Layout overrides",
     "context": [
       "edge",
+      "gaps",
       "mango",
       "override"
     ]
@@ -13744,12 +13892,11 @@
     "label": "Window gaps",
     "tabIndex": 37,
     "category": "System & integrations",
-    "keywords": [
-      "gaps"
-    ],
+    "keywords": [],
     "conditionKey": "niriLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "niri",
       "override"
     ]
@@ -13759,12 +13906,11 @@
     "label": "Window gaps",
     "tabIndex": 37,
     "category": "System & integrations",
-    "keywords": [
-      "gaps"
-    ],
+    "keywords": [],
     "conditionKey": "umbrielLayoutGapsOverride",
     "card": "Layout overrides",
     "context": [
+      "gaps",
       "override",
       "umbriel"
     ]
@@ -14810,7 +14956,6 @@
     "tabIndex": 44,
     "category": "Mouse & touchpad",
     "keywords": [
-      "follow",
       "pointer",
       "sloppy"
     ],
@@ -14819,6 +14964,7 @@
     "card": "Mouse",
     "context": [
       "focus",
+      "follow",
       "mouse",
       "window"
     ]
@@ -14961,7 +15107,6 @@
     "tabIndex": 44,
     "category": "Mouse & touchpad",
     "keywords": [
-      "follow",
       "pointer"
     ],
     "parentLabel": "Input",
@@ -14971,6 +15116,7 @@
     "context": [
       "display",
       "focus",
+      "follow",
       "monitor",
       "mouse",
       "output"
@@ -17298,7 +17444,6 @@
     "tabIndex": 58,
     "category": "Appearance",
     "keywords": [
-      "gaps",
       "margin",
       "margins",
       "spacing"
@@ -17309,6 +17454,7 @@
     "context": [
       "dock",
       "gap",
+      "gaps",
       "icon",
       "padding",
       "widget"

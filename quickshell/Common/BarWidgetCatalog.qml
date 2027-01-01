@@ -338,7 +338,11 @@ Singleton {
             "id": "workspaces",
             "icon": "view_module",
             "text": I18n.tr("Workspace switcher"),
-            "description": ""
+            "description": "",
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandWorkspaces"
+            }
         },
         {
             "id": "media",
@@ -427,7 +431,11 @@ Singleton {
             "id": "tray",
             "icon": "density_medium",
             "text": I18n.tr("System tray"),
-            "description": ""
+            "description": "",
+            "settings": {
+                "tab": "dankbar_appearance",
+                "section": "islandTray"
+            }
         }
     ]
 

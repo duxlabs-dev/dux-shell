@@ -64,7 +64,7 @@ MouseArea {
     }
 
     function fire(accumulated, behavior) {
-        const reverse = SettingsData.widgetOption("workspaceSwitcher", SettingsData.barWidgetEntry(root.barConfig, "workspaceSwitcher"), "reverseScrolling") ? -1 : 1;
+        const reverse = SettingsData.widgetOption("workspaceSwitcher", SettingsData.barWorkspaceOptions(root.barConfig), "reverseScrolling") ? -1 : 1;
         const direction = accumulated * reverse < 0 ? 1 : -1;
         if (!handleScrollAction(behavior, direction))
             return;

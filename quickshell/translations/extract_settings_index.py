@@ -493,7 +493,7 @@ def load_wrapper_components(root_dir):
 
 
 def inline_shared_cards(root_dir, content):
-    """Append each shared island card a page instantiates, with its settingKeys rewritten to the page's keyPrefix."""
+    """Append each shared card or row set a page instantiates, nested ones too, with settingKeys rewritten to the page's keyPrefix."""
     widgets_dir = Path(root_dir) / "Modules" / "Settings" / "Widgets"
     for match in re.finditer(rf"\b({SHARED_PART.pattern})\s*\{{", content):
         card_file = widgets_dir / f"{match.group(1)}.qml"

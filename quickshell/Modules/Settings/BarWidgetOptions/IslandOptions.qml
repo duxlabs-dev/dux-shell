@@ -20,6 +20,12 @@ Column {
         keyPrefix: "islandWidget"
     }
 
+    IslandWidgetsCard {
+        store: widgetStore
+        hosted: true
+        keyPrefix: "islandWidget"
+    }
+
     IslandBehaviorCard {
         store: widgetStore
         hosted: true

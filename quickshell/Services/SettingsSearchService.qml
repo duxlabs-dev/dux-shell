@@ -203,13 +203,13 @@ Singleton {
     }
 
     property var barWidgetOptions: ({})
-    // The Dot is a copy of a bar, but its widget lists are never drawn
+    // Island bars and Dots keep widget lists saved that they never draw
     readonly property var presentBarWidgets: {
         const present = {};
         for (const config of SettingsData.barConfigs) {
-            if (SettingsData.isDotBarConfig(config))
-                continue;
             for (const sectionId of ["left", "center", "right"]) {
+                if (!SettingsData.barDrawsSection(config, sectionId))
+                    continue;
                 for (const entry of config[sectionId + "Widgets"] ?? [])
                     present[typeof entry === "string" ? entry : entry.id] = true;
             }
@@ -426,19 +426,30 @@ Singleton {
 
     function _openBarWidget(widgetId, addIfMissing) {
         let where = SettingsData.locateBarWidget(widgetId, SettingsUiState.selectedBarId);
-        if (!where && addIfMissing) {
-            const barId = _barForNewWidget()?.id ?? "";
-            const section = BarWidgetCatalog.get(widgetId)?.section ?? "right";
-            const index = SettingsData.addBarWidget(barId, section, widgetId);
-            if (index >= 0)
-                where = {
-                    "barId": barId,
-                    "section": section,
-                    "index": index
-                };
-        }
-        if (!where)
+        if (addIfMissing && where && !SettingsData.barDrawsSection(SettingsData.getBarConfig(where.barId), where.section))
+            where = null;
+        if (!where && !addIfMissing)
             return "";
+        const barId = where?.barId ?? _barForNewWidget()?.id ?? "";
+        const config = SettingsData.getBarConfig(barId);
+        const wanted = BarWidgetCatalog.get(widgetId)?.section ?? "right";
+        // An island takes the center's place, so a center widget goes to the right
+        const section = where?.section ?? (wanted === "center" && SettingsData.isIslandBarConfig(config) ? "right" : wanted);
+        // The list isn't on screen, so show the Widgets page instead of adding or opening a hidden widget
+        if (!SettingsData.barDrawsSection(config, section)) {
+            SettingsUiState.selectedBarId = barId;
+            return "dankbar_widgets";
+        }
+        if (!where) {
+            const index = SettingsData.addBarWidget(barId, section, widgetId);
+            if (index < 0)
+                return "";
+            where = {
+                "barId": barId,
+                "section": section,
+                "index": index
+            };
+        }
         SettingsUiState.selectBarWidget(widgetId, where);
         return BarWidgetCatalog.hasOptions(widgetId) ? "bar_widget" : "dankbar_widgets";
     }

@@ -8,7 +8,6 @@ Column {
     property var page: null
 
     readonly property bool inlineExpansion: page.value("trayUseInlineExpansion")
-    readonly property bool autoOverflow: page.value("trayAutoOverflow")
     readonly property bool trayTinted: ["primary", "secondary"].includes(SettingsData.systemTrayIconTintMode || "none")
 
     width: parent?.width ?? 0
@@ -31,23 +30,8 @@ Column {
             onToggled: checked => root.page.set("trayPopupSingleLine", checked)
         }
 
-        SettingsToggleRow {
-            text: I18n.tr("Auto overflow")
-            checked: root.autoOverflow
-            onToggled: checked => root.page.set("trayAutoOverflow", checked)
-        }
-
-        SettingsSliderRow {
-            visible: root.autoOverflow
-            resetStore: root.page
-            resetKeys: ["trayMaxVisibleItems"]
-            text: I18n.tr("Max visible")
-            unit: ""
-            minimumLabel: I18n.tr("Auto")
-            value: root.page.value("trayMaxVisibleItems")
-            minimum: 0
-            maximum: 20
-            onSliderValueChanged: newValue => root.page.set("trayMaxVisibleItems", newValue)
+        TrayOverflowRows {
+            page: root.page
         }
 
         SettingsSliderRow {

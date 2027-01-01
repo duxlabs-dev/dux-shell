@@ -54,8 +54,7 @@ Item {
     property real wheelAccumulator: 0
     property bool weatherRefHeld: false
     property bool keyboardLayoutRefHeld: false
-    // Same options as the bar's switcher widget
-    readonly property var workspaceWidgetData: SettingsData.barWidgetEntry(root.controller.barConfig, "workspaceSwitcher")
+    readonly property var workspaceWidgetData: SettingsData.islandWidgetOptions(root.controller.barConfig, "workspaceSwitcher")
 
     function workspaceOption(key) {
         return SettingsData.widgetOption("workspaceSwitcher", root.workspaceWidgetData, key);
@@ -80,8 +79,7 @@ Item {
     readonly property bool traySlotEnabled: (root.controller.homeLeftGroups.indexOf("tray") !== -1 || root.controller.homeRightGroups.indexOf("tray") !== -1)
     readonly property var allTrayItems: traySlotEnabled ? TrayMenuManager.filterHidden(SystemTray.items.values) : []
     readonly property var allSortedTrayItems: TrayMenuManager.sortByPreferredOrder(allTrayItems, SessionData.trayItemOrder)
-    // Same options as the bar's tray widget (a satellite entry on island bars)
-    readonly property var trayWidgetData: SettingsData.barWidgetEntry(root.controller.barConfig, "systemTray")
+    readonly property var trayWidgetData: SettingsData.islandWidgetOptions(root.controller.barConfig, "systemTray")
     readonly property var visibleSortedTrayItems: allSortedTrayItems.filter(item => !SessionData.isHiddenTrayId(TrayMenuManager.getTrayItemKey(item)))
     readonly property int trayVisibleLimit: {
         const shown = root.visibleSortedTrayItems.length;

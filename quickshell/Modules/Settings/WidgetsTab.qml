@@ -25,6 +25,10 @@ Item {
         }
     }
 
+    BarSelectionState {
+        id: bar
+    }
+
     property var selectedBarConfig: {
         selectedBarId;
         SettingsData.barConfigs;
@@ -68,7 +72,7 @@ Item {
         SettingsData.barConfigs;
         selectedBarId;
         const bc = SettingsData.getBarConfig(selectedBarId);
-        return SettingsData.isIslandBarConfig(bc) && !SettingsData.islandSetting(bc, "islandSatellitesEnabled");
+        return !SettingsData.barDrawsSection(bc, "left");
     }
 
     readonly property var selectableBars: SettingsData.barConfigs.filter(cfg => !SettingsData.isDotBarConfig(cfg))
@@ -351,7 +355,7 @@ Item {
 
     function flatList() {
         var out = [];
-        const sections = dankIslandOwnsSelectedBarCenter ? ["left", "island", "right"] : ["left", "center", "right"];
+        const sections = islandSatellitesHidden ? ["island"] : dankIslandOwnsSelectedBarCenter ? ["left", "island", "right"] : ["left", "center", "right"];
         sections.forEach(s => {
             getWidgetsForSection(s).forEach((w, i) => {
                 out.push({
@@ -462,6 +466,10 @@ Item {
                 };
             }
 
+            // The bar pages don't build the island cards while the bar is off
+            if (widgetDef.islandGroup && !selectedBarConfig?.enabled && widgetDef.settings?.tab.startsWith("dankbar_"))
+                widgetDef.settings = null;
+
             var item = Object.assign({}, isString ? {} : widget, widgetDef);
             item.enabled = isString ? true : widget.enabled !== false;
             widgets.push(item);
@@ -521,6 +529,22 @@ Item {
         widgetSelectionPopupLoader.item.show();
     }
 
+    // Stands in for a section the island doesn't draw, without naming its widgets
+    component HiddenSectionRow: SettingsNavRow {
+        visible: widgetsTab.islandSatellitesHidden
+        iconName: "widgets"
+        iconColor: Theme.onSurfaceVariant
+        titleColor: Theme.onSurfaceVariant
+        // The Satellites card is missing while the bar is disabled
+        hint: SettingsReason.requires(clickable ? I18n.tr("Satellites", "island settings: satellite widgets card title") : bar.selectedBarName)
+        clickable: widgetsTab.selectedBarConfig?.enabled ?? false
+        showChevron: clickable
+        onClicked: keyboard => {
+            SettingsSearchService.navigateToSection("islandSatellitesEnabled", true);
+            widgetsTab.parentModal?.navigateTo("dankbar_appearance", keyboard);
+        }
+    }
+
     SettingsPage {
         id: mainColumn
 
@@ -566,11 +590,16 @@ Item {
                     buttonHeight: Theme.buttonHeightXS
                     variant: "tonal"
                     onClicked: {
-                        setWidgetsForSection("left", defaultLeftWidgets);
-                        setWidgetsForSection("center", defaultCenterWidgets);
-                        setWidgetsForSection("right", defaultRightWidgets);
+                        if (!widgetsTab.islandSatellitesHidden) {
+                            setWidgetsForSection("left", defaultLeftWidgets);
+                            setWidgetsForSection("center", defaultCenterWidgets);
+                            setWidgetsForSection("right", defaultRightWidgets);
+                        }
                         if (widgetsTab.dankIslandOwnsSelectedBarCenter)
-                            setWidgetsForSection("island", SettingsData.islandHomeLayoutDefault());
+                            SettingsData.setIslandSettings(widgetsTab.selectedBarId, {
+                                "islandHomeLayout": SettingsData.islandHomeLayoutDefault(),
+                                "islandWidgetOptions": {}
+                            });
                     }
                 }
 
@@ -591,20 +620,6 @@ Item {
                     title: I18n.tr("The Island takes its place on this bar", "widgets settings: the island replaces the bar's center section")
                     subtitle: I18n.tr("Island widgets above the clock sit before it, the rest after it", "widgets settings: island widget order hint")
                 }
-
-                SettingsNavRow {
-                    iconName: "info"
-                    iconColor: Theme.surfaceVariantText
-                    visible: widgetsTab.islandSatellitesHidden
-                    clickable: widgetsTab.selectedBarConfig?.enabled ?? false
-                    showChevron: clickable
-                    title: I18n.tr("Satellites", "island settings: satellite widgets card title")
-                    hint: I18n.tr("Not shown on this bar, so its section widgets stay hidden", "widgets settings: island satellites are not rendered on this bar")
-                    onClicked: keyboard => {
-                        SettingsSearchService.navigateToSection("islandSatellites");
-                        widgetsTab.parentModal?.navigateTo("dankbar_appearance", keyboard);
-                    }
-                }
             }
         }
 
@@ -613,6 +628,8 @@ Item {
             spacing: Theme.spacingL
 
             SettingsDeferred {
+                when: !widgetsTab.islandSatellitesHidden
+
                 WidgetsTabSection {
                     width: parent.width
                     title: selectedBarIsVertical ? I18n.tr("Top section") : I18n.tr("Left section")
@@ -645,6 +662,10 @@ Item {
                     }
                     onConfigureWidget: (sectionId, index) => widgetsTab.configureWidget(sectionId, index)
                 }
+            }
+
+            HiddenSectionRow {
+                title: selectedBarIsVertical ? I18n.tr("Top section") : I18n.tr("Left section")
             }
 
             SettingsDeferred {
@@ -720,6 +741,8 @@ Item {
             }
 
             SettingsDeferred {
+                when: !widgetsTab.islandSatellitesHidden
+
                 WidgetsTabSection {
                     width: parent.width
                     title: selectedBarIsVertical ? I18n.tr("Bottom section") : I18n.tr("Right section")
@@ -752,6 +775,10 @@ Item {
                     }
                     onConfigureWidget: (sectionId, index) => widgetsTab.configureWidget(sectionId, index)
                 }
+            }
+
+            HiddenSectionRow {
+                title: selectedBarIsVertical ? I18n.tr("Bottom section") : I18n.tr("Right section")
             }
         }
     }
