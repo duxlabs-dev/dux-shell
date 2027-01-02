@@ -623,14 +623,19 @@ Item {
     }
 
     function _present() {
-        _presentPending = false;
         shouldBeVisible = true;
+        _presentPending = false;
         if (morphTravelEnabled)
             _retargetMorphTravel();
-        Qt.callLater(() => {
-            if (root.shouldBeVisible)
-                root._keyboardReady = true;
-        });
+        const targetSurface = IdleSurfaces.surfaceFor("popout", root.screen?.name ?? "");
+        if (targetSurface && targetSurface.WlrLayershell.keyboardFocus !== WlrKeyboardFocus.None) {
+            root._keyboardReady = true;
+        } else {
+            Qt.callLater(() => {
+                if (root.shouldBeVisible)
+                    root._keyboardReady = true;
+            });
+        }
         // A connected popout registered itself in _open() before shouldBeVisible flipped.
         if (connected)
             PopoutManager.popoutChanged();

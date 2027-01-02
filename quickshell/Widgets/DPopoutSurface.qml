@@ -14,6 +14,35 @@ DIdleSurface {
     readonly property var activeHost: hostCount > 0 ? (hostItem.children[hostCount - 1].host ?? null) : null
     readonly property alias hostItem: hostItem
     readonly property var dismissWindows: dismissalLoader.item ? [dismissalLoader.item] : []
+    property var _currentPopout: null
+
+    function _syncCurrentPopout() {
+        _currentPopout = PopoutManager.getActivePopout(root.screen);
+    }
+
+    Connections {
+        target: PopoutManager
+        function onPopoutChanged() {
+            root._syncCurrentPopout();
+        }
+    }
+
+    onScreenChanged: _syncCurrentPopout()
+    Component.onCompleted: _syncCurrentPopout()
+
+    // Keep keyboard focus on the shared surface while handing off to another popout,
+    // instead of dropping to None and briefly focusing the window underneath.
+    readonly property int _handoffKeyboardFocus: {
+        if (!activeHost || !_currentPopout || (_currentPopout === activeHost.popoutHandle && !(activeHost._presentPending && hostCount > 1)))
+            return WlrKeyboardFocus.None;
+        try {
+            if (!("customKeyboardFocus" in _currentPopout) || _currentPopout.dragPassthrough === true)
+                return WlrKeyboardFocus.None;
+            return KeyboardFocus.keyboardFocus(true, _currentPopout.customKeyboardFocus);
+        } catch (e) {
+            return WlrKeyboardFocus.None;
+        }
+    }
 
     requestedBounds: {
         if (!boundsSupported || !active)
@@ -59,7 +88,10 @@ DIdleSurface {
 
     WlrLayershell.namespace: "dms:popout"
     WlrLayershell.layer: activeHost?.effectivePopoutLayer ?? WlrLayer.Top
-    WlrLayershell.keyboardFocus: activeHost?.surfaceKeyboardFocus ?? WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: {
+        const hostFocus = activeHost?.surfaceKeyboardFocus ?? WlrKeyboardFocus.None;
+        return hostFocus !== WlrKeyboardFocus.None ? hostFocus : _handoffKeyboardFocus;
+    }
     BackgroundEffect.blurRegion: activeHost?.blurRegion ?? null
 
     Loader {
