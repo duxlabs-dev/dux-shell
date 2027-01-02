@@ -49,6 +49,7 @@ Scope {
     function resetAuthFlows(): void {
         passwd.abort();
         fprint.stop();
+        fprint.stopAvailabilityRetry();
         face.stop();
         u2f.abort();
         u2fErrorRetry.running = false;
@@ -452,15 +453,20 @@ Scope {
         property double attemptStartedAt: 0
         property bool completedDuringStart: false
         property bool readerRechecked: false
+        property int availabilityRetries: 0
+        property double lastWakeAt: 0
         readonly property int maxErrorTries: 200
         readonly property int daemonIdleExitMs: 30000
+        readonly property int wakeRecheckWindowMs: 5000
         // sessionTimeoutMs mirrors `timeout=` in assets/pam/fprint; under the
         // policy, /etc/pam.d/dankshell-fprint must carry the same value
         readonly property int sessionTimeoutMs: 90000
         readonly property int verifyStartSlackMs: 10000
         readonly property bool retrying: errorRetry.running
         readonly property int retryInterval: errorRetry.interval
-        readonly property bool allowed: available && SettingsData.enableFprint && root.lockSecured && !root.fprintSuppressedByPrimaryPam && !root.unlockInProgress && !root.u2fPending && !SessionService.preparingForSleep && !SessionService.sleepRequested && !IdleService.monitorsOff && tries < SettingsData.maxFprintTries
+        readonly property bool fprintWanted: SettingsData.enableFprint && root.lockSecured && !root.fprintSuppressedByPrimaryPam && !root.unlockInProgress && !root.u2fPending && tries < SettingsData.maxFprintTries
+        readonly property bool wakePaused: SessionService.preparingForSleep || SessionService.sleepRequested || IdleService.monitorsOff
+        readonly property bool allowed: available && fprintWanted && !wakePaused
         readonly property string status: {
             if (!available || !SettingsData.enableFprint || !root.lockSecured || root.fprintSuppressedByPrimaryPam)
                 return "disabled";
@@ -535,12 +541,84 @@ Scope {
                 errorRetry.restart();
         }
 
+        function stopAvailabilityRetry(): void {
+            availabilityRetry.stop();
+            availabilityRetries = 0;
+        }
+
+        function availabilityRetryDelay(attempt: int, requireWakeWindow: bool): int {
+            return LockActivity.fprintAvailabilityRetryDelay({
+                fprintWanted: fprintWanted,
+                wakePaused: wakePaused,
+                lockFingerprintReady: SettingsData.lockFingerprintReady,
+                customPamDisabled: AdminPolicy.disableCustomLockPam,
+                fprintConfigLoaded: fprintConfigWatcher.loaded,
+                requireWakeWindow: requireWakeWindow,
+                now: Date.now(),
+                lastWakeAt: lastWakeAt,
+                wakeRecheckWindowMs: wakeRecheckWindowMs,
+                attempt: attempt,
+                schedule: Timing.resumeRecoverySchedule
+            });
+        }
+
+        function startAvailabilityRetry(requireWakeWindow: bool): void {
+            if (availabilityRetry.running)
+                return;
+            const delay = availabilityRetryDelay(0, requireWakeWindow);
+            if (delay <= 0)
+                return;
+            availabilityRetries = 0;
+            availabilityRetry.interval = delay;
+            availabilityRetry.restart();
+        }
+
+        function recheckAvailability(retryAfterWake: bool): void {
+            if (!fprintWanted || wakePaused || SettingsData.lockFingerprintReady)
+                return;
+            if (AdminPolicy.disableCustomLockPam && !fprintConfigWatcher.loaded)
+                return;
+            if (availabilityRetry.running)
+                return;
+            readerRechecked = false;
+            SettingsData.refreshAuthAvailability();
+            if (retryAfterWake)
+                startAvailabilityRetry(false);
+        }
+
         function recover(): void {
             if (!allowed)
                 return;
             errorTries = 0;
             if (!active)
                 startAttempt();
+        }
+
+        function recoverFromWake(): void {
+            if (!fprintWanted || wakePaused)
+                return;
+            lastWakeAt = Date.now();
+            if (!SettingsData.lockFingerprintReady) {
+                recheckAvailability(true);
+                return;
+            }
+            recover();
+        }
+
+        onWakePausedChanged: {
+            if (wakePaused) {
+                stopAvailabilityRetry();
+                return;
+            }
+            if (root.lockSecured) {
+                lastWakeAt = Date.now();
+                recheckAvailability(true);
+            }
+        }
+
+        onFprintWantedChanged: {
+            if (!fprintWanted)
+                stopAvailabilityRetry();
         }
 
         onAllowedChanged: {
@@ -754,6 +832,29 @@ Scope {
     }
 
     Timer {
+        id: availabilityRetry
+
+        // USB and lid-covered readers can take a moment to re-enumerate after
+        // wake or lid-open before fprintd lists them again.
+        onTriggered: {
+            if (!fprint.fprintWanted || fprint.wakePaused || SettingsData.lockFingerprintReady) {
+                fprint.stopAvailabilityRetry();
+                return;
+            }
+            fprint.readerRechecked = false;
+            SettingsData.refreshAuthAvailability();
+            fprint.availabilityRetries++;
+            const delay = fprint.availabilityRetryDelay(fprint.availabilityRetries, false);
+            if (delay > 0) {
+                interval = delay;
+                restart();
+            } else {
+                fprint.availabilityRetries = 0;
+            }
+        }
+    }
+
+    Timer {
         id: errorRetry
 
         // A device wedged by a suspend mid-verify only comes back when fprintd
@@ -829,12 +930,12 @@ Scope {
         }
 
         function onSessionResumed() {
-            fprint.recover();
+            fprint.recoverFromWake();
             tryActivityAuth();
         }
 
         function onLidOpened() {
-            fprint.recover();
+            fprint.recoverFromWake();
             tryActivityAuth();
         }
     }
@@ -928,8 +1029,9 @@ Scope {
         fprint.tries = 0;
         fprint.errorTries = 0;
         fprint.readerRechecked = false;
-        if (SettingsData.enableFprint && !SettingsData.lockFingerprintReady)
-            SettingsData.refreshAuthAvailability();
+        fprint.lastWakeAt = 0;
+        fprint.stopAvailabilityRetry();
+        fprint.recheckAvailability(false);
         if (!SettingsData.lockPamExternallyManaged && !dankshellConfigWatcher.loaded && !userPamWatcher.loaded)
             ensureUserPamConfig();
         // FileView cannot watch a path that does not exist yet; re-read so
@@ -961,10 +1063,14 @@ Scope {
         }
 
         function onLockFingerprintReadyChanged(): void {
-            if (SettingsData.lockFingerprintReady)
+            if (SettingsData.lockFingerprintReady) {
+                fprint.readerRechecked = false;
+                fprint.stopAvailabilityRetry();
                 fprint.recover();
-            else
+            } else {
                 fprint.checkAvail();
+                fprint.startAvailabilityRetry(true);
+            }
         }
 
         function onEnableU2fChanged(): void {
