@@ -207,7 +207,7 @@ Item {
 
             StyledText {
                 width: parent.width
-                text: root.time
+                text: root.timeLine
                 visible: text !== ""
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.fontSizeMedium
@@ -281,7 +281,7 @@ Item {
 
                     StyledText {
                         width: parent.width
-                        text: root.time
+                        text: root.timeLine
                         visible: text !== ""
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
