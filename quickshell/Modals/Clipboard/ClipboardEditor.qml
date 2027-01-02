@@ -313,6 +313,7 @@ Item {
         DMenu {
             id: saveMenu
             parent: root.Overlay.overlay
+            anchorItem: saveButton
 
             DMenuItem {
                 iconName: "save"
