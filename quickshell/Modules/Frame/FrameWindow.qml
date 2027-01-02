@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Modules.DIsland
+import qs.Modules.Dock
 import qs.Services
 import qs.Widgets
 import "../../Common/ConnectorGeometry.js" as ConnectorGeometry
@@ -96,17 +97,17 @@ PanelWindow {
         }
         // Each frame-hosted dock's hover strip, so hover-reveal works through the frame surface.
         // Region takes no repeater, and a screen holds at most one dock per edge, so four slots cover it.
-        Region {
-            item: frameDockHostLoader.item?.dockMaskItems[0] ?? null
+        DockInputRegion {
+            dockBody: frameDockHostLoader.item?.dockBodyItems[0] ?? null
         }
-        Region {
-            item: frameDockHostLoader.item?.dockMaskItems[1] ?? null
+        DockInputRegion {
+            dockBody: frameDockHostLoader.item?.dockBodyItems[1] ?? null
         }
-        Region {
-            item: frameDockHostLoader.item?.dockMaskItems[2] ?? null
+        DockInputRegion {
+            dockBody: frameDockHostLoader.item?.dockBodyItems[2] ?? null
         }
-        Region {
-            item: frameDockHostLoader.item?.dockMaskItems[3] ?? null
+        DockInputRegion {
+            dockBody: frameDockHostLoader.item?.dockBodyItems[3] ?? null
         }
         Region {
             item: islandChrome.maskItem

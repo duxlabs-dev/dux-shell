@@ -109,9 +109,9 @@ Variants {
 
         mask: body.editMode || body.launcherOpen ? null : bodyMask
 
-        Region {
+        DockInputRegion {
             id: bodyMask
-            item: body.inputMaskItem
+            dockBody: body
         }
 
         DockBody {

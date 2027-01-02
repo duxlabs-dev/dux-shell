@@ -544,7 +544,17 @@ FocusScope {
         }
     }
 
-    readonly property bool hoverOrActive: dockMouseArea.containsMouse || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen || popoutPinsReveal
+    readonly property bool pointerInside: dockMouseArea.containsMouse || revealStrip.containsMouse
+    onPointerInsideChanged: {
+        if (pointerInside) {
+            revealSticky = true;
+            revealHold.stop();
+        } else if (autoHide && !contextMenuOpen) {
+            revealHold.restart();
+        }
+    }
+
+    readonly property bool hoverOrActive: dock.pointerInside || dock.interactionActive || contextMenuOpen || revealSticky || windowPreviewOpen || popoutPinsReveal
     property bool _overviewSnapPending: false
 
     onOverviewRevealChanged: _overviewSnapPending = overviewReveal && usesConnectedFrameChrome && !reveal && !_modalRetractActive
@@ -572,14 +582,14 @@ FocusScope {
     }
 
     onContextMenuOpenChanged: {
-        if (!contextMenuOpen && autoHide && !dockMouseArea.containsMouse) {
+        if (!contextMenuOpen && autoHide && !dock.pointerInside) {
             revealSticky = true;
             revealHold.restart();
         }
     }
 
     onWindowPreviewOpenChanged: {
-        if (!windowPreviewOpen && autoHide && !dockMouseArea.containsMouse) {
+        if (!windowPreviewOpen && autoHide && !dock.pointerInside) {
             revealSticky = true;
             revealHold.restart();
         }
@@ -794,6 +804,7 @@ FocusScope {
     }
 
     readonly property alias inputMaskItem: maskItem
+    readonly property alias revealMaskItem: revealStrip
 
     readonly property var hoveredButton: widgetStrip.hoveredButton
     readonly property real hoveredButtonOffset: dock.hoveredButton?.hoverAnimOffset ?? 0
@@ -875,6 +886,30 @@ FocusScope {
         }
     }
 
+    // Keep the outer ends interactive after reveal so the pointer can travel along the edge to the dock.
+    MouseArea {
+        id: revealStrip
+        readonly property real available: Math.max(0, (dock.isVertical ? dock.height : dock.width) - dock.primaryStartInset - dock.primaryEndInset)
+        readonly property real span: {
+            if (!visible || !dock.screen)
+                return 0;
+            const length = dock.isVertical ? dockMouseArea.height : dockMouseArea.width;
+            const screenLength = dock.isVertical ? dock.screen.height : dock.screen.width;
+            return DockConfig.revealLength(dock.config.revealArea, length, screenLength, available);
+        }
+        readonly property real start: Math.round(dock.primaryStartInset + (available - span) / 2)
+        visible: dock.config.revealArea !== "dock" && dock.config.enabled && dock.autoHide
+                 && (!dock.smartAutoHideActive || dock.shouldHideForWindows)
+                 && dock.geometryReady && dock.startupRevealDone && !dock.hiddenForFullscreen && !dock._modalRetractActive
+                 && !dock.editMode && !dock.launcherOpen && !dock.overviewReveal
+        x: dock.isVertical ? (dock.atFarEdge ? dock.width - width : 0) : start
+        y: dock.isVertical ? start : (dock.atFarEdge ? dock.height - height : 0)
+        width: dock.isVertical ? 1 : span
+        height: dock.isVertical ? span : 1
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+    }
+
     Item {
         id: dockCore
         anchors.fill: parent
@@ -883,16 +918,6 @@ FocusScope {
 
         MouseArea {
             id: dockMouseArea
-            onContainsMouseChanged: {
-                if (containsMouse) {
-                    dock.revealSticky = true;
-                    revealHold.stop();
-                } else {
-                    if (dock.autoHide && !dock.contextMenuOpen) {
-                        revealHold.restart();
-                    }
-                }
-            }
             property var currentScreen: modelData ? modelData : dock.screen
             property real screenWidth: currentScreen ? currentScreen.width : 1920
             property real screenHeight: currentScreen ? currentScreen.height : 1080
