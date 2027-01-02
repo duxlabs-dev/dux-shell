@@ -72,6 +72,7 @@ Column {
                 required property var modelData
 
                 spec: modelData
+                visible: !modelData.when || modelData.when(root.valueFor)
                 value: root.valueFor(modelData.key)
                 onCommitted: next => root.commit(modelData.key, next)
             }

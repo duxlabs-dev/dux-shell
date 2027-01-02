@@ -280,7 +280,7 @@ FocusScope {
     readonly property bool isVertical: dock.config.position === SettingsData.Position.Left || dock.config.position === SettingsData.Position.Right
 
     readonly property bool smartAutoHideActive: dock.config.smartAutoHide && CompositorService.supportsSmartDock
-    property bool autoHide: dock.config.autoHide || smartAutoHideActive
+    property bool autoHide: SettingsData.dockAutoHides(dock.config)
     property real backgroundTransparency: SettingsData.barTransparency(dock.config)
     property bool groupByApp: dock.config.groupByApp
     readonly property bool notch: SettingsData.dockUsesNotch(dock.screen, dock.config)

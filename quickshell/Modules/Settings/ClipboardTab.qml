@@ -243,8 +243,10 @@ Item {
     }
 
     Component.onCompleted: {
-        if (DMSService.isConnected)
-            loadConfig();
+        if (!DMSService.isConnected)
+            return;
+        loadConfig();
+        ClipboardService.refreshPasteSupport();
     }
 
     Connections {
@@ -286,7 +288,6 @@ Item {
 
                 SettingsDropdownRow {
                     id: maxHistoryDropdown
-                    enabled: root.historyEnabled
                     tab: "clipboard"
                     tags: ["clipboard", "history", "max", "limit"]
                     settingKey: "maxHistory"
@@ -316,7 +317,6 @@ Item {
 
                 SettingsDropdownRow {
                     id: maxEntrySizeDropdown
-                    enabled: root.historyEnabled
                     tab: "clipboard"
                     tags: ["clipboard", "entry", "size", "limit"]
                     settingKey: "maxEntrySize"
@@ -346,7 +346,6 @@ Item {
 
                 SettingsDropdownRow {
                     id: autoClearDaysDropdown
-                    enabled: root.historyEnabled
                     tab: "clipboard"
                     tags: ["clipboard", "auto", "clear", "days"]
                     settingKey: "autoClearDays"
@@ -376,7 +375,6 @@ Item {
 
                 SettingsDropdownRow {
                     id: maxPinnedDropdown
-                    enabled: root.historyEnabled
                     tab: "clipboard"
                     tags: ["clipboard", "pinned", "max", "limit"]
                     settingKey: "maxPinned"
@@ -420,15 +418,15 @@ Item {
                     tags: ["clipboard", "clear", "startup"]
                     settingKey: "clearAtStartup"
                     text: I18n.tr("Clear at startup")
+                    visible: root.historyEnabled // search: true
                     checked: root.config.clearAtStartup ?? false
-                    enabled: root.historyEnabled
                     onToggled: checked => root.saveConfig("clearAtStartup", checked)
                 }
             }
         }
 
         SettingsDeferred {
-            when: configLoaded // search: true
+            when: ClipboardService.pasteAvailable // search: true
 
             SettingsCard {
                 tab: "clipboard"
@@ -487,8 +485,6 @@ Item {
         }
 
         SettingsAdvancedSection {
-            visible: configLoaded // search: true
-
             SettingsDeferred {
                 SettingsCard {
                     tab: "clipboard"

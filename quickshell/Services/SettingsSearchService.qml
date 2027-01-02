@@ -413,7 +413,7 @@ Singleton {
         const state = result.selects ? visibility.item?.matchingState(result) : null;
         state?.select(state.modelData);
         if (result.section)
-            navigateToSection(result.section, true);
+            navigateToSection(result.currentSection?.() || result.section, true);
         return result.page;
     }
 
@@ -599,6 +599,7 @@ Singleton {
             conditionKey: item.conditionKey,
             selects: item.selects,
             shown: item.shown,
+            currentSection: item.currentSection,
             runtimeType: item.runtimeType || "",
             runtimeId: item.runtimeId || "",
             page: page,
@@ -646,6 +647,7 @@ Singleton {
         var entries = _barLayoutSearchEntries().concat(_barWidgetSearchEntries());
         for (const entry of DashRegistry.entries) {
             for (const spec of entry.options ?? []) {
+                const currentSection = () => DashRegistry.optionSection(entry, spec);
                 entries.push({
                     section: "dashOptions:" + entry.id + ":" + spec.key,
                     label: spec.text,
@@ -654,7 +656,9 @@ Singleton {
                     parentLabel: "Dashboard",
                     context: [entry.id],
                     icon: entry.icon,
-                    description: spec.description ?? ""
+                    description: spec.description ?? "",
+                    shown: () => currentSection() !== "",
+                    currentSection: currentSection
                 });
             }
         }

@@ -589,6 +589,7 @@
       "save"
     ],
     "page": "notifications",
+    "conditionKey": "notificationHistorySaveCritical",
     "card": "History",
     "context": [
       "history",
@@ -1188,6 +1189,7 @@
       "save"
     ],
     "page": "notifications",
+    "conditionKey": "notificationHistorySaveCritical",
     "card": "History",
     "context": [
       "history",
@@ -1260,6 +1262,7 @@
       "max"
     ],
     "page": "notifications",
+    "conditionKey": "notificationHistorySaveCritical",
     "card": "History",
     "context": [
       "history",
@@ -1344,6 +1347,7 @@
       "save"
     ],
     "page": "notifications",
+    "conditionKey": "notificationHistorySaveCritical",
     "card": "History",
     "context": [
       "history",
@@ -1842,6 +1846,7 @@
       "retention"
     ],
     "page": "notifications",
+    "conditionKey": "notificationHistorySaveCritical",
     "card": "History",
     "context": [
       "history",
@@ -4401,7 +4406,7 @@
       "autohide"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockAutoHide",
+    "conditionKey": "dockPlacement",
     "card": "Visibility",
     "context": [
       "dock",
@@ -4443,7 +4448,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "edit",
-    "conditionKey": "dockAutoHide",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "widgets"
@@ -4529,7 +4534,7 @@
       "right-click"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockAutoHide",
+    "conditionKey": "dockPlacement",
     "card": "Edit mode",
     "context": [
       "dock"
@@ -4547,7 +4552,7 @@
       "menu"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockAutoHide",
+    "conditionKey": "dockPlacement",
     "card": "Edit mode",
     "context": [
       "components",
@@ -4591,7 +4596,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "visibility_off",
-    "conditionKey": "dockAutoHide",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock",
       "hidden",
@@ -6613,6 +6618,7 @@
       "medium",
       "micro"
     ],
+    "conditionKey": "dankLauncherV2Size",
     "card": "Appearance",
     "context": [
       "compact",
@@ -7920,6 +7926,7 @@
       "mpris-proxy",
       "systemctl --user disable --now mpris-proxy.service"
     ],
+    "conditionKey": "bluetoothMpris",
     "card": "General",
     "context": [
       "media"
@@ -8001,6 +8008,7 @@
       "youtube music"
     ],
     "parentLabel": "Sound & media",
+    "conditionKey": "mediaLyricsProviders",
     "context": [
       "order",
       "priority",
@@ -8070,6 +8078,7 @@
       "rfkill"
     ],
     "icon": "airplanemode_active",
+    "conditionKey": "osdAirplaneModeEnabled",
     "card": "Show for",
     "context": [
       "osd",
@@ -8110,6 +8119,7 @@
       "backlight"
     ],
     "icon": "brightness_6",
+    "conditionKey": "osdBrightnessEnabled",
     "card": "Show for",
     "context": [
       "bright",
@@ -8278,6 +8288,7 @@
     "category": "On-screen displays",
     "keywords": [],
     "icon": "bolt",
+    "conditionKey": "osdPowerProfileEnabled",
     "card": "Show for",
     "context": [
       "hibernate",
@@ -9239,7 +9250,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions4"
+    "conditionKey": "osdBrightnessEnabled"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:3",
@@ -10215,7 +10226,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
-    "conditionKey": "islandOptions4"
+    "conditionKey": "osdBrightnessEnabled"
   },
   {
     "section": "barWidgetOption:ControlCenterOptions.qml:1",
@@ -17187,7 +17198,7 @@
       "margin"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockBorder",
+    "conditionKey": "dockMargin",
     "card": "Size",
     "context": [
       "dock",
@@ -17245,7 +17256,7 @@
       "zoom"
     ],
     "parentLabel": "Dock",
-    "conditionKey": "dockMagnificationProfile",
+    "conditionKey": "dockMagnificationExpand",
     "card": "Magnification",
     "context": [
       "dock",
@@ -17370,7 +17381,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "auto_awesome",
-    "conditionKey": "dockVisualEffects",
+    "conditionKey": "dockPlacement",
     "context": [
       "dock"
     ],
@@ -17536,7 +17547,7 @@
     "category": "Advanced",
     "keywords": [],
     "parentLabel": "Dock",
-    "conditionKey": "dockPlacement",
+    "conditionKey": "dockUseOverlayLayer",
     "card": "Layers",
     "context": [
       "dock",

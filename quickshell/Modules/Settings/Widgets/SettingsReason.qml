@@ -17,6 +17,20 @@ Singleton {
 
     readonly property string lyrics: DashRegistry.option("media", "lyrics") === true ? "" : requires(path(I18n.tr("Media player"), I18n.tr("Lyrics", "Media player lyrics button")))
 
+    readonly property string standardPopups: {
+        const screens = ShellLayout.realScreens;
+        if (screens.length === 0 || !screens.every(screen => SettingsData.dankIslandHandlesNotifications(screen)))
+            return "";
+        return requires(path(I18n.tr("Bar"), I18n.tr("Use standard popups", "island settings: show arriving notifications as stacked popups instead of in the island")));
+    }
+
+    readonly property string standardOsds: {
+        const screens = ShellLayout.realScreens;
+        if (screens.length === 0 || !screens.every(screen => SettingsData.dankIslandHandlesSystemOsd(screen)))
+            return "";
+        return requires(path(I18n.tr("Bar"), I18n.tr("Use standard OSDs", "island settings: show volume and brightness changes as the regular on-screen displays instead of in the island")));
+    }
+
     function requires(label) {
         return I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label").arg(label);
     }

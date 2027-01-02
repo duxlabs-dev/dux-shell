@@ -19,25 +19,12 @@ FocusScope {
     focus: true
 
     readonly property var tabs: DashRegistry.tabEntries
-    readonly property var optionCards: DashRegistry.entries.filter(e => (e.options?.length ?? 0) > 0).reduce((all, e) => {
-        const copies = e.card?.allowMultiple === true ? DashRegistry.placed.filter(c => c.id === e.id) : [];
-        if (copies.length === 0)
-            return all.concat([{
-                    "id": e.id,
-                    "instanceId": "",
-                    "number": 1,
-                    "key": e.id
-                }]);
-        return all.concat(copies.map((c, i) => {
-            const instanceId = typeof c.instanceId === "string" ? c.instanceId : "";
-            return {
+    readonly property var optionCards: DashRegistry.entries.filter(e => (e.options?.length ?? 0) > 0 && DashRegistry.offersOptions(e)).reduce((all, e) => all.concat(DashRegistry.optionInstances(e).map((instanceId, i) => ({
                 "id": e.id,
                 "instanceId": instanceId,
                 "number": i + 1,
                 "key": e.id + ":" + instanceId
-            };
-        }));
-    }, [])
+            }))), [])
 
     readonly property var sysmonCards: DashRegistry.placed.filter(c => c?.id === "sysmon" && typeof c.instanceId === "string" && c.instanceId !== "").map(c => ({
                 "instanceId": c.instanceId,
@@ -194,7 +181,11 @@ FocusScope {
                         iconColor: available && modelData.enabled ? Theme.primary : Theme.onSurface_38
                         titleColor: available ? Theme.surfaceText : Theme.onSurface_38
                         title: modelData.text
-                        subtitle: available ? modelData.description ?? "" : I18n.tr("Disabled")
+                        subtitle: {
+                            if (available)
+                                return modelData.description ?? "";
+                            return modelData.requiredSetting ? SettingsReason.requires(modelData.requiredSetting) : I18n.tr("Disabled");
+                        }
                         clickable: available
                         onClicked: SettingsData.setDashTabEnabled(modelData.id, !modelData.enabled)
 
@@ -289,6 +280,7 @@ FocusScope {
                 readonly property string keySuffix: modelData.number > 1 ? "#" + modelData.number : ""
                 readonly property var entry: DashRegistry.entries.find(e => e.id === entryId) ?? null
                 readonly property var options: entry?.options ?? []
+                readonly property var valueFor: key => DashRegistry.option(entryId, key, instanceId)
                 readonly property string numberedTitle: modelData.number > 1 ? I18n.tr("%1 %2", "dash card name followed by its copy number, e.g. Clock 2").arg(entry?.text ?? "").arg(modelData.number) : (entry?.text ?? "")
 
                 title: numberedTitle
@@ -304,7 +296,8 @@ FocusScope {
                         required property int index
 
                         spec: optionCard.options[index] ?? ({})
-                        value: DashRegistry.option(optionCard.entryId, spec.key, optionCard.instanceId)
+                        visible: DashRegistry.optionVisible(optionCard.entryId, spec, optionCard.instanceId)
+                        value: optionCard.valueFor(spec.key)
                         settingKey: "dashOptions:" + optionCard.entryId + optionCard.keySuffix + ":" + spec.key
                         onCommitted: next => DashRegistry.setOption(optionCard.entryId, spec.key, next, optionCard.instanceId)
                     }

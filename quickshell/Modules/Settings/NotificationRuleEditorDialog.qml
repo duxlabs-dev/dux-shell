@@ -23,6 +23,7 @@ DDialog {
     property var ruleConditions: []
     property bool ruleIslandSummary: false
     readonly property bool isEditMode: editingIndex >= 0
+    readonly property bool silencesPopup: ruleAction === "ignore" || ruleAction === "mute"
 
     signal ruleSubmitted
 
@@ -240,6 +241,7 @@ DDialog {
 
         SettingsDropdownRow {
             text: I18n.tr("Priority", "notification rule dropdown label, urgency assigned to matches")
+            disabledReason: root.ruleAction === "ignore" ? SettingsReason.disabledBy(root.labelOf(root.actionOptions, root.ruleAction)) : ""
             options: root.urgencyOptions.map(option => option.label)
             currentValue: root.labelOf(root.urgencyOptions, root.ruleUrgency)
             onValueChanged: value => root.ruleUrgency = root.valueOf(root.urgencyOptions, value)
@@ -247,6 +249,7 @@ DDialog {
 
         SettingsToggleRow {
             text: I18n.tr("Allow in Do Not Disturb")
+            disabledReason: root.silencesPopup ? SettingsReason.disabledBy(root.labelOf(root.actionOptions, root.ruleAction)) : ""
             checked: root.ruleBypassDnd
             onToggled: checked => root.ruleBypassDnd = checked
         }
@@ -254,7 +257,7 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Island summary", "notification rule island summary settings")
-        visible: SettingsData.dankIslandEnabled || root.ruleIslandSummary
+        visible: !root.silencesPopup && (SettingsData.dankIslandEnabled || root.ruleIslandSummary)
 
         SettingsToggleRow {
             text: I18n.tr("Summarize matching notifications", "notification rule island summary settings")

@@ -94,6 +94,13 @@ Singleton {
         });
     }
 
+    // The row is only listed while test(get) holds, get(key) reads another option of the same card.
+    function onlyWhen(spec, test) {
+        return Object.assign(spec, {
+            "when": test
+        });
+    }
+
     function panelOptions(tab) {
         return [Object.assign(number("panelColumns", I18n.tr("Panel width (columns)"), DashMetrics.defaultGridColumns, DashMetrics.minimumGridColumns, DashMetrics.maximumGridColumns), {
                 "settingsOnly": true
@@ -163,7 +170,9 @@ Singleton {
                         "value": "slanted",
                         "text": I18n.tr("Slanted", "Album artwork shape")
                     }
-                ]), choice("titleFont", I18n.tr("Title font"), MediaOptions.defaultTitleFont, Theme.fontChoices, true), toggle("cardBackgrounds", I18n.tr("Card backgrounds", "Media player option that draws the title and controls on filled cards"), MediaOptions.defaults.cardBackgrounds, I18n.tr("Bento style only", "Hint under a media player option that only affects the Bento player style")), toggle("seekbar", I18n.tr("Show seekbar"), MediaOptions.defaults.seekbar), toggle("waveProgress", I18n.tr("Wave progress bars"), MediaOptions.defaults.waveProgress), toggle("albumArtBackdrop", I18n.tr("Album art backdrop"), MediaOptions.defaults.albumArtBackdrop), toggle("albumArtAccent", I18n.tr("Use album art accent"), MediaOptions.defaults.albumArtAccent), toggle("animatedArt", I18n.tr("Apple Music animated covers"), MediaOptions.defaults.animatedArt, I18n.tr("Sends the playing artist and album name to Apple")), toggle("lyrics", I18n.tr("Lyrics", "Media player lyrics button"), MediaOptions.defaults.lyrics, I18n.tr("Sends the playing track, artist and album name to enabled lyrics providers")), toggle("smoothLyrics", I18n.tr("Smooth lyrics highlight", "Media player option that fills each sung word gradually instead of highlighting it at once"), MediaOptions.defaults.smoothLyrics)]
+                ]), choice("titleFont", I18n.tr("Title font"), MediaOptions.defaultTitleFont, Theme.fontChoices, true), onlyWhen(toggle("cardBackgrounds", I18n.tr("Card backgrounds", "Media player option that draws the title and controls on filled cards"), MediaOptions.defaults.cardBackgrounds), get => get("playerStyle") === "bento"), toggle("seekbar", I18n.tr("Show seekbar"), MediaOptions.defaults.seekbar), toggle("waveProgress", I18n.tr("Wave progress bars"), MediaOptions.defaults.waveProgress), toggle("albumArtBackdrop", I18n.tr("Album art backdrop"), MediaOptions.defaults.albumArtBackdrop), toggle("albumArtAccent", I18n.tr("Use album art accent"), MediaOptions.defaults.albumArtAccent), toggle("animatedArt", I18n.tr("Apple Music animated covers"), MediaOptions.defaults.animatedArt, I18n.tr("Sends the playing artist and album name to Apple")), toggle("lyrics", I18n.tr("Lyrics", "Media player lyrics button"), MediaOptions.defaults.lyrics, I18n.tr("Sends the playing track, artist and album name to enabled lyrics providers")), onlyWhen(Object.assign(toggle("smoothLyrics", I18n.tr("Smooth lyrics highlight", "Media player option that fills each sung word gradually instead of highlighting it at once"), MediaOptions.defaults.smoothLyrics), {
+                    "needsMotion": true
+                }), get => get("lyrics") === true)]
         },
         {
             "id": "wallpaper",
@@ -197,6 +206,7 @@ Singleton {
             "icon": "wb_sunny",
             "description": SettingsData.weatherEnabled ? I18n.tr("Forecast and conditions") : I18n.tr("Hidden until weather is enabled"),
             "available": SettingsData.weatherEnabled,
+            "requiredSetting": I18n.tr("Weather"),
             "tab": {
                 "source": Qt.resolvedUrl("WeatherTab.qml"),
                 "async": true,
@@ -218,6 +228,7 @@ Singleton {
             "icon": "digital_wellbeing",
             "description": SettingsData.wellbeingEnabled ? I18n.tr("Screen time and app limits", "settings sidebar hint and dashboard tab description for digital wellbeing") : I18n.tr("Hidden until screen time tracking is enabled", "dashboard tab description while digital wellbeing is off"),
             "available": SettingsData.wellbeingEnabled,
+            "requiredSetting": I18n.tr("Track screen time", "digital wellbeing main toggle"),
             "tab": {
                 "source": Qt.resolvedUrl("WellbeingTab.qml"),
                 "async": true,
@@ -287,7 +298,7 @@ Singleton {
                         "value": "analog",
                         "text": I18n.tr("Analog", "clock style option")
                     }
-                ]), slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default", "clock weight slider reset label")), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), dateFormat("dateFormat", I18n.tr("Date format")), toggle("numbers", I18n.tr("Show hour numbers"), false), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
+                ]), onlyWhen(slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default", "clock weight slider reset label")), get => get("style") === "digital"), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), onlyWhen(dateFormat("dateFormat", I18n.tr("Date format")), get => get("date") === true), onlyWhen(toggle("numbers", I18n.tr("Show hour numbers"), false), get => get("style") === "analog"), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
         },
         {
             "id": "calendar",
@@ -550,6 +561,32 @@ Singleton {
 
     function hasOptions(id, tabScope = false) {
         return sheetOptionSpecs(id, tabScope).length > 0;
+    }
+
+    function isPlaced(id) {
+        return placed.some(c => c.id === id);
+    }
+
+    function offersOptions(e) {
+        return !!e && e.available !== false && (!!e.tab || isPlaced(e.id));
+    }
+
+    function optionVisible(entryId, spec, instanceId = "") {
+        if (!offersOptions(entry(entryId)) || (spec.cardOnly === true && !isPlaced(entryId)))
+            return false;
+        return !spec.when || spec.when(key => option(entryId, key, instanceId));
+    }
+
+    // One id per card on the settings page, "" for the options all cards share
+    function optionInstances(e) {
+        const copies = e.card?.allowMultiple === true ? placed.filter(c => c.id === e.id) : [];
+        return copies.length > 0 ? copies.map(c => typeof c.instanceId === "string" ? c.instanceId : "") : [""];
+    }
+
+    // The settings row of the first card that shows the option, "" when none does
+    function optionSection(e, spec) {
+        const index = optionInstances(e).findIndex(instanceId => optionVisible(e.id, spec, instanceId));
+        return index < 0 ? "" : "dashOptions:" + e.id + (index > 0 ? "#" + (index + 1) : "") + ":" + spec.key;
     }
 
     function instanceIndex(id, instanceId) {

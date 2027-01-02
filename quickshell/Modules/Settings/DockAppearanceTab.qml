@@ -27,6 +27,8 @@ Item {
                     tags: ["dock", "notch", "pill", "shape", "style", "flush", "attached", "edge", "corners"]
                     title: I18n.tr("Style")
                     visible: dock.notchSelectable
+                    enabled: dock.offReason === ""
+                    subtitle: dock.offReason
                     resetStore: dock
                     resetKeys: ["notch"]
 
@@ -52,6 +54,7 @@ Item {
                     settingKey: "dockOpacity"
                     tags: ["dock", "opacity", "transparency", "override", "interface", "style"]
                     isDock: true
+                    disabledReason: dock.offReason
                     config: dock.config
                 }
             }
@@ -72,6 +75,7 @@ Item {
                     tags: ["dock", "icon", "size", "scale"]
                     resetStore: dock
                     resetKeys: ["iconSize"]
+                    disabledReason: dock.offReason
                     text: I18n.tr("Icon size")
                     value: dock.config?.iconSize ?? SettingsData.dockConfigDefaults().iconSize
                     minimum: 24
@@ -85,6 +89,7 @@ Item {
                     tags: ["dock", "spacing", "icon", "widget", "gap"]
                     resetStore: dock
                     resetKeys: ["itemSpacing"]
+                    disabledReason: dock.offReason
                     text: I18n.tr("Spacing", "slider label, gap between dock items")
                     value: dock.config?.itemSpacing ?? SettingsData.dockConfigDefaults().itemSpacing
                     minimum: 0
@@ -98,6 +103,7 @@ Item {
                     tags: ["dock", "spacing", "padding"]
                     resetStore: dock
                     resetKeys: ["spacing"]
+                    disabledReason: dock.offReason
                     text: I18n.tr("Padding", "noun, spacing setting label")
                     value: dock.config?.spacing ?? SettingsData.dockConfigDefaults().spacing
                     minimum: 0
@@ -111,8 +117,9 @@ Item {
                     tags: ["dock", "margin", "edge", "gap"]
                     resetStore: dock
                     resetKeys: ["margin"]
+                    disabledReason: dock.offReason
                     text: I18n.tr("Margin", "slider label, gap between dock and screen edge")
-                    visible: !dock.connectedFrameModeActive && !dock.notch
+                    visible: dock.floats && !dock.taskbar
                     value: dock.config?.margin ?? 8
                     minimum: 0
                     maximum: 100
@@ -131,6 +138,7 @@ Item {
                 settingKey: "dockMagnification"
                 tags: ["dock", "zoom", "magnification", "hover", "scale", "fisheye"]
                 title: I18n.tr("Magnification", "dock setting: enlarge icons near the cursor")
+                disabledReason: dock.offReason
                 checked: dock.config?.magnification ?? false
                 onToggled: checked => dock.setOption("magnification", checked)
 
@@ -180,6 +188,7 @@ Item {
                     settingKey: "dockMagnificationExpand"
                     tags: ["dock", "zoom", "magnification", "expand", "displace", "shift"]
                     text: I18n.tr("Push neighboring icons", "dock setting: shift adjacent icons and expand dock to avoid overlap")
+                    visible: !dock.taskbar
                     checked: dock.config?.magnificationExpand ?? false
                     onToggled: checked => dock.setOption("magnificationExpand", checked)
                 }
@@ -187,7 +196,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: dock.appsEntry !== null
+            when: dock.hasConfig
 
             SettingsCard {
                 width: parent.width
@@ -198,6 +207,7 @@ Item {
 
                 SettingsToggleRow {
                     text: I18n.tr("Indicators")
+                    disabledReason: dock.appsReason
                     checked: !dock.appsValue("appsDockHideIndicators")
                     onToggled: checked => dock.setAppsOption("appsDockHideIndicators", !checked)
                 }
@@ -206,7 +216,7 @@ Item {
                     resetStore: dock
                     resetKeys: ["indicatorStyle"]
                     text: I18n.tr("Indicator style")
-                    enabled: !dock.appsValue("appsDockHideIndicators")
+                    disabledReason: dock.appsReason || (dock.appsValue("appsDockHideIndicators") ? SettingsReason.requires(I18n.tr("Indicators")) : "")
                     model: [I18n.tr("Circle", "dock indicator style option"), I18n.tr("Line", "dock indicator style option")]
                     buttonPadding: Theme.spacingS
                     currentIndex: dock.config?.indicatorStyle === "circle" ? 0 : 1
@@ -219,6 +229,7 @@ Item {
 
                 SettingsToggleRow {
                     text: I18n.tr("Colorize active")
+                    disabledReason: dock.appsReason
                     checked: dock.appsValue("appsDockColorizeActive")
                     onToggled: checked => dock.setAppsOption("appsDockColorizeActive", checked)
                 }
@@ -227,7 +238,7 @@ Item {
                     resetStore: dock.apps
                     resetKeys: ["appsDockActiveColorMode"]
                     text: I18n.tr("Active color")
-                    enabled: dock.appsValue("appsDockColorizeActive")
+                    disabledReason: dock.appsReason || (dock.appsValue("appsDockColorizeActive") ? "" : SettingsReason.requires(I18n.tr("Colorize active")))
                     options: [({
                                 "value": "primary",
                                 "label": I18n.tr("Primary")
@@ -251,7 +262,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: dock.hasConfig && !dock.connectedFrameModeActive && !dock.notch
+            when: dock.hasConfig && dock.floats
 
             SettingsToggleCard {
                 width: parent.width
@@ -259,6 +270,7 @@ Item {
                 settingKey: "dockBorder"
                 tags: ["dock", "border", "outline"]
                 title: I18n.tr("Border")
+                disabledReason: dock.offReason
                 checked: dock.config?.borderEnabled ?? false
                 onToggled: checked => dock.setOption("borderEnabled", checked)
 
@@ -304,7 +316,7 @@ Item {
         }
 
         SettingsControlledBy {
-            visible: dock.connectedFrameModeActive
+            visible: dock.hasConfig && !dock.paintsOwnSurface
             parentModal: root.parentModal
             section: "frameBorder"
             settingLabel: I18n.tr("Dock margin, opacity, and border")

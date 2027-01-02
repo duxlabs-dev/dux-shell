@@ -16,7 +16,8 @@ Item {
             return {
                 "id": "bar:" + bar.id,
                 "name": bar.name || "Bar",
-                "barId": bar.id
+                "barId": bar.id,
+                "off": !bar.enabled
             };
         });
     }
@@ -52,6 +53,21 @@ Item {
         target: SettingsData
         function onBarConfigsChanged() {
             variantComponents = getVariantComponentsList();
+        }
+    }
+
+    // "" while the display list is read
+    function pickerReason(component) {
+        if (component.off)
+            return SettingsReason.requires(component.name);
+        switch (component.id) {
+        case "notifications":
+            return SettingsReason.standardPopups || (SettingsData.notificationFocusedMonitor ? SettingsReason.disabledBy(I18n.tr("Focused display only")) : "");
+        case "osd":
+            // The workspace OSD follows the list even while the island takes the others
+            return SettingsData.osdWorkspaceEnabled ? "" : SettingsReason.standardOsds;
+        default:
+            return "";
         }
     }
 
@@ -172,6 +188,7 @@ Item {
                 title: modelData.name
 
                 SettingsDisplayPicker {
+                    disabledReason: root.pickerReason(componentCard.modelData)
                     displayPreferences: root.getScreenPreferences(componentCard.modelData.id)
                     emptyMeansAll: false
                     allowEmpty: true

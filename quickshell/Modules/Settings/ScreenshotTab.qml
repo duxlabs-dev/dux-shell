@@ -15,6 +15,8 @@ Item {
     // Mirrors screenshot.GetOutputDir in core.
     readonly property string defaultDir: Paths.shortenHome(Quickshell.env("DMS_SCREENSHOT_DIR") || Paths.strip(Paths.pictures) + "/Screenshots")
 
+    readonly property string lastOutputReason: I18n.tr("At least one option must remain enabled", "settings row reason, the last remaining switch of a group can't be turned off")
+
     function setDir(path: string) {
         SettingsData.set("screenshotDir", Paths.shortenHome(path.trim()));
     }
@@ -34,7 +36,7 @@ Item {
                     settingKey: "screenshotSaveFile"
                     text: I18n.tr("Save to file", "screenshot settings toggle, write each capture to the save folder")
                     checked: SettingsData.screenshotSaveFile
-                    enabled: !checked || SettingsData.screenshotClipboard
+                    disabledReason: checked && !SettingsData.screenshotClipboard ? root.lastOutputReason : ""
                     onToggled: checked => SettingsData.set("screenshotSaveFile", checked)
                 }
 
@@ -43,7 +45,6 @@ Item {
                     tags: ["screenshot", "folder", "directory", "path", "location"]
                     settingKey: "screenshotDir"
                     text: I18n.tr("Folder", "noun, screenshot settings label for the save directory")
-                    enabled: SettingsData.screenshotSaveFile
                     placeholderText: root.defaultDir
                     alwaysFloatLabel: true
                     // The row's reset writes the field and breaks a plain value binding.
@@ -56,7 +57,6 @@ Item {
                         iconName: "folder_open"
                         tooltipText: I18n.tr("Browse")
                         Accessible.name: I18n.tr("Browse")
-                        enabled: SettingsData.screenshotSaveFile
                         onClicked: {
                             folderBrowserLoader.active = true;
                             (folderBrowserLoader.item as FileBrowserModal)?.open();
@@ -104,7 +104,7 @@ Item {
                     settingKey: "screenshotClipboard"
                     text: I18n.tr("Copy to clipboard")
                     checked: SettingsData.screenshotClipboard
-                    enabled: !checked || SettingsData.screenshotSaveFile
+                    disabledReason: checked && !SettingsData.screenshotSaveFile ? root.lastOutputReason : ""
                     onToggled: checked => SettingsData.set("screenshotClipboard", checked)
                 }
 
@@ -115,7 +115,7 @@ Item {
                     text: I18n.tr("Copy as file", "screenshot settings toggle, copy the saved file instead of only the image")
                     description: I18n.tr("Terminals and file managers paste the saved file", "screenshot settings description for copying the saved file")
                     checked: SettingsData.screenshotClipboardFile
-                    enabled: SettingsData.screenshotClipboard && SettingsData.screenshotSaveFile
+                    disabledReason: SettingsData.screenshotFormat === "ppm" ? SettingsReason.disabledBy(I18n.tr("Format", "noun, screenshot image file format setting label")) : ""
                     onToggled: checked => SettingsData.set("screenshotClipboardFile", checked)
                 }
 

@@ -10,6 +10,7 @@ Column {
     id: root
 
     property var page: null
+    property string disabledReason: ""
 
     readonly property bool dockHosted: page?.dockHosted ?? false
     readonly property var apps: page.appStore
@@ -37,13 +38,19 @@ Column {
 
     readonly property bool launcherLogoColorCustom: {
         const override = root.apps.get("launcherLogoColorOverride");
-        return root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") !== "apps" && override !== "" && override !== "primary" && override !== "surface";
+        return root.apps.get("launcherLogoMode") !== "apps" && override !== "" && override !== "primary" && override !== "surface";
     }
     readonly property bool launcherLogoAdjustable: {
         const mode = root.apps.get("launcherLogoMode");
-        return root.apps.get("launcherEnabled") && mode !== "apps" && mode !== "dank" && root.apps.get("launcherLogoColorOverride") !== "";
+        return mode !== "apps" && mode !== "dank" && root.apps.get("launcherLogoColorOverride") !== "";
     }
     readonly property bool runningAppsListed: !root.dockHosted || root.apps.get("showRunningApps")
+
+    // The bar's page hides what a switch blocks, the dock's greys it
+    readonly property bool launcherRowsShown: root.dockHosted || root.apps.get("launcherEnabled")
+    readonly property string launcherReason: disabledReason || (root.apps.get("launcherEnabled") ? "" : SettingsReason.requires(SettingsReason.path(I18n.tr("Launcher button"), I18n.tr("Show"))))
+    readonly property string runningAppsReason: disabledReason || (runningAppsListed ? "" : SettingsReason.requires(I18n.tr("Show running apps", "Dock setting: also show open apps that are not pinned")))
+    readonly property string trashReason: disabledReason || (root.apps.get("showTrash") ? "" : SettingsReason.requires(SettingsReason.path(I18n.tr("Trash"), I18n.tr("Show"))))
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -70,6 +77,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Current workspace", "Running apps filter: only show apps from the active workspace")
+            disabledReason: root.disabledReason
             visible: CompositorService.canFilterWorkspaces
             checked: root.page.value("runningAppsCurrentWorkspace")
             onToggled: checked => root.page.set("runningAppsCurrentWorkspace", checked)
@@ -77,6 +85,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show running apps", "Dock setting: also show open apps that are not pinned")
+            disabledReason: root.disabledReason
             visible: root.dockHosted
             checked: root.apps.get("showRunningApps")
             onToggled: checked => root.apps.set("showRunningApps", checked)
@@ -84,6 +93,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Group by app")
+            disabledReason: root.disabledReason
             visible: root.dockHosted
             checked: root.apps.get("groupByApp")
             onToggled: checked => root.apps.set("groupByApp", checked)
@@ -91,7 +101,8 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Separate pinned and running apps")
-            visible: root.dockHosted && root.apps.get("showRunningApps")
+            disabledReason: root.runningAppsReason
+            visible: root.dockHosted
             checked: root.apps.get("separatePinnedAndRunningApps")
             onToggled: checked => root.apps.set("separatePinnedAndRunningApps", checked)
         }
@@ -105,6 +116,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["maxVisibleApps"]
             text: I18n.tr("Max pinned apps")
+            disabledReason: root.disabledReason
             minimumLabel: I18n.tr("All")
             value: root.apps.get("maxVisibleApps")
             minimum: 0
@@ -116,7 +128,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["maxVisibleRunningApps"]
             text: I18n.tr("Max running apps")
-            visible: root.runningAppsListed
+            disabledReason: root.runningAppsReason
             minimumLabel: I18n.tr("All")
             value: root.apps.get("maxVisibleRunningApps")
             minimum: 0
@@ -126,7 +138,8 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show badge")
-            visible: root.apps.get("maxVisibleApps") > 0 || (root.runningAppsListed && root.apps.get("maxVisibleRunningApps") > 0)
+            disabledReason: root.apps.get("maxVisibleApps") > 0 ? root.disabledReason : root.runningAppsReason
+            visible: root.apps.get("maxVisibleApps") > 0 || root.apps.get("maxVisibleRunningApps") > 0
             checked: root.apps.get("showOverflowBadge")
             onToggled: checked => root.apps.set("showOverflowBadge", checked)
         }
@@ -138,6 +151,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show")
+            disabledReason: root.disabledReason
             checked: root.apps.get("launcherEnabled")
             onToggled: checked => root.apps.set("launcherEnabled", checked)
         }
@@ -148,7 +162,8 @@ Column {
             readonly property var modes: ["apps", "os", "dank", "compositor", "custom"]
 
             text: I18n.tr("Icon")
-            visible: root.apps.get("launcherEnabled")
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown
             buttonPadding: Theme.spacingS
             minButtonWidth: 44
             textSize: Theme.fontSizeSmall
@@ -165,7 +180,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoCustomPath"]
             text: I18n.tr("Custom")
-            visible: root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") === "custom"
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown && root.apps.get("launcherLogoMode") === "custom"
             placeholderText: I18n.tr("Select an image file...")
             value: root.apps.get("launcherLogoCustomPath")
             onEditingFinished: value => root.apps.set("launcherLogoCustomPath", value.trim())
@@ -181,7 +197,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoColorOverride"]
             text: I18n.tr("Color override")
-            visible: root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") !== "apps"
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown && root.apps.get("launcherLogoMode") !== "apps"
             options: [({
                         "value": "",
                         "label": I18n.tr("Default")
@@ -218,7 +235,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoSizeOffset"]
             text: I18n.tr("Size offset")
-            visible: root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") !== "apps"
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown && root.apps.get("launcherLogoMode") !== "apps"
             value: root.apps.get("launcherLogoSizeOffset")
             minimum: -12
             maximum: 12
@@ -229,7 +247,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoBrightness"]
             text: I18n.tr("Brightness")
-            visible: root.launcherLogoAdjustable
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown && root.launcherLogoAdjustable
             value: Math.round(root.apps.get("launcherLogoBrightness") * 100)
             minimum: 0
             maximum: 100
@@ -240,7 +259,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoContrast"]
             text: I18n.tr("Contrast")
-            visible: root.launcherLogoAdjustable
+            disabledReason: root.launcherReason
+            visible: root.launcherRowsShown && root.launcherLogoAdjustable
             value: Math.round(root.apps.get("launcherLogoContrast") * 100)
             minimum: 0
             maximum: 200
@@ -255,6 +275,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show")
+            disabledReason: root.disabledReason
             checked: root.apps.get("showTrash")
             onToggled: checked => root.apps.set("showTrash", checked)
         }
@@ -263,7 +284,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["trashFileManager"]
             text: I18n.tr("Open with", "trash setting label, which file manager opens the trash")
-            visible: root.apps.get("showTrash")
+            disabledReason: root.trashReason
             currentValue: root.apps.get("trashFileManager")
             options: TrashService.availableFileManagers || []
             onValueChanged: value => root.apps.set("trashFileManager", value)
@@ -273,7 +294,8 @@ Column {
             resetStore: root.apps
             resetKeys: ["trashCustomCommand"]
             text: I18n.tr("Custom command")
-            visible: root.apps.get("showTrash") && root.apps.get("trashFileManager") === "custom"
+            disabledReason: root.trashReason
+            visible: root.apps.get("trashFileManager") === "custom"
             placeholderText: "pcmanfm trash:///"
             value: root.apps.get("trashCustomCommand")
             onEditingFinished: value => root.apps.set("trashCustomCommand", value.trim())
