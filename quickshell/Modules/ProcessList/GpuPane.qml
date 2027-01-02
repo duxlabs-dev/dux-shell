@@ -60,7 +60,7 @@ DevicePane {
         return max === null || max === undefined ? "" : I18n.tr("Max clock", "highest clock speed of a CPU or GPU") + ": " + num(max, unit);
     }
 
-    loaded: off || suspended || historyA.length > 0
+    loaded: off || suspended || historyA.length > 0 || stat?.state === "active"
     title: stat?.fullName ?? slot
     titleTooltip: title
     subtitle: stat?.driver ? I18n.tr("Graphics driver", "GPU kernel driver and Mesa version") + ": " + stat.driver : ""
