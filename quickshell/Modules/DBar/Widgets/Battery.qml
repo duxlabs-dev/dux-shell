@@ -162,7 +162,7 @@ BasePill {
     function entryColor(item, neutral) {
         const percentage = item.kind === "system" ? BatteryService.batteryLevel : item.percentage;
         const resolved = BatteryService.colorFor(colorMode, percentage, item.charging, neutral, item.kind === "system" && BatteryService.isPluggedIn, defaultActiveIconColor);
-        return notchBlackoutActive ? Theme.notchReadableColor(resolved, defaultIconColor, 4.5) : resolved;
+        return notchBlackoutActive ? Theme.notchReadableColor(resolved, null, 4.5) : resolved;
     }
 
     property real touchpadAccumulator: 0

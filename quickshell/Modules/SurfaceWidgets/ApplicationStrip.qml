@@ -14,6 +14,11 @@ Item {
 
     required property var surfaceContext
     required property var options
+    property bool notchBlackoutActive: false
+    readonly property color surfaceTextColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
+    readonly property color secondaryTextColor: notchBlackoutActive ? Theme.withAlpha(Theme.notchSurfaceText, Theme.surfaceTextSecondary.a) : Theme.surfaceTextSecondary
+    readonly property color iconColor: notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor
+    readonly property color accentColor: notchBlackoutActive ? Theme.notchPrimary : Theme.primary
     property bool renderItems: true
     property var mixedStrip: null
     property int mixedDropIndex: -1

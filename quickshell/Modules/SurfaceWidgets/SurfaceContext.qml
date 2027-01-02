@@ -15,11 +15,6 @@ QtObject {
     readonly property bool isVertical: axis?.isVertical ?? false
     property real thickness: host?.effectiveBarThickness ?? config?.thickness ?? 48
     property real widgetThickness: host?.widgetThickness ?? thickness
-    readonly property bool notchBlackoutActive: host?.notchBlackoutActive ?? false
-    readonly property color surfaceTextColor: notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
-    readonly property color secondaryTextColor: notchBlackoutActive ? Theme.withAlpha(Theme.notchSurfaceText, Theme.surfaceTextSecondary.a) : Theme.surfaceTextSecondary
-    readonly property color iconColor: notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor
-    readonly property color accentColor: notchBlackoutActive ? Theme.notchPrimary : Theme.primary
     readonly property var hyprlandOverviewLoader: host.hyprlandOverviewLoader ?? null
     readonly property int notificationCount: host.notificationCount ?? 0
     readonly property bool revealed: host.reveal ?? host.isBarVisible ?? true

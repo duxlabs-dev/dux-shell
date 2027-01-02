@@ -73,9 +73,9 @@ Item {
                 mode: root.options.launcherLogoMode
                 size: actualIconSize + root.options.launcherLogoSizeOffset
                 appsIconSize: actualIconSize - 4
-                appsIconColor: root.dockApps?.surfaceContext?.iconColor ?? Theme.widgetIconColor
-                surfaceColor: root.dockApps?.surfaceContext?.surfaceTextColor ?? Theme.surfaceText
-                accentColor: root.dockApps?.surfaceContext?.accentColor ?? Theme.primary
+                appsIconColor: root.dockApps?.iconColor ?? Theme.widgetIconColor
+                surfaceColor: root.dockApps?.surfaceTextColor ?? Theme.surfaceText
+                accentColor: root.dockApps?.accentColor ?? Theme.primary
                 colorOverride: root.options.launcherLogoColorOverride
                 brightness: root.options.launcherLogoBrightness
                 contrast: root.options.launcherLogoContrast
