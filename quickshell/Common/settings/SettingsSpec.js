@@ -595,9 +595,6 @@ var LOCAL_SPEC = {
     firstDayOfWeek: {
         def: -1
     },
-    showWeekNumber: {
-        def: false
-    },
     calendarBackend: {
         def: "auto"
     },
@@ -611,7 +608,8 @@ var LOCAL_SPEC = {
         def: false
     },
     windSpeedUnit: {
-        def: "kmh"
+        def: "auto",
+        coerce: oneOf(["auto", "kmh", "ms", "mph"])
     },
     qmlCacheEnabled: {
         def: true
@@ -1360,9 +1358,6 @@ var LOCAL_SPEC = {
     muteSoundsWhenMediaPlaying: {
         def: true
     },
-    acMonitorTimeout: {
-        def: 0
-    },
     acLockTimeout: {
         def: 0
     },
@@ -1375,12 +1370,6 @@ var LOCAL_SPEC = {
     acProfileName: {
         def: ""
     },
-    acPostLockMonitorTimeout: {
-        def: 0
-    },
-    batteryMonitorTimeout: {
-        def: 0
-    },
     batteryLockTimeout: {
         def: 0
     },
@@ -1392,9 +1381,6 @@ var LOCAL_SPEC = {
     },
     batteryProfileName: {
         def: ""
-    },
-    batteryPostLockMonitorTimeout: {
-        def: 0
     },
     batteryChargeLimit: {
         def: 100

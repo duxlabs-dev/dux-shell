@@ -1,8 +1,10 @@
 import QtQuick
+import qs.Common
 import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.Settings.Widgets
 import qs.Modules.DDash
+import "../../../Common/DateFormats.js" as DateFormats
 
 SettingsRow {
     id: root
@@ -12,11 +14,19 @@ SettingsRow {
 
     readonly property var choices: spec.choices ?? []
     readonly property int choiceIndex: choices.findIndex(c => c.value === value)
+    readonly property bool isDateFormat: spec.type === "dateFormat"
+    property bool editingCustomFormat: false
+    readonly property bool showCustomFormat: isDateFormat && (editingCustomFormat || DateFormats.isCustom(value))
 
     signal committed(var next)
 
     function commit(next) {
         committed(next);
+    }
+
+    onValueChanged: {
+        if (!value)
+            editingCustomFormat = false;
     }
 
     title: spec.text ?? spec.key
@@ -33,6 +43,8 @@ SettingsRow {
                 return toggleControl;
             case "choice":
                 return choiceControl;
+            case "dateFormat":
+                return dateFormatControl;
             case "number":
                 return numberControl;
             case "slider":
@@ -45,8 +57,8 @@ SettingsRow {
     body: Loader {
         id: sliderBody
         width: parent?.width ?? 0
-        active: root.spec.type === "slider"
-        sourceComponent: sliderControl
+        active: root.spec.type === "slider" || root.showCustomFormat
+        sourceComponent: root.isDateFormat ? customFormatControl : sliderControl
     }
 
     Component {
@@ -84,6 +96,47 @@ SettingsRow {
                 target: dropdown
                 property: "currentValue"
                 value: root.choices[root.choiceIndex]?.text ?? ""
+            }
+        }
+    }
+
+    Component {
+        id: dateFormatControl
+
+        DDropdown {
+            id: formatDropdown
+
+            readonly property string followLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
+            readonly property DateFormatLabels labels: DateFormatLabels {}
+
+            options: [followLabel].concat(labels.presets, [labels.custom])
+            onValueChanged: value => {
+                root.editingCustomFormat = value === labels.custom;
+                if (root.editingCustomFormat)
+                    return;
+                const picked = DateFormats.formatFor(value, labels.presets, followLabel);
+                if (picked !== undefined)
+                    root.commit(picked);
+            }
+
+            Binding {
+                target: formatDropdown
+                property: "currentValue"
+                value: DateFormats.labelFor(root.value, formatDropdown.labels.presets, formatDropdown.followLabel, I18n.tr("Custom", "date format option"))
+            }
+        }
+    }
+
+    Component {
+        id: customFormatControl
+
+        SettingsDateFormatEditor {
+            width: sliderBody.width
+            format: root.value ?? ""
+            placeholderText: "ddd MMM d"
+            onFormatPicked: format => {
+                root.editingCustomFormat = true;
+                root.commit(format);
             }
         }
     }

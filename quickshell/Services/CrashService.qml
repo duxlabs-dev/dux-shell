@@ -131,7 +131,7 @@ Singleton {
 
     function summary(crash) {
         const date = new Date(crash.timestamp);
-        const day = date.toLocaleDateString(I18n.locale(), SettingsData.getEffectiveDateFormat("ddd, MMM d"));
+        const day = date.toLocaleDateString(I18n.locale(), SettingsData.clockDateFormat || SettingsData.regionDateFormat || "ddd, MMM d");
         const time = date.toLocaleTimeString(I18n.locale(), SettingsData.getEffectiveTimeFormat(date));
         return [crash.signalName, day, time].filter(Boolean).join(" - ");
     }

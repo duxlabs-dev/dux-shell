@@ -32,7 +32,7 @@ test("a launcher logo color saved as a color value reads back as a hex string", 
         assert.equal(dockConfig.normalize([{ id: "dock", widgets: [], launcherLogoColorOverride: value }])[0].launcherLogoColorOverride, value);
 });
 
-const migrateIslandOptions = barConfigs => JSON.parse(JSON.stringify(store.migrateToVersion({ configVersion: 55, barConfigs }, 56))).barConfigs;
+const migrateIslandOptions = barConfigs => JSON.parse(JSON.stringify(store.migrateToVersion({ configVersion: 55, barConfigs }, 57))).barConfigs;
 
 test("an island takes over the options of the first switcher and tray it finds", () => {
     const bar = {
