@@ -669,11 +669,11 @@ DPopout {
                         property real settledHeight: DashMetrics.tabDefaultHeight
                         readonly property var currentItem: root.activeTabId !== "" ? currentHost?.item ?? null : null
                         readonly property Item focusTarget: root.activeTabId === "" ? emptyContent.item?.focusTarget ?? null : currentHost?.focusTarget ?? null
-                        readonly property bool currentSettled: !!currentHost && (!!currentHost.item || currentHost.failed)
+                        readonly property bool currentSettled: !!currentHost && (currentHost.failed || (!!currentHost.item && currentHost.item.width > 0))
                         readonly property bool currentBuilt: !!currentHost && (currentHost.built || currentHost.failed)
                         readonly property real currentHostImplicitHeight: currentHost?.implicitHeight ?? 0
                         readonly property real targetHeight: root.activeTabId === "" ? emptyContent.implicitHeight : currentSettled && currentHost.isCurrent ? DashMetrics.panelHeightFor(root.activeTabId, currentHostImplicitHeight) : -1
-                        readonly property real bodyHeight: root.activeTabId === "" ? emptyContent.implicitHeight : Math.max(settledHeight, currentHostImplicitHeight)
+                        readonly property real bodyHeight: root.activeTabId === "" ? emptyContent.implicitHeight : (currentSettled ? Math.max(settledHeight, currentHostImplicitHeight) : settledHeight)
                         readonly property bool ready: targetHeight >= 0 && settledHeight === targetHeight && !(currentItem?.loading ?? false)
                         readonly property real availableHeight: root.screen ? root.screen.height - mainContainer.horizontalChromeHeight - DashMetrics.contentPadding * 2 - Theme.barHeight - Theme.spacingL * 2 : contentHeight
                         readonly property int rowBudget: DashMetrics.rowCapFor(availableHeight)
@@ -752,12 +752,13 @@ DPopout {
                                 holdExit: root.activeTabId !== "" && !pages.currentBuilt
 
                                 onSettledLengthChanged: {
-                                    if (root.activeTabId === modelData)
+                                    if (isCurrent)
                                         exitLength = settledLength;
                                 }
 
                                 onIsCurrentChanged: {
                                     if (isCurrent) {
+                                        exitLength = settledLength;
                                         pages.currentHost = host;
                                         return;
                                     }
