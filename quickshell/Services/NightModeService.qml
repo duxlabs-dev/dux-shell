@@ -36,6 +36,7 @@ Singleton {
     property int gammaLowTemp: gammaState?.config?.LowTemp ?? 0
     property int gammaHighTemp: gammaState?.config?.HighTemp ?? 0
     property bool gammaAdjustAvailable: gammaControlAvailable && DMSService.apiVersion >= 34
+    property bool pendingGammaRefusedWarning: false
 
     // gamma_size 0 outputs are skipped by the core, so a successful enable
     // does not mean the ramp was applied.
@@ -45,6 +46,17 @@ Singleton {
         if (outputs.length === 0 || refused.length === 0)
             return false;
         return outputs.every(name => refused.includes(name));
+    }
+
+    // The refusal list arrives with a state push after the enable response,
+    // so the check has to wait for onGammaStateUpdate.
+    function _checkPendingGammaRefusedWarning(state) {
+        if (!pendingGammaRefusedWarning)
+            return;
+        if (!_allOutputsGammaRefused(state) || !(state?.config?.Enabled ?? false))
+            return;
+        pendingGammaRefusedWarning = false;
+        ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"));
     }
 
     function _setNightModeEnabled(enabled, fromUser, onComplete) {
@@ -71,8 +83,12 @@ Singleton {
                 return;
             }
             ToastService.dismissCategory("night-mode");
-            if (enabled && fromUser && _allOutputsGammaRefused(gammaState))
-                ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"));
+            if (enabled && fromUser) {
+                pendingGammaRefusedWarning = true;
+                _checkPendingGammaRefusedWarning(gammaState);
+            } else if (!enabled) {
+                pendingGammaRefusedWarning = false;
+            }
             if (onComplete)
                 onComplete(true);
         });
@@ -452,6 +468,7 @@ Singleton {
 
         function onGammaStateUpdate(data) {
             root.gammaState = data;
+            root._checkPendingGammaRefusedWarning(data);
         }
     }
 
