@@ -7818,7 +7818,7 @@
     "category": "Lock screen",
     "keywords": [],
     "parentLabel": "Security",
-    "conditionKey": "lockScreenVideoPath",
+    "conditionKey": "lockScreenVideoCycling",
     "card": "Video screensaver"
   },
   {

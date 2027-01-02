@@ -610,7 +610,7 @@ Item {
                 SettingsTextFieldRow {
                     settingKey: "lockScreenVideoPath"
                     leftIconName: "folder"
-                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available // search: SettingsData.lockScreenVideoEnabled
+                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available // search: SettingsData.lockScreenVideoEnabled && !MultimediaService.unavailable
                     text: I18n.tr("Path")
                     resetKeys: ["lockScreenVideoPath"]
                     value: SettingsData.lockScreenVideoPath
