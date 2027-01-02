@@ -13,10 +13,10 @@ MediaChromeBase {
     id: root
 
     readonly property real contentWidth: Math.max(0, width - (padding + Theme.layerOutlineWidth) * 2)
-    readonly property bool compact: width < Theme.smallBreakpoint
+    readonly property bool compact: width > 0 && width < Theme.smallBreakpoint
     // Whole pixels throughout: the lyrics draw through a layer, and a layer placed between pixels
     // resamples every glyph.
-    readonly property real artColumnWidth: compact ? contentWidth : Math.round((contentWidth - Theme.spacingXL) * DashMetrics.mediaArtColumnRatio)
+    readonly property real artColumnWidth: compact ? contentWidth : Math.round(Math.max(0, contentWidth - Theme.spacingXL) * DashMetrics.mediaArtColumnRatio)
     readonly property real deckWidth: compact ? contentWidth : contentWidth - artColumnWidth - Theme.spacingXL
     readonly property real artworkSize: Math.round(Math.min(artColumnWidth, artSize))
     readonly property bool lyricsShown: root.player.lyricsOpen
@@ -25,8 +25,14 @@ MediaChromeBase {
     // The transport takes what the artwork leaves over, so both columns end up about as tall.
     // seekBlock.visible reads false while a sheet hides the controls, which would resize the transport.
     readonly property bool seekShown: seekbarEnabled && !!presentation
-    readonly property real deckFixedHeight: sourceRow.height + titleBlock.height + (seekShown ? seekBlock.height + Theme.spacingL : 0) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL
-    readonly property real transportSize: Math.round(Math.max(Theme.buttonHeightM, Math.min(DashMetrics.mediaTransportMaxHeight, artworkSize - deckFixedHeight)))
+    readonly property real transportSize: {
+        if (width <= 0 || sourceRow.height <= 0 || titleBlock.height <= 0 || optionGroup.height <= 0)
+            return Theme.buttonHeightM;
+        if (seekShown && (seekBlock.height <= 0 || elapsed.implicitHeight <= 0))
+            return Theme.buttonHeightM;
+        const fixed = sourceRow.height + titleBlock.height + (seekShown ? seekBlock.height + Theme.spacingL : 0) + optionGroup.height + cardPadding * 2 + Theme.spacingXL * 2 + Theme.spacingL;
+        return Math.round(Math.max(Theme.buttonHeightM, Math.min(DashMetrics.mediaTransportMaxHeight, artworkSize - fixed)));
+    }
     readonly property real stageWidth: lyricsShown && !compact ? artColumnWidth : artworkSize
     readonly property real stageHeight: lyricsShown && !compact ? Math.max(artworkSize, deck.height) : artworkSize
     readonly property real columnHeight: compact ? stageHeight + Theme.spacingXL + deck.height : Math.max(stageHeight, deck.height)
