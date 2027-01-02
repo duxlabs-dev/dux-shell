@@ -47,20 +47,9 @@ QtObject {
         active: root.active && Catalog.needsDrives(root.metrics)
     }
 
-    readonly property var gpuIds: {
-        if (!active)
-            return [];
-        const ids = [];
-        for (const m of metrics || []) {
-            if (!m.on || Catalog.typeOf(m.device) !== "gpu")
-                continue;
-            const g = SysmonService.gpuFor(SysmonService.parseKey(m.device).id);
-            if (g?.pciId && ids.indexOf(g.pciId) < 0)
-                ids.push(g.pciId);
-        }
-        return ids;
-    }
+    readonly property var gpuIds: Devices.requiredGpuIds(active, metrics, DgopService.availableGpus)
     property var heldGpuIds: []
+    property bool _alive: true
 
     readonly property Connections dgopEvents: Connections {
         target: DgopService
@@ -88,12 +77,21 @@ QtObject {
     onMetricsChanged: scheduleRebuild()
     onChartsChanged: scheduleRebuild()
     onRangeSecondsChanged: scheduleRebuild()
-    onGpuIdsChanged: syncGpus(gpuIds)
+    function _syncGpus() {
+        if (_alive)
+            syncGpus(gpuIds);
+    }
+
+    // Deferred: releasing a GPU updates DgopService.availableGpus, which gpuIds reads.
+    onGpuIdsChanged: Qt.callLater(_syncGpus)
     Component.onCompleted: {
         syncGpus(gpuIds);
         scheduleRebuild();
     }
-    Component.onDestruction: syncGpus([])
+    Component.onDestruction: {
+        _alive = false;
+        syncGpus([]);
+    }
 
     // Paused rows are kept, so a host that pauses as it starts hiding doesn't go blank mid-animation.
     function scheduleRebuild() {

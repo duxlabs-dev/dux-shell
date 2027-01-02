@@ -2,7 +2,7 @@
 .import "../../Services/SysmonDevices.js" as Devices
 
 const CPU_CHIPS = ["k10temp", "coretemp", "zenpower", "cpu_thermal"];
-const GPU_CHIPS = ["amdgpu", "radeon", "nouveau", "nvidia", "i915", "xe"];
+const GPU_CHIPS = ["amdgpu", "radeon", "nouveau", "nvidia", "i915", "xe", "msm", "adreno"];
 const MEMORY_CHIPS = ["jc42", "spd5118"];
 const KIND_ORDER = ["temperature", "fan", "power"];
 const FALLBACK_TEMP_LIMIT = 100;

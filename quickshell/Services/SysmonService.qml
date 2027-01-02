@@ -47,11 +47,7 @@ Singleton {
 
     // A slot match wins, so a PCI id shared by twin cards only resolves to the first.
     function gpuFor(id) {
-        const want = String(id || "").toLowerCase();
-        if (!want)
-            return null;
-        const gpus = DgopService.availableGpus ?? [];
-        return gpus.find(g => Devices.gpuSlot(g).toLowerCase() === want) ?? gpus.find(g => String(g.pciId || "").toLowerCase() === want) ?? null;
+        return Devices.gpuFor(DgopService.availableGpus, id);
     }
 
     function gpuSleepNote() {

@@ -164,12 +164,13 @@ DevicePane {
         width: parent.width
 
         SettingsToggleRow {
-            readonly property bool heldByWidget: root.stat !== null && DgopService.gpuHeldByWidget(root.stat.pciId)
+            readonly property string gpuId: Devices.gpuMonitorId(root.stat)
+            readonly property bool heldByWidget: gpuId !== "" && DgopService.gpuHeldByWidget(gpuId)
             text: I18n.tr("GPU Monitoring")
             checked: root.monitored || heldByWidget
             enabled: !heldByWidget
             description: heldByWidget ? I18n.tr("Widgets") : ""
-            onToggled: on => DgopService.setGpuMonitoring(root.stat.pciId, on)
+            onToggled: on => DgopService.setGpuMonitoring(gpuId, on)
         }
     }
 }
