@@ -142,7 +142,7 @@ Item {
         };
     }
     readonly property real fittedTrailingPad: barWindow.fittedAvailableLength - fittedCoreEnd - fittedTrailingReach - fittedEndMargin
-    readonly property var workspaceWidget: SettingsData.barWidgetEntry(barConfig, "workspaceSwitcher")
+    readonly property var workspaceWidget: SettingsData.barWorkspaceOptions(barConfig)
 
     function workspaceOption(key) {
         return SettingsData.widgetOption("workspaceSwitcher", workspaceWidget, key);

@@ -39,7 +39,7 @@ RUNTIME_MODULES = {"Quickshell": "Quickshell", "WlrLayer": "Quickshell.Wayland"}
 # An expression with one of these outside brackets isn't a chain of the operator
 LOOSER = {"&&": re.compile(r"\|\||\?(?!\.)|=>"), "||": re.compile(r"\?(?!\.)|=>")}
 
-SHARED_PART = re.compile(r"Island\w+Card")
+SHARED_PART = re.compile(r"Island\w+Card|Workspace(?:List|Switch)Rows|WorkspaceMinimumRow|TrayOverflowRows")
 BUILDER = re.compile(r"Repeater|Instantiator|Variants|Component|\w*(?:List|Grid)View")
 # Search has these objects too: their name there, and the property that picks the bar or dock
 SELECTIONS = {"BarSelectionState": ("searchBar", "selectedBarId"), "DockSelectionState": ("searchDock", "selectedDockId")}

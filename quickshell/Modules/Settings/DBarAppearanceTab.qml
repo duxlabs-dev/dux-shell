@@ -77,6 +77,15 @@ Item {
         id: bar
     }
 
+    // Satellites shows and hides rows above its own card. The page scrolls along meanwhile, so the switch stays in place.
+    Timer {
+        id: satellitesHold
+
+        property real lastY: 0
+
+        interval: Timing.settleShort
+    }
+
     SettingsPage {
         id: mainColumn
 
@@ -589,13 +598,29 @@ Item {
         SettingsDeferred {
             when: root.selectedIslandEnabled
 
-            IslandAppearanceCard {
+            IslandWidgetsCard {
                 store: bar.islandStore
             }
         }
 
         SettingsDeferred {
             when: root.selectedIslandEnabled
+
+            IslandAppearanceCard {
+                store: bar.islandStore
+            }
+        }
+
+        SettingsDeferred {
+            id: satellitesSlot
+
+            when: root.selectedIslandEnabled
+            onYChanged: {
+                if (!satellitesHold.running)
+                    return;
+                mainColumn.contentY += y - satellitesHold.lastY;
+                satellitesHold.lastY = y;
+            }
 
             SettingsCard {
                 iconName: "widgets"
@@ -609,7 +634,11 @@ Item {
                     tags: ["island", "satellite", "widgets", "left", "right"]
                     text: I18n.tr("Show", "island settings: satellite widgets toggle")
                     checked: bar.islandSetting("islandSatellitesEnabled")
-                    onToggled: checked => bar.apply("islandSatellitesEnabled", checked)
+                    onToggled: checked => {
+                        satellitesHold.lastY = satellitesSlot.y;
+                        satellitesHold.restart();
+                        bar.apply("islandSatellitesEnabled", checked);
+                    }
                 }
 
                 SettingsButtonGroupRow {

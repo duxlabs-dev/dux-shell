@@ -964,6 +964,11 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 56;
     }
 
+    if (currentVersion < 57 && targetVersion >= 57) {
+        migrateIslandWidgetOptions(settings);
+        settings.configVersion = 57;
+    }
+
     return settings;
 }
 
@@ -1018,6 +1023,55 @@ function migrateOverviewCloseSetting(settings) {
 }
 
 const isObject = value => !!value && typeof value === "object" && !Array.isArray(value);
+
+var ISLAND_WIDGET_OPTION_KEYS = {
+    workspaceSwitcher: ["workspaceFollowFocus", "workspaceMoveToOutput", "showOccupiedWorkspacesOnly", "dwlShowAllTags", "showWorkspacePadding", "workspacePaddingCount", "showSpecialWorkspaces", "showEmptyWorkspaces", "reverseScrolling"],
+    systemTray: ["trayAutoOverflow", "trayMaxVisibleItems"]
+};
+
+const barWidgetId = entry => isObject(entry) ? entry.id ?? entry.widgetId : entry;
+
+// Copies the options an island shares with bar widgets from the first matching ones on its bar. An island that has its own keeps them.
+function withIslandWidgetOptions(island, bar) {
+    if (isObject(island.islandWidgetOptions))
+        return island;
+    const entries = [].concat(...BAR_WIDGET_LIST_KEYS.map(key => bar[key]).filter(list => Array.isArray(list)));
+    const options = {};
+    for (const type in ISLAND_WIDGET_OPTION_KEYS) {
+        const source = entries.find(entry => barWidgetId(entry) === type);
+        for (const key of ISLAND_WIDGET_OPTION_KEYS[type]) {
+            if (source?.[key] !== undefined)
+                options[type] = Object.assign(options[type] ?? {}, {
+                    [key]: source[key]
+                });
+        }
+    }
+    if (Object.keys(options).length === 0)
+        return island;
+    return Object.assign(island === "island" ? {
+        id: "island",
+        enabled: true
+    } : island, {
+        islandWidgetOptions: JSON.parse(JSON.stringify(options))
+    });
+}
+
+// Migration: can be removed after a few releases. v57: islands stop reading options from the first matching widget on their bar and get their own copy.
+function migrateIslandWidgetOptions(settings) {
+    for (const bar of Array.isArray(settings.barConfigs) ? settings.barConfigs : []) {
+        if (!isObject(bar))
+            continue;
+        if (bar.island === true)
+            withIslandWidgetOptions(bar, bar);
+        for (const key of BAR_WIDGET_LIST_KEYS) {
+            if (Array.isArray(bar[key]))
+                bar[key] = bar[key].map(entry => barWidgetId(entry) === "island" ? withIslandWidgetOptions(entry, bar) : entry);
+        }
+        const stash = bar.islandWidgetStash;
+        if (barWidgetId(stash?.entry) === "island")
+            stash.entry = withIslandWidgetOptions(stash.entry, bar);
+    }
+}
 
 // Migration: can be removed after a few releases. v49: the CPU, memory, disk, temperature and network bar widgets become sysmon widgets.
 function migrateBarSystemMonitors(settings) {
