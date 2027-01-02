@@ -11,6 +11,7 @@ import qs.DCommon.Common as DCommon
 import "../Common/CompositorAnimations.js" as CompositorAnimations
 import "../Common/UmbrielConfig.js" as UmbrielConfig
 import "../Common/WindowModel.js" as WindowModel
+import "../Common/WorkspaceModel.js" as WorkspaceModel
 
 Singleton {
     id: root
@@ -555,6 +556,17 @@ Singleton {
                 "cmd": "action"
             }, message));
         return true;
+    }
+
+    function reorderWorkspace(source, target) {
+        const plan = WorkspaceModel.umbrielWorkspaceReorder(workspaces, source, target);
+        for (const step of plan.actions) {
+            if (step.action === "workspace-switch")
+                switchWorkspace(step.workspace, step.output);
+            else
+                sendAction(step.action);
+        }
+        return plan.destination;
     }
 
     function focusWindow(windowId) {

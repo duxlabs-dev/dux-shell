@@ -136,7 +136,7 @@ Singleton {
             return false;
         }
     }
-    readonly property bool workspaceReorderSupported: isNiri
+    readonly property bool workspaceReorderSupported: isNiri || isUmbriel
 
     readonly property bool isKnownCompositor: configKey !== ""
     readonly property bool supportsWindowRules: isNiri || isHyprland || isMango || isUmbriel
@@ -2419,6 +2419,9 @@ Singleton {
             if (record.special === true || target.special === true)
                 return;
             NiriService.moveWorkspaceToIndex(record.id, target.idx);
+            return;
+        case "umbriel":
+            UmbrielService.reorderWorkspace(record, target);
             return;
         }
     }

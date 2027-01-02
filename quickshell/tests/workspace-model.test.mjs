@@ -387,3 +387,89 @@ test("i3 scroll order, active workspace, focus and windows", () => {
     assert.deepEqual(pick(model.i3WindowsOnWorkspace(raw.windows, { id: "chat" }), "appId"), ["zathura"]);
     assert.deepEqual(plain(model.i3WindowsOnWorkspace(raw.windows, { id: 1 })), []);
 });
+
+test("umbriel reorder moves the active workspace one slot per action without switching", () => {
+    const workspaces = [
+        { id: "a", index: 1, output: "DP-1", focused: true, named: false, occupied: true },
+        { id: "b", index: 2, output: "DP-1", focused: false, named: false, occupied: true },
+        { id: "c", index: 3, output: "DP-1", focused: false, named: false, occupied: false }
+    ];
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "a" }, { idx: 2 }).actions), [{ action: "workspace-move-down" }]);
+    const up = workspaces.map(ws => ({ ...ws, focused: ws.id === "b" }));
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(up, { id: "b" }, { idx: 1 }).actions), [{ action: "workspace-move-up" }]);
+    // The trailing empty dynamic slot is a sentinel: the drag clamps before it instead of failing.
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "a" }, { idx: 3 }).actions), [{ action: "workspace-move-down" }]);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "a" }, { idx: 1 }).actions), []);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "gone" }, { idx: 2 }).actions), []);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "a" }, {}).actions), []);
+});
+
+test("umbriel reorder switches to an inactive workspace and back to the adjusted active index", () => {
+    const workspaces = [
+        { id: "chats", index: 1, output: "DP-2", focused: true, named: true, occupied: true },
+        { id: "music", index: 2, output: "DP-2", focused: false, named: true, occupied: true },
+        { id: "three", index: 3, output: "DP-2", focused: false, named: false, occupied: false }
+    ];
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "music" }, { idx: 1 }).actions), [
+        { action: "workspace-switch", workspace: 2, output: "DP-2" },
+        { action: "workspace-move-up" },
+        { action: "workspace-switch", workspace: 2, output: "DP-2" }
+    ]);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "chats" }, { idx: 2 }).actions), [{ action: "workspace-move-down" }]);
+    // Two steps up cross the active workspace, which shifts down by one.
+    const four = [
+        { id: "chats", index: 1, output: "DP-2", focused: true, named: true, occupied: true },
+        { id: "mid", index: 2, output: "DP-2", focused: false, named: true, occupied: true },
+        { id: "music", index: 3, output: "DP-2", focused: false, named: true, occupied: true }
+    ];
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(four, { id: "music" }, { idx: 1 }).actions), [
+        { action: "workspace-switch", workspace: 3, output: "DP-2" },
+        { action: "workspace-move-up" },
+        { action: "workspace-move-up" },
+        { action: "workspace-switch", workspace: 2, output: "DP-2" }
+    ]);
+});
+
+test("umbriel reorder keeps the focused workspace index when the drag happens on another output", () => {
+    const workspaces = [
+        { id: "one", index: 1, output: "DP-1", focused: false, named: false, occupied: true },
+        { id: "two", index: 2, output: "DP-1", focused: false, named: false, occupied: true },
+        { id: "chat", index: 1, output: "DP-2", focused: true, named: true, occupied: true }
+    ];
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "one" }, { idx: 2 }).actions), [
+        { action: "workspace-switch", workspace: 1, output: "DP-1" },
+        { action: "workspace-move-down" },
+        { action: "workspace-switch", workspace: 1, output: "DP-2" }
+    ]);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "two" }, { idx: 1 }).actions), [
+        { action: "workspace-switch", workspace: 2, output: "DP-1" },
+        { action: "workspace-move-up" },
+        { action: "workspace-switch", workspace: 1, output: "DP-2" }
+    ]);
+});
+
+test("umbriel reorder clamps or skips when the trailing dynamic slot blocks the drop", () => {
+    const workspaces = [
+        { id: "one", index: 1, output: "DP-1", focused: true, named: false, occupied: true },
+        { id: "two", index: 2, output: "DP-1", focused: false, named: false, occupied: false }
+    ];
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "one" }, { idx: 2 }).actions), []);
+    assert.deepEqual(plain(model.umbrielWorkspaceReorder(workspaces, { id: "two" }, { idx: 1 }).actions), [
+        { action: "workspace-switch", workspace: 2, output: "DP-1" },
+        { action: "workspace-move-up" },
+        { action: "workspace-switch", workspace: 2, output: "DP-1" }
+    ]);
+});
+
+test("umbriel reorder destination reports the clamped 1-based workspace index", () => {
+    const workspaces = [
+        { id: "a", index: 1, output: "DP-1", focused: true, named: false, occupied: true },
+        { id: "b", index: 2, output: "DP-1", focused: false, named: false, occupied: true },
+        { id: "c", index: 3, output: "DP-1", focused: false, named: false, occupied: false }
+    ];
+    const destination = (source, idx) => model.umbrielWorkspaceReorder(workspaces, source, { idx }).destination;
+    assert.equal(destination({ id: "a" }, 2), 2);
+    assert.equal(destination({ id: "a" }, 3), 2);
+    assert.equal(destination({ id: "b" }, 1), 1);
+    assert.equal(destination({ id: "a" }, 1), -1);
+});
