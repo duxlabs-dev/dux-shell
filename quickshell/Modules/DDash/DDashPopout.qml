@@ -752,7 +752,7 @@ DPopout {
                                 holdExit: root.activeTabId !== "" && !pages.currentBuilt
 
                                 onSettledLengthChanged: {
-                                    if (isCurrent)
+                                    if (root.activeTabId === modelData)
                                         exitLength = settledLength;
                                 }
 
