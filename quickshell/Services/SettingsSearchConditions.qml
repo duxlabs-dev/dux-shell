@@ -128,10 +128,11 @@ QtObject {
     function defaultTaskCalendarId() { return SettingsData.calendarBackend !== "khal"; }
     function displayArrangement() { return WlrOutputService.wlrOutputAvailable; }
     function displayContrast() { return NightModeService.gammaAdjustAvailable; }
-    function displayHyprland10Bit() { return CompositorService.isHyprland; }
+    function displayHyprland10Bit() { return WlrOutputService.wlrOutputAvailable && CompositorService.isHyprland; }
     function displayNameMode() { return WlrOutputService.wlrOutputAvailable && !CompositorService.isMango; }
-    function displayNiriDrmLease() { return CompositorService.isNiri && NiriService.supports("output-drm-lease"); }
-    function displayNiriMaxBpc() { return CompositorService.isNiri && Object.values(NiriService.outputs).some(output => "max_bpc" in output); }
+    function displayNiriCenterColumn() { return WlrOutputService.wlrOutputAvailable && CompositorService.isNiri; }
+    function displayNiriDrmLease() { return WlrOutputService.wlrOutputAvailable && CompositorService.isNiri && NiriService.supports("output-drm-lease"); }
+    function displayNiriMaxBpc() { return WlrOutputService.wlrOutputAvailable && CompositorService.isNiri && Object.values(NiriService.outputs).some(output => "max_bpc" in output); }
     function displayOutputColorProfile() { return WlrOutputService.wlrOutputAvailable && DMSService.capabilities.includes("gamma"); }
     function displayOutputVrr() { return WlrOutputService.wlrOutputAvailable && (CompositorService.isHyprland || WlrOutputService.outputs.some(output => output.adaptiveSyncSupported)); }
     function displaySnapToEdge() { return WlrOutputService.wlrOutputAvailable && (Quickshell.screens.length > 1 || SettingsData.displayShowDisconnected); }
@@ -160,8 +161,6 @@ QtObject {
     function fadeToDpmsGracePeriod() { return SettingsData.fadeToDpmsEnabled; }
     function fadeToLockGracePeriod() { return SettingsData.fadeToLockEnabled && (SettingsData.acLockTimeout > 0 || BatteryService.batteryAvailable && SettingsData.batteryLockTimeout > 0); }
     function fcitx5Behavior() { return Fcitx5Service.configurable; }
-    function firewallDefaultIncoming() { return FirewallService.defaults !== null; }
-    function firewallShowAllZones() { return FirewallService.isFirewalld && FirewallService.backend !== "" && !FirewallService.locked && (!FirewallService.isFirewalld || FirewallService.active) && FirewallService.stateError === ""; }
     function fixedRadius() { return SettingsData.radiusMode === "fixed"; }
     function floatingWindowForegroundLayers() { return !(SettingsData.floatingWindowSyncGlobal ?? true); }
     function focusFollowsMouse() { return CompositorService.supportsInputConfig && (!CompositorService.isHyprland || hyprSupports("input:follow_mouse")); }
@@ -193,6 +192,7 @@ QtObject {
     function hyprlandExitWindowRetainsFullscreen() { return CompositorService.isHyprland && (hyprSupports("binds:workspace_back_and_forth") || hyprSupports("misc:exit_window_retains_fullscreen") || hyprSupports("misc:bell_sound")) && hyprSupports("misc:exit_window_retains_fullscreen"); }
     function hyprlandGlowEnabled() { return CompositorService.isHyprland && (hyprSupports("decoration:blur:variant") || hyprSupports("decoration:blur:proportional") || hyprSupports("decoration:glow:enabled") || hyprSupports("decoration:wobble:enabled") || hyprSupports("decoration:motion_blur:enabled")) && hyprSupports("decoration:glow:enabled"); }
     function hyprlandGlowRenderPower() { return CompositorService.isHyprland && (hyprSupports("decoration:blur:variant") || hyprSupports("decoration:blur:proportional") || hyprSupports("decoration:glow:enabled") || hyprSupports("decoration:wobble:enabled") || hyprSupports("decoration:motion_blur:enabled")) && SettingsData.hyprlandGlowEnabled && hyprSupports("decoration:glow:enabled"); }
+    function hyprlandGroupbarBlur() { return CompositorService.isHyprland; }
     function hyprlandGroupbarDisableWhenOnly() { return CompositorService.isHyprland && hyprSupports("group:groupbar:disable_when_only"); }
     function hyprlandLayoutBarXrayEnabled() { return CompositorService.isHyprland && !SettingsData.connectedFrameModeActive; }
     function hyprlandLayoutGapsOverride() { return CompositorService.isHyprland && SettingsData.hyprlandLayoutGapsOverride >= 0; }
@@ -303,7 +303,6 @@ QtObject {
     function materialPresets() { return (SessionData.perMonitorWallpaper ? SessionData.getMonitorWallpaper(SettingsUiState.wallpaperScreenName) : SessionData.wallpaperPath) === ""; }
     function materialSeed() { return Theme.rawWallpaperPath === ""; }
     function materialSeedHue() { return Theme.rawWallpaperPath === "" && Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }
-    function materialWallpaperPreset() { return (SessionData.getMonitorWallpaperForMode(SettingsUiState.wallpaperScreenName, (SessionData.perModeWallpaper ? SessionData.isLightMode : SessionData.isLightMode))) === ""; }
     function matugenContrast() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }
     function matugenSourceMode() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry" && !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath; }
     function matugenSurfaceTint() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry" && SettingsData.matugenSpec === "dms"; }

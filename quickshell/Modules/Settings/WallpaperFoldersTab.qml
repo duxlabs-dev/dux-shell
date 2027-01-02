@@ -498,7 +498,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.source === "builtin" // search: root.materialWallpaper
+            when: root.source === "builtin" // search: true
 
             SettingsCard {
                 SettingsRow {

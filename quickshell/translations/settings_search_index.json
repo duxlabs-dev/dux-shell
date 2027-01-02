@@ -10278,7 +10278,7 @@
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
     "target": "workspaceSettings",
-    "conditionKey": "displayHyprland10Bit"
+    "conditionKey": "hyprlandGroupbarBlur"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:14",
@@ -11986,7 +11986,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriCenterColumn",
     "card": "Compositor"
   },
   {
@@ -12073,7 +12073,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriCenterColumn",
     "card": "Compositor"
   },
   {
@@ -12083,7 +12083,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriCenterColumn",
     "card": "Compositor"
   },
   {
@@ -12093,7 +12093,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriCenterColumn",
     "card": "Compositor",
     "context": [
       "corners",
@@ -12109,7 +12109,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriCenterColumn",
     "card": "Compositor"
   },
   {
@@ -13561,7 +13561,7 @@
     "keywords": [
       "groupbar"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Window groups",
     "context": [
       "blur",
@@ -13943,7 +13943,7 @@
       "outer",
       "unmanaged"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Layout overrides",
     "context": [
       "gaps",
@@ -14229,7 +14229,7 @@
       "rounding"
     ],
     "icon": "crop_square",
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "context": [
       "border",
       "gaps",
@@ -14368,7 +14368,7 @@
       "groupbar",
       "middle"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Window groups",
     "context": [
       "click",
@@ -14561,7 +14561,7 @@
     "keywords": [
       "border_size"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -14714,7 +14714,7 @@
       "grab",
       "resize"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Layout overrides",
     "context": [
       "border",
@@ -14958,7 +14958,7 @@
       "vertical tile"
     ],
     "icon": "view_quilt",
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "context": [
       "hyprland",
       "layout",
@@ -15033,7 +15033,7 @@
       "groupbar",
       "text_padding"
     ],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Window groups",
     "context": [
       "hyprland",
@@ -15192,7 +15192,7 @@
       "groupbar"
     ],
     "icon": "tab",
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "context": [
       "hyprland",
       "tabs"
@@ -15204,7 +15204,7 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [],
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Layout overrides",
     "context": [
       "hyprland",
@@ -15472,7 +15472,7 @@
       "xray"
     ],
     "description": "Blurred surfaces show the wallpaper, not the windows beneath",
-    "conditionKey": "displayHyprland10Bit",
+    "conditionKey": "hyprlandGroupbarBlur",
     "card": "Layout overrides",
     "context": [
       "blur",
@@ -20877,7 +20877,6 @@
       "shapes"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "materialWallpaperPreset",
     "context": [
       "material",
       "preset"
@@ -22417,37 +22416,6 @@
     "description": "Status, zones and rules"
   },
   {
-    "section": "firewallDefaultIncoming",
-    "label": "Incoming traffic",
-    "tabIndex": 92,
-    "category": "Firewall",
-    "keywords": [],
-    "parentLabel": "Network",
-    "conditionKey": "firewallDefaultIncoming",
-    "card": "Defaults"
-  },
-  {
-    "section": "firewallDefaultOutgoing",
-    "label": "Outgoing traffic",
-    "tabIndex": 92,
-    "category": "Firewall",
-    "keywords": [],
-    "parentLabel": "Network",
-    "conditionKey": "firewallDefaultIncoming",
-    "card": "Defaults"
-  },
-  {
-    "section": "firewallShowAllZones",
-    "label": "Show all zones",
-    "tabIndex": 92,
-    "category": "Firewall",
-    "keywords": [],
-    "parentLabel": "Network",
-    "description": "Also list zones no interface uses",
-    "conditionKey": "firewallShowAllZones",
-    "card": "Zones"
-  },
-  {
     "section": "networkFirewall",
     "label": "Status",
     "tabIndex": 92,
@@ -22455,8 +22423,11 @@
     "keywords": [
       "firewall",
       "firewalld",
+      "incoming",
+      "outgoing",
       "ports",
       "rules",
+      "traffic",
       "ufw",
       "zone"
     ],

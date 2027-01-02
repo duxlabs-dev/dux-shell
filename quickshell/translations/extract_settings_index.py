@@ -195,8 +195,8 @@ TAB_INDEX_MAP = {
 # Per-instance row files, indexed under the host page; the condition overrides their `visible:`.
 PAGE_PART_FILES = {
     "DisplayConfig/OutputCard.qml": ("DisplayConfigTab.qml", "WlrOutputService.wlrOutputAvailable"),
-    "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "CompositorService.isNiri"),
-    "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "CompositorService.isHyprland"),
+    "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "WlrOutputService.wlrOutputAvailable && CompositorService.isNiri"),
+    "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "WlrOutputService.wlrOutputAvailable && CompositorService.isHyprland"),
     "UserAccountForm.qml": ("CreateUserTab.qml", "PolkitService.polkitAvailable"),
 }
 
