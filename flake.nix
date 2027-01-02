@@ -12,7 +12,7 @@
       url = "github:NixOS/flake-compat";
       flake = false;
     };
-    dank-qml-common = {
+    dux-qml-common = {
       url = "github:duxlabs-dev/dux-qml-common";
       flake = false;
     };
@@ -26,7 +26,7 @@
     {
       self,
       nixpkgs,
-      dank-qml-common,
+      dux-qml-common,
       dux-qt-runtime,
       ...
     }:
@@ -156,7 +156,7 @@
                   | tar -C $out/share/quickshell/dms -xf -
 
                 rm -f $out/share/quickshell/dms/DCommon
-                tar -C ${dank-qml-common} --mode=u+w --exclude-from=${rootSrc}/scripts/shell-test-excludes.txt -cf - DCommon \
+                tar -C ${dux-qml-common} --mode=u+w --exclude-from=${rootSrc}/scripts/shell-test-excludes.txt -cf - DCommon \
                   | tar -C $out/share/quickshell/dms -xf -
 
                 echo "${version}" > $out/share/quickshell/dms/VERSION

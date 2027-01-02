@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "dank-qml-common": {
+    "dux-qml-common": {
       "flake": false,
       "locked": {
         "lastModified": 1798905042,
@@ -70,7 +70,7 @@
     },
     "root": {
       "inputs": {
-        "dank-qml-common": "dank-qml-common",
+        "dux-qml-common": "dux-qml-common",
         "dux-qt-runtime": "dux-qt-runtime",
         "flake-compat": "flake-compat",
         "nixpkgs": "nixpkgs"
