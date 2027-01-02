@@ -88,8 +88,7 @@ DModal {
             id: textInput
 
             width: parent.width
-            outlined: true
-            controlHeight: Theme.fieldHeightLarge
+            backgroundColor: Theme.hostChipSurface
             labelText: root.inputPlaceholder || root.inputTitle
             leftIconName: "edit"
             text: root.inputText

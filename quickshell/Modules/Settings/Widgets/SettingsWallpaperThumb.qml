@@ -356,7 +356,7 @@ Item {
                     backgroundColor: SettingsMetrics.controlSurface
                     iconColor: Theme.surfaceText
                     visible: root.canUndo && root.repositionable
-                    tooltipText: I18n.tr("Undo", "revert last wallpaper position change")
+                    Accessible.name: I18n.tr("Undo", "revert last wallpaper position change")
                     onClicked: root.undoRequested()
                 }
 

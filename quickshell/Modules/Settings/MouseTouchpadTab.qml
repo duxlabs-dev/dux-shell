@@ -369,9 +369,7 @@ Item {
 
                 SettingsNoteRow {
                     visible: CompositorService.isNiri
-                    noteIconName: "info"
-                    tint: Theme.primary
-                    tintBackground: Theme.primaryHover
+                    severity: "info"
                     text: I18n.tr("Changing this replaces the touch section in your niri config", "niri touchscreen card note")
                 }
 
@@ -411,9 +409,7 @@ Item {
 
                 SettingsNoteRow {
                     visible: CompositorService.isNiri
-                    noteIconName: "info"
-                    tint: Theme.primary
-                    tintBackground: Theme.primaryHover
+                    severity: "info"
                     text: I18n.tr("Changing these replaces the tablet section in your niri config", "niri tablet card note")
                 }
 

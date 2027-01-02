@@ -60,6 +60,7 @@ Item {
     property real sideBlurRadius: popoutHandle.sideBlurRadius
     property real inputMargin: popoutHandle.inputMargin
     property real minimumSurfaceWidth: popoutHandle.minimumSurfaceWidth
+    property real minimumSurfaceHeight: popoutHandle.minimumSurfaceHeight
     property bool _surfaceFitOwed: false
     property real triggerX: popoutHandle.triggerX
     property real triggerY: popoutHandle.triggerY
@@ -88,11 +89,16 @@ Item {
         const noneX = alignedXFor(posWidth, "none");
         const minBodyX = Math.min(targetX, noneX);
         const maxBodyX = Math.max(targetX, noneX);
+        // Resizing a mapped surface holds its frames until the compositor answers, so growing content needs its room up front.
+        const reservedHeight = Math.max(alignedHeight, Theme.px(Math.min(minimumSurfaceHeight, maxBodyHeight), dpr));
+        const reservedY = alignedYFor(topOverflow + sideTopOverflow, bottomOverflow + sideBottomOverflow, reservedHeight);
+        const bodyY = Math.min(alignedY, reservedY);
+        const bodyHeight = Math.max(alignedY + alignedHeight, reservedY + reservedHeight) - bodyY;
         const body = {
             x: minBodyX - leftOverflow,
-            y: alignedY - topOverflow - sideTopOverflow,
+            y: bodyY - topOverflow - sideTopOverflow,
             width: (maxBodyX - minBodyX) + bodyWidth + leftOverflow + rightOverflow,
-            height: alignedHeight + topOverflow + bottomOverflow + sideTopOverflow + sideBottomOverflow
+            height: bodyHeight + topOverflow + bottomOverflow + sideTopOverflow + sideBottomOverflow
         };
         const area = PopoutBounds.motion(screenWidth, screenHeight, body, _surfaceMotionOrigin, _fluidMotionActive ? 0 : contentContainer.offsetX, _fluidMotionActive ? 0 : contentContainer.offsetY, _fluidMotionActive ? 1 : animationScaleCollapsed, padding, _geometrySpringParams);
         return Qt.rect(area.x, area.y, area.width, area.height);
@@ -892,7 +898,7 @@ Item {
     property real renderedAlignedWidth: alignedWidth
     property real renderedAlignedHeight: alignedHeight
     // Snap rendered geometry while the entrance morph runs so it doesn't ride a second animation.
-    readonly property bool _settlingToOpen: shouldBeVisible && (morph.running || travelSpring.running)
+    readonly property bool _settlingToOpen: shouldBeVisible && popoutHandle.snapsWhileOpening && (morph.running || travelSpring.running)
     readonly property bool _geometryMotion: animationsEnabled && !Theme.reduceMotion && root.attached && shouldBeVisible && !_settlingToOpen && !resizing
     property bool _bodyBatch: false
     readonly property var _resizeSpringParams: Theme.springPreset("standardDefaultSpatial")

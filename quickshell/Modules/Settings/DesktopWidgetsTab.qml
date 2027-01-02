@@ -163,14 +163,14 @@ Item {
 
                         DActionButton {
                             iconName: "edit"
-                            tooltipText: I18n.tr("Rename")
+                            Accessible.name: I18n.tr("Rename")
                             onClicked: root.openRenameDialog(groupRow.modelData)
                         }
 
                         DActionButton {
                             iconName: "delete"
                             iconColor: Theme.error
-                            tooltipText: I18n.tr("Delete")
+                            Accessible.name: I18n.tr("Delete")
                             onClicked: {
                                 SettingsData.removeDesktopWidgetGroup(groupRow.modelData.id);
                                 ToastService.showInfo(I18n.tr("Group removed"));
@@ -237,14 +237,9 @@ Item {
             }
         }
 
-        StyledText {
+        SettingsRow {
             visible: root.allInstances.length === 0
-            text: I18n.tr("No widgets added. Click \"Add widget\" to get started.")
-            font.pixelSize: Theme.fontSizeMedium
-            color: Theme.surfaceVariantText
-            width: parent.width
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignLeft
+            subtitle: I18n.tr("No widgets added. Click \"Add widget\" to get started.")
         }
 
         SettingsDeferred {

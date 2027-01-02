@@ -1755,7 +1755,7 @@ var LOCAL_SPEC = {
     notificationDndAllowCritical: {
         def: true
     },
-    crashDialogEnabled: {
+    crashNotificationsEnabled: {
         def: true
     },
     crashDebuginfodEnabled: {

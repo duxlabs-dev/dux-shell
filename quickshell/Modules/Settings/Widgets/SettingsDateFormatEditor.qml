@@ -15,7 +15,6 @@ Column {
 
     DTextField {
         width: parent.width
-        outlined: true
         leftIconName: "calendar_today"
         labelText: I18n.tr("Format", "noun, time or date format setting label")
         placeholderText: root.placeholderText

@@ -185,7 +185,6 @@ Column {
                     width: parent.width
                     visible: !!indicatorRow.modelData.subSetting && !!root.page.value(indicatorRow.modelData.setting)
                     height: visible ? implicitHeight : 0
-                    paintBackground: false
                     text: indicatorRow.modelData.subLabel ?? ""
                     checked: !!root.page.value(indicatorRow.modelData.subSetting ?? "")
                     onToggled: value => root.setSetting(indicatorRow.modelData.subSetting, value)

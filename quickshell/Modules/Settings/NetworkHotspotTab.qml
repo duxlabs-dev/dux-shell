@@ -193,41 +193,24 @@ Item {
 
                 SettingsRow {
                     visible: NetworkService.hotspotEnabled || hotspotCard.starting || !NetworkService.hotspotConfigured
-                    body: StyledText {
-                        width: parent.width
-                        text: {
-                            if (NetworkService.hotspotEnabled)
-                                return I18n.tr("Your hotspot is running.", "hotspot active status message");
-                            if (hotspotCard.starting)
-                                return I18n.tr("Starting hotspot...", "hotspot activation status message");
-                            return I18n.tr("Set up a Wi-Fi hotspot for sharing this connection.", "unconfigured hotspot description");
-                        }
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: NetworkService.hotspotEnabled ? Theme.primary : Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
+                    subtitle: {
+                        if (NetworkService.hotspotEnabled)
+                            return I18n.tr("Your hotspot is running.", "hotspot active status message");
+                        if (hotspotCard.starting)
+                            return I18n.tr("Starting hotspot...", "hotspot activation status message");
+                        return I18n.tr("Set up a Wi-Fi hotspot for sharing this connection.", "unconfigured hotspot description");
                     }
+                    subtitleColor: NetworkService.hotspotEnabled ? Theme.primary : Theme.surfaceVariantText
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     visible: !NetworkService.wifiEnabled
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Wi-Fi disabled", "hotspot start error title")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.warning
-                        wrapMode: Text.WordWrap
-                    }
+                    text: I18n.tr("Wi-Fi disabled", "hotspot start error title")
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     visible: NetworkService.wifiEnabled && !NetworkService.hotspotEnabled && !hotspotCard.starting && (hotspotCard.showForm ? NetworkService.hotspotTargetWouldDisconnectWifi(hotspotCard.device, hotspotCard.band) : NetworkService.hotspotWouldDisconnectWifi)
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Starting the hotspot disconnects Wi-Fi from \"%1\". The radio can\'t do both at once, so sharing internet needs another connection such as Ethernet.", "hotspot WiFi disconnection warning, %1 is the network name").arg(NetworkService.currentWifiSSID)
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.warning
-                        wrapMode: Text.WordWrap
-                    }
+                    text: I18n.tr("Starting the hotspot disconnects Wi-Fi from \"%1\". The radio can\'t do both at once, so sharing internet needs another connection such as Ethernet.", "hotspot WiFi disconnection warning, %1 is the network name").arg(NetworkService.currentWifiSSID)
                 }
 
                 SettingsRow {
@@ -249,11 +232,10 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsFieldRow {
                     visible: hotspotCard.showForm
-                    body: DTextField {
-                        outlined: true
-                        width: parent.width
+
+                    SettingsField {
                         labelText: I18n.tr("Hotspot name", "hotspot SSID field label")
                         placeholderText: "SSID"
                         text: hotspotCard.ssid
@@ -272,12 +254,13 @@ Item {
                     onValueChanged: value => hotspotCard.security = value === "WPA3" ? "sae" : (value === "WPA2" ? "wpa-psk" : "")
                 }
 
-                SettingsRow {
+                SettingsFieldRow {
                     visible: hotspotCard.showForm && hotspotCard.secured
-                    body: DTextField {
-                        outlined: true
-                        width: parent.width
+
+                    SettingsField {
                         labelText: I18n.tr("Password", "hotspot password field label")
+                        isError: !hotspotCard.passwordValid && hotspotCard.passwordEditRevision > 0
+                        errorText: I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement")
                         placeholderText: hotspotCard.extended ? "" : I18n.tr("Optional; leave blank for open hotspot", "hotspot password field placeholder")
                         text: hotspotCard.password
                         leftIconName: "key"
@@ -292,17 +275,6 @@ Item {
                                 hotspotCard.passwordResolved = true;
                         }
                         onAccepted: hotspotCard.saveOnly()
-                    }
-                }
-
-                SettingsRow {
-                    visible: hotspotCard.showForm && hotspotCard.secured && !hotspotCard.passwordValid && hotspotCard.passwordEditRevision > 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.error
-                        wrapMode: Text.WordWrap
                     }
                 }
 
@@ -337,11 +309,10 @@ Item {
                     onValueChanged: value => hotspotCard.channel = parseInt(value) || 0
                 }
 
-                SettingsRow {
+                SettingsFieldRow {
                     visible: hotspotCard.showForm && NetworkService.hotspotExtendedSupported
-                    body: DTextField {
-                        outlined: true
-                        width: parent.width
+
+                    SettingsField {
                         labelText: I18n.tr("IP address")
                         placeholderText: "10.42.0.1/24"
                         leftIconName: "lan"

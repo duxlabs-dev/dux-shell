@@ -404,8 +404,7 @@ Item {
 
                 SettingsRow {
                     visible: BootEntryService.status === "ready" && !SettingsData.powerMenuBootEntries.length
-                    title: I18n.tr("No items added yet", "empty list of saved EFI boot entries")
-                    titleColor: Theme.surfaceVariantText
+                    subtitle: I18n.tr("No items added yet", "empty list of saved EFI boot entries")
                 }
             }
         }

@@ -165,14 +165,6 @@ SettingsCard {
         onValueEdited: text => textRow.ok = textRow.commit(text)
     }
 
-    component RouteField: DTextField {
-        property int share: 2
-        property Row fields
-
-        width: fields ? Math.round((fields.width - fields.spacing * 3 - Theme.iconButtonSize) * share / 5) : 0
-        outlined: true
-    }
-
     ConnectionChoiceRow {
         text: I18n.tr("Method", "IP configuration method")
         choices: CE.ipMethods(root.family).map(m => ({
@@ -328,57 +320,45 @@ SettingsCard {
     Repeater {
         model: root.isOff ? [] : root.routes
 
-        delegate: SettingsRow {
+        delegate: SettingsFieldRow {
             id: routeRow
 
             required property var modelData
             required property int index
 
-            body: Row {
-                id: routeFields
+            SettingsField {
+                labelText: I18n.tr("Network", "route destination network")
+                text: routeRow.modelData.dest
+                isError: CE.routeDataFromRows([
+                    {
+                        "dest": text
+                    }
+                ], root.family) === null
+                onTextEdited: root.editRoute(routeRow.index, "dest", text)
+            }
 
-                width: parent.width
-                spacing: Theme.spacingS
+            SettingsField {
+                labelText: I18n.tr("Gateway", "network IP setting label")
+                text: routeRow.modelData.nextHop
+                isError: text.trim() !== "" && !CE.isValidIp(text, root.family)
+                onTextEdited: root.editRoute(routeRow.index, "nextHop", text)
+            }
 
-                RouteField {
-                    fields: routeFields
-                    labelText: I18n.tr("Network", "route destination network")
-                    text: routeRow.modelData.dest
-                    isError: CE.routeDataFromRows([
-                        {
-                            "dest": text
-                        }
-                    ], root.family) === null
-                    onTextEdited: root.editRoute(routeRow.index, "dest", text)
-                }
+            SettingsField {
+                labelText: I18n.tr("Metric", "route metric")
+                text: routeRow.modelData.metric
+                isError: CE.routeDataFromRows([
+                    {
+                        "dest": root.family === 6 ? "::/0" : "0.0.0.0/0",
+                        "metric": text
+                    }
+                ], root.family) === null
+                onTextEdited: root.editRoute(routeRow.index, "metric", text)
 
-                RouteField {
-                    fields: routeFields
-                    labelText: I18n.tr("Gateway", "network IP setting label")
-                    text: routeRow.modelData.nextHop
-                    isError: text.trim() !== "" && !CE.isValidIp(text, root.family)
-                    onTextEdited: root.editRoute(routeRow.index, "nextHop", text)
-                }
-
-                RouteField {
-                    fields: routeFields
-                    share: 1
-                    labelText: I18n.tr("Metric", "route metric")
-                    text: routeRow.modelData.metric
-                    isError: CE.routeDataFromRows([
-                        {
-                            "dest": root.family === 6 ? "::/0" : "0.0.0.0/0",
-                            "metric": text
-                        }
-                    ], root.family) === null
-                    onTextEdited: root.editRoute(routeRow.index, "metric", text)
-                }
-
-                DActionButton {
-                    anchors.verticalCenter: parent.verticalCenter
+                actions: DActionButton {
                     buttonSize: Theme.iconButtonSize
                     iconName: "close"
-                    tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
+                    Accessible.name: I18n.tr("Remove", "verb, button that removes an item from a list")
                     onClicked: root.removeRoute(routeRow.index)
                 }
             }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Wayland
 import qs.Common
+import qs.Modules.ControlCenter.Widgets
 import qs.Modules.ProcessList
 import qs.Services
 import qs.DCommon.Widgets
@@ -186,44 +187,13 @@ DFloatingWindow {
                 processesTabLoader.item.handleKey(event);
         }
 
-        Rectangle {
+        CcEmptyState {
             anchors.centerIn: parent
-            width: 400
-            height: 200
-            radius: Theme.cornerRadius
-            color: Theme.errorHover
-            border.color: Theme.error
-            border.width: Theme.outlineWidthFocused
             visible: !DgopService.dgopAvailable
-
-            Column {
-                anchors.centerIn: parent
-                spacing: Theme.spacingL
-
-                DIcon {
-                    name: "error"
-                    size: 48
-                    color: Theme.error
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-
-                StyledText {
-                    text: I18n.tr("System Monitor Unavailable")
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.weight: Theme.fontWeightMedium
-                    color: Theme.error
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-
-                StyledText {
-                    text: I18n.tr("%1 not available", "%1 is a tool or environment variable name").arg("DMS_SOCKET")
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceText
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                }
-            }
+            iconName: "error"
+            iconColor: Theme.error
+            title: I18n.tr("System Monitor Unavailable")
+            subtitle: I18n.tr("%1 not available", "%1 is a tool or environment variable name").arg("DMS_SOCKET")
         }
 
         ColumnLayout {

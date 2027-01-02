@@ -143,7 +143,6 @@ Column {
 
                 DTextField {
                     id: latitudeField
-                    outlined: true
                     leftIconName: "location_on"
                     width: (parent.width - parent.spacing) / 2
                     labelText: I18n.tr("Latitude", "weather location coordinate text field label")
@@ -154,7 +153,6 @@ Column {
 
                 DTextField {
                     id: longitudeField
-                    outlined: true
                     leftIconName: "location_on"
                     width: (parent.width - parent.spacing) / 2
                     labelText: I18n.tr("Longitude", "weather location coordinate text field label")

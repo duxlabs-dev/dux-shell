@@ -65,10 +65,16 @@ Rectangle {
     readonly property real kmPerPixel: height > 0 ? meridianKm / (baseHeight * zoom) : 0
     readonly property var scaleBarInfo: {
         if (width <= 0 || height <= 0)
-            return { "width": scaleBarFallbackPx, "label": "" };
+            return {
+                "width": scaleBarFallbackPx,
+                "label": ""
+            };
         const maxKm = kmPerPixel * scaleBarMaxPx;
         if (maxKm <= 0 || !isFinite(maxKm))
-            return { "width": scaleBarFallbackPx, "label": "" };
+            return {
+                "width": scaleBarFallbackPx,
+                "label": ""
+            };
         const exp = Math.floor(Math.log10(maxKm));
         const base = Math.pow(10, exp);
         const candidates = [5 * base, 2 * base, base, 0.5 * base];
@@ -81,7 +87,10 @@ Rectangle {
         }
         const barPx = Math.max(scaleBarMinPx, Math.round(chosenKm / kmPerPixel));
         const label = chosenKm >= 1 ? (Math.round(chosenKm) + " km") : (Math.round(chosenKm * 1000) + " m");
-        return { "width": barPx, "label": label };
+        return {
+            "width": barPx,
+            "label": label
+        };
     }
 
     function clampLat(lat) {
@@ -287,10 +296,14 @@ Rectangle {
                 for (let i = 0; i < poly.length; i++) {
                     const px = halfW + ((poly[i][0] - cLon) / 360) * worldPxW;
                     const py = halfH - ((poly[i][1] - cLat) / 180) * worldPxH;
-                    if (px < minX) minX = px;
-                    if (px > maxX) maxX = px;
-                    if (py < minY) minY = py;
-                    if (py > maxY) maxY = py;
+                    if (px < minX)
+                        minX = px;
+                    if (px > maxX)
+                        maxX = px;
+                    if (py < minY)
+                        minY = py;
+                    if (py > maxY)
+                        maxY = py;
                 }
                 if (maxY < 0 || minY > h)
                     continue;
@@ -498,14 +511,14 @@ Rectangle {
 
             DActionButton {
                 iconName: "add"
-                tooltipText: I18n.tr("Zoom in", "map picker zoom in button")
+                Accessible.name: I18n.tr("Zoom in", "map picker zoom in button")
                 enabled: root.zoom < root.maxZoom
                 onClicked: root.zoomBy(root.buttonZoomFactor)
             }
 
             DActionButton {
                 iconName: "remove"
-                tooltipText: I18n.tr("Zoom out", "map picker zoom out button")
+                Accessible.name: I18n.tr("Zoom out", "map picker zoom out button")
                 enabled: root.zoom > root.minZoom
                 onClicked: root.zoomBy(1 / root.buttonZoomFactor)
             }

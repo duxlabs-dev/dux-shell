@@ -323,6 +323,9 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: Math.round(Theme.fontSizeMedium * 2.85)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: I18n.tr("Configure Keybinds", "greeter configure keybinds link")
+                        Accessible.onPressAction: noKeybindsLinkMouse.clicked(null)
                         radius: Theme.cornerRadius
                         color: Theme.chipSurface
 

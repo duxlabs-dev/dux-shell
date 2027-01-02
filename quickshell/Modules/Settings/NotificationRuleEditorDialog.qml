@@ -81,7 +81,10 @@ DDialog {
             urgency: ruleUrgency,
             bypassDnd: ruleBypassDnd,
             // undefined clears a summary on update and is never written to settings.json.
-            islandPresentation: ruleIslandSummary ? {icon: islandIcon.value, title: islandTitle.value} : undefined
+            islandPresentation: ruleIslandSummary ? {
+                icon: islandIcon.value,
+                title: islandTitle.value
+            } : undefined
         };
         if (isEditMode)
             SettingsData.updateNotificationRule(editingIndex, rule);
@@ -149,7 +152,6 @@ DDialog {
                     id: patternInput
                     width: parent.width - fieldDropdown.width - matchTypeDropdown.width - parent.spacing * 2
                     anchors.verticalCenter: parent.verticalCenter
-                    outlined: true
                     placeholderText: I18n.tr("Pattern", "noun, text field label for a match or filter pattern")
                     onAccepted: root.submit()
                 }
@@ -196,7 +198,6 @@ DDialog {
                         id: conditionPatternInput
                         width: parent.width - conditionFieldDropdown.width - conditionMatchTypeDropdown.width - removeConditionButton.width - parent.spacing * 3
                         anchors.verticalCenter: parent.verticalCenter
-                        outlined: true
                         placeholderText: I18n.tr("Pattern", "noun, text field label for a match or filter pattern")
                         Component.onCompleted: text = conditionRow.modelData.pattern
                         onTextEdited: root.ruleConditions[conditionRow.index].pattern = text

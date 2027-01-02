@@ -65,10 +65,10 @@ SettingsDialogHost {
 
         DTextField {
             id: nameInput
-            outlined: true
             leftIconName: root.leftIconName
             labelText: root.labelText
             width: parent.width
+            backgroundColor: Theme.hostChipSurface
             showClearButton: true
             onTextChanged: root.text = text
         }

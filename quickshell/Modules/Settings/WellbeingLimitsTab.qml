@@ -76,15 +76,16 @@ Item {
 
                 headerActions: DButton {
                     text: I18n.tr("Add", "verb, button that adds a new item to a list")
+                    variant: "tonal"
                     iconName: "add"
                     buttonHeight: Theme.buttonHeightXS
                     enabled: root.trackingReason === ""
                     onClicked: appBrowser.show()
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.trackingReason !== "" || root.limitedApps.length === 0
-                    text: root.trackingReason || I18n.tr("No app limits", "empty state, per-app screen time limits list")
+                    subtitle: root.trackingReason || I18n.tr("No app limits", "empty state, per-app screen time limits list")
                 }
 
                 Repeater {

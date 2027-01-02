@@ -99,7 +99,9 @@ Column {
         root.renamingIndex = -1;
         if (index < 0 || index >= tooltipTimezones.length)
             return;
-        const { timeZone } = TimezoneData.normalizeEntry(tooltipTimezones[index]);
+        const {
+            timeZone
+        } = TimezoneData.normalizeEntry(tooltipTimezones[index]);
         if (!timeZone)
             return;
         const updated = tooltipTimezones.slice();
@@ -229,19 +231,16 @@ Column {
         tags: ["clock", "timezone", "time zone", "tooltip", "world"]
         iconName: "public"
         title: I18n.tr("Tooltip time zones", "card title, clock widget hover tooltip time zones")
+        description: root.tooltipReason || I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
 
         headerActions: DButton {
             id: addTzBtn
             enabled: root.tooltipReason === ""
             text: I18n.tr("Add")
+            variant: "tonal"
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
             onClicked: root.openTimezoneSheet("tooltip")
-        }
-
-        SettingsRow {
-            enabled: root.tooltipReason === ""
-            subtitle: root.tooltipReason || I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
         }
 
         SettingsReorderList {
@@ -274,7 +273,6 @@ Column {
                         DTextField {
                             id: inlineLabelField
                             width: parent.width - confirmRenameBtn.width - parent.spacing
-                            outlined: true
                             labelText: I18n.tr("Label", "tooltip time zone display label")
                             placeholderText: tzRow.timeZone
                             text: tzRow.label
@@ -290,7 +288,6 @@ Column {
                             id: confirmRenameBtn
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "check"
-                            tooltipText: I18n.tr("Save")
                             Accessible.name: I18n.tr("Save")
                             onClicked: root.commitRename(tzRow.index, inlineLabelField.text)
                         }
@@ -299,8 +296,7 @@ Column {
 
                 DActionButton {
                     iconName: root.renamingIndex === tzRow.index ? "close" : "edit"
-                    tooltipText: root.renamingIndex === tzRow.index ? I18n.tr("Cancel") : I18n.tr("Rename")
-                    Accessible.name: tooltipText
+                    Accessible.name: root.renamingIndex === tzRow.index ? I18n.tr("Cancel") : I18n.tr("Rename")
                     onClicked: root.renamingIndex = root.renamingIndex === tzRow.index ? -1 : tzRow.index
                 }
 
@@ -311,9 +307,9 @@ Column {
             }
         }
 
-        SettingsEmptyRow {
+        SettingsRow {
             visible: root.tooltipTimezones.length === 0
-            text: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
+            subtitle: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
         }
     }
 
@@ -340,7 +336,7 @@ Column {
 
             DTextField {
                 width: parent.width
-                outlined: true
+                backgroundColor: Theme.chipSurface
                 labelText: I18n.tr("Label (optional)", "optional short label for a tooltip time zone")
                 placeholderText: root.tzSheetMode === "secondary" ? "UTC" : "Tokyo"
                 text: root.newTimezoneLabel

@@ -42,7 +42,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         iconName: "expand_more"
         rotation: root.collapsed ? 0 : 180
-        tooltipText: root.collapsed ? I18n.tr("Expand") : I18n.tr("Collapse")
+        Accessible.name: root.collapsed ? I18n.tr("Expand") : I18n.tr("Collapse")
         onClicked: root.toggled()
     }
 }

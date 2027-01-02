@@ -30,7 +30,6 @@ Item {
         description: ""
         backgroundColor: Theme.cardSurface
         hoverBackgroundColor: Theme.blend(Theme.cardSurface, Theme.onSurface, Theme.stateLayerHover)
-        normalBorderColor: Theme.outlineMedium
         currentValue: root.sessionName
         options: [root.sessionName]
         popupWidthOffset: 0

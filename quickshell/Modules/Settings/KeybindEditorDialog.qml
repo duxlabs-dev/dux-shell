@@ -746,7 +746,7 @@ DDialog {
             text: I18n.tr("New key")
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
-            variant: "text"
+            variant: "tonal"
             onClicked: root.startAddingNewKey()
         }
 
@@ -910,7 +910,6 @@ DDialog {
                 DTextField {
                     visible: root.useCustomCompositor
                     width: parent.width - compositorCategoryDropdown.width - parent.spacing
-                    outlined: true
                     placeholderText: KeybindsService.currentProvider === "hyprland" ? I18n.tr("e.g., hl.dsp.focus({ workspace = \"3\" })") : I18n.tr("e.g., focus-workspace 3, resize-column -10")
                     text: root.actionType === "compositor" ? root.editAction : ""
                     onTextChanged: {
@@ -924,14 +923,12 @@ DDialog {
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.actionType === "spawn"
 
-            body: DTextField {
+            SettingsField {
                 readonly property var parsedCommand: root.actionType === "spawn" ? Actions.parseSpawnCommand(root.editAction) : null
 
-                width: parent.width
-                outlined: true
                 leftIconName: "terminal"
                 labelText: I18n.tr("Command")
                 placeholderText: I18n.tr("e.g., firefox, kitty --title foo")
@@ -947,12 +944,10 @@ DDialog {
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.actionType === "shell"
 
-            body: DTextField {
-                width: parent.width
-                outlined: true
+            SettingsField {
                 leftIconName: "terminal"
                 labelText: I18n.tr("Shell", "noun, keybind editor field label for a shell command")
                 placeholderText: I18n.tr("e.g., notify-send 'Hello' && sleep 1")
@@ -967,20 +962,17 @@ DDialog {
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.showDmsArgs && root.dmsArgDefs.some(arg => arg.name === "amount")
 
-            body: DTextField {
+            SettingsField {
                 id: amountField
 
                 readonly property string amount: root.dmsParsedArgs?.args?.amount || ""
 
-                width: parent.width
-                outlined: true
                 leftIconName: "tune"
                 labelText: I18n.tr("Amount", "keybind editor field, numeric amount argument of a dms action")
                 placeholderText: "5"
-                rightAccessoryWidth: amountUnit.width + Theme.spacingS
                 onAmountChanged: {
                     if (text !== amount)
                         text = amount;
@@ -988,22 +980,20 @@ DDialog {
                 Component.onCompleted: text = amount
                 onEditingFinished: root.commitDmsAmount(text)
 
-                FieldUnit {
-                    id: amountUnit
-                    field: amountField
+                actions: StyledText {
+                    font.pixelSize: Theme.fontSizeMedium
+                    color: Theme.surfaceVariantText
                     text: "%"
                 }
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.showDmsArgs && root.dmsArgDefs.some(arg => arg.name === "device")
 
-            body: DTextField {
+            SettingsField {
                 readonly property string device: root.dmsParsedArgs?.args?.device || ""
 
-                width: parent.width
-                outlined: true
                 leftIconName: "devices"
                 labelText: I18n.tr("Device")
                 placeholderText: I18n.tr("leave empty for default")
@@ -1058,7 +1048,7 @@ DDialog {
         Repeater {
             model: root.showCompositorPicker ? root.compositorArgDefs.length : 0
 
-            delegate: SettingsRow {
+            delegate: SettingsFieldRow {
                 id: argRow
 
                 required property int index
@@ -1066,7 +1056,7 @@ DDialog {
 
                 visible: root.showArgEditor(index, argDef)
 
-                body: DTextField {
+                SettingsField {
                     id: argField
 
                     property bool syncing: false
@@ -1080,8 +1070,6 @@ DDialog {
                         syncing = false;
                     }
 
-                    width: parent.width
-                    outlined: true
                     leftIconName: "tune"
                     labelText: I18n.tr(argRow.argDef?.label || "", "keybind option label")
                     placeholderText: I18n.tr(argRow.argDef?.placeholder || "", "keybind option placeholder")
@@ -1114,10 +1102,8 @@ DDialog {
             subtitle: KeybindsService.getActionLabel(root.editReleaseAction) || root.editReleaseAction
         }
 
-        SettingsRow {
-            body: DTextField {
-                width: parent.width
-                outlined: true
+        SettingsFieldRow {
+            SettingsField {
                 leftIconName: "title"
                 labelText: I18n.tr("Title")
                 placeholderText: I18n.tr("Hotkey overlay title (optional)")
@@ -1145,20 +1131,17 @@ DDialog {
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: KeybindsService.currentProvider === "niri"
 
-            body: DTextField {
+            SettingsField {
                 id: cooldownField
 
                 readonly property int cooldownMs: root.editCooldownMs
 
-                width: parent.width
-                outlined: true
                 leftIconName: "timer"
                 labelText: I18n.tr("Cooldown", "noun, niri keybind cooldown time field label")
                 placeholderText: "0"
-                rightAccessoryWidth: cooldownUnit.width + Theme.spacingS
                 onCooldownMsChanged: {
                     const newText = cooldownMs > 0 ? String(cooldownMs) : "";
                     if (text !== newText)
@@ -1173,22 +1156,12 @@ DDialog {
                         });
                 }
 
-                FieldUnit {
-                    id: cooldownUnit
-                    field: cooldownField
+                actions: StyledText {
+                    font.pixelSize: Theme.fontSizeMedium
+                    color: Theme.surfaceVariantText
                     text: I18n.tr("ms", "milliseconds unit suffix after a number field")
                 }
             }
         }
-    }
-
-    component FieldUnit: StyledText {
-        required property DTextField field
-
-        anchors.right: parent.right
-        anchors.rightMargin: field.contentPadding
-        y: field.containerTop + (field.containerHeight - height) / 2
-        font.pixelSize: Theme.fontSizeMedium
-        color: Theme.surfaceVariantText
     }
 }

@@ -42,7 +42,7 @@ SettingsCard {
     headerActions: DActionButton {
         visible: root.changed
         iconName: "undo"
-        tooltipText: I18n.tr("Discard", "undo an unsaved edit")
+        Accessible.name: I18n.tr("Discard", "undo an unsaved edit")
         Accessible.description: root.title
         onClicked: UsersService.revertDraftField(root.draftKey, "groups")
     }
@@ -70,7 +70,7 @@ SettingsCard {
             DActionButton {
                 visible: UsersSaveScript.isValidName(groupRow.modelData)
                 iconName: "close"
-                tooltipText: I18n.tr("Remove", "remove the group from the user")
+                Accessible.name: I18n.tr("Remove", "remove the group from the user")
                 Accessible.description: groupRow.modelData
                 onClicked: {
                     const refocus = activeFocus;
@@ -92,9 +92,7 @@ SettingsCard {
 
     SettingsNoteRow {
         visible: !root.creating && root.membershipChanged && UsersService.loggedInUsers.indexOf(root.draftKey) >= 0
-        noteIconName: "info"
-        tint: Theme.primary
-        tintBackground: Theme.primaryHover
+        severity: "info"
         text: I18n.tr("Applies after the next login", "note under changed group memberships of a logged-in user")
     }
 
@@ -150,8 +148,7 @@ SettingsCard {
 
                 SettingsRow {
                     visible: groupSheet.matches.length === 0
-                    title: I18n.tr("No results", "group picker, no group matches the search")
-                    titleColor: Theme.surfaceVariantText
+                    subtitle: I18n.tr("No results", "group picker, no group matches the search")
                 }
             }
 

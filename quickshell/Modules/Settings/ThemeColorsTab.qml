@@ -274,71 +274,29 @@ Item {
                     readonly property bool failed: ToastService.wallpaperErrorStatus === "error"
 
                     visible: themeColorsTab.dynamicTheme && (failed || !Theme.matugenAvailable)
-                    noteIconName: "error"
-                    tint: Theme.error
-                    tintBackground: Theme.errorHover
-                    text: {
-                        if (Theme.matugenAvailable)
-                            return I18n.tr("Wallpaper processing failed", "wallpaper processing error");
-                        return SettingsReason.matugenInstall;
-                    }
+                    severity: "error"
+                    text: Theme.matugenAvailable ? I18n.tr("Wallpaper processing failed", "wallpaper processing error") : SettingsReason.matugenInstall
                 }
 
                 SettingsRow {
                     visible: Theme.currentThemeName === "custom" && Theme.currentThemeCategory !== "registry"
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                    title: SettingsData.customThemeFile ? SettingsData.customThemeFile.split('/').pop() : I18n.tr("No custom theme file", "no custom theme file status")
+                    subtitle: SettingsData.customThemeFile || I18n.tr("Click to select a custom theme JSON file", "custom theme file hint")
+                    clickable: true
+                    onClicked: themeColorsTab.openCustomThemeBrowser()
+                    leading: DPaletteSwatch {
+                        width: Theme.buttonHeightS
+                        height: width
+                        visible: !!SettingsData.customThemeFile
+                        primaryColor: themeColorsTab.currentPalette.primary
+                        secondaryColor: themeColorsTab.currentPalette.secondary
+                        tertiaryColor: themeColorsTab.currentPalette.tertiary
+                    }
 
-                        Row {
-                            width: parent.width
-                            spacing: Theme.spacingM
-
-                            DActionButton {
-                                buttonSize: Theme.minimumTouchTargetSize
-                                iconName: "folder_open"
-                                Accessible.name: I18n.tr("Browse Files")
-                                iconSize: Theme.iconSize
-                                backgroundColor: Theme.primaryHover
-                                iconColor: Theme.primary
-                                onClicked: themeColorsTab.openCustomThemeBrowser()
-                            }
-
-                            DPaletteSwatch {
-                                id: customSwatch
-                                width: Theme.minimumTouchTargetSize
-                                height: Theme.minimumTouchTargetSize
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: !!SettingsData.customThemeFile
-                                primaryColor: themeColorsTab.currentPalette.primary
-                                secondaryColor: themeColorsTab.currentPalette.secondary
-                                tertiaryColor: themeColorsTab.currentPalette.tertiary
-                            }
-
-                            Column {
-                                width: parent.width - Theme.minimumTouchTargetSize - Theme.spacingM - (customSwatch.visible ? customSwatch.width + Theme.spacingM : 0)
-                                spacing: Theme.spacingXS
-                                anchors.verticalCenter: parent.verticalCenter
-
-                                StyledText {
-                                    text: SettingsData.customThemeFile ? SettingsData.customThemeFile.split('/').pop() : I18n.tr("No custom theme file", "no custom theme file status")
-                                    font.pixelSize: Theme.fontSizeLarge
-                                    color: Theme.surfaceText
-                                    elide: Text.ElideMiddle
-                                    maximumLineCount: 1
-                                    width: parent.width
-                                }
-
-                                StyledText {
-                                    text: SettingsData.customThemeFile || I18n.tr("Click to select a custom theme JSON file", "custom theme file hint")
-                                    font.pixelSize: Theme.fontSizeSmall
-                                    color: Theme.surfaceVariantText
-                                    elide: Text.ElideMiddle
-                                    maximumLineCount: 1
-                                    width: parent.width
-                                }
-                            }
-                        }
+                    DActionButton {
+                        iconName: "folder_open"
+                        Accessible.name: I18n.tr("Browse Files")
+                        onClicked: themeColorsTab.openCustomThemeBrowser()
                     }
                 }
 

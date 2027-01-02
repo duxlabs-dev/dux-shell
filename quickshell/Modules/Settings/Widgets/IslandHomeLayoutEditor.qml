@@ -30,7 +30,6 @@ Column {
     readonly property bool inGroup: groupSlot?.parent?.isSettingsGroupHost ?? false
     readonly property bool isFirstInGroup: inGroup ? groupSlot.parent.isEdge(groupSlot, true) : true
     readonly property bool isLastInGroup: inGroup ? groupSlot.parent.isEdge(groupSlot, false) : true
-    readonly property real topRadius: isFirstInGroup ? Theme.groupedListOuterRadius : SettingsMetrics.groupInnerRadius
     readonly property real bottomRadius: isLastInGroup ? Theme.groupedListOuterRadius : SettingsMetrics.groupInnerRadius
 
     width: parent?.width ?? 0
@@ -39,20 +38,6 @@ Column {
     SettingsSearchRegistration {
         target: root
         settingKey: root.settingKey
-    }
-
-    SettingsRow {
-        inGroup: root.inGroup
-        dividerBefore: root.inGroup && !root.isFirstInGroup
-        topRadius: root.topRadius
-        bottomRadius: SettingsMetrics.groupInnerRadius
-        body: StyledText {
-            width: parent.width
-            text: I18n.tr("Drag groups above the clock to sit left of it, below to sit right. Click the eye to hide a group.", "island settings: home layout editor hint")
-            color: Theme.surfaceVariantText
-            font.pixelSize: Theme.fontSizeSmall
-            wrapMode: Text.WordWrap
-        }
     }
 
     SettingsReorderList {
@@ -65,12 +50,14 @@ Column {
             id: groupRow
 
             required property var modelData
+            readonly property bool leadsGroup: position === 0 && root.isFirstInGroup
+            readonly property bool endsGroup: position === enabledList.count - 1 && !root.hasHidden && root.isLastInGroup
 
             reorderList: enabledList
             inGroup: root.inGroup
-            dividerBefore: root.inGroup && !dragging
-            topRadius: dragging ? Theme.groupedListOuterRadius : SettingsMetrics.groupInnerRadius
-            bottomRadius: dragging ? Theme.groupedListOuterRadius : (position === enabledList.count - 1 && !root.hasHidden ? root.bottomRadius : SettingsMetrics.groupInnerRadius)
+            dividerBefore: root.inGroup && !dragging && !leadsGroup
+            topRadius: dragging || leadsGroup ? Theme.groupedListOuterRadius : SettingsMetrics.groupInnerRadius
+            bottomRadius: dragging || endsGroup ? Theme.groupedListOuterRadius : SettingsMetrics.groupInnerRadius
             title: BarWidgetCatalog.islandGroup(modelData.id).text
             subtitle: BarWidgetCatalog.islandGroup(modelData.id).description
             iconName: BarWidgetCatalog.islandGroup(modelData.id).icon

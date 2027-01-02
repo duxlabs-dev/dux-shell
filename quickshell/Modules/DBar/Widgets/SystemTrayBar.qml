@@ -543,14 +543,13 @@ BasePill {
                 height: root.barThickness
                 visible: root.hasHiddenItems
 
-                BarPillSurface {
+                BarPillCell {
                     id: caretButton
                     width: root.trayItemSize
                     height: root.trayItemSize
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
-                    pressed: caretArea.pressed
-                    color: Theme.withAlpha(Theme.onSurface, caretArea.pressed ? Theme.stateLayerPressed : caretArea.containsMouse ? Theme.stateLayerHover : 0)
+                    area: caretArea
 
                     DIcon {
                         anchors.centerIn: parent
@@ -559,19 +558,11 @@ BasePill {
                         color: Theme.widgetIconColor
                     }
 
-                    DRipple {
-                        id: caretRipple
-                        cornerRadius: caretButton.radius
-                    }
-
                     MouseArea {
                         id: caretArea
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => {
-                            caretRipple.trigger(mouse.x, mouse.y);
-                        }
                         onClicked: {
                             if (root.useOverflowPopup) {
                                 if (!root.menuOpen) {
@@ -628,15 +619,14 @@ BasePill {
                 }
             }
 
-            BarPillSurface {
+            BarPillCell {
                 id: inlineVisualContent
                 width: root.trayItemSize
                 height: root.trayItemSize
                 x: root.isVerticalOrientation ? Math.round((parent.width - width) / 2) : (root.reverseInlineHorizontal ? parent.width - width : 0)
                 y: root.isVerticalOrientation ? (root.reverseInlineVertical ? parent.height - height : 0) : Math.round((parent.height - height) / 2)
                 style: BarMetrics.widgetStyle(root.barConfig)
-                pressed: inlineTrayItemArea.pressed
-                color: Theme.withAlpha(Theme.onSurface, inlineTrayItemArea.pressed ? Theme.stateLayerPressed : inlineTrayItemArea.containsMouse ? Theme.stateLayerHover : 0)
+                area: inlineTrayItemArea
                 opacity: root.inlineExpanded ? 1 : 0
 
                 Behavior on opacity {
@@ -654,11 +644,6 @@ BasePill {
                     source: iconSource
                     loadScale: root.trayIconLoadScale
                 }
-
-                DRipple {
-                    id: inlineItemRipple
-                    cornerRadius: inlineVisualContent.radius
-                }
             }
 
             MouseArea {
@@ -673,8 +658,6 @@ BasePill {
                 enabled: root.inlineExpanded
 
                 onPressed: mouse => {
-                    const pos = mapToItem(inlineVisualContent, mouse.x, mouse.y);
-                    inlineItemRipple.trigger(pos.x, pos.y);
                     root.cancelHoverOnPress(mouse);
                 }
 
@@ -743,15 +726,14 @@ BasePill {
                 }
             }
 
-            BarPillSurface {
+            BarPillCell {
                 id: visualContent
                 width: root.trayItemSize
                 height: root.trayItemSize
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
                 vertical: root.isVerticalOrientation
-                pressed: trayItemArea.pressed
-                color: Theme.withAlpha(Theme.onSurface, trayItemArea.pressed ? Theme.stateLayerPressed : trayItemArea.containsMouse ? Theme.stateLayerHover : 0)
+                area: trayItemArea
                 border.width: dragHandler.dragging ? Theme.outlineWidthFocused : 0
                 border.color: Theme.primary
                 opacity: dragHandler.dragging ? 0.8 : 1.0
@@ -768,14 +750,6 @@ BasePill {
                     source: delegateRoot.iconSource
                     loadScale: root.trayIconLoadScale
                 }
-
-                DRipple {
-                    id: itemRipple
-                    topLeftRadius: visualContent.topLeftRadius
-                    topRightRadius: visualContent.topRightRadius
-                    bottomLeftRadius: visualContent.bottomLeftRadius
-                    bottomRightRadius: visualContent.bottomRightRadius
-                }
             }
 
             MouseArea {
@@ -789,8 +763,6 @@ BasePill {
                 cursorShape: dragHandler.longPressing ? Qt.DragMoveCursor : Qt.PointingHandCursor
 
                 onPressed: mouse => {
-                    const pos = mapToItem(visualContent, mouse.x, mouse.y);
-                    itemRipple.trigger(pos.x, pos.y);
                     root.cancelHoverOnPress(mouse);
                     if (mouse.button === Qt.LeftButton) {
                         dragHandler.dragStartPos = Qt.point(mouse.x, mouse.y);
@@ -885,14 +857,13 @@ BasePill {
                 height: root.trayItemSize
                 visible: root.hasHiddenItems
 
-                BarPillSurface {
+                BarPillCell {
                     id: caretButtonVert
                     width: root.trayItemSize
                     height: root.trayItemSize
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
-                    pressed: caretAreaVert.pressed
-                    color: Theme.withAlpha(Theme.onSurface, caretAreaVert.pressed ? Theme.stateLayerPressed : caretAreaVert.containsMouse ? Theme.stateLayerHover : 0)
+                    area: caretAreaVert
 
                     DIcon {
                         anchors.centerIn: parent
@@ -901,19 +872,11 @@ BasePill {
                         color: Theme.widgetIconColor
                     }
 
-                    DRipple {
-                        id: caretRippleVert
-                        cornerRadius: caretButtonVert.radius
-                    }
-
                     MouseArea {
                         id: caretAreaVert
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => {
-                            caretRippleVert.trigger(mouse.x, mouse.y);
-                        }
                         onClicked: {
                             if (root.useOverflowPopup) {
                                 if (!root.menuOpen) {
