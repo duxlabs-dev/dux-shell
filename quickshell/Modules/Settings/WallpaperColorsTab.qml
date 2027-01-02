@@ -146,6 +146,34 @@ Column {
         SessionData.setMaterialWallpaper(materialTarget, materialEntry);
     }
 
+    property SettingsWallpaperHero desktopPreview: null
+
+    // A closing file picker hands focus back as a window activation, which draws no ring.
+    property StyledButton pickerOpener: null
+    property bool pickerClosed: false
+    readonly property bool openerRefocused: pickerClosed && (pickerOpener?.activeFocus ?? false)
+
+    onOpenerRefocusedChanged: {
+        if (!openerRefocused)
+            return;
+        // A click is the user's own. The hand-back's reason differs between Qt versions.
+        if (pickerOpener.focusReason !== Qt.MouseFocusReason)
+            pickerOpener.focusReason = Qt.TabFocusReason;
+        Qt.callLater(() => root.pickerOpener = null);
+    }
+
+    function openAddBrowser(button) {
+        pickerClosed = false;
+        pickerOpener = button?.visualFocus ? button : null;
+        addBrowserLoader.active = true;
+        (addBrowserLoader.item as SettingsWallpaperAddBrowser)?.open();
+    }
+
+    function openWallpaperFolders(keyboard) {
+        SettingsUiState.wallpaperFoldersRequested = true;
+        root.parentModal?.navigateTo("wallpaper_folders", keyboard);
+    }
+
     function openLockBrowser() {
         lockBrowserLoader.active = true;
         (lockBrowserLoader.item as FileBrowserModal)?.open();
@@ -199,11 +227,6 @@ Column {
         layoutFile.path = path;
     }
 
-    function openLayoutBrowser() {
-        layoutBrowserLoader.active = true;
-        (layoutBrowserLoader.item as FileBrowserModal)?.open();
-    }
-
     SettingsDeferred {
         SettingsCard {
             tab: "wallpaper"
@@ -224,6 +247,7 @@ Column {
             SettingsRow {
                 paddingH: SettingsMetrics.heroPadding
                 body: SettingsWallpaperHero {
+                    Component.onCompleted: root.desktopPreview = this
                     width: parent.width
                     screenName: root.selectedDisplay?.name ?? ""
                     homePath: root.currentWallpaper
@@ -299,13 +323,9 @@ Column {
     }
 
     SettingsDeferred {
-        when: root.materialWallpaper
+        when: root.materialWallpaper && SessionData.wallpaperFolders.length === 0
 
         SettingsCard {
-            tab: "wallpaper"
-            tags: ["material", "shape", "preset", "dank", "bloom", "orbit", "garden", "petal", "dune", "built-in", "create", "creator", "import", "restore"]
-            settingKey: "materialPresets"
-
             SettingsRow {
                 paddingH: SettingsMetrics.heroPadding
                 body: Item {
@@ -317,20 +337,37 @@ Column {
                     width: parent.width
                     height: carousel.height
 
+                    SettingsActionTile {
+                        id: addTile
+
+                        anchors.left: parent.left
+                        width: stripLine.tileWidth
+                        height: carousel.height
+                        radius: carousel.itemRadius
+                        iconName: "add_photo_alternate"
+                        iconColor: Theme.surfaceText
+                        text: I18n.tr("Add")
+                        labelSize: Theme.fontSizeMedium
+                        onActivated: root.openAddBrowser(focusTarget as StyledButton)
+                    }
+
                     MaterialWallpaperCarousel {
                         id: carousel
-                        width: parent.width - stripLine.tileWidth - stripLine.gap
+                        anchors.left: addTile.right
+                        anchors.right: createTile.left
+                        anchors.leftMargin: stripLine.gap
+                        anchors.rightMargin: stripLine.gap
                         preferredItemWidth: stripLine.tileWidth
                         spacing: stripLine.gap
                         preset: root.materialWallpaper ? root.materialPreset : ""
                         seed: root.materialEntry.seed
                         aspectRatio: root.displayAspectRatio
                         onSelected: preset => SessionData.setMaterialWallpaperPreset(root.materialTarget, preset)
-                        onImportRequested: root.openLayoutBrowser()
                         onRestoreRequested: SessionData.restoreMaterialWallpaperProfiles()
                     }
 
                     SettingsActionTile {
+                        id: createTile
                         anchors.right: parent.right
                         width: stripLine.tileWidth
                         height: carousel.height
@@ -803,16 +840,26 @@ Column {
     }
 
     LazyLoader {
-        id: layoutBrowserLoader
+        id: addBrowserLoader
         active: false
 
-        FileBrowserModal {
+        SettingsWallpaperAddBrowser {
             parentModal: root.parentModal
-            browserTitle: I18n.tr("Import")
-            bucket: "wallpaper"
-            showHiddenFiles: true
-            filters: ["*.json"]
-            onAccepted: paths => root.importLayoutFile(paths[0])
+            layouts: true
+            onLayoutPicked: path => root.importLayoutFile(path)
+            onFilePicked: path => {
+                // A picture removes the strip, and the focused Add tile with it.
+                if (root.pickerOpener)
+                    root.desktopPreview?.focusItem(0, true);
+                root.pickerOpener = null;
+                root.applyWallpaper(path);
+            }
+            onFolderPicked: {
+                const keyboard = root.pickerOpener !== null;
+                root.pickerOpener = null;
+                root.openWallpaperFolders(keyboard);
+            }
+            onDialogClosed: root.pickerClosed = true
         }
     }
 

@@ -17,10 +17,12 @@ DCarousel {
     readonly property var profiles: SessionData.materialWallpaperProfiles
     readonly property var options: Art.profiles(profiles)
     readonly property var entries: {
-        const actions = Art.hiddenBuiltins(profiles).length > 0 ? ["import", "restore"] : ["import"];
-        return options.concat(actions.map(action => ({
-                    action
-                })));
+        const restore = Art.hiddenBuiltins(profiles).length > 0 ? [
+            {
+                action: "restore"
+            }
+        ] : [];
+        return options.concat(restore);
     }
     property int focusIndex: 0
     property bool pointerFocused: false
@@ -28,7 +30,6 @@ DCarousel {
     readonly property real badgeSize: Theme.iconSize + Theme.spacingXS
 
     signal selected(string preset)
-    signal importRequested
     signal restoreRequested
 
     // Only the leading slots are full size, so a pick slides there and the rest reflow.
@@ -59,9 +60,7 @@ DCarousel {
     function activate(entry) {
         if (!entry)
             return;
-        if (entry.action === "import")
-            importRequested();
-        else if (entry.action === "restore")
+        if (entry.action === "restore")
             restoreRequested();
         else if (entry.id !== preset)
             selected(entry.id);
@@ -71,7 +70,8 @@ DCarousel {
         return Math.max(0, options.findIndex(option => option.id === preset));
     }
 
-    height: Math.round(itemWidth / Math.max(0.1, aspectRatio))
+    // Never shorter than the icon and label of the tiles beside it.
+    height: Math.max(Theme.listItemHeight, Math.round(itemWidth / Math.max(0.1, aspectRatio)))
     itemRadius: Theme.groupedListOuterRadius
     model: entries
     keyNavigationEnabled: false
@@ -84,6 +84,8 @@ DCarousel {
     Keys.onEnterPressed: activate(entries[focusIndex])
     Keys.onSpacePressed: activate(entries[focusIndex])
     onMovementStarted: slide.stop()
+    // An imported layout lands at the end, out of view.
+    onPresetChanged: Qt.callLater(() => scrollTo(presetIndex(), true))
     onActiveFocusChanged: {
         if (!activeFocus) {
             pointerFocused = false;
@@ -151,14 +153,14 @@ DCarousel {
 
                     DIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        name: tile.modelData.action === "import" ? "add_photo_alternate" : "restore"
+                        name: "restore"
                         size: Theme.iconSize
                         color: Theme.surfaceText
                     }
 
                     StyledText {
                         width: parent.width
-                        text: tile.modelData.action === "import" ? I18n.tr("Import") : I18n.tr("Restore")
+                        text: I18n.tr("Restore")
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         color: Theme.surfaceText

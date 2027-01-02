@@ -224,7 +224,6 @@ QtObject {
     function mangoLayoutGapsMode() { return CompositorService.isMango; }
     function mangoLayoutGapsOverride() { return CompositorService.isMango && SettingsData.mangoLayoutGapsOverride >= 0; }
     function manualTime() { return TimeDateService.available; }
-    function materialPresets() { return (SessionData.perMonitorWallpaper ? SessionData.getMonitorWallpaper(SettingsUiState.wallpaperScreenName) : SessionData.wallpaperPath) === ""; }
     function materialSeed() { return Theme.rawWallpaperPath === ""; }
     function materialSeedHue() { return Theme.rawWallpaperPath === "" && Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }
     function matugenContrast() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }

@@ -1213,44 +1213,6 @@
     ]
   },
   {
-    "section": "materialPresets",
-    "label": "Material",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "bloom",
-      "built-in",
-      "create",
-      "creator",
-      "dank",
-      "dune",
-      "garden",
-      "import",
-      "orbit",
-      "petal",
-      "restore"
-    ],
-    "page": "personalization",
-    "conditionKey": "materialPresets",
-    "context": [
-      "background",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "hue",
-      "image",
-      "material",
-      "palette",
-      "picture",
-      "preset",
-      "shape",
-      "tint",
-      "wallpaper"
-    ]
-  },
-  {
     "section": "notificationHistoryMaxCount",
     "label": "Maximum entries",
     "tabIndex": -1,
@@ -18951,7 +18913,7 @@
   },
   {
     "section": "wallpaperFolderAdd",
-    "label": "Add folder",
+    "label": "Add image or folder",
     "tabIndex": 71,
     "category": "Wallpapers",
     "keywords": [
@@ -18964,7 +18926,9 @@
     "icon": "create_new_folder",
     "card": "Folders",
     "context": [
-      "add"
+      "add",
+      "image",
+      "picture"
     ]
   },
   {
@@ -19074,6 +19038,31 @@
       "output",
       "picture",
       "screen"
+    ]
+  },
+  {
+    "section": "materialPresets",
+    "label": "Material",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [
+      "bloom",
+      "built-in",
+      "create",
+      "creator",
+      "dank",
+      "dune",
+      "garden",
+      "import",
+      "orbit",
+      "petal",
+      "restore"
+    ],
+    "parentLabel": "Appearance",
+    "context": [
+      "material",
+      "preset",
+      "shape"
     ]
   },
   {
