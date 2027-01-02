@@ -14594,6 +14594,17 @@
     ]
   },
   {
+    "section": "batteryRestoreChargeLimit",
+    "label": "Restore charge limit at startup",
+    "tabIndex": 42,
+    "category": "Battery",
+    "keywords": [],
+    "parentLabel": "Power & battery",
+    "description": "Apply to hardware saves or removes a system-wide udev rule for all laptop batteries. UPower reads the new target at startup.",
+    "conditionKey": "batteryAutoPowerSaver",
+    "card": "Protection"
+  },
+  {
     "section": "batteryScaleToChargeLimit",
     "label": "Scale battery level to charge limit",
     "tabIndex": 42,
