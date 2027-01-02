@@ -109,7 +109,8 @@ Singleton {
             right: SettingsData.Position.Right
         })
 
-    readonly property bool supportsMinimize: DCommon.Compositor.supportsMinimize
+    // Umbriel minimizes floating windows only; canMinimize() gates each window.
+    readonly property bool supportsMinimize: DCommon.Compositor.supportsMinimize || isUmbriel
 
     readonly property bool hasWorkspaceIpc: {
         switch (compositor) {
@@ -274,7 +275,13 @@ Singleton {
     }
 
     function canMinimize(toplevel) {
-        return supportsMinimize && toplevel && toplevel.minimized !== undefined;
+        if (!supportsMinimize || !toplevel || toplevel.minimized === undefined)
+            return false;
+        if (!isUmbriel)
+            return true;
+        // Umbriel only minimizes floating, unpinned windows on a workspace; tiled ones would ignore the request.
+        const win = _umbrielWindowFor(toplevel);
+        return win?.minimizable === true || win?.minimized === true;
     }
 
     function closeOverviewOnWindowFocus() {
