@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
+	"github.com/duxlabs-dev/dux-shell/core/internal/xkbcommon"
 	"gopkg.in/yaml.v3"
 )
 
@@ -147,36 +148,13 @@ func miracleKeyCodeToName(keyCode string) string {
 	switch name {
 	case "enter":
 		return "Return"
-	case "space":
-		return "Space"
-	case "up":
-		return "Up"
-	case "down":
-		return "Down"
-	case "left":
-		return "Left"
-	case "right":
-		return "Right"
-	case "tab":
-		return "Tab"
-	case "escape", "esc":
+	case "esc":
 		return "Escape"
-	case "delete":
-		return "Delete"
-	case "backspace":
-		return "BackSpace"
-	case "home":
-		return "Home"
-	case "end":
-		return "End"
 	case "pageup":
+		// Keep the common keysym spelling; xkbcommon calls this keysym Prior.
 		return "Page_Up"
 	case "pagedown":
 		return "Page_Down"
-	case "print":
-		return "Print"
-	case "pause":
-		return "Pause"
 	case "volumeup":
 		return "XF86AudioRaiseVolume"
 	case "volumedown":
@@ -193,16 +171,12 @@ func miracleKeyCodeToName(keyCode string) string {
 		return "XF86KbdBrightnessUp"
 	case "kbdillumdown":
 		return "XF86KbdBrightnessDown"
-	case "comma":
-		return "comma"
-	case "minus":
-		return "minus"
-	case "equal":
-		return "equal"
 	}
 
-	if len(name) == 1 {
-		return name
+	if sym := xkbcommon.FromName(name); sym != xkbcommon.NoSymbol {
+		if canonical, ok := xkbcommon.Name(sym); ok {
+			return canonical
+		}
 	}
 
 	return name

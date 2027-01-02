@@ -1,5 +1,6 @@
 import QtQml
 import QtQuick
+import Quickshell.Xkb 1.0
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
@@ -179,10 +180,10 @@ FocusScope {
     function captureShortcut(event) {
         if (!searchFocused)
             return false;
-        const chord = KeyUtils.shortcutFromSearchKey(event, KeybindsService.modKey, KeybindsService.modSymbol);
+        const chord = KeyUtils.shortcutFromSearchKey(event, KeybindsService.modKey, KeybindsService.modSymbol, Xkb);
         if (!chord)
             return false;
-        if (ownToggleCombos().includes(KeyUtils.normalizeKeyCombo(chord, KeybindsService.modKey, KeybindsService.modSymbol))) {
+        if (ownToggleCombos().includes(KeyUtils.normalizeKeyCombo(chord, KeybindsService.modKey, KeybindsService.modSymbol, Xkb))) {
             closeRequested();
             return true;
         }
@@ -199,7 +200,7 @@ FocusScope {
                 continue;
             for (let i = 0; i < binds.length; i++) {
                 if (/\bkeybinds (toggle|close)\b/.test(binds[i].action || ""))
-                    combos.push(KeyUtils.normalizeKeyCombo(binds[i].key, KeybindsService.modKey, KeybindsService.modSymbol));
+                    combos.push(KeyUtils.normalizeKeyCombo(binds[i].key, KeybindsService.modKey, KeybindsService.modSymbol, Xkb));
             }
         }
         return combos;
@@ -431,7 +432,7 @@ FocusScope {
                 const keyTokens = KeyUtils.formatKeyTokens(bind.key, KeybindsService.modKey, KeybindsService.modSymbol, content.modifierStyle);
                 const tokenSig = keyTokens.join("+");
                 const keyLower = (bind.key || "").toLowerCase();
-                const keyCombo = KeyUtils.normalizeKeyCombo(bind.key, KeybindsService.modKey, KeybindsService.modSymbol);
+                const keyCombo = KeyUtils.normalizeKeyCombo(bind.key, KeybindsService.modKey, KeybindsService.modSymbol, Xkb);
                 const descLower = (bind.desc || "").toLowerCase();
                 const actionLower = ((bind.action || "") + " " + (bind.releaseAction || "")).toLowerCase();
 
@@ -440,7 +441,7 @@ FocusScope {
                     const word = lowerQueryWords[j];
                     if (!word)
                         continue;
-                    if (!keyLower.includes(word) && !keyCombo.includes(KeyUtils.normalizeKeyCombo(word, KeybindsService.modKey, KeybindsService.modSymbol)) && !labelLower.includes(word) && !descLower.includes(word) && !catLower.includes(word) && !actionLower.includes(word) && !tokenSig.toLowerCase().includes(word)) {
+                    if (!keyLower.includes(word) && !keyCombo.includes(KeyUtils.normalizeKeyCombo(word, KeybindsService.modKey, KeybindsService.modSymbol, Xkb)) && !labelLower.includes(word) && !descLower.includes(word) && !catLower.includes(word) && !actionLower.includes(word) && !tokenSig.toLowerCase().includes(word)) {
                         matched = false;
                         break;
                     }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import Quickshell.Wayland
 import qs.Common
 import qs.Services
@@ -42,9 +43,9 @@ DDialog {
     readonly property string actionType: Actions.getActionType(editAction)
     readonly property string actionLabel: KeybindsService.getActionLabel(editAction) || I18n.tr("Select", "verb, dropdown placeholder or option that opens a picker") + "…"
     readonly property var configConflict: bindData.conflict || null
-    readonly property var conflicts: editKey ? KeyUtils.getConflictingBinds(editKey, bindData.action, KeybindsService.getFlatBinds(), KeybindsService.modKey, KeybindsService.modSymbol) : []
+    readonly property var conflicts: editKey ? KeyUtils.getConflictingBinds(editKey, bindData.action, KeybindsService.getFlatBinds(), KeybindsService.modKey, KeybindsService.modSymbol, Xkb) : []
     readonly property string editKeysym: KeyUtils.keyFromToken(editKey)
-    readonly property bool keysymUnreachable: KeyUtils.keysymUnreachable(editKeysym, KeybindsService.firstLevelKeymap)
+    readonly property bool keysymUnreachable: KeyUtils.keysymUnreachable(editKeysym, KeybindsService.firstLevelKeymap, Xkb)
     readonly property bool canReset: !isNew && !readOnly && editingKey?.isOverride === true && editingKey?.hasDefault === true
     readonly property bool canSave: !readOnly && editKey !== "" && Actions.isValidAction(editAction)
     readonly property bool canSubmit: canSave && (isNew || hasChanges) && !busy

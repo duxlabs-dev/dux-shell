@@ -3,10 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/keybinds"
@@ -175,12 +173,11 @@ func runKeybindsList(cmd *cobra.Command, _ []string) {
 	}
 }
 
-// runKeybindsKeymap answers with empty fields rather than an error when there
+// runKeybindsKeymap answers with an empty keysyms map rather than an error when there
 // is no Wayland seat to ask, so the caller can simply skip the check instead
 // of having to tell "unknown layout" apart from "nothing wrong".
 func runKeybindsKeymap(_ *cobra.Command, _ []string) {
 	keysyms := map[string][]string{}
-	named := []string{}
 
 	km, err := keymap.FromSeat()
 	if err != nil {
@@ -189,12 +186,9 @@ func runKeybindsKeymap(_ *cobra.Command, _ []string) {
 		for code, syms := range km.Level1ByXkbKeycode() {
 			keysyms[strconv.FormatUint(uint64(code), 10)] = syms
 		}
-		// The vocabulary the keysyms above are drawn from, so a caller can
-		// tell a keysym we could not name from one the layout is missing.
-		named = slices.Compact(slices.Sorted(maps.Values(keymap.KeysymNames)))
 	}
 
-	output, err := json.Marshal(map[string]any{"keysyms": keysyms, "named": named})
+	output, err := json.Marshal(map[string]any{"keysyms": keysyms})
 	if err != nil {
 		log.Warnf("Failed to encode keymap: %v", err)
 		return

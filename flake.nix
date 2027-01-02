@@ -141,6 +141,12 @@
                 makeWrapper
               ];
 
+              buildInputs = [ pkgs.libxkbcommon ];
+
+              preCheck = ''
+                export LD_LIBRARY_PATH=${pkgs.libxkbcommon}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+              '';
+
               tags = [ "withqtruntime" ];
 
               # embed the runtime library the same way make qtruntime does; buildGoModule copies preBuild
@@ -177,7 +183,8 @@
                   --run 'export DMS_ORIG_NIXPKGS_QT6_QML_IMPORT_PATH="''${NIXPKGS_QT6_QML_IMPORT_PATH:-}"' \
                   --run 'export DMS_ORIG_QT_PLUGIN_PATH="''${QT_PLUGIN_PATH:-}"' \
                   --prefix "NIXPKGS_QT6_QML_IMPORT_PATH" ":" "${mkQmlImportPath pkgs qtPackages}" \
-                  --prefix "QT_PLUGIN_PATH" ":" "${mkQtPluginPath pkgs qtPackages}"
+                  --prefix "QT_PLUGIN_PATH" ":" "${mkQtPluginPath pkgs qtPackages}" \
+                  --prefix "LD_LIBRARY_PATH" ":" "${pkgs.libxkbcommon}/lib"
 
                 install -Dm644 ${rootSrc}/assets/systemd/dms.service \
                   $out/lib/systemd/user/dms.service

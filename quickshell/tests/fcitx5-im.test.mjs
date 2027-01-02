@@ -153,3 +153,24 @@ test("fcitx5: a failed or empty query leaves the last known name alone", () => {
     resolveWith({ name: "  " }, "");
     assert.equal(root.currentIM, "pinyin");
 });
+
+const fcitxXkbStub = {
+    fromName(name) {
+        const names = { "a": 0x61, "A": 0x61, "adiaeresis": 0xe4, "Adiaeresis": 0xe4, "comma": 0x2c, "Comma": 0x2c, "bracketleft": 0x5b, "BracketLeft": 0x5b };
+        return names[name] ?? 0;
+    },
+    name(value) {
+        const names = { 0x61: "a", 0xe4: "adiaeresis", 0x2c: "comma", 0x5b: "bracketleft" };
+        return names[value] ?? "";
+    }
+};
+
+test("fcitx5: resolver normalizes keysym aliases and punctuation", () => {
+    assert.equal(schema.fcitxKey("Adiaeresis", false, fcitxXkbStub), "adiaeresis");
+    assert.equal(schema.fcitxKey("Adiaeresis", true, fcitxXkbStub), "Adiaeresis");
+    assert.equal(schema.fcitxKey("A", true, fcitxXkbStub), "A");
+    assert.equal(schema.fcitxKey("Ctrl+A", false, fcitxXkbStub), "Control+A");
+    assert.equal(schema.fcitxKey("Ctrl+Adiaeresis", true, fcitxXkbStub), "Control+Adiaeresis");
+    assert.equal(schema.fcitxKey("BracketLeft", false, fcitxXkbStub), "bracketleft");
+    assert.equal(schema.fcitxKey("XF86AudioMute", false, fcitxXkbStub), "AudioMute");
+});

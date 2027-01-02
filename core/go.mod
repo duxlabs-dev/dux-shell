@@ -13,6 +13,7 @@ require (
 	github.com/duxlabs-dev/dux-go v1.6.3-0.20261229174047-1ac9346dc5ef
 	github.com/duxlabs-dev/dux-gop v1.6.3-0.20261225151223-6fb1d5a4ba25
 	github.com/duxlabs-dev/dux-icons v0.4.2-0.20261227104440-20de38b41553
+	github.com/ebitengine/purego v0.11.3
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-git/go-git/v6 v6.0.0-beta.1
 	github.com/godbus/dbus/v5 v5.2.4
@@ -55,7 +56,6 @@ require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/danielgtaylor/huma/v2 v2.39.1 // indirect
-	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/fogleman/gg v1.3.0 // indirect

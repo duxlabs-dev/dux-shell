@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Xkb 1.0
 import Quickshell
 import Quickshell.Io
 import qs.Common
@@ -80,19 +81,24 @@ Item {
         })
 
     function securityKeyChord(event) {
+        if (event.key === Qt.Key_Escape)
+            return "";
         const mods = KeyUtils.modsFromEvent(event.modifiers);
         if (!mods.includes("Ctrl") || mods.includes("Alt") || mods.includes("Super"))
             return "";
         const hasShift = mods.includes("Shift");
-        const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift);
-        if (!key || !KeyUtils.qtKeyFromName(key))
+        const key = KeyUtils.xkbKeyFromQtKey(event.key, !!(event.modifiers & Qt.KeypadModifier), hasShift, event.nativeScanCode, Xkb);
+        if (!key || !KeyUtils.qtKeyFromName(key, Xkb))
             return "";
         if (!hasShift && securityKeyReserved.includes(key.toUpperCase())) {
             securityKeyCaptureError = I18n.tr("Ctrl+%1 is used for password editing", "lock screen security key shortcut reserved key warning").arg(key.toUpperCase());
             return "";
         }
+        const chord = KeyUtils.formatToken(mods, key);
+        if (!KeyUtils.eventMatchesCombo(event, chord, Xkb))
+            return "";
         securityKeyCaptureError = "";
-        return KeyUtils.formatToken(mods, key);
+        return chord;
     }
 
     function refreshAuthServices() {

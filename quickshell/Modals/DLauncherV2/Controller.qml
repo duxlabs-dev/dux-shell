@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -13,6 +14,7 @@ import "ItemTransformers.js" as Transform
 import "LiveSections.js" as Live
 import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/settings/LauncherFolders.js" as FolderModel
+import "../../Common/KeyUtils.js" as KeyUtils
 import qs.Modals.DLauncherV2.Components
 
 Item {
@@ -190,8 +192,8 @@ Item {
                 return null;
             }
         }
-        var key = _dmenuKeyNameMap[keyToken];
-        if (key === undefined)
+        var key = _dmenuKeyNameMap[keyToken] ?? KeyUtils.qtKeyFromName(keyToken, Xkb);
+        if (!key)
             return null;
         return {
             modifiers: mods,

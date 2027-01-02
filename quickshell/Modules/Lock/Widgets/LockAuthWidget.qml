@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -129,7 +130,7 @@ Item {
     }
 
     function securityKeyShortcutMatches(event) {
-        return SettingsData.lockScreenSecurityKeyShortcutEnabled && KeyUtils.eventMatchesCombo(event, SettingsData.lockScreenSecurityKeyShortcut);
+        return SettingsData.lockScreenSecurityKeyShortcutEnabled && KeyUtils.eventMatchesCombo(event, SettingsData.lockScreenSecurityKeyShortcut, Xkb);
     }
 
     onLockHostChanged: {

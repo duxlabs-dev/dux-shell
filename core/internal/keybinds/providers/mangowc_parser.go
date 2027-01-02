@@ -309,7 +309,7 @@ func (p *MangoWCParser) formatBindKey(kb *MangoWCKeyBinding) string {
 }
 
 func (p *MangoWCParser) normalizeKey(key string) string {
-	return strings.ToLower(key)
+	return normalizeKeybindCombo(key)
 }
 
 const (

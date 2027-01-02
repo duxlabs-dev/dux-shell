@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Xkb 1.0
 import Quickshell
 import qs.Common
 import qs.Services
@@ -89,7 +90,7 @@ Singleton {
         const ownAction = "global " + appId + ":" + shortcutId;
         const covered = new Set(appBinds.map(bind => bind.action));
         const flat = KeybindsService.getFlatBinds().filter(bind => bind.action !== ownAction && !covered.has(globalBindAction(bind.action)));
-        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), flat.concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol);
+        return KeyUtils.getConflictingBinds(key, bindAction(appId, shortcutId), flat.concat(appBinds), KeybindsService.modKey, KeybindsService.modSymbol, Xkb);
     }
 
     function submit(token, shortcuts) {
