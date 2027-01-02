@@ -193,7 +193,7 @@ Singleton {
     }
 
     function requestQtPlatformThemeStatus(callback) {
-        if (!isConnected || apiVersion < 48) {
+        if (!isConnected || apiVersion < 50) {
             callback(null);
             return;
         }
