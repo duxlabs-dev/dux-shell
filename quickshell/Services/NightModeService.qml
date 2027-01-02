@@ -72,7 +72,7 @@ Singleton {
             }
             ToastService.dismissCategory("night-mode");
             if (enabled && fromUser && _allOutputsGammaRefused(gammaState))
-                ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"), "", "", "night-mode");
+                ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"));
             if (onComplete)
                 onComplete(true);
         });
