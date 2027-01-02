@@ -348,7 +348,14 @@ Item {
     }
 
     function writableCalendars() {
-        return calendars.filter(c => !c.readOnly);
+        return calendars.filter(c => !c.readOnly && _holdsEvents(c));
+    }
+
+    function _holdsEvents(c) {
+        const comps = c.supportedComponents;
+        if (!comps || comps.length === 0)
+            return true;
+        return comps.indexOf("VEVENT") !== -1;
     }
 
     function defaultCalendar() {
