@@ -799,6 +799,7 @@ BasePill {
                 property var loadedIcons: []
 
                 readonly property int stableIconCount: {
+                    CompositorService.windowStateRevision;
                     if (!root.opt("showWorkspaceApps") || isPlaceholder)
                         return 0;
 
