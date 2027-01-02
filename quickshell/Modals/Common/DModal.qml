@@ -72,10 +72,11 @@ Item {
         id: focusGrab
 
         keyboardWindow: root.contentWindow
-        peerWindows: root.transientSurfaceTracker?.focusWindows ?? []
+        peerWindows: root.dismissWindows.concat(root.transientSurfaceTracker?.focusWindows ?? [])
         wanted: KeyboardFocus.wantsGrab(root.shouldBeVisible && root.shouldHaveFocus && !root.dragPassthrough, root.customKeyboardFocus)
     }
     readonly property var contentWindow: impl.item ? impl.item.contentWindow : null
+    readonly property var dismissWindows: impl.item ? impl.item.dismissWindows : []
     readonly property var effectiveScreen: impl.item ? impl.item.effectiveScreen : null
     readonly property real screenWidth: impl.item ? impl.item.screenWidth : 1920
     readonly property real screenHeight: impl.item ? impl.item.screenHeight : 1080

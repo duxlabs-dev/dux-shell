@@ -767,6 +767,14 @@ Item {
         }
     }
 
+    DOtherScreensDismiss {
+        id: otherScreens
+        hostScreen: root.effectiveScreen
+        layer: root.effectiveLauncherLayer
+        active: root.spotlightOpen
+        onBackgroundClicked: root.attemptUserCancel()
+    }
+
     KeyboardFocusState {
         id: keyboardFocusState
         active: root.keyboardActive
@@ -775,7 +783,8 @@ Item {
 
     HyprlandFocusGrab {
         id: focusGrab
-        windows: [contentWindow].concat(transientSurfaces.focusWindows)
+        // Hyprland may hand the keyboard to any surface in a grab's first commit, so the catchers join only once it is active.
+        windows: active ? [contentWindow].concat(otherScreens.windows, transientSurfaces.focusWindows) : [contentWindow].concat(transientSurfaces.focusWindows)
         active: root.useHyprlandFocusGrab && !PopoutManager.screenshotActive && (root.connected ? root.spotlightOpen : root.keyboardActive)
 
         onCleared: {
