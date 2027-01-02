@@ -22,9 +22,12 @@ Item {
 
     // Expired timed mutes drop out of the list the minute they lapse
     // (notificationRuleNowMs ticks), without waiting for the sweep.
-    // Only the header's own rules: Unmute/Unblock delete the whole rule, so manual rules stay in the main list.
-    readonly property var mutedRules: indexedRules(rule => SettingsData.isOwnAppRule(rule, "mute", false) && !SettingsData.isNotificationRuleExpired(rule, NotificationService.notificationRuleNowMs))
-    readonly property var blockedRules: indexedRules(rule => SettingsData.isOwnAppRule(rule, "ignore", false))
+    function activeRules(action) {
+        return indexedRules(rule => (rule.action || "").toString().toLowerCase() === action && !SettingsData.isNotificationRuleExpired(rule, NotificationService.notificationRuleNowMs));
+    }
+
+    readonly property var mutedRules: activeRules("mute")
+    readonly property var blockedRules: activeRules("ignore")
 
     readonly property var notificationRuleFieldOptions: [
         {

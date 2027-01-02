@@ -111,6 +111,8 @@ DContextMenu {
         const pos = local ? Qt.point(local.x + popupSurface.bandX, local.y + popupSurface.bandY) : QmlUtils.screenPointOf(window, anchor, px, py);
         if (!pos)
             return;
+        // The center would otherwise get the keys behind the menu; a popup must not take focus from the app.
+        keyboardNavigable = !popupSurface;
         open(window.screen, atPoint || I18n.isRtl ? pos.x : pos.x + anchor.width - effectiveMenuWidth, pos.y, false);
     }
 
@@ -151,8 +153,8 @@ DContextMenu {
 
         transientSurfaceTracker: root.transientSurfaceTracker
         minMenuWidth: NotificationMetrics.menuWidth
-        // Keyboard focus only while the custom fields are open, so the plain menu never steals it.
-        keyboardNavigable: customOpen
+        // From a popup, keyboard focus only while the custom fields are open, so the plain menu never steals it.
+        keyboardNavigable: root.keyboardNavigable || customOpen
         // Its fullscreen backdrop covers the main menu, so any dismissal closes both.
         onOpenStateChanged: {
             if (!openState) {
@@ -242,6 +244,7 @@ DContextMenu {
                             DTextField {
                                 id: input
                                 width: Theme.buttonHeightS
+                                contentPadding: Theme.spacingXS
                                 validator: IntValidator {
                                     bottom: 0
                                     top: 999
