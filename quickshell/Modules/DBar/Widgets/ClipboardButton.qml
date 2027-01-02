@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -71,15 +72,10 @@ BasePill {
         contextMenuLoader.item.openFromBar(anchor);
     }
 
-    MouseArea {
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
+    BarPillMouseArea {
+        pill: root
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        cursorShape: Qt.PointingHandCursor
         onPressed: function (mouse) {
-            root.triggerRipple(this, mouse.x, mouse.y);
             switch (mouse.button) {
             case Qt.RightButton:
                 openContextMenu();

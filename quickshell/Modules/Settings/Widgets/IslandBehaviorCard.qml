@@ -134,22 +134,12 @@ SettingsCard {
         resetStore: root.store
         resetKeys: ["islandInteractionMode"]
         text: I18n.tr("Expansion mode", "island settings: click or hover expansion row")
+        description: root.store.setting("islandInteractionMode") === "click" ? "" : I18n.tr("Hybrid peeks the current compact face on hover. Click pins a destination so it stays open", "island settings: hybrid mode hint")
         model: [I18n.tr("Click", "island settings: click expansion mode"), I18n.tr("Hybrid", "island settings: hover plus click expansion mode")]
         values: root.interactionModeValues
         value: root.store.setting("islandInteractionMode")
         fallbackValue: "hybrid"
         onValueSelected: value => root.store.apply("islandInteractionMode", value)
-    }
-
-    SettingsRow {
-        visible: root.docked && root.store.setting("islandInteractionMode") !== "click"
-        body: StyledText {
-            width: parent.width
-            text: I18n.tr("Hybrid peeks the current compact face on hover. Click pins a destination so it stays open", "island settings: hybrid mode hint")
-            color: Theme.surfaceVariantText
-            font.pixelSize: Theme.fontSizeSmall
-            wrapMode: Text.WordWrap
-        }
     }
 
     SettingsSliderRow {

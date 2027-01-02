@@ -239,7 +239,7 @@ Item {
                 anchors.verticalCenter: avatarButton.verticalCenter
                 visible: UsersService.draftChanged(root.draftKey, "avatar")
                 iconName: "undo"
-                tooltipText: I18n.tr("Discard", "undo an unsaved edit")
+                Accessible.name: I18n.tr("Discard", "undo an unsaved edit")
                 Accessible.description: I18n.tr("Profile image", "user account form, avatar row title")
                 onClicked: {
                     avatarButton.forceActiveFocus(visualFocus ? Qt.TabFocusReason : Qt.MouseFocusReason);

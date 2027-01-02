@@ -53,6 +53,7 @@ Column {
             tags: ["dock", "configuration", "add", "remove", "show", "enable"]
             headerActions: DButton {
                 text: I18n.tr("Add", "verb, button that adds a new item to a list")
+                variant: "tonal"
                 iconName: "add"
                 buttonHeight: Theme.buttonHeightXS
                 onClicked: root.addDock()
@@ -129,7 +130,6 @@ Column {
                     sourceComponent: DTextField {
                         id: renameField
                         width: parent.width
-                        outlined: true
                         labelText: I18n.tr("Name")
                         text: root.renameDraft
                         onTextEdited: root.renameDraft = renameField.text

@@ -96,19 +96,19 @@ Item {
             text: I18n.tr("Unavailable", "cursor settings page note when the compositor has no cursor config support")
         }
 
+        IncludeSetupBanner {
+            include: cursorInclude
+            visibleCondition: CompositorService.supportsCursorConfig
+        }
+
         SettingsCard {
             visible: CompositorService.supportsCursorConfig
             tab: "theme"
             tags: ["cursor", "mouse", "pointer", "theme", "size", "hide", "typing", "touch", "timeout"]
             title: I18n.tr("Cursor", "settings card title for mouse cursor theme")
 
-            IncludeSetupBanner {
-                include: cursorInclude
-            }
-
             SettingsNoteRow {
                 visible: CompositorService.isUmbriel && UmbrielService.cursorShadowed.length > 0
-                noteIconName: "warning"
                 text: I18n.tr("Your config.toml overrides DMS cursor settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated cursor settings").arg(UmbrielService.cursorShadowed.join(", "))
             }
 

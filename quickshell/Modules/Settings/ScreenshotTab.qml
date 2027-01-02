@@ -55,7 +55,6 @@ Item {
 
                     actions: DActionButton {
                         iconName: "folder_open"
-                        tooltipText: I18n.tr("Browse")
                         Accessible.name: I18n.tr("Browse")
                         onClicked: {
                             folderBrowserLoader.active = true;

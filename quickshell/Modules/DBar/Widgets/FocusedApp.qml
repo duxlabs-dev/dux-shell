@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Common as DCommon
@@ -360,13 +361,9 @@ BasePill {
         }
     }
 
-    MouseArea {
+    BarPillMouseArea {
         id: mouseArea
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
-        cursorShape: Qt.PointingHandCursor
+        pill: root
         acceptedButtons: Qt.LeftButton
         onClicked: {
             if (!activeWindow || !root.parentScreen)

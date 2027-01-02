@@ -177,6 +177,7 @@ DModal {
                 DTextField {
                     id: textInput
                     width: parent.width
+                    backgroundColor: Theme.hostChipSurface
                     placeholderText: I18n.tr("Enter text to encode")
                     showClearButton: true
                     focus: true

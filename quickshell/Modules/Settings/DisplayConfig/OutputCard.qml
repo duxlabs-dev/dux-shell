@@ -184,7 +184,6 @@ Column {
             DTextField {
                 id: scaleInput
                 visible: scaleRow.customMode
-                outlined: true
                 leftIconName: "zoom_in"
                 width: scaleDropdown.width
                 placeholderText: "0.25 - 4"

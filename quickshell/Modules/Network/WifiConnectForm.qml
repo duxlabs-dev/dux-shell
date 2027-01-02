@@ -349,21 +349,19 @@ Column {
         }
     }
 
-    component DynamicFieldRow: SettingsRow {
+    component DynamicFieldRow: SettingsFieldRow {
         id: fieldRow
 
         required property var modelData
         required property int index
         readonly property alias field: fieldInput
 
-        body: DTextField {
+        SettingsField {
             id: fieldInput
-            width: parent.width
-            outlined: true
             leftIconName: fieldRow.modelData.isSecret ? "lock" : "person"
             showPasswordToggle: fieldRow.modelData.isSecret
             isError: fieldRow.modelData.isSecret && root.isPromptMode && root.promptReason === "wrong-password" && text.length === 0
-            supportingText: isError ? I18n.tr("Incorrect password") : ""
+            errorText: I18n.tr("Incorrect password")
             echoMode: fieldRow.modelData.isSecret && !passwordVisible ? TextInput.Password : TextInput.Normal
             labelText: root.getFieldLabel(fieldRow.modelData.name)
 
@@ -391,8 +389,7 @@ Column {
         SettingsNoteRow {
             visible: root.isCertificatePrompt
             text: root.isCertificateChangedPrompt ? I18n.tr("The server certificate has changed since it was last trusted. Only continue if you recognize the new fingerprint.", "Warning shown when a trusted VPN server certificate no longer matches") : I18n.tr("Only continue if you recognize this server certificate fingerprint.", "Warning shown before trusting an unverified VPN server certificate")
-            tint: root.isCertificateChangedPrompt ? Theme.error : Theme.warning
-            tintBackground: root.isCertificateChangedPrompt ? Theme.errorHover : Theme.warningHover
+            severity: root.isCertificateChangedPrompt ? "error" : "warning"
         }
 
         SettingsNoteRow {
@@ -400,16 +397,14 @@ Column {
             noteIconName: ""
             monospace: true
             text: root.serverCertificateFingerprint
-            tint: root.isCertificateChangedPrompt ? Theme.error : Theme.warning
-            tintBackground: root.isCertificateChangedPrompt ? Theme.errorHover : Theme.warningHover
+            severity: root.isCertificateChangedPrompt ? "error" : "warning"
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.isHiddenNetwork
-            body: DTextField {
+
+            SettingsField {
                 id: ssidInput
-                width: parent.width
-                outlined: true
                 leftIconName: "wifi"
                 labelText: I18n.tr("Network Name (SSID)")
                 isError: root.showEnterpriseForm && enterpriseForm.markInvalid && !text
@@ -438,12 +433,11 @@ Column {
             delegate: DynamicFieldRow {}
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.showUsernameField
-            body: DTextField {
+
+            SettingsField {
                 id: usernameInput
-                width: parent.width
-                outlined: true
                 leftIconName: "person"
                 text: root.wifiUsernameInput
                 labelText: I18n.tr("Username", "text field label for network, vpn and account forms")
@@ -452,18 +446,18 @@ Column {
             }
         }
 
-        SettingsRow {
+        SettingsFieldRow {
             visible: root.showPasswordField
-            body: DTextField {
+
+            SettingsField {
                 id: passwordInput
-                width: parent.width
-                outlined: true
                 leftIconName: "lock"
                 text: root.wifiPasswordInput
                 showPasswordToggle: true
-                isError: root.isPromptMode && root.promptReason === "wrong-password" && text.length === 0
+                readonly property bool rejected: root.isPromptMode && root.promptReason === "wrong-password" && text.length === 0
                 readonly property bool pskTooShort: root.isHiddenNetwork && root.hiddenSecurity === "wpa-psk" && text.length > 0 && text.length < 8
-                supportingText: isError ? I18n.tr("Incorrect password") : (pskTooShort ? I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement") : "")
+                isError: rejected || pskTooShort
+                errorText: pskTooShort ? I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement") : I18n.tr("Incorrect password")
                 echoMode: passwordVisible ? TextInput.Normal : TextInput.Password
                 labelText: root.promptReason === "pkcs11" ? I18n.tr("PIN", "noun, numeric personal identification number for a smart card") : I18n.tr("Password")
                 onTextEdited: root.wifiPasswordInput = text

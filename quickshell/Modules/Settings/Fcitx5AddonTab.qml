@@ -133,7 +133,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 iconName: "close"
                                 iconColor: Theme.error
-                                tooltipText: I18n.tr("Remove")
+                                Accessible.name: I18n.tr("Remove")
                                 onClicked: root.removeItem(section.modelData.list, enumRow.index)
                             }
                         }
@@ -176,9 +176,7 @@ Item {
                 iconName: "tune"
 
                 SettingsNoteRow {
-                    noteIconName: "info"
-                    tint: Theme.primary
-                    tintBackground: Theme.primaryHover
+                    severity: "info"
                     text: I18n.tr("Some options are only available in fcitx5-configtool: %1", "Displayed when not all config options are displayed in a fcitx5 addon config page, followed by the option names").arg(root.built.hidden.join(", "))
                 }
             }

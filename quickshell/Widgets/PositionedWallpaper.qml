@@ -167,8 +167,8 @@ Item {
     onMaxTextureSizeChanged: _syncSourceSize()
     on_EffWChanged: _syncSourceSize()
     on_EffHChanged: _syncSourceSize()
-    onNativeWidthChanged: _syncSourceSize()
-    onNativeHeightChanged: _syncSourceSize()
+    // A cached image loads in place, which would write the size this change is still delivering
+    on_CachedDimsChanged: Qt.callLater(_syncSourceSize)
     onPosXChanged: {
         if (_displayedSource === _sourceKey && img.status === Image.Ready)
             _displayedPosX = posX;

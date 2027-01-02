@@ -14,6 +14,7 @@ Item {
                 width: parent.width
                 iconName: "find_replace"
                 title: I18n.tr("App ID substitutions")
+                description: I18n.tr("Map window class names to icon names for proper icon display")
                 settingKey: "appIdSubstitutions"
                 tags: ["app", "icon", "substitution", "replacement", "pattern", "window", "class", "regex"]
 
@@ -23,10 +24,6 @@ Item {
                     visible: JSON.stringify(SettingsData.appIdSubstitutions) !== JSON.stringify(SettingsData.getDefaultAppIdSubstitutions())
                     iconColor: Theme.surfaceVariantText
                     onClicked: SettingsData.resetAppIdSubstitutions()
-                }
-
-                SettingsRow {
-                    subtitle: I18n.tr("Map window class names to icon names for proper icon display")
                 }
 
                 Repeater {

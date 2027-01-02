@@ -197,7 +197,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 objectName: "editDashTab"
                                 iconName: "edit"
-                                tooltipText: I18n.tr("Edit")
+                                Accessible.name: I18n.tr("Edit")
                                 Accessible.description: tabRow.modelData.text
                                 visible: !tabRow.modelData.action
                                 enabled: tabRow.available

@@ -262,7 +262,7 @@ Item {
                     iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
                     iconSize: CcMetrics.iconBoxIconSize
                     iconColor: Theme.onSurface
-                    tooltipText: I18n.tr("Back", "button to return to the widget list")
+                    Accessible.name: I18n.tr("Back", "button to return to the widget list")
                     onClicked: root.backRequested()
                 }
 
@@ -306,7 +306,7 @@ Item {
                     iconName: "close"
                     iconSize: CcMetrics.iconBoxIconSize
                     iconColor: Theme.onSurface
-                    tooltipText: I18n.tr("Close")
+                    Accessible.name: I18n.tr("Close")
                     onClicked: root.closeRequested()
                 }
             }
@@ -502,7 +502,7 @@ Item {
                         iconColor: Theme.error
                         backgroundColor: CcMetrics.tileInactiveColor
                         visible: root.detailed && root.removable
-                        tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
+                        Accessible.name: I18n.tr("Remove", "verb, button that removes an item from a list")
                         onClicked: root.removeRequested()
                     }
 
@@ -515,7 +515,7 @@ Item {
                         iconColor: Theme.onSurface
                         backgroundColor: CcMetrics.tileInactiveColor
                         enabled: root.canUndo
-                        tooltipText: I18n.tr("Undo")
+                        Accessible.name: I18n.tr("Undo")
                         onClicked: root.undoRequested()
                     }
 
@@ -527,7 +527,7 @@ Item {
                         iconSize: CcMetrics.iconBoxIconSize
                         iconColor: Theme.onSurface
                         backgroundColor: CcMetrics.tileInactiveColor
-                        tooltipText: I18n.tr("Discard")
+                        Accessible.name: I18n.tr("Discard")
                         onClicked: root.cancelRequested()
                     }
 

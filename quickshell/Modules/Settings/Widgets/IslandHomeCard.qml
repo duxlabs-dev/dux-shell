@@ -17,6 +17,7 @@ SettingsCard {
 
     iconName: "home"
     title: I18n.tr("Home compact", "island settings: home face card title")
+    description: root.hosted ? I18n.tr("Drag groups above the clock to sit left of it, below to sit right. Click the eye to hide a group.", "island settings: home layout editor hint") : ""
     settingKey: root.keyPrefix + "Activities"
     tags: ["island", "home", "compact", "clock", "volume", "brightness", "battery", "pill", "layout", "groups", "order"]
 
@@ -93,23 +94,23 @@ SettingsCard {
         body: SettingsLayoutPicker {
             statusStyle: true
             choices: (BatteryService.batteryAvailable ? [
-                {
-                    key: "solid",
-                    label: I18n.tr("Solid", "island settings: filled battery meter style")
-                },
-                {
-                    key: "outline",
-                    label: I18n.tr("Outline", "island settings: outlined battery meter style")
-                },
-                {
-                    key: "ring",
-                    label: I18n.tr("Circle", "island settings: circular battery meter style")
-                },
-                {
-                    key: "duo",
-                    label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
-                }
-            ] : []).concat([
+                    {
+                        key: "solid",
+                        label: I18n.tr("Solid", "island settings: filled battery meter style")
+                    },
+                    {
+                        key: "outline",
+                        label: I18n.tr("Outline", "island settings: outlined battery meter style")
+                    },
+                    {
+                        key: "ring",
+                        label: I18n.tr("Circle", "island settings: circular battery meter style")
+                    },
+                    {
+                        key: "duo",
+                        label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
+                    }
+                ] : []).concat([
                 {
                     key: "connectivity",
                     label: I18n.tr("Wi-Fi & Bluetooth", "island settings: status group connectivity content")

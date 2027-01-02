@@ -16,6 +16,9 @@ Rectangle {
     color: Theme.floatingWindowNestedSurface
     border.width: Theme.layerOutlineWidth
     border.color: Theme.outlineMedium
+    Accessible.role: Accessible.Button
+    Accessible.name: title
+    Accessible.onPressAction: root.clicked()
 
     Rectangle {
         anchors.fill: parent

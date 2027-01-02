@@ -114,18 +114,17 @@ SettingsCard {
         onPicked: value => root.applyMode(value)
     }
 
-    SettingsRow {
+    SettingsFieldRow {
         visible: root.personal
         enabled: !root.locked
-        body: DTextField {
+
+        SettingsField {
             id: pskField
-            width: parent.width
-            outlined: true
             labelText: I18n.tr("Password")
             echoMode: TextInput.Password
             showPasswordToggle: true
             isError: !root.pskValid && (root.psk !== "" || root.editor.showErrors)
-            supportingText: !isError ? "" : I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement")
+            errorText: I18n.tr("Password must be 8 to 63 characters, or a 64-digit hex key.", "hotspot password length requirement")
             text: root.psk
             onTextEdited: {
                 if (text === root.psk)

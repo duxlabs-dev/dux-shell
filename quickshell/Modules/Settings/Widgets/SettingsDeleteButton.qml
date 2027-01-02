@@ -11,7 +11,8 @@ DActionButton {
 
     iconName: confirming ? "warning" : "delete"
     iconColor: confirming ? Theme.error : Theme.surfaceVariantText
-    tooltipText: confirming ? I18n.tr("Confirm Delete") : I18n.tr("Delete")
+    tooltipText: confirming ? I18n.tr("Confirm Delete") : null
+    Accessible.name: confirming ? I18n.tr("Confirm Delete") : I18n.tr("Delete")
 
     onActiveFocusChanged: {
         if (!activeFocus)
@@ -20,6 +21,8 @@ DActionButton {
     onClicked: {
         if (!confirming) {
             confirming = true;
+            if (hovered || visualFocus)
+                showTooltip();
             return;
         }
         confirming = false;

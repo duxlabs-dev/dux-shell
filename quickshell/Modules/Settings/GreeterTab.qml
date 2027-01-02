@@ -290,8 +290,7 @@ Item {
                     monospace: true
                     maxHeight: SettingsMetrics.noteMaxHeight
                     text: root.greeterStatusOutput
-                    tint: root.greeterStatusRunning ? Theme.surfaceVariantText : Theme.surfaceText
-                    tintBackground: SettingsMetrics.controlColor
+                    severity: "info"
                 }
             }
         }
@@ -364,12 +363,9 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 title: I18n.tr("Appearance")
+                description: I18n.tr("Uses your wallpaper, fonts and lock screen settings.", "login screen appearance")
                 settingKey: "greeterAppearance"
                 tags: ["greeter", "login", "sync", "theme", "wallpaper"]
-
-                SettingsRow {
-                    subtitle: I18n.tr("Uses your wallpaper, fonts and lock screen settings.", "login screen appearance")
-                }
 
                 SettingsNavRow {
                     title: SettingsTabs.page("personalization")?.text ?? ""
@@ -426,18 +422,8 @@ Item {
                 width: parent.width
                 iconName: "extension"
                 title: I18n.tr("Dependencies & documentation")
+                description: I18n.tr("Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).", "greeter requirements note, %1 and %2 are package names, %3 a group name, %4 and %5 PAM modules").arg("greetd").arg("dms-greeter").arg("greeter").arg("fprintd/pam_fprintd").arg("pam_u2f")
                 settingKey: "greeterDeps"
-
-                SettingsRow {
-                    body: StyledText {
-                        text: I18n.tr("Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).", "greeter requirements note, %1 and %2 are package names, %3 a group name, %4 and %5 PAM modules").arg("greetd").arg("dms-greeter").arg("greeter").arg("fprintd/pam_fprintd").arg("pam_u2f")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
 
                 SettingsRow {
                     body: StyledText {

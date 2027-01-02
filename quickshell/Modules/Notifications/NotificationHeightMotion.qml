@@ -2,7 +2,7 @@ import QtQuick
 import qs.Common
 
 SpringMotion {
-    readonly property var spring: NotificationMetrics.heightSpring
+    property var spring: NotificationMetrics.heightSpring
 
     enabled: NotificationMetrics.animationsEnabled
     stiffness: spring.stiffness

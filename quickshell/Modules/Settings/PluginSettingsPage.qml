@@ -202,17 +202,16 @@ FocusScope {
                     onToggled: checked => root.setEnabled(checked)
                 }
 
-                SettingsRow {
-                    iconName: "error"
-                    title: I18n.tr("Requires DMS %1", "plugin incompatibility notice, %1 is the required DMS version").arg(root.requiresDms)
-                    subtitleColor: Theme.error
+                SettingsNoteRow {
+                    text: I18n.tr("Requires DMS %1", "plugin incompatibility notice, %1 is the required DMS version").arg(root.requiresDms)
+                    severity: "error"
                     visible: !root.meetsRequirements
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     visible: root.actionError !== ""
-                    subtitle: root.actionError
-                    subtitleColor: Theme.error
+                    text: root.actionError
+                    severity: "error"
                 }
             }
         }

@@ -12,7 +12,6 @@ StyledRect {
     property bool actionEnabled: true
 
     readonly property real tintAlpha: 0.15
-    readonly property real borderAlpha: 0.3
 
     signal actionClicked
 
@@ -20,8 +19,6 @@ StyledRect {
     height: content.implicitHeight + Theme.spacingL * 2
     radius: Theme.cornerRadius
     color: Theme.withAlpha(Theme.primary, tintAlpha)
-    border.color: Theme.withAlpha(Theme.primary, borderAlpha)
-    border.width: Theme.outlineWidth
 
     Accessible.role: Accessible.StaticText
     Accessible.name: title !== "" ? title : text
