@@ -148,7 +148,7 @@ QtObject {
 
     function buildRow(m, named) {
         const type = Catalog.typeOf(m.device);
-        const dev = SysmonService.device(m.device);
+        const dev = SysmonService.device(m.device, m.mount ?? "");
         const key = dev?.key ?? "";
         const asleep = !!dev && SysmonService.asleep(key);
         const live = !!dev && !asleep;

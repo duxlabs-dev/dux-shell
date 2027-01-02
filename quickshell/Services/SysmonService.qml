@@ -204,7 +204,7 @@ Singleton {
         return (list.find(e => e.type === type) ?? list[0])?.key ?? "";
     }
 
-    function device(key) {
+    function device(key, mount = "") {
         const p = parseKey(key);
         const processor = I18n.tr("Processor", "system monitor device group: CPU and memory");
         switch (p.type) {
@@ -222,7 +222,11 @@ Singleton {
                 if (!p.id)
                     return aggregateEntry("disk");
                 const d = (DgopService.diskRates ?? []).find(r => r.device === p.id) ?? null;
-                return d || Drives.driveFor(p.id, DriveService.drives) ? diskEntry(p.id, d) : null;
+                const drive = Drives.driveFor(p.id, DriveService.drives);
+                // A mount's usage comes from dgop's diskmounts alone, so a mount-bound pill resolves without udisks2.
+                if (!d && !drive && mount && (DgopService.diskMounts ?? []).some(e => e.mount === mount))
+                    return diskEntry(p.id, null);
+                return d || drive ? diskEntry(p.id, d) : null;
             }
         case "net":
             {
