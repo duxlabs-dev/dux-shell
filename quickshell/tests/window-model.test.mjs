@@ -279,6 +279,31 @@ test("umbriel pairs same-titled windows by activation and survives a title still
     assert.deepEqual(toplevels.map(t => pairs.get(t)?.id), ["b", "a", "c", undefined]);
 });
 
+test("umbriel offers minimize only for windows it can actually minimize", () => {
+    const windows = {
+        floating: { id: "f", minimizable: true, minimized: false },
+        tiled: { id: "t", minimizable: false, minimized: false },
+        hidden: { id: "h", minimizable: false, minimized: true }
+    };
+    const context = vm.createContext({
+        supportsMinimize: true,
+        isUmbriel: true,
+        _umbrielWindowFor: toplevel => windows[toplevel?.appId] ?? null
+    });
+    lift(compositorService, "canMinimize", context);
+    const toplevel = appId => ({ appId, minimized: false });
+    assert.equal(context.canMinimize(toplevel("floating")), true);
+    assert.equal(context.canMinimize(toplevel("tiled")), false);
+    assert.equal(context.canMinimize(toplevel("hidden")), true);
+    assert.equal(context.canMinimize(toplevel("missing")), false);
+    assert.equal(context.canMinimize({ appId: "floating" }), false);
+    assert.equal(context.canMinimize(null), false);
+    context.isUmbriel = false;
+    assert.equal(context.canMinimize(toplevel("tiled")), true);
+    context.supportsMinimize = false;
+    assert.equal(context.canMinimize(toplevel("tiled")), false);
+});
+
 test("umbriel sorts by output, workspace index and position, unmatched windows last", () => {
     const workspaces = [{ id: "ws-2", index: 2 }, { id: "ws-10", index: 10 }];
     const win = (id, output, workspace, x, y) => ({ id, app_id: id, title: id, output, workspace, x, y });
