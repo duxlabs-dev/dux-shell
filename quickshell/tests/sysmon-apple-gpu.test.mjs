@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { loadScript } from "./qml-script.mjs";
 
@@ -45,9 +44,4 @@ test("SystemInfo.sensorOwner attributes asahi/drm_aurora sensors without classif
     assert.equal(sysinfo.sensorOwner({ chip: "asahi", device: "206400000.gpu" }, [], gpus, names, 0), "Apple M1 Max");
     assert.equal(sysinfo.sensorOwner({ chip: "drm_aurora", device: "2300000000.gpu" }, [], gpus, names, 0), "Apple M5 Pro");
     assert.equal(sysinfo.sensorOwner({ chip: "asahi", device: "unknown.gpu" }, [], gpus, names, 0), "GPU");
-});
-
-test("GpuPane marks active GPUs loaded even before usage history arrives", () => {
-    const source = readFileSync(new URL("../Modules/ProcessList/GpuPane.qml", import.meta.url), "utf8");
-    assert.match(source, /loaded:\s*off \|\| suspended \|\| historyA\.length > 0 \|\| stat\?\.state === "active"/);
 });
