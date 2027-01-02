@@ -636,6 +636,7 @@ Item {
     property string _lastPluginQuery: ""
     property string _lastPluginMode: ""
     property string _fileResultsQuery: ""
+    property int _fileSearchVersion: -1
 
     property bool _searchPending: false
 
@@ -651,6 +652,18 @@ Item {
         _fileResultsQuery = "";
         isSearching = false;
         isFileSearching = false;
+    }
+
+    // Retained file rows belong to the previous query until the pending file search replaces them.
+    function _isStaleFileItem(item) {
+        if (searchMode !== "files" || !item)
+            return false;
+        var entry = flatModel.find(e => !e.isHeader && e.item === item);
+        if (!entry || !_isFileSection({
+            "id": entry.sectionId
+        }))
+            return false;
+        return fileSearchDebounce.running || _fileSearchVersion === _searchVersion;
     }
 
     // Enter acts on the typed query, not on the results of the one before it.
@@ -1505,10 +1518,20 @@ Item {
             var prefixInfo = Utils.parseFileSearchPrefix(searchQuery);
             var fileQuery = prefixInfo ? prefixInfo.query : searchQuery.trim();
             isFileSearching = fileQuery.length >= 2 && DSearchService.dsearchAvailable;
-            sections = [];
-            flatModel = [];
-            selectedFlatIndex = 0;
-            selectedItem = null;
+            if (isFileSearching) {
+                var previousFileSections = sections.filter(section => _isFileSection(section) || Live.isLive(section.id));
+                if (previousFileSections.length !== sections.length) {
+                    sections = previousFileSections;
+                    flatModel = Scorer.flattenSections(sections);
+                    selectedFlatIndex = restoreSelection(flatModel);
+                    updateSelectedItem();
+                }
+            } else {
+                sections = [];
+                flatModel = [];
+                selectedFlatIndex = 0;
+                selectedItem = null;
+            }
             isSearching = false;
             searchCompleted();
             return;
@@ -1895,6 +1918,7 @@ Item {
         var aggregatedItems = [];
         const currentVersion = ++_searchVersion;
         const currentMode = searchMode;
+        _fileSearchVersion = currentVersion;
 
         for (var t = 0; t < queryTypes.length; t++) {
             var queryType = queryTypes[t];
@@ -1936,6 +1960,7 @@ Item {
                     return;
 
                 isFileSearching = false;
+                _fileSearchVersion = -1;
                 _applyFileSearchResults(aggregatedItems, effectiveType);
             });
         }
@@ -3079,6 +3104,8 @@ Item {
             confirmDmenuMultiSelection();
             return;
         }
+        if (_isStaleFileItem(selectedItem))
+            return;
         if (!selectedItem) {
             if (searchMode === "dmenu" && (searchQuery || dmenuStreamEnded)) {
                 if (dmenuOnlyMatch || dmenuNoCustom)
@@ -3192,7 +3219,7 @@ Item {
     }
 
     function executeAction(item, action) {
-        if (!item || !action)
+        if (!item || !action || _isStaleFileItem(item))
             return;
         switch (action.action) {
         case "launch":
