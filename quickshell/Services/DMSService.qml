@@ -194,7 +194,7 @@ Singleton {
 
     // withStyles adds the Qt styles and the configured one to the result.
     function requestQtPlatformThemeStatus(callback, withStyles) {
-        if (!isConnected || apiVersion < 48) {
+        if (!isConnected || apiVersion < 50) {
             callback(null);
             return;
         }
