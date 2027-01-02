@@ -420,7 +420,10 @@ Item {
 
     property var _blurRegisteredWindow: null
     property var _blurRegisteredItems: []
-    readonly property var _blurTargetWindow: BlurService.enabled && !!blurBarWindow && !!blurBarWindow.registerBlurWidget && !root.noBackground && root.visible && root.width > 0 && root.height > 0 ? blurBarWindow : null
+    // The section fades the whole widget with its presence. At 0 nothing paints and the parked slot
+    // (an empty EdgeSlide box) leaves the item outside the bar, so its blur region has to go too.
+    readonly property bool _blurPainted: (parent?.opacity ?? 1) > 0
+    readonly property var _blurTargetWindow: BlurService.enabled && !!blurBarWindow && !!blurBarWindow.registerBlurWidget && !root.noBackground && root.visible && root.width > 0 && root.height > 0 && _blurPainted ? blurBarWindow : null
 
     on_BlurTargetWindowChanged: _updateBlurRegistration()
     onSplitBlurPerSegmentChanged: Qt.callLater(_updateBlurRegistration)
