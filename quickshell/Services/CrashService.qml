@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.Common
 import qs.Services
 import "../Common/Crashes.js" as Crashes
@@ -11,17 +12,15 @@ Singleton {
     id: root
 
     readonly property bool available: DMSService.isConnected && DMSService.capabilities.includes("coredump")
-    readonly property bool locked: IdleService.isShellLocked || SessionService.locked
-    // Checked only while a crash is waiting. Do Not Disturb also covers screen sharing, through notificationDndWhileScreenSharing.
-    readonly property bool held: pending.length > 0 && (locked || SessionData.doNotDisturb || Quickshell.screens.some(screen => CompositorService.fullscreenToplevelOnScreen(screen) || CompositorService.visibleNiriFullscreenToplevelOnScreen(screen)))
-    readonly property var current: locked ? null : viewed ?? (held ? null : pending[0] ?? null)
+    // A group stays open on the server this long, so late dumps of one burst join it instead of being reported again.
+    readonly property int dismissDelay: 10000
+    readonly property int maxReported: 32
 
-    property var pending: []
-    // Opened from the history, so it shows even while new crashes are held back.
-    property var viewed: null
+    property var current: null
     property bool debuginfodAvailable: false
     readonly property string debuginfodNotice: I18n.tr("Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.", "debug symbol download setting description")
-    property var _dismissed: ({})
+    property var _handled: ({})
+    property var _reported: []
 
     Connections {
         target: DMSService
@@ -32,55 +31,73 @@ Singleton {
         }
     }
 
-    Connections {
-        target: SettingsData
+    Timer {
+        id: dismissTimer
 
-        function onCrashDialogEnabledChanged() {
-            root.dismissUnwanted();
-        }
-
-        function onCrashMutedProgramsChanged() {
-            root.dismissUnwanted();
-        }
+        interval: root.dismissDelay
+        onTriggered: Object.keys(root._handled).forEach(crashId => root.dismiss(crashId))
     }
 
-    // A state sent before the server handled a dismissal still lists that crash.
-    function handleState(crashes) {
-        const dismissed = {};
-        for (const crash of crashes) {
-            if (_dismissed[crash.id])
-                dismissed[crash.id] = true;
+    IpcHandler {
+        function open(crashId: string): string {
+            const crash = root._reported.find(other => other.id === crashId);
+            if (!crash)
+                return "Unknown crash: " + crashId;
+            root.view(crash);
+            return "Opened crash: " + crashId;
         }
-        _dismissed = dismissed;
-        const open = crashes.filter(crash => !dismissed[crash.id]);
-        pending = open.filter(isWanted);
-        open.filter(crash => !isWanted(crash)).forEach(crash => dismiss(crash.id));
+
+        target: "crash"
+    }
+
+    // The server lists a handled crash until its dismissal.
+    function handleState(crashes) {
+        const handled = {};
+        for (const crash of crashes) {
+            if (_handled[crash.id])
+                handled[crash.id] = true;
+        }
+        _handled = handled;
+        crashes.filter(crash => !handled[crash.id]).forEach(report);
+    }
+
+    function report(crash) {
+        _handled[crash.id] = true;
+        dismissTimer.restart();
+        if (isWanted(crash))
+            notify(crash);
     }
 
     function isWanted(crash) {
-        return SettingsData.crashDialogEnabled && !(SettingsData.crashMutedPrograms ?? []).includes(Crashes.programName(crash));
+        return SettingsData.crashNotificationsEnabled && !(SettingsData.crashMutedPrograms ?? []).includes(Crashes.programName(crash));
     }
 
-    function dismissUnwanted() {
-        pending.filter(crash => !isWanted(crash)).forEach(crash => dismiss(crash.id));
+    function notify(crash) {
+        _reported = [..._reported, crash].slice(-maxReported);
+        DMSService.notifySend({
+            "summary": title(crash),
+            "body": summary(crash),
+            "icon": desktopEntry(crash)?.icon ?? "",
+            "actionLabel": I18n.tr("Details"),
+            "actionArgs": ["ipc", "call", "crash", "open", crash.id]
+        }, response => {
+            if (response.error)
+                delete _handled[crash.id];
+        });
     }
 
     function dismiss(crashId) {
-        _dismissed[crashId] = true;
-        pending = pending.filter(crash => crash.id !== crashId);
         DMSService.sendRequest("coredump.dismiss", {
             "id": crashId
         }, null);
     }
 
     function view(crash) {
-        viewed = crash;
+        current = crash;
     }
 
-    function close(crash) {
-        viewed = null;
-        if (pending.some(other => other.id === crash.id))
-            dismiss(crash.id);
+    function close() {
+        current = null;
     }
 
     function fetchHistory(callback) {
@@ -126,7 +143,7 @@ Singleton {
     }
 
     function title(crash) {
-        return I18n.tr("%1 closed unexpectedly", "crash dialog title, %1 is a program name").arg(appName(crash));
+        return I18n.tr("%1 closed unexpectedly", "crash notification and window title, %1 is a program name").arg(appName(crash));
     }
 
     function summary(crash) {

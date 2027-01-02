@@ -244,6 +244,7 @@ FocusScope {
 
         DKeyCombo {
             combo: root.key
+            keyColor: Theme.cardSurface
             visible: root.key !== "" && !root.recording
             anchors.verticalCenter: parent.verticalCenter
         }

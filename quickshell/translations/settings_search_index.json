@@ -1959,8 +1959,8 @@
     ]
   },
   {
-    "section": "crashDialogEnabled",
-    "label": "Show a dialog when an app crashes",
+    "section": "crashNotificationsEnabled",
+    "label": "Show notification",
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
@@ -1973,6 +1973,8 @@
     "conditionKey": "crashNotifications",
     "card": "Crashed apps",
     "context": [
+      "alert",
+      "notif",
       "notification"
     ]
   },

@@ -455,11 +455,11 @@ Column {
             tags: ["notification", "crash", "coredump", "bug", "report"]
 
             SettingsToggleRow {
-                settingKey: "crashDialogEnabled"
+                settingKey: "crashNotificationsEnabled"
                 tags: ["notification", "crash", "coredump", "bug", "report"]
-                text: I18n.tr("Show a dialog when an app crashes", "notification settings toggle")
-                checked: SettingsData.crashDialogEnabled
-                onToggled: checked => SettingsData.set("crashDialogEnabled", checked)
+                text: I18n.tr("Show notification")
+                checked: SettingsData.crashNotificationsEnabled
+                onToggled: checked => SettingsData.set("crashNotificationsEnabled", checked)
             }
 
             SettingsToggleRow {

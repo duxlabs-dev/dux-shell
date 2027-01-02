@@ -3,14 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Common
-import qs.Modals.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
 import qs.DCommon.Widgets
+import qs.Widgets
 import "../Common/Crashes.js" as Crashes
 import "../DCommon/Common/WheelInput.js" as WheelInput
 
-DModal {
+DFloatingWindow {
     id: root
 
     readonly property int shortTraceFrames: 5
@@ -33,17 +33,26 @@ DModal {
     readonly property bool mutable: !crash || Crashes.canMute(crash)
     readonly property var entry: crash ? CrashService.desktopEntry(crash) : null
 
+    readonly property real screenHeight: (openingScreen ?? screen)?.height ?? 0
+
+    signal dialogClosed
+
+    objectName: "crashReportModal"
+    title: dialog.title
+    minimumSize: Qt.size(widthWithin(expanded ? Theme.crashDialogExpandedWidth : Theme.crashDialogWidth, Theme.spacingXL * 2), heightWithin(dialog.implicitHeight, Theme.spacingXL * 2))
+    maximumSize: minimumSize
+    implicitWidth: minimumSize.width
+    implicitHeight: minimumSize.height
     visible: false
-    layerNamespace: "dms:crash-report"
-    modalWidth: Math.min(Theme.crashDialogWidth + (Theme.crashDialogExpandedWidth - Theme.crashDialogWidth) * expansion, screenWidth - Theme.spacingXL * 2)
-    modalHeight: Math.min(dialog.implicitHeight, screenHeight - Theme.spacingXL * 2)
-    directContent: dialog
-    useOverlayLayer: true
-    allowStacking: true
-    keepPopoutsOpen: true
-    closeOnEscapeKey: false
-    closeOnBackgroundClick: false
-    onOpened: Qt.callLater(() => dialog.forceActiveFocus())
+
+    onClosed: {
+        visible = false;
+        dismiss();
+    }
+    onVisibleChanged: {
+        if (visible)
+            Qt.callLater(() => dialog.forceActiveFocus());
+    }
     onCurrentIdChanged: Qt.callLater(showCurrent)
 
     Behavior on expansion {
@@ -70,7 +79,8 @@ DModal {
         if (!currentId) {
             if (loading)
                 CrashService.cancelReport();
-            close();
+            visible = false;
+            dialogClosed();
             return;
         }
         crash = CrashService.current;
@@ -94,7 +104,11 @@ DModal {
             if (crashId === currentId)
                 issueUrl = url;
         });
-        open();
+        if (visible) {
+            dialog.Window.window?.requestActivate();
+            return;
+        }
+        visible = true;
     }
 
     function loadSymbols(notify = false) {
@@ -130,14 +144,14 @@ DModal {
     }
 
     function dismiss() {
-        if (crash)
-            CrashService.close(crash);
+        CrashService.close();
     }
 
     DDialog {
         id: dialog
 
-        maximumWidth: root.modalWidth
+        anchors.fill: parent
+        windowControls: controls
         title: root.crash ? CrashService.title(root.crash) : ""
         supportingText: root.crash ? CrashService.summary(root.crash) : ""
         onRejected: root.dismiss()
@@ -254,7 +268,6 @@ DModal {
                     showTrigger: false
                     popupAnchorItem: closeButton.trailingButton
                     focusReturnTarget: closeButton.trailingButton
-                    transientSurfaceTracker: root.transientSurfaceTracker
                     alignPopupRight: !I18n.isRtl
                     popupWidth: Theme.fontSizeMedium * 14
                     options: [I18n.tr("Close and mute app", "crash dialog menu item, closes the dialog and stops showing crashes of this app")]
@@ -280,7 +293,7 @@ DModal {
                 x: Theme.spacingM
                 y: Theme.spacingM
                 width: parent.width - Theme.spacingM * 2
-                height: shortText.height + (fullHeight - shortText.height) * root.expansion
+                height: root.expanded ? fullHeight : shortText.height
                 contentWidth: root.expanded ? Math.max(width, fullText.width) : width
                 contentHeight: root.expanded ? fullText.height : shortText.height
                 flickableDirection: Flickable.HorizontalAndVerticalFlick
@@ -329,6 +342,11 @@ DModal {
                 }
             }
         }
+    }
+
+    FloatingWindowControls {
+        id: controls
+        targetWindow: root
     }
 
     component TraceText: StyledText {
