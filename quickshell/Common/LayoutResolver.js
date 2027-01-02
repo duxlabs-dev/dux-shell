@@ -130,7 +130,11 @@ function coversScreen(config, screen, screens, displayNameMode) {
 // `notchHeight` is the camera notch under a docked top island, in logical px.
 function islandMetrics(config, defaults, notchHeight = 0) {
     const value = key => config?.[key] ?? defaults[key];
-    const strip = Math.max(24, Math.min(128, value("islandReserveThickness")));
+    // An overlay island reserves nothing, so a height stored while it was docked must not push other bars away.
+    const overlay = value("islandFloating") && value("islandPlacement") !== "free";
+    const stored = value("islandReserveThickness");
+    const reserved = overlay ? Math.min(defaults.islandReserveThickness, stored) : stored;
+    const strip = Math.max(24, Math.min(128, reserved));
     const compact = Math.max(24, Math.min(72, value("islandCompactThickness")));
     const hardwareNotch = notchHeight > 0 ? value("islandHardwareNotch") : "";
     const clearance = Math.ceil(notchHeight);
@@ -143,7 +147,7 @@ function islandMetrics(config, defaults, notchHeight = 0) {
     // The default reservation follows the pill itself, so windows stop right under it at any pill size;
     // the default strip only pads the painted band. Any other value is reserved as set.
     return {
-        reserve: value("islandReserveThickness") === defaults.islandReserveThickness ? gap + face : strip,
+        reserve: reserved === defaults.islandReserveThickness ? gap + face : strip,
         compact,
         gap,
         thickness,
