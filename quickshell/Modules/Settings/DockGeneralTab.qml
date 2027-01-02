@@ -114,6 +114,20 @@ Item {
                         dock.setOption("smartAutoHide", checked);
                     }
                 }
+
+                SettingsButtonGroupRow {
+                    settingKey: "dockRevealArea"
+                    tags: ["dock", "reveal", "hover", "edge", "autohide"]
+                    visible: (dock.config?.autoHide ?? false) || dock.smartAutoHideActive
+                    resetStore: dock
+                    resetKeys: ["revealArea"]
+                    text: I18n.tr("Reveal area", "portion of the screen edge where hovering shows the hidden dock")
+                    values: ["dock", "extended", "full"]
+                    model: [I18n.tr("Dock span", "hover along the length of the hidden dock"), I18n.tr("Extended", "dock reveal area extends beyond both ends of the dock"), I18n.tr("Full edge", "hover anywhere along the available screen edge to show the dock")]
+                    value: dock.config?.revealArea ?? "dock"
+                    fallbackValue: "dock"
+                    onValueSelected: value => dock.setOption("revealArea", value)
+                }
             }
         }
 

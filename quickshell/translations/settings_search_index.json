@@ -4519,6 +4519,25 @@
     "selects": "dock"
   },
   {
+    "section": "dockRevealArea",
+    "label": "Reveal area",
+    "tabIndex": 5,
+    "category": "General",
+    "keywords": [
+      "autohide",
+      "reveal"
+    ],
+    "parentLabel": "Dock",
+    "conditionKey": "dockRevealArea",
+    "card": "Visibility",
+    "context": [
+      "dock",
+      "edge",
+      "hover"
+    ],
+    "selects": "dock"
+  },
+  {
     "section": "dockEditOnRightClick",
     "label": "Right-click empty space to edit",
     "tabIndex": 5,

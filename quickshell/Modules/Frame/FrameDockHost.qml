@@ -22,7 +22,6 @@ Item {
     readonly property bool interactionActive: dockRepeater.anyInteraction
     readonly property bool editActive: dockRepeater.anyEdit
     readonly property var dockBodyItems: dockRepeater.bodies
-    readonly property var dockMaskItems: dockRepeater.masks
 
     Repeater {
         id: dockRepeater
@@ -38,7 +37,6 @@ Item {
             }
             return items;
         }
-        readonly property var masks: dockRepeater.bodies.map(body => body.inputMaskItem).filter(Boolean)
         readonly property bool anyInteraction: {
             revision;
             for (let i = 0; i < count; i++) {

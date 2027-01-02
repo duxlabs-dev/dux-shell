@@ -107,6 +107,7 @@ QtObject {
     function dockOpenOnOverview() { return searchDock.hasConfig && CompositorService.supportsNativeOverview; }
     function dockPlacement() { return searchDock.hasConfig; }
     function dockRestoreSpecialWorkspaceOnClick() { return searchDock.hasConfig && CompositorService.isHyprland; }
+    function dockRevealArea() { return searchDock.hasConfig && searchDock.config.enabled && ((searchDock.config?.autoHide ?? false) || searchDock.smartAutoHideActive); }
     function dockSmartAutoHide() { return searchDock.hasConfig && searchDock.config.enabled && CompositorService.supportsSmartDock; }
     function dockVisualEffects() { return searchDock.appsEntry !== null; }
     function dotActivityIconMotion() { return !!searchDot.setting("islandActivitiesEnabled") || !(false || SettingsData.isDotBarConfig(searchDot.config)); }

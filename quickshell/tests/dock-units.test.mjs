@@ -133,3 +133,9 @@ test("a notch dock reserves no margin, and taskbar mode or a frame on the screen
     assert.equal(reserved({ mode: "taskbar" }), 56);
     assert.equal(reserved({}, "framed"), 72);
 });
+
+test("extended reveal adds a third of the display and respects the usable edge", () => {
+    assert.equal(config.revealLength("extended", 420, 1920, 1800), 1060);
+    assert.equal(config.revealLength("extended", 900, 1080, 1020), 1020);
+    assert.equal(config.revealLength("full", 420, 1920, 1800), 1800);
+});

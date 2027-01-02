@@ -30,6 +30,7 @@ function create(id, name) {
         transparency: 1,
         followInterfaceStyle: true,
         autoHide: false,
+        revealArea: "dock",
         smartAutoHide: true,
         useOverlayLayer: false,
         editOnRightClick: false,
@@ -84,6 +85,14 @@ function create(id, name) {
     };
 }
 
+function revealLength(area, dockLength, screenLength, available) {
+    if (area === "full")
+        return available;
+    if (area === "extended")
+        return Math.min(available, dockLength + Math.round(screenLength / 3));
+    return 0;
+}
+
 function bounded(value, fallback, minimum, maximum) {
     const number = Number(value);
     return Number.isFinite(number) ? Math.max(minimum, Math.min(maximum, number)) : fallback;
@@ -105,6 +114,7 @@ function normalize(configs, presets) {
         result.launcherLogoColorOverride = ColorValue.stringify(result.launcherLogoColorOverride);
         result.position = Number.isInteger(config.position) && config.position >= 0 && config.position < 4 ? config.position : 1;
         result.mode = config.mode === "taskbar" ? "taskbar" : "compact";
+        result.revealArea = ["dock", "extended", "full"].includes(config.revealArea) ? config.revealArea : defaults.revealArea;
         result.middleClickAction = ["close", "launch"].includes(config.middleClickAction) ? config.middleClickAction : defaults.middleClickAction;
         result.taskbarAlign = ["start", "center", "end"].includes(config.taskbarAlign) ? config.taskbarAlign : "center";
         result.widgetExpansion = config.widgetExpansion === "inline" ? "inline" : "popout";
