@@ -151,10 +151,19 @@ Variants {
             readonly property bool scrollingEnabled: SessionData.getMonitorWallpaperFillMode(modelData.name) === "Scrolling"
             property int currentWorkspaceIndex: 0
             property int totalWorkspaces: 1
-            // Also requires the image to overflow on the compositor's scroll
-            // axis — niri scrolls Y, Hyprland scrolls X — otherwise the
-            // currentWallpaper Fill fallback handles it.
-            property bool effectiveScrolling: scrollingEnabled && totalWorkspaces > 1 && (!imageMetrics.ready || (CompositorService.isNiri && imageMetrics.nativeWidth / imageMetrics.nativeHeight < root.textureWidth / root.textureHeight - 0.01) || (CompositorService.isHyprland && imageMetrics.nativeWidth / imageMetrics.nativeHeight > root.textureWidth / root.textureHeight + 0.01))
+            // Read the measured source independently of the image released by completeFreeze().
+            readonly property bool effectiveScrolling: {
+                if (!scrollingEnabled || totalWorkspaces < 2 || !currentSource || textureHeight <= 0)
+                    return false;
+                const dims = SessionData.getWallpaperDimensions(currentSource);
+                if (!dims || dims.width <= 0 || dims.height <= 0)
+                    return false;
+                const aspect = dims.width / dims.height;
+                const screenAspect = textureWidth / textureHeight;
+                return (CompositorService.isNiri && aspect < screenAspect - 0.01) || (CompositorService.isHyprland && aspect > screenAspect + 0.01);
+            }
+            readonly property real scrollX: totalWorkspaces > 1 && CompositorService.isHyprland ? currentScrollX : 50
+            readonly property real scrollY: totalWorkspaces > 1 && CompositorService.isNiri ? currentScrollY : 50
 
             Connections {
                 target: SessionData
@@ -349,7 +358,8 @@ Variants {
             }
 
             function finishTransition() {
-                if (root.transitioning)
+                // A previous freeze or source reload can complete while the next image is decoding.
+                if (root.transitioning || (!root.effectActive && nextWallpaper.source.toString()))
                     return;
                 root.useNextForEffect = false;
                 nextWallpaper.source = "";
@@ -451,7 +461,6 @@ Variants {
                     return;
                 root.firstScrollUpdate = true;
                 Qt.callLater(root.updateWorkspaceData);
-                parallaxLoader.rebuild();
                 if (root.effectiveScrolling && !IdleService.isShellLocked)
                     surfaceReattach.restart();
             }
@@ -625,7 +634,6 @@ Variants {
                 }
             }
 
-            // CPU-side scroll position - computed once per frame instead of per-pixel in shader
             // Initialize at (0, 0) to avoid pillarbox flash; first update will snap to correct position
             property real currentScrollX: 0.0
             property real currentScrollY: 0.0
@@ -725,10 +733,13 @@ Variants {
             onEffectiveScrollingChanged: {
                 publishScrollPosition();
                 if (effectiveScrolling) {
-                    root.frozenValid = false;
                     root._freezeWaitFrames = 0;
+                    if (currentWallpaper.readyForDisplay)
+                        root.frozenValid = false;
+                    else if (isInitialized)
+                        Qt.callLater(root.regenerate);
                 } else if (isInitialized) {
-                    root.regenerate();
+                    Qt.callLater(root.regenerate);
                 }
             }
 
@@ -770,7 +781,6 @@ Variants {
                 root.effectActive = false;
                 root.screenScale = CompositorService.getScreenScale(modelData);
                 nextWallpaper.source = "";
-                resetScrollState();
                 if (!newSource) {
                     root.currentSource = "";
                     root.frozenValid = false;
@@ -794,18 +804,6 @@ Variants {
                     root.changePending = false;
                     root.contentReady = true;
                 }
-            }
-
-            function resetScrollState() {
-                if (!scrollingEnabled)
-                    return;
-                firstScrollUpdate = true;
-                currentScrollX = 0.0;
-                currentScrollY = 0.0;
-                scrollAnim.startX = 0.0;
-                scrollAnim.startY = 0.0;
-                scrollAnim.targetX = 0.0;
-                scrollAnim.targetY = 0.0;
             }
 
             function startTransition() {
@@ -840,7 +838,7 @@ Variants {
                     setWallpaperImmediate(newPath);
                     return;
                 }
-                if (root.transitioning || root.effectActive) {
+                if (root.transitioning || root.effectActive || root._freezeWaitFrames > 0) {
                     root.pendingWallpaper = newPath;
                     return;
                 }
@@ -853,11 +851,6 @@ Variants {
                     return;
                 }
                 if (!root.currentSource) {
-                    setWallpaperImmediate(newPath);
-                    return;
-                }
-
-                if (root.effectiveScrolling) {
                     setWallpaperImmediate(newPath);
                     return;
                 }
@@ -902,38 +895,6 @@ Variants {
                 screen: modelData
             }
 
-            QtObject {
-                id: imageMetrics
-                readonly property var _cachedDims: root.currentSource ? SessionData.getWallpaperDimensions(root.currentSource) : null
-                readonly property real nativeWidth: currentWallpaper.hasNativeSize ? currentWallpaper.nativeWidth : (_cachedDims?.width ?? 0)
-                readonly property real nativeHeight: currentWallpaper.hasNativeSize ? currentWallpaper.nativeHeight : (_cachedDims?.height ?? 0)
-                readonly property bool ready: nativeWidth > 0 && nativeHeight > 0
-
-                readonly property real canvasWidth: {
-                    if (!ready || !root.effectiveScrolling)
-                        return root.textureWidth;
-                    const imageAspect = nativeWidth / nativeHeight;
-                    const screenAspect = root.textureWidth / root.textureHeight;
-                    if (imageAspect < screenAspect) {
-                        return root.textureWidth;
-                    } else {
-                        return root.textureHeight * imageAspect;
-                    }
-                }
-
-                readonly property real canvasHeight: {
-                    if (!ready || !root.effectiveScrolling)
-                        return root.textureHeight;
-                    const imageAspect = nativeWidth / nativeHeight;
-                    const screenAspect = root.textureWidth / root.textureHeight;
-                    if (imageAspect < screenAspect) {
-                        return root.textureWidth / imageAspect;
-                    } else {
-                        return root.textureHeight;
-                    }
-                }
-            }
-
             PositionedWallpaper {
                 id: currentWallpaper
 
@@ -946,7 +907,6 @@ Variants {
                 }
 
                 anchors.fill: parent
-                visible: !root.effectiveScrolling
                 opacity: 1
                 asynchronous: true
                 retainWhileLoading: true
@@ -954,11 +914,10 @@ Variants {
                 cache: true
                 viewportWidth: root.width > 0 ? root.width : modelData.width
                 viewportHeight: root.height > 0 ? root.height : modelData.height
-                bypassPosition: root.effectiveScrolling
-                fillModeName: root.activeFillMode
-                posX: wallpaperPos.x
-                posY: wallpaperPos.y
-                zoomScale: wallpaperPos.scale
+                fillModeName: root.scrollingEnabled ? "Fill" : root.activeFillMode
+                posX: root.scrollingEnabled ? root.scrollX : wallpaperPos.x
+                posY: root.scrollingEnabled ? root.scrollY : wallpaperPos.y
+                zoomScale: root.scrollingEnabled ? 1 : wallpaperPos.scale
                 deferSourceResize: root.livePositionActive
                 pixelRatio: root.screenScale
                 maxTextureSize: root.maxTextureSize
@@ -1024,11 +983,10 @@ Variants {
                 cache: true
                 viewportWidth: root.width > 0 ? root.width : modelData.width
                 viewportHeight: root.height > 0 ? root.height : modelData.height
-                bypassPosition: root.effectiveScrolling
-                fillModeName: root.activeFillMode
-                posX: wallpaperPos.x
-                posY: wallpaperPos.y
-                zoomScale: wallpaperPos.scale
+                fillModeName: root.scrollingEnabled ? "Fill" : root.activeFillMode
+                posX: root.scrollingEnabled ? root.scrollX : wallpaperPos.x
+                posY: root.scrollingEnabled ? root.scrollY : wallpaperPos.y
+                zoomScale: root.scrollingEnabled ? 1 : wallpaperPos.scale
                 pixelRatio: root.screenScale
                 maxTextureSize: root.maxTextureSize
 
@@ -1054,7 +1012,7 @@ Variants {
                 // Keep behind live image during 3-frame grab (z: -1) so Qt runs updatePaintNode() without flashing a stale FBO.
                 z: root.frozenValid ? 0 : -1
                 sourceItem: currentWallpaper
-                visible: (root.frozenValid || root._freezeWaitFrames > 0 || root.effectActive) && !root.effectiveScrolling
+                visible: root.frozenValid || root._freezeWaitFrames > 0 || root.effectActive
                 hideSource: false
                 live: false
                 smooth: true
@@ -1088,89 +1046,6 @@ Variants {
                 live: false
                 mipmap: false
                 recursive: false
-            }
-
-            // Parallax scrolling pipeline — bypasses transition machinery.
-            Image {
-                id: parallaxImage
-                visible: false
-                width: imageMetrics.canvasWidth
-                height: imageMetrics.canvasHeight
-                source: root.effectiveScrolling ? root.currentSource : ""
-                asynchronous: true
-                smooth: true
-                cache: true
-                sourceSize: Qt.size(imageMetrics.canvasWidth, imageMetrics.canvasHeight)
-                fillMode: Image.Stretch
-            }
-
-            ShaderEffectSource {
-                id: srcParallax
-                sourceItem: root.effectiveScrolling && imageMetrics.ready && parallaxImage.status === Image.Ready ? parallaxImage : null
-                hideSource: false
-                live: true
-                mipmap: false
-                recursive: false
-                textureSize: Qt.size(imageMetrics.canvasWidth, imageMetrics.canvasHeight)
-            }
-
-            // Pre-computed UV parameters for shader
-            QtObject {
-                id: parallaxUV
-                readonly property real imageAspect: imageMetrics.ready ? imageMetrics.canvasWidth / imageMetrics.canvasHeight : 1.0
-                readonly property real screenAspect: root.textureWidth / root.textureHeight
-
-                // Scale factor to fit image to screen (preserving aspect, cropping excess)
-                readonly property real scale: Math.max(root.textureWidth / imageMetrics.canvasWidth, root.textureHeight / imageMetrics.canvasHeight)
-                readonly property real scaledWidth: imageMetrics.canvasWidth * scale
-                readonly property real scaledHeight: imageMetrics.canvasHeight * scale
-
-                // UV scale: portion of texture visible on screen
-                readonly property real uvScaleX: root.textureWidth / scaledWidth
-                readonly property real uvScaleY: root.textureHeight / scaledHeight
-
-                // Scroll range: how much UV space we can scroll through
-                // Only allow scrolling in the dimension where image exceeds screen
-                readonly property real scrollRangeX: imageAspect > screenAspect + 0.01 ? (1.0 - uvScaleX) : (1.0 - uvScaleX) * 0.5
-                readonly property real scrollRangeY: imageAspect < screenAspect - 0.01 ? (1.0 - uvScaleY) : (1.0 - uvScaleY) * 0.5
-                readonly property bool scrollsHorizontal: imageAspect > screenAspect + 0.01
-                readonly property bool scrollsVertical: imageAspect < screenAspect - 0.01
-            }
-
-            Loader {
-                id: parallaxLoader
-                anchors.fill: parent
-                active: root.effectiveScrolling && !root.effectActive && imageMetrics.ready && parallaxImage.status === Image.Ready
-                sourceComponent: parallaxScrollComp
-
-                // Rebuild after a rebind orphans the texture; callLater defeats
-                // sourceComponent coalescing.
-                function rebuild() {
-                    if (!active)
-                        return;
-                    sourceComponent = null;
-                    Qt.callLater(() => {
-                        sourceComponent = parallaxScrollComp;
-                    });
-                }
-            }
-
-            Component {
-                id: parallaxScrollComp
-                ShaderEffect {
-                    anchors.fill: parent
-
-                    property variant source: srcParallax.sourceItem ? srcParallax : srcDummy
-
-                    property real scrollX: root.currentScrollX
-                    property real scrollY: root.currentScrollY
-                    property real uvScaleX: parallaxUV.uvScaleX
-                    property real uvScaleY: parallaxUV.uvScaleY
-                    property real scrollRangeX: parallaxUV.scrollsHorizontal ? parallaxUV.scrollRangeX : 0.0
-                    property real scrollRangeY: parallaxUV.scrollsVertical ? parallaxUV.scrollRangeY : 0.0
-
-                    fragmentShader: Qt.resolvedUrl("../Shaders/qsb/wp_parallax_scroll.frag.qsb")
-                }
             }
 
             Loader {
@@ -1207,7 +1082,7 @@ Variants {
                         return;
                     }
                     currentWallpaper.source = nextWallpaper.source;
-                    if (root._freezeWaitFrames === 0 && currentWallpaper.readyForDisplay)
+                    if (root.effectActive && root._freezeWaitFrames === 0 && currentWallpaper.readyForDisplay)
                         root.finishTransition();
                 }
             }
@@ -1267,7 +1142,7 @@ Variants {
 
                 sourceComponent: MultiEffect {
                     anchors.fill: parent
-                    source: root.showsBackdrop ? backdropLoader.item : (effectLoader.active ? effectLoader.item : (parallaxLoader.active ? parallaxLoader.item : (root.frozenValid ? srcCurrent : currentWallpaper)))
+                    source: root.showsBackdrop ? backdropLoader.item : (effectLoader.active ? effectLoader.item : (root.frozenValid ? srcCurrent : currentWallpaper))
                     blurEnabled: true
                     blur: 0.8
                     blurMax: 75
