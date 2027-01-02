@@ -15,3 +15,18 @@ function activityAllowed(state) {
         return false;
     return state.activityAttempts < state.maxAttempts;
 }
+
+// Bounded wake re-probe schedule for fingerprint readers that re-enumerate after
+// suspend, lid-open, or monitor wake. Returns the next delay in ms, or 0 to stop.
+function fprintAvailabilityRetryDelay(state) {
+    if (!state.fprintWanted || state.wakePaused || state.lockFingerprintReady)
+        return 0;
+    if (state.customPamDisabled && !state.fprintConfigLoaded)
+        return 0;
+    if (state.requireWakeWindow && !(state.lastWakeAt > 0 && state.now - state.lastWakeAt < state.wakeRecheckWindowMs))
+        return 0;
+    const schedule = state.schedule;
+    if (!schedule || state.attempt < 0 || state.attempt >= schedule.length)
+        return 0;
+    return schedule[state.attempt];
+}

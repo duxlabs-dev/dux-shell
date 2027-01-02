@@ -48,3 +48,35 @@ test("activityAllowed retries a primary-stack prompt only while it is unanswered
     assert.equal(activity.activityAllowed({ ...prompt, passwdActive: false }), true, "dedicated mode has no primary scan");
     assert.equal(activity.activityAllowed({ ...base(), faceAuthDetected: false, faceServiceAvailable: true, passwdActive: true, awaitingUserInput: true }), false, "dedicated mode never restarts a live password prompt");
 });
+
+test("fprintAvailabilityRetryDelay schedules bounded wake re-probes and stops when ready, paused, or outside wake window", () => {
+    const state = (extra = {}) => ({
+        fprintWanted: true,
+        wakePaused: false,
+        lockFingerprintReady: false,
+        customPamDisabled: false,
+        fprintConfigLoaded: false,
+        requireWakeWindow: false,
+        now: 10000,
+        lastWakeAt: 9000,
+        wakeRecheckWindowMs: 5000,
+        attempt: 0,
+        schedule: [400, 1400, 2600],
+        ...extra
+    });
+
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ attempt: 0 })), 400);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ attempt: 1 })), 1400);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ attempt: 2 })), 2600);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ attempt: 3 })), 0, "stops after schedule is exhausted");
+
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ requireWakeWindow: true, now: 12000, lastWakeAt: 9000 })), 400, "retries a reader drop within the wake window");
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ requireWakeWindow: true, lastWakeAt: 0 })), 0, "unplugged reader without wake does not poll");
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ requireWakeWindow: true, now: 15000, lastWakeAt: 9000 })), 0, "drop outside wake window does not poll");
+
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ lockFingerprintReady: true })), 0);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ wakePaused: true })), 0);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ fprintWanted: false })), 0);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ customPamDisabled: true, fprintConfigLoaded: false })), 0);
+    assert.equal(activity.fprintAvailabilityRetryDelay(state({ customPamDisabled: true, fprintConfigLoaded: true })), 400);
+});

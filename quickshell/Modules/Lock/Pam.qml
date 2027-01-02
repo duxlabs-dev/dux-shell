@@ -464,7 +464,6 @@ Scope {
         readonly property int verifyStartSlackMs: 10000
         readonly property bool retrying: errorRetry.running
         readonly property int retryInterval: errorRetry.interval
-        readonly property bool probingAvailability: availabilityRetry.running
         readonly property bool fprintWanted: SettingsData.enableFprint && root.lockSecured && !root.fprintSuppressedByPrimaryPam && !root.unlockInProgress && !root.u2fPending && tries < SettingsData.maxFprintTries
         readonly property bool wakePaused: SessionService.preparingForSleep || SessionService.sleepRequested || IdleService.monitorsOff
         readonly property bool allowed: available && fprintWanted && !wakePaused
@@ -547,16 +546,30 @@ Scope {
             availabilityRetries = 0;
         }
 
-        function startAvailabilityRetry(): void {
-            const schedule = Timing.resumeRecoverySchedule;
-            if (!fprintWanted || wakePaused || SettingsData.lockFingerprintReady || !schedule || schedule.length === 0)
-                return;
-            if (AdminPolicy.disableCustomLockPam && !fprintConfigWatcher.loaded)
-                return;
+        function availabilityRetryDelay(attempt: int, requireWakeWindow: bool): int {
+            return LockActivity.fprintAvailabilityRetryDelay({
+                fprintWanted: fprintWanted,
+                wakePaused: wakePaused,
+                lockFingerprintReady: SettingsData.lockFingerprintReady,
+                customPamDisabled: AdminPolicy.disableCustomLockPam,
+                fprintConfigLoaded: fprintConfigWatcher.loaded,
+                requireWakeWindow: requireWakeWindow,
+                now: Date.now(),
+                lastWakeAt: lastWakeAt,
+                wakeRecheckWindowMs: wakeRecheckWindowMs,
+                attempt: attempt,
+                schedule: Timing.resumeRecoverySchedule
+            });
+        }
+
+        function startAvailabilityRetry(requireWakeWindow: bool): void {
             if (availabilityRetry.running)
                 return;
+            const delay = availabilityRetryDelay(0, requireWakeWindow);
+            if (delay <= 0)
+                return;
             availabilityRetries = 0;
-            availabilityRetry.interval = schedule[0];
+            availabilityRetry.interval = delay;
             availabilityRetry.restart();
         }
 
@@ -570,7 +583,7 @@ Scope {
             readerRechecked = false;
             SettingsData.refreshAuthAvailability();
             if (retryAfterWake)
-                startAvailabilityRetry();
+                startAvailabilityRetry(false);
         }
 
         function recover(): void {
@@ -831,9 +844,9 @@ Scope {
             fprint.readerRechecked = false;
             SettingsData.refreshAuthAvailability();
             fprint.availabilityRetries++;
-            const schedule = Timing.resumeRecoverySchedule;
-            if (fprint.availabilityRetries < schedule.length) {
-                interval = schedule[fprint.availabilityRetries];
+            const delay = fprint.availabilityRetryDelay(fprint.availabilityRetries, false);
+            if (delay > 0) {
+                interval = delay;
                 restart();
             } else {
                 fprint.availabilityRetries = 0;
@@ -1056,8 +1069,7 @@ Scope {
                 fprint.recover();
             } else {
                 fprint.checkAvail();
-                if (fprint.fprintWanted && !fprint.wakePaused && fprint.lastWakeAt > 0 && Date.now() - fprint.lastWakeAt < fprint.wakeRecheckWindowMs)
-                    fprint.startAvailabilityRetry();
+                fprint.startAvailabilityRetry(true);
             }
         }
 
