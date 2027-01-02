@@ -116,7 +116,7 @@ test("settings reorder follows the saved dock order and pins travel with the wid
     }
 });
 
-test("a notch dock reserves no margin, and taskbar mode or a frame on the screen turns the notch off", () => {
+test("a notch dock reserves no margin, taskbar mode or a frame turns the notch off, and only an always visible dock counts its zone offset", () => {
     const source = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
     const code = source.slice(source.indexOf("    function dockUsesNotch("), source.indexOf("    function _screensCoveredBy("));
     const settings = vm.createContext({ DockConfig: config, framed: [], dock: null });
@@ -132,4 +132,15 @@ test("a notch dock reserves no margin, and taskbar mode or a frame on the screen
     assert.equal(reserved({ notch: false }), 72);
     assert.equal(reserved({ mode: "taskbar" }), 56);
     assert.equal(reserved({}, "framed"), 72);
+
+    const configured = overrides => {
+        reserved(overrides);
+        return settings.dockConfiguredReservationForEdge("open", "bottom");
+    };
+    assert.equal(configured({}), 60);
+    assert.equal(configured({ smartAutoHide: true }), 60);
+    assert.equal(configured({ autoHide: true }), 56);
+    assert.equal(configured({ autoHide: true, notch: false }), 68);
+    settings.CompositorService.supportsSmartDock = true;
+    assert.equal(configured({ smartAutoHide: true }), 56);
 });

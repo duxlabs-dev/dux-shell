@@ -58,16 +58,27 @@ Item {
         return positionLabel(target.position) + " • " + displaySummaryFor(target);
     }
 
+    readonly property var _edges: [SettingsData.Position.Top, SettingsData.Position.Bottom, SettingsData.Position.Left, SettingsData.Position.Right]
+
     // Edges nothing else already holds on the displays this dock covers; its own edge always stays.
     readonly property var positionChoices: {
         selectedDockId;
         SettingsData.dockConfigs;
         SettingsData.barConfigs;
         Quickshell.screens;
-        const all = [SettingsData.Position.Top, SettingsData.Position.Bottom, SettingsData.Position.Left, SettingsData.Position.Right];
         if (!config)
-            return all;
+            return _edges;
         return SettingsData.dockAvailableEdges(selectedDockId, screenPreferences);
+    }
+
+    readonly property var blockedEdgeReasons: {
+        SettingsData.dockConfigs;
+        SettingsData.barConfigs;
+        Quickshell.screens;
+        return _edges.filter(edge => !positionChoices.includes(edge)).map(edge => {
+            const holder = SettingsData.dockAssignmentConflict(selectedDockId, screenPreferences, edge);
+            return positionLabel(edge) + ": " + SettingsReason.disabledBy(holder);
+        });
     }
 
     function positionLabel(position) {
@@ -82,18 +93,25 @@ Item {
         return I18n.tr("Top", "screen edge position");
     }
 
+    readonly property bool taskbar: config?.mode === "taskbar"
+    readonly property bool autoHides: SettingsData.dockAutoHides(config)
+
     readonly property bool connectedFrameModeActive: SettingsData.connectedFrameModeActive && !(config?.useOverlayLayer ?? false)
     readonly property var assignedScreens: config ? ShellLayout.assignedScreens(config) : []
-    readonly property var notchScreens: assignedScreens.filter(screen => SettingsData.dockUsesNotch(screen, Object.assign({}, config, {
+    readonly property var detachedScreens: assignedScreens.filter(screen => (config?.useOverlayLayer ?? false) || !CompositorService.usesConnectedFrameChromeForScreen(screen))
+    readonly property bool notchSelectable: assignedScreens.some(screen => SettingsData.dockUsesNotch(screen, Object.assign({}, config, {
             notch: true
         })))
-    readonly property bool notchSelectable: notchScreens.length > 0
-    readonly property bool notch: notchSelectable && config.notch && notchScreens.length === assignedScreens.length
-    readonly property bool paintsOwnSurface: !!config && (!connectedFrameModeActive || ShellLayout.assignedScreens(config).some(screen => !CompositorService.usesConnectedFrameChromeForScreen(screen)))
-    readonly property bool smartAutoHideActive: (config?.smartAutoHide ?? false) && CompositorService.supportsSmartDock
-    readonly property bool connectedPersistentDock: connectedFrameModeActive && (config?.enabled ?? false) && !(config?.autoHide ?? false) && !smartAutoHideActive
-    // An auto-hiding dock never reserves screen space, so its exclusive zone has nothing to offset.
-    readonly property bool reservesSpace: !!config && !config.autoHide && !smartAutoHideActive && (!connectedFrameModeActive || connectedPersistentDock)
+    readonly property bool paintsOwnSurface: hasConfig && (!connectedFrameModeActive || detachedScreens.length > 0)
+    // Margin and border only show on a display where the dock neither joins the frame nor is a notch.
+    readonly property bool floats: hasConfig && (assignedScreens.length > 0 ? detachedScreens.some(screen => !SettingsData.dockUsesNotch(screen, config)) : !connectedFrameModeActive)
+    // The dock is on the overlay layer here whatever its own setting says.
+    readonly property bool separatelyFramed: !SettingsData.connectedFrameModeActive && assignedScreens.length > 0 && assignedScreens.every(screen => CompositorService.framePeerSurfacesUseOverlayForScreen(screen))
+    readonly property bool drawn: {
+        SettingsData.dockConfigs;
+        SettingsData.barConfigs;
+        return ShellLayout.realScreens.some(screen => SettingsData.dockConfigsForScreen(screen).some(target => target.id === selectedDockId));
+    }
 
     // Whatever holds this dock's edge right now, which is why it may be configured but invisible.
     readonly property string currentEdgeBlockedBy: {
@@ -105,8 +123,15 @@ Item {
         return SettingsData.dockAssignmentConflict(selectedDockId, screenPreferences, config.position);
     }
 
+    // Why a dock page row is greyed, "" when it isn't
+    readonly property string offReason: config?.openOnOverview && CompositorService.supportsNativeOverview ? "" : needsEnabledReason
+    // A dock that is off can still show in the overview, but these rows need one that is on
+    readonly property string needsEnabledReason: !config || config.enabled ? "" : SettingsReason.requires(config.name)
+    readonly property string appsReason: offReason || (appsShown ? "" : SettingsReason.requires(I18n.tr("Apps")))
+
     // The apps strip keeps its own options on its widget entry rather than on the dock.
     readonly property var appsEntry: config?.widgets.find(item => item.widgetId === "appsDock") ?? null
+    readonly property bool appsShown: config?.widgets.some(item => item.widgetId === "appsDock" && item.enabled !== false) ?? false
     readonly property var _appsDefaults: ({
             "appsDockHideIndicators": false,
             "runningAppsCurrentWorkspace": false

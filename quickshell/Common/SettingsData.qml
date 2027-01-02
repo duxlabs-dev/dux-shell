@@ -2940,9 +2940,13 @@ Singleton {
         return DockConfig.isNotch(config) && !CompositorService.frameWindowVisibleForScreen(screen);
     }
 
+    function dockAutoHides(config) {
+        return !!config && (config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock));
+    }
+
     function dockReservationForEdge(screen, side) {
         const config = dockConfigForScreenEdge(screen, side);
-        if (!config?.enabled || config.autoHide || (config.smartAutoHide && CompositorService.supportsSmartDock))
+        if (!config?.enabled || dockAutoHides(config))
             return 0;
         return _dockConfiguredReservation(screen, side, config);
     }
@@ -2957,7 +2961,9 @@ Singleton {
         const thickness = DockConfig.effectiveThickness(config);
         if (config.mode === "taskbar" || (!config.useOverlayLayer && CompositorService.usesConnectedFrameChromeForScreen(screen)))
             return thickness;
-        return Math.max(0, thickness + (dockUsesNotch(screen, config) ? 0 : config.margin) + config.bottomGap);
+        const margin = dockUsesNotch(screen, config) ? 0 : config.margin;
+        const zoneOffset = dockAutoHides(config) ? 0 : config.bottomGap;
+        return Math.max(0, thickness + margin + zoneOffset);
     }
 
     function _screensCoveredBy(preferences) {

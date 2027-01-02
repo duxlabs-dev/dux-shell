@@ -15,7 +15,6 @@ Item {
     property int catalogRevision: 0
 
     readonly property bool dockHosted: true
-    readonly property var appsEntry: dock.appsEntry
     readonly property var appStore: ({
             "get": key => dock.config?.[key],
             "set": (key, value) => dock.setOption(key, value),
@@ -107,6 +106,10 @@ Item {
         }
     }
 
+    // These never open a popout.
+    readonly property var popoutWidgets: (dock.config?.widgets ?? []).filter(widget => !["appsDock", "dockLauncher", "dockTrash", "spacer", "separator"].includes(widget.widgetId))
+    readonly property string popoutReason: dock.offReason || (popoutWidgets.length === 0 || popoutWidgets.some(widget => widget.enabled !== false) ? "" : SettingsReason.requires(widgetName(popoutWidgets[0].widgetId)))
+
     property var expandedSpacers: ({})
     readonly property bool hasFillSpacer: dock.config?.mode === "taskbar" && (dock.config?.widgets ?? []).some(DockConfig.isFillSpacer)
     readonly property var centerGroup: hasFillSpacer ? DockConfig.centerGroup(orderedWidgets.map(item => item.id), dock.config.widgets) : []
@@ -155,6 +158,8 @@ Item {
                     readonly property var modes: ["popout", "inline"]
 
                     text: I18n.tr("Open widgets")
+                    visible: root.popoutWidgets.length > 0
+                    disabledReason: root.popoutReason
                     model: [I18n.tr("Popout"), I18n.tr("Inline", "adjective, dock widgets open inside the dock instead of a popout")]
                     currentIndex: Math.max(0, modes.indexOf(dock.config?.widgetExpansion ?? "popout"))
                     onSelectionChanged: (index, selected) => {
@@ -176,13 +181,17 @@ Item {
                         required property var modelData
 
                         reorderList: widgetList
+                        enabled: dock.offReason === ""
                         readonly property string slotOption: root.slotOptions[modelData.widgetId] ?? ""
                         readonly property var info: BarWidgetCatalog.entryInfo(modelData)
                         readonly property bool shown: slotOption ? dock.config[slotOption] === true : modelData.enabled !== false
 
+                        // The launcher button and trash are drawn as part of the apps strip.
+                        readonly property bool needsApps: slotOption !== "" && !dock.appsShown
+
                         title: info?.text ?? root.widgetName(modelData.widgetId)
                         iconName: root.widgetIcon(modelData.widgetId)
-                        subtitle: removeButton.confirming ? I18n.tr("Confirm Delete", "delete button confirmation text") : (info?.description ?? "")
+                        subtitle: removeButton.confirming ? I18n.tr("Confirm Delete", "delete button confirmation text") : needsApps ? dock.appsReason : dock.offReason || (info?.description ?? "")
                         subtitleColor: removeButton.confirming ? Theme.error : Theme.surfaceVariantText
                         expanded: root.expandedSpacers[modelData.id] === true
                         clickable: modelData.widgetId === "spacer"
@@ -256,6 +265,7 @@ Item {
 
                             DActionButton {
                                 iconName: widgetRow.shown ? "visibility" : "visibility_off"
+                                enabled: !widgetRow.needsApps
                                 Accessible.name: widgetRow.shown ? I18n.tr("Hide") : I18n.tr("Show")
                                 onClicked: {
                                     if (widgetRow.slotOption) {
@@ -288,10 +298,11 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.appsEntry !== null
+            when: dock.hasConfig
 
             AppsDockOptions {
                 page: root
+                disabledReason: dock.appsReason
             }
         }
 
@@ -300,6 +311,7 @@ Item {
 
             DFab {
                 text: I18n.tr("Add widget")
+                enabled: dock.offReason === ""
                 iconName: "add"
                 onClicked: {
                     pickerLoader.active = true;

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.DCommon.Widgets
@@ -31,7 +32,10 @@ Item {
             mprisProxyCheck.running = true;
     }
 
-    Component.onCompleted: desktopApps = AppSearchService.getVisibleApplications() || []
+    Component.onCompleted: {
+        desktopApps = AppSearchService.getVisibleApplications() || [];
+        CavaService.ensureChecked();
+    }
     onVisibleChanged: checkMprisProxy()
     onBluetoothMprisEnabledChanged: checkMprisProxy()
 
@@ -61,6 +65,7 @@ Item {
                     tags: ["scroll", "title", "marquee"]
                     text: I18n.tr("Scroll song title")
                     checked: SettingsData.scrollTitleEnabled
+                    disabledReason: SettingsReason.reduceMotion
                     onToggled: checked => SettingsData.set("scrollTitleEnabled", checked)
                 }
 
@@ -69,11 +74,19 @@ Item {
                     tags: ["visualizer", "cava", "spectrum"]
                     text: I18n.tr("Audio visualizer")
                     checked: SettingsData.audioVisualizerEnabled
+                    disabledReason: {
+                        if (!CavaService.missing)
+                            return "";
+                        if (Quickshell.env("DMS_DISABLE_CAVA") === "1")
+                            return SettingsReason.disabledBy("DMS_DISABLE_CAVA");
+                        return SettingsReason.requires("cava");
+                    }
                     onToggled: checked => SettingsData.set("audioVisualizerEnabled", checked)
                 }
 
                 SettingsToggleRow {
                     settingKey: "bluetoothMpris"
+                    visible: BluetoothService.available
                     tags: ["bluetooth", "headphones", "media", "mpris", "avrcp"]
                     text: I18n.tr("Bluetooth media controls", "Title for the setting that routes Bluetooth headset media buttons through DMS")
                     description: root.mprisProxyRunning ? I18n.tr("%1 is running and will create duplicate Bluetooth players. Disable it with: %2", "Warning shown when the legacy BlueZ MPRIS proxy conflicts with DMS Bluetooth media controls, %1 is the service name, %2 a shell command").arg("mpris-proxy").arg("systemctl --user disable --now mpris-proxy.service") : I18n.tr("Route Bluetooth headset controls to the active DMS media player", "Description of how Bluetooth headset media buttons select a player")
@@ -136,6 +149,8 @@ Item {
         }
 
         SettingsDeferred {
+            when: DashRegistry.option("media", "lyrics") === true
+
             SettingsCard {
                 title: I18n.tr("Lyrics providers", "Lyrics source priority settings")
                 description: I18n.tr("Higher providers take priority. Turn all off to use local lyrics only.")

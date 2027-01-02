@@ -12,6 +12,7 @@ SettingsRow {
     required property var spec
     property var value
 
+    property string disabledReason: spec.needsMotion === true ? SettingsReason.reduceMotion : ""
     readonly property var choices: spec.choices ?? []
     readonly property int choiceIndex: choices.findIndex(c => c.value === value)
     readonly property bool isDateFormat: spec.type === "dateFormat"
@@ -30,7 +31,8 @@ SettingsRow {
     }
 
     title: spec.text ?? spec.key
-    subtitle: spec.description ?? ""
+    subtitle: disabledReason || (spec.description ?? "")
+    enabled: disabledReason === ""
     clickable: spec.type === "toggle"
     trailingOnTitleLine: spec.type === "slider"
     onClicked: commit(value !== true)

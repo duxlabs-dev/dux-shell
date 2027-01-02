@@ -67,6 +67,7 @@ QtObject {
     function batteryOptions14() { return (BatteryService.batteryAvailable || BatteryService.hasPeripherals || PowerProfileWatcher.available) && (BatteryService.batteryAvailable || BatteryService.hasPeripherals); }
     function batteryOptions15() { return (BatteryService.batteryAvailable || BatteryService.hasPeripherals || PowerProfileWatcher.available) && PowerProfileWatcher.available; }
     function batteryScaleAlertThresholds() { return BatteryService.batteryAvailable && SettingsData.batteryScaleToChargeLimit && SettingsData.batteryChargeLimit < 100; }
+    function bluetoothMpris() { return BluetoothService.available; }
     function blurEnabled() { return BlurService.available; }
     function blurWallpaperOnOverview() { return CompositorService.supportsNativeOverview; }
     function blurXrayLink() { return BlurService.available && (CompositorService.isNiri || CompositorService.isHyprland); }
@@ -88,8 +89,9 @@ QtObject {
     function cursorHideOnTouch() { return CompositorService.supportsCursorConfig && (CompositorService.isHyprland || CompositorService.isUmbriel); }
     function cursorHideWhenTyping() { return CompositorService.supportsCursorConfig && (CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel); }
     function cursorWarpOnMonitorChange() { return CompositorService.supportsCursorConfig && CompositorService.isHyprland && hyprSupports("cursor:warp_on_monitor_change"); }
-    function dankLauncherV2BorderColor() { return (!SettingsData.connectedFrameModeActive || SettingsData.launcherUseOverlayLayer) && SettingsData.dankLauncherV2BorderEnabled; }
-    function dankLauncherV2BorderEnabled() { return !SettingsData.connectedFrameModeActive || SettingsData.launcherUseOverlayLayer; }
+    function dankLauncherV2BorderColor() { return (SettingsData.connectedFrameModeActive ? SettingsData.dankLauncherV2BorderEnabled || (LayerShell.fromEnv("DMS_MODAL_LAYER", null) !== null ? LayerShell.fromEnv("DMS_MODAL_LAYER", null) === WlrLayer.Overlay : SettingsData.launcherUseOverlayLayer) || ShellLayout.realScreens.some(screen => !SettingsData.isScreenInPreferences(screen, SettingsData.frameScreenPreferences)) : SettingsData.launcherStyle === "full") && SettingsData.dankLauncherV2BorderEnabled; }
+    function dankLauncherV2BorderEnabled() { return SettingsData.connectedFrameModeActive ? SettingsData.dankLauncherV2BorderEnabled || (LayerShell.fromEnv("DMS_MODAL_LAYER", null) !== null ? LayerShell.fromEnv("DMS_MODAL_LAYER", null) === WlrLayer.Overlay : SettingsData.launcherUseOverlayLayer) || ShellLayout.realScreens.some(screen => !SettingsData.isScreenInPreferences(screen, SettingsData.frameScreenPreferences)) : SettingsData.launcherStyle === "full"; }
+    function dankLauncherV2Size() { return !(SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive && !SettingsData.dankIslandEnabled && !((CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight") || (CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled && SettingsData.umbrielOverviewLauncherStyle !== "spotlight"))) || SettingsData.dankLauncherV2Size === "micro"; }
     function dashSysmonCards() { return (DashRegistry.placed.filter(c => c?.id === "sysmon" && typeof c.instanceId === "string" && c.instanceId !== "").map(c => ({ "instanceId": c.instanceId, "w": c.w, "h": c.h, "config": c.config }))).length > 0; }
     function defaultTaskCalendarId() { return SettingsData.calendarBackend !== "khal"; }
     function displayArrangement() { return WlrOutputService.wlrOutputAvailable; }
@@ -98,17 +100,18 @@ QtObject {
     function displayNameMode() { return WlrOutputService.wlrOutputAvailable && !CompositorService.isMango; }
     function displaySnapToEdge() { return WlrOutputService.wlrOutputAvailable && (Quickshell.screens.length > 1 || SettingsData.displayShowDisconnected); }
     function dmsWindowsFloating() { return CompositorService.supportsWindowRules; }
-    function dockAutoHide() { return searchDock.hasConfig && searchDock.config.enabled; }
-    function dockBorder() { return searchDock.hasConfig && !searchDock.connectedFrameModeActive && !searchDock.notch; }
-    function dockExclusiveZone() { return searchDock.hasConfig && searchDock.reservesSpace; }
+    function dockBorder() { return searchDock.hasConfig && searchDock.floats; }
+    function dockExclusiveZone() { return searchDock.hasConfig && !searchDock.taskbar && searchDock.paintsOwnSurface; }
+    function dockMagnificationExpand() { return searchDock.hasConfig && (searchDock.config?.magnification ?? false) && !searchDock.taskbar; }
     function dockMagnificationProfile() { return searchDock.hasConfig && (searchDock.config?.magnification ?? false); }
+    function dockMargin() { return searchDock.hasConfig && searchDock.floats && !searchDock.taskbar; }
     function dockNotch() { return searchDock.paintsOwnSurface && searchDock.notchSelectable; }
     function dockOpacity() { return searchDock.paintsOwnSurface; }
     function dockOpenOnOverview() { return searchDock.hasConfig && CompositorService.supportsNativeOverview; }
     function dockPlacement() { return searchDock.hasConfig; }
     function dockRestoreSpecialWorkspaceOnClick() { return searchDock.hasConfig && CompositorService.isHyprland; }
-    function dockSmartAutoHide() { return searchDock.hasConfig && searchDock.config.enabled && CompositorService.supportsSmartDock; }
-    function dockVisualEffects() { return searchDock.appsEntry !== null; }
+    function dockSmartAutoHide() { return searchDock.hasConfig && CompositorService.supportsSmartDock; }
+    function dockUseOverlayLayer() { return searchDock.hasConfig && !searchDock.separatelyFramed; }
     function dotActivityDuration() { return searchDot.setting("islandActivitiesEnabled"); }
     function dotActivityIconMotion() { return !!searchDot.setting("islandActivitiesEnabled") || !(false || SettingsData.isDotBarConfig(searchDot.config)); }
     function dotActivityIconMotionDuration() { return (!!searchDot.setting("islandActivitiesEnabled") || !(false || SettingsData.isDotBarConfig(searchDot.config))) && searchDot.setting("islandActivityIconMotion") !== "none"; }
@@ -197,7 +200,6 @@ QtObject {
     function islandNotch() { return searchBar.selectedBarConfig?.enabled && searchBar.selectedBarIsIsland && !(searchBar.selectedBarIsIsland && SettingsData.islandFreePlacement(searchBar.selectedBarConfig)) && !(((SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(true)) && !(SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(false)); }
     function islandNotchBlend() { return searchBar.selectedBarConfig?.enabled && (SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(true) && searchBar.islandSetting("islandHardwareNotch") !== "below"; }
     function islandOptions25() { return LyricsService.controller.available; }
-    function islandOptions4() { return BrightnessService.brightnessAvailable; }
     function islandOuterGap() { return searchBar.selectedBarConfig?.enabled && searchBar.selectedBarIsIsland && !(searchBar.selectedBarIsIsland && SettingsData.islandFreePlacement(searchBar.selectedBarConfig)) && ((SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(true) && searchBar.islandSetting("islandHardwareNotch") === "below" || !((((SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(true)) && !(SettingsData.islandMeetsNotch(searchBar.selectedBarConfig) ? searchBar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []).includes(false)) && searchBar.islandSetting("islandHardwareNotch") !== "below") && !searchBar.islandSetting("islandNotch")); }
     function islandPillShape() { return searchBar.selectedBarIsIsland && (searchBar.selectedBarConfig?.enabled ?? false) && !SettingsData.isDotBarConfig(searchBar.islandStore.config); }
     function islandPlacement() { return searchBar.selectedBarConfig?.enabled && searchBar.selectedBarIsIsland; }
@@ -228,6 +230,7 @@ QtObject {
     function matugenContrast() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry"; }
     function matugenSourceMode() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry" && !SettingsData.matugenSeedColor && !!Theme.rawWallpaperPath; }
     function matugenSurfaceTint() { return Theme.currentTheme === Theme.dynamic && Theme.currentThemeCategory !== "registry" && SettingsData.matugenSpec === "dms"; }
+    function mediaLyricsProviders() { return DashRegistry.option("media", "lyrics") === true; }
     function motionEffect() { return !Theme.reduceMotion; }
     function mouseAccelProfile() { return CompositorService.supportsInputConfig; }
     function networkAvailableWifi() { return NetworkService.wifiEnabled && !NetworkService.wifiToggling; }
@@ -246,10 +249,14 @@ QtObject {
     function niriTabletLeftHanded() { return (CompositorService.isHyprland && hyprSupports("input:tablet:enabled") || CompositorService.isNiri) && CompositorService.isNiri; }
     function niriTabletMapToFocusedWindow() { return (CompositorService.isHyprland && hyprSupports("input:tablet:enabled") || CompositorService.isNiri) && CompositorService.isNiri && (NiriService.supports("tablet-map-to-focused-window") || SettingsData.niriTabletMapToFocusedWindow); }
     function notificationHideFromScreenShare() { return CompositorService.isNiri || CompositorService.isUmbriel; }
+    function notificationHistorySaveCritical() { return SettingsData.notificationHistoryEnabled; }
     function ntp() { return TimeDateService.available && TimeDateService.canNtp; }
+    function osdAirplaneModeEnabled() { return !DMSService.rfkillStateInitialized || DMSService.rfkillAvailable; }
+    function osdBrightnessEnabled() { return BrightnessService.brightnessAvailable; }
     function osdBrightnessExternalEnabled() { return SettingsData.osdBrightnessEnabled; }
     function osdInputMethodEnabled() { return Fcitx5Service.available; }
     function osdKeyboardLayoutEnabled() { return KeyboardLayoutService.available; }
+    function osdPowerProfileEnabled() { return PowerProfileWatcher.available; }
     function padHours12Hour() { return !SettingsData.use24HourClock; }
     function pluginDirectory() { return !AdminPolicy.disableUserPlugins; }
     function pluginManagerUnavailable() { return !DMSService.dmsAvailable; }

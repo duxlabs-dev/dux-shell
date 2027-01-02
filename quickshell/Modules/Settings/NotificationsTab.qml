@@ -110,6 +110,7 @@ Column {
                 settingKey: "notificationPopupPosition"
                 tags: ["notification", "popup", "position", "screen", "location"]
                 text: I18n.tr("Position")
+                disabledReason: SettingsReason.standardPopups
                 currentValue: {
                     if (SettingsData.notificationPopupPosition === -1)
                         return I18n.tr("Top Center", "screen position option");
@@ -159,6 +160,13 @@ Column {
                 tags: ["notification", "popup", "popout", "overlap", "position"]
                 text: I18n.tr("Avoid open popouts", "notification setting")
                 description: I18n.tr("Move notification popups below an open bar popout instead of covering it", "notification setting description")
+                disabledReason: {
+                    if (SettingsReason.standardPopups !== "")
+                        return SettingsReason.standardPopups;
+                    const pos = SettingsData.notificationPopupPosition;
+                    const stacksFromTop = pos === -1 || pos === SettingsData.Position.Top || pos === SettingsData.Position.Left;
+                    return stacksFromTop ? "" : SettingsReason.disabledBy(I18n.tr("Position"));
+                }
                 checked: SettingsData.notificationPopupAvoidPopouts
                 onToggled: checked => SettingsData.set("notificationPopupAvoidPopouts", checked)
             }
@@ -175,7 +183,13 @@ Column {
                 settingKey: "notificationOverlayEnabled"
                 tags: ["notification", "overlay", "fullscreen", "priority"]
                 text: I18n.tr("Over fullscreen")
-                enabled: !root.frameForcesOverlay
+                disabledReason: {
+                    if (SettingsReason.standardPopups !== "")
+                        return SettingsReason.standardPopups;
+                    if (root.frameForcesOverlay)
+                        return I18n.tr("Disabled by Frame Mode");
+                    return LayerShell.fromEnv("DMS_NOTIFICATION_LAYER", null) === null ? "" : SettingsReason.disabledBy("DMS_NOTIFICATION_LAYER");
+                }
                 checked: root.frameForcesOverlay || SettingsData.notificationOverlayEnabled
                 onToggled: checked => SettingsData.set("notificationOverlayEnabled", checked)
             }
@@ -200,6 +214,7 @@ Column {
                 settingKey: "notificationPopupBodyInvokesAction"
                 tags: ["notification", "popup", "click", "body", "action", "invoke", "expand", "open"]
                 text: I18n.tr("Body click runs default action")
+                disabledReason: SettingsReason.standardPopups
                 checked: SettingsData.notificationPopupBodyInvokesAction
                 onToggled: checked => SettingsData.set("notificationPopupBodyInvokesAction", checked)
             }
@@ -251,6 +266,7 @@ Column {
                 settingKey: "notificationShowTimeoutBar"
                 tags: ["notification", "timeout", "progress", "bar", "timer", "countdown"]
                 text: I18n.tr("Timeout progress bar")
+                disabledReason: SettingsReason.standardPopups
                 checked: SettingsData.notificationShowTimeoutBar
                 onToggled: checked => SettingsData.set("notificationShowTimeoutBar", checked)
             }
@@ -284,6 +300,7 @@ Column {
                 settingKey: "notificationHideFromScreenShare"
                 tags: ["notification", "popup", "screenshare", "sharing", "screencast", "recording", "privacy", "hide"]
                 text: I18n.tr("Hide popups from screen shares", "niri notification toggle, popups are left out of screen shares")
+                disabledReason: SettingsReason.standardPopups
                 description: !(CompositorService.isNiri && !NiriService.supports("layer-block-out-kind")) ? I18n.tr("Popups stay on your screen but are left out of screen shares and recordings", "hide popups from screen shares toggle description") : I18n.tr("Popups stay on your screen but are blacked out in screen shares and recordings", "hide popups from screen shares toggle description, older niri")
                 checked: SettingsData.notificationHideFromScreenShare
                 onToggled: checked => SettingsData.set("notificationHideFromScreenShare", checked)
@@ -346,6 +363,7 @@ Column {
                 settingKey: "notificationPopupPrivacyMode"
                 tags: ["notification", "popup", "privacy", "body", "content", "hide"]
                 text: I18n.tr("Privacy mode")
+                disabledReason: SettingsReason.standardPopups
                 description: I18n.tr("Popups hide the message until expanded", "notification privacy mode toggle description")
                 checked: SettingsData.notificationPopupPrivacyMode
                 onToggled: checked => SettingsData.set("notificationPopupPrivacyMode", checked)
@@ -393,6 +411,7 @@ Column {
 
             SettingsDropdownRow {
                 settingKey: "notificationHistoryMaxAgeDays"
+                visible: SettingsData.notificationHistoryEnabled
                 tags: ["notification", "history", "max", "age", "days", "retention"]
                 text: I18n.tr("Retention", "notification history setting label, how long entries are kept")
                 readonly property var retentionDays: [0, 1, 3, 7, 14, 30]
@@ -409,6 +428,7 @@ Column {
 
             SettingsSliderRow {
                 settingKey: "notificationHistoryMaxCount"
+                visible: SettingsData.notificationHistoryEnabled
                 tags: ["notification", "history", "max", "count", "limit"]
                 text: I18n.tr("Maximum entries")
                 value: SettingsData.notificationHistoryMaxCount
@@ -421,6 +441,7 @@ Column {
 
             SettingsToggleRow {
                 settingKey: "notificationHistorySaveLow"
+                visible: SettingsData.notificationHistoryEnabled
                 tags: ["notification", "history", "save", "low", "priority"]
                 text: I18n.tr("Low")
                 checked: SettingsData.notificationHistorySaveLow
@@ -429,6 +450,7 @@ Column {
 
             SettingsToggleRow {
                 settingKey: "notificationHistorySaveNormal"
+                visible: SettingsData.notificationHistoryEnabled
                 tags: ["notification", "history", "save", "normal", "priority"]
                 text: I18n.tr("Normal")
                 checked: SettingsData.notificationHistorySaveNormal
@@ -437,6 +459,7 @@ Column {
 
             SettingsToggleRow {
                 settingKey: "notificationHistorySaveCritical"
+                visible: SettingsData.notificationHistoryEnabled
                 tags: ["notification", "history", "save", "critical", "priority"]
                 text: I18n.tr("Critical")
                 checked: SettingsData.notificationHistorySaveCritical

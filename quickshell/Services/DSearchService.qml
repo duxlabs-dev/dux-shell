@@ -17,6 +17,8 @@ Singleton {
     property bool supportsTypeFilter: false
     property bool versionChecked: false
     property bool _checked: false
+    property bool _answered: false
+    readonly property bool missing: _answered && !dsearchAvailable
 
     signal searchResultsReceived(var results)
     signal statsReceived(var stats)
@@ -28,7 +30,9 @@ Singleton {
         running: false
 
         onExited: exitCode => {
+            // availability first, or missing reads true in between
             root.dsearchAvailable = exitCode === 0;
+            root._answered = true;
             if (!root.dsearchAvailable) {
                 root.log.warn("dsearch not found, command -v exit", exitCode, "PATH", Quickshell.env("PATH"));
                 return;

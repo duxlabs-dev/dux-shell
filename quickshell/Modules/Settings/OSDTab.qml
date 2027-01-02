@@ -34,6 +34,7 @@ Item {
         property string kind: ""
         readonly property bool overridden: SettingsData.hasOsdPositionOverride(kind)
         readonly property int position: SettingsData.osdPositionFor(kind)
+        readonly property bool positionUnused: kind !== "workspace" && SettingsReason.standardOsds !== ""
 
         width: tiles.tileWidth
         iconBox: true
@@ -45,6 +46,7 @@ Item {
         onToggled: checked => SettingsData.set(settingKey, checked)
 
         supporting: DButton {
+            id: positionButton
             text: ScreenPositions.label(tile.position)
             iconName: ScreenPositions.icon(tile.position)
             variant: "tonal"
@@ -56,6 +58,14 @@ Item {
             enabled: tile.checked
             Accessible.description: tile.text
             onClicked: root.pickPosition(tile.kind, tile.text)
+
+            // Hiding only the button leaves the padding of the row around it
+            Binding {
+                target: positionButton.parent
+                property: "visible"
+                value: false
+                when: tile.positionUnused
+            }
         }
     }
 
@@ -68,14 +78,18 @@ Item {
                 settingKey: "osd"
 
                 SettingsRow {
+                    // The workspace OSD can open a window even while the island takes the others
+                    readonly property string disabledReason: SettingsData.osdWorkspaceEnabled ? "" : SettingsReason.standardOsds
                     settingKey: "osdPosition"
                     title: I18n.tr("Position")
-                    subtitle: ScreenPositions.label(SettingsData.osdPosition)
+                    enabled: disabledReason === ""
+                    subtitle: disabledReason || ScreenPositions.label(SettingsData.osdPosition)
                     clickable: true
                     onClicked: root.pickPosition("", "")
 
                     SettingsPreviewBox {
                         anchors.verticalCenter: parent.verticalCenter
+                        opacity: enabled ? 1 : SettingsMetrics.disabledOpacity
                         symbol: ScreenPositions.icon(SettingsData.osdPosition)
                     }
                 }
@@ -140,6 +154,7 @@ Item {
                     settingKey: "osdBreakReminderEnabled"
                     kind: "breakReminder"
                     iconName: "self_improvement"
+                    disabledReason: SettingsData.wellbeingBreaksEnabled ? "" : SettingsReason.requires(SettingsReason.path(I18n.tr("Digital wellbeing", "settings page and dashboard tab title, screen time tracking"), I18n.tr("Break reminders", "settings page title and main toggle, reminders to rest from the screen")))
                     text: I18n.tr("Break reminder")
                 }
 
@@ -147,6 +162,7 @@ Item {
                     settingKey: "osdBrightnessEnabled"
                     kind: "brightness"
                     iconName: "brightness_6"
+                    visible: BrightnessService.brightnessAvailable
                     text: I18n.tr("Brightness")
                 }
 
@@ -221,6 +237,7 @@ Item {
                     kind: "airplaneMode"
                     iconName: "airplanemode_active"
                     tags: ["airplane", "rfkill", "wifi", "bluetooth", "osd"]
+                    visible: !DMSService.rfkillStateInitialized || DMSService.rfkillAvailable
                     text: I18n.tr("Airplane mode", "OSD toggle for airplane mode / rfkill indicator")
                 }
 
@@ -228,6 +245,7 @@ Item {
                     settingKey: "osdPowerProfileEnabled"
                     kind: "powerProfile"
                     iconName: "bolt"
+                    visible: PowerProfileWatcher.available
                     text: I18n.tr("Power profile")
                 }
 

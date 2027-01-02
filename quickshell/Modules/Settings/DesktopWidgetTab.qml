@@ -74,7 +74,7 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    visible: root.groupOptions.length > 1
+                    visible: root.groupOptions.length > 1 && !root.lockScreenInstance
                     text: I18n.tr("Group", "noun, dropdown label for a desktop widget group")
                     options: root.groupOptions.map(group => group.label)
                     currentValue: root.groupOptions.find(group => group.value === (root.instanceData?.group ?? ""))?.label ?? I18n.tr("None")
@@ -109,6 +109,13 @@ Item {
                     visible: CompositorService.supportsNativeOverview && !root.lockScreenInstance
                     text: I18n.tr("Show on overview")
                     checked: root.cfg.showOnOverview ?? false
+                    disabledReason: {
+                        if (root.cfg.showOnOverlay)
+                            return SettingsReason.disabledBy(I18n.tr("Show on overlay"));
+                        if (root.cfg.showOnOverviewOnly)
+                            return SettingsReason.disabledBy(I18n.tr("Show on overview only"));
+                        return "";
+                    }
                     onToggled: checked => root.updateConfig("showOnOverview", checked)
                 }
 

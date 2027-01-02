@@ -145,6 +145,7 @@ Column {
 
             SettingsRow {
                 title: I18n.tr("Layout", "noun, settings section title for arrangement options")
+                subtitle: dock.blockedEdgeReasons.join("\n")
 
                 body: SettingsLayoutPicker {
                     edgePlacement: true

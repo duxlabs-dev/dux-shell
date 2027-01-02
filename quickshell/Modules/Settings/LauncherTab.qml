@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -13,12 +14,22 @@ Item {
     readonly property string spotlightBarAction: "spawn dms ipc call spotlight-bar toggle"
     readonly property string defaultLauncherKeybindSearch: "spotlight toggle"
     readonly property string spotlightBarKeybindSearch: "spotlight-bar"
-    readonly property bool spotlightIgnoresRows: SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive
-    // Spotlight and island have no footer or border.
-    readonly property bool fullLauncherUnused: SettingsData.launcherStyle !== "full" && !SettingsData.connectedFrameModeActive
-    // The overview launcher still uses size and footer when it is set to the full style.
     readonly property bool overviewLauncherFullStyle: (CompositorService.isNiri && SettingsData.niriOverviewOverlayEnabled && SettingsData.niriOverviewLauncherStyle !== "spotlight") || (CompositorService.isUmbriel && SettingsData.umbrielOverviewOverlayEnabled && SettingsData.umbrielOverviewLauncherStyle !== "spotlight")
-    readonly property bool spotlightIgnoresSize: spotlightIgnoresRows && !overviewLauncherFullStyle
+    // The island's launcher and an overview launcher set to Full use the size in every style
+    readonly property bool sizeUnused: SettingsData.launcherStyle === "spotlight" && !SettingsData.connectedFrameModeActive && !SettingsData.dankIslandEnabled && !overviewLauncherFullStyle
+    readonly property bool dockOpensLauncher: SettingsData.launcherStyle === "dock" && !SettingsData.connectedFrameModeActive
+    readonly property string modalLayerEnv: "DMS_MODAL_LAYER"
+    readonly property var forcedLayer: LayerShell.fromEnv(modalLayerEnv, null)
+    readonly property bool onOverlayLayer: forcedLayer !== null ? forcedLayer === WlrLayer.Overlay : SettingsData.launcherUseOverlayLayer
+    readonly property bool darkenForcesOverlay: SettingsData.modalDarkenBackground && !SettingsData.frameEnabled && !dockOpensLauncher && forcedLayer === null
+    readonly property string overlayLayerReason: {
+        if (darkenForcesOverlay)
+            return SettingsReason.disabledBy(I18n.tr("Darken modal background"));
+        return forcedLayer !== null && !dockOpensLauncher ? SettingsReason.disabledBy(modalLayerEnv) : "";
+    }
+    // A connected frame still draws the border in some states, so an enabled one keeps its card
+    readonly property bool borderUsed: SettingsData.connectedFrameModeActive ? SettingsData.dankLauncherV2BorderEnabled || onOverlayLayer || ShellLayout.realScreens.some(screen => !SettingsData.isScreenInPreferences(screen, SettingsData.frameScreenPreferences)) : SettingsData.launcherStyle === "full"
+    readonly property string dsearchReason: DSearchService.missing ? SettingsReason.requires("dsearch") : ""
     readonly property var builtInPluginIds: ["dms_settings", "dms_notepad", "dms_sysmon", "dms_colorpicker", "dms_settings_search", "dms_clipboard_search", "dms_power", "dms_vpn", "dms_qr_generator"]
 
     function lastLaunchedText(lastUsed) {
@@ -61,6 +72,8 @@ Item {
             delete updated[actionId];
         SettingsData.set("launcherKeybinds", updated);
     }
+
+    Component.onCompleted: DSearchService.recheck()
 
     SettingsKeyListDialog {
         id: launcherKeyEditor
@@ -182,7 +195,8 @@ Item {
                 SettingsButtonGroupRow {
                     readonly property var sizes: ["micro", "compact", "medium", "large"]
 
-                    enabled: !root.spotlightIgnoresSize
+                    // Size 1 also hides the footer of the launcher that opens from the bar, so it stays changeable
+                    visible: !root.sizeUnused || SettingsData.dankLauncherV2Size === "micro"
                     settingKey: "dankLauncherV2Size"
                     tags: ["launcher", "size", "micro", "compact", "medium", "large"]
                     text: I18n.tr("Size")
@@ -225,7 +239,7 @@ Item {
                     tags: ["launcher", "footer", "hints", "shortcuts", "modes", "filters"]
                     text: I18n.tr("Show footer")
                     checked: SettingsData.dankLauncherV2ShowFooter
-                    enabled: SettingsData.dankLauncherV2Size !== "micro" && (!root.fullLauncherUnused || root.overviewLauncherFullStyle)
+                    disabledReason: SettingsData.dankLauncherV2Size === "micro" ? SettingsReason.disabledBy(I18n.tr("Size")) : ""
                     onToggled: checked => SettingsData.set("dankLauncherV2ShowFooter", checked)
                 }
 
@@ -249,6 +263,7 @@ Item {
                     settingKey: "dankLauncherV2ShowAppDescriptions"
                     tags: ["launcher", "appearance", "description", "subtitle", "app", "hide"]
                     text: I18n.tr("Show app descriptions", "Toggle descriptions in launcher list results")
+                    disabledReason: Theme.densityLevel <= -2 ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Accessibility", "settings page name for accessibility options"), I18n.tr("Interface density", "interface density setting label"))) : ""
                     checked: SettingsData.dankLauncherV2ShowAppDescriptions
                     onToggled: checked => SettingsData.set("dankLauncherV2ShowAppDescriptions", checked)
                 }
@@ -273,7 +288,7 @@ Item {
         }
 
         SettingsControlledBy {
-            visible: SettingsData.connectedFrameModeActive && !SettingsData.launcherUseOverlayLayer
+            visible: SettingsData.connectedFrameModeActive && !root.borderUsed
             parentModal: root.parentModal
             section: "frameBorder"
             settingLabel: I18n.tr("Border")
@@ -281,11 +296,10 @@ Item {
         }
 
         SettingsDeferred {
-            when: !SettingsData.connectedFrameModeActive || SettingsData.launcherUseOverlayLayer
+            when: root.borderUsed
 
             SettingsToggleCard {
                 width: parent.width
-                enabled: !root.fullLauncherUnused
                 iconName: "border_style"
                 title: I18n.tr("Border")
                 settingKey: "dankLauncherV2BorderEnabled"
@@ -371,6 +385,7 @@ Item {
                     settingKey: "rememberLastQuery"
                     tags: ["launcher", "remember", "last", "search", "query"]
                     text: I18n.tr("Remember last query")
+                    disabledReason: SettingsData.launcherHistoryEnabled ? "" : SettingsReason.requires(I18n.tr("History"))
                     checked: SettingsData.rememberLastQuery
                     onToggled: checked => SettingsData.set("rememberLastQuery", checked)
                 }
@@ -387,6 +402,7 @@ Item {
                     settingKey: "dankLauncherV2IncludeFilesInAll"
                     tags: ["launcher", "files", "dsearch", "all", "results", "indexed"]
                     text: I18n.tr("Include files in All tab")
+                    disabledReason: root.dsearchReason
                     checked: SettingsData.dankLauncherV2IncludeFilesInAll
                     onToggled: checked => SettingsData.set("dankLauncherV2IncludeFilesInAll", checked)
                 }
@@ -395,6 +411,7 @@ Item {
                     settingKey: "dankLauncherV2IncludeFoldersInAll"
                     tags: ["launcher", "folders", "dirs", "dsearch", "all", "results", "indexed"]
                     text: I18n.tr("Include folders in All tab")
+                    disabledReason: root.dsearchReason
                     checked: SettingsData.dankLauncherV2IncludeFoldersInAll
                     onToggled: checked => SettingsData.set("dankLauncherV2IncludeFoldersInAll", checked)
                 }
@@ -634,7 +651,7 @@ Item {
                             trigger: PluginService.getPluginTrigger(pluginId) || ""
                         });
                     }
-                    if (SettingsData.dankLauncherV2IncludeFilesInAll) {
+                    if (DSearchService.dsearchAvailable && SettingsData.dankLauncherV2IncludeFilesInAll) {
                         plugins.push({
                             id: "__files",
                             name: I18n.tr("Files"),
@@ -645,7 +662,7 @@ Item {
                             trigger: "/"
                         });
                     }
-                    if (SettingsData.dankLauncherV2IncludeFoldersInAll) {
+                    if (DSearchService.dsearchAvailable && SettingsData.dankLauncherV2IncludeFoldersInAll) {
                         plugins.push({
                             id: "__folders",
                             name: I18n.tr("Folders"),
@@ -925,12 +942,12 @@ Item {
                         settingKey: "launcherUseOverlayLayer"
                         tags: ["launcher", "fullscreen", "overlay", "layer"]
                         text: I18n.tr("Use overlay layer")
-                        checked: SettingsData.launcherUseOverlayLayer
+                        disabledReason: root.overlayLayerReason
+                        checked: SettingsData.launcherUseOverlayLayer || root.darkenForcesOverlay
                         onToggled: checked => SettingsData.set("launcherUseOverlayLayer", checked)
                     }
 
                     SettingsToggleRow {
-                        enabled: !root.spotlightIgnoresRows
                         settingKey: "dankLauncherV2UnloadOnClose"
                         tags: ["launcher", "unload", "close", "memory", "vram"]
                         text: I18n.tr("Unload on close")

@@ -24,6 +24,7 @@ Singleton {
     }
     property bool cavaAvailable: false
     property bool _cavaChecked: false
+    readonly property bool missing: _cavaChecked && !cavaAvailable
     readonly property bool cavaWanted: SettingsData.audioVisualizerEnabled || refCount > 0
     onCavaWantedChanged: _checkCava()
     readonly property string _confPath: `${Paths.strip(StandardPaths.writableLocation(StandardPaths.TempLocation))}/dms-cava-${Date.now()}-${Math.floor(Math.random() * 1000000)}.conf`
@@ -34,17 +35,23 @@ Singleton {
         command: ["sh", "-c", "command -v cava"]
         running: false
         onExited: exitCode => {
-            root._cavaChecked = true;
+            // availability first, or missing reads true in between
             root.cavaAvailable = exitCode === 0 && Quickshell.env("DMS_DISABLE_CAVA") !== "1";
+            root._cavaChecked = true;
         }
     }
 
     Component.onCompleted: _checkCava()
 
-    function _checkCava() {
-        if (!cavaWanted || _cavaChecked || cavaCheck.running)
+    function ensureChecked() {
+        if (_cavaChecked || cavaCheck.running)
             return;
         cavaCheck.running = true;
+    }
+
+    function _checkCava() {
+        if (cavaWanted)
+            ensureChecked();
     }
 
     Timer {

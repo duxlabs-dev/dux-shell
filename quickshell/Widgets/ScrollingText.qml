@@ -27,9 +27,10 @@ Item {
     readonly property alias contentWidth: label.contentWidth
     readonly property alias implicitTextWidth: label.implicitWidth
     readonly property alias implicitTextHeight: label.implicitHeight
-    readonly property bool needsScrolling: label.implicitWidth > width && SettingsData.scrollTitleEnabled
+    readonly property bool scrollEnabled: SettingsData.scrollTitleEnabled && !Theme.reduceMotion
+    readonly property bool needsScrolling: label.implicitWidth > width && scrollEnabled
     readonly property bool rightToLeft: label.effectiveHorizontalAlignment === Text.AlignRight
-    readonly property bool scrollActive: needsScrolling && visible && (Window.window?.visible ?? false) && active && !Theme.reduceMotion
+    readonly property bool scrollActive: needsScrolling && visible && (Window.window?.visible ?? false) && active
     readonly property real maxScrollOffset: loop ? label.implicitWidth + loopGap : Math.max(0, label.implicitWidth - width + overscroll)
 
     property real scrollOffset: 0
@@ -116,7 +117,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         wrapMode: Text.NoWrap
         width: root.needsScrolling ? implicitWidth : Math.min(implicitWidth, root.width)
-        elide: SettingsData.scrollTitleEnabled ? Text.ElideNone : Text.ElideRight
+        elide: root.scrollEnabled ? Text.ElideNone : Text.ElideRight
         // Whole-pixel x plus NativeRendering's glyph snapping quantises the offset twice, which
         // turns even motion into a 1px/2px stutter. Both go while the text is actually scrolling.
         renderType: root.needsScrolling ? Text.QtRendering : resolvedRenderType
