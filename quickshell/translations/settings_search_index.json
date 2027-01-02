@@ -11996,6 +11996,7 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "displayOutputColorProfile",
     "context": [
       "colour",
       "hue",
@@ -12013,6 +12014,7 @@
       "temp"
     ],
     "parentLabel": "Displays",
+    "conditionKey": "displayOutputColorProfile",
     "context": [
       "colour",
       "hue",
@@ -12024,7 +12026,13 @@
     "label": "Color gamut",
     "tabIndex": 24,
     "category": "Configuration",
-    "keywords": [],
+    "keywords": [
+      "hdr",
+      "mapping",
+      "sdr",
+      "tone",
+      "transfer"
+    ],
     "parentLabel": "Displays",
     "conditionKey": "displayHyprland10Bit",
     "card": "Compositor",
@@ -12079,16 +12087,6 @@
     "card": "Compositor"
   },
   {
-    "section": "displayHyprlandHdrToneMapping",
-    "label": "HDR tone mapping",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [],
-    "parentLabel": "Displays",
-    "conditionKey": "displayHyprland10Bit",
-    "card": "Compositor"
-  },
-  {
     "section": "displayNiriHotCorners",
     "label": "Hot corners",
     "tabIndex": 24,
@@ -12122,7 +12120,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Lower only if a mode fails for lack of bandwidth",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriMaxBpc",
     "card": "Compositor"
   },
   {
@@ -12167,17 +12165,8 @@
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [],
-    "parentLabel": "Displays"
-  },
-  {
-    "section": "displayHyprlandSdrEotf",
-    "label": "SDR transfer function",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [],
     "parentLabel": "Displays",
-    "conditionKey": "displayHyprland10Bit",
-    "card": "Compositor"
+    "conditionKey": "displayArrangement"
   },
   {
     "section": "displayOutputScale",
@@ -12185,7 +12174,8 @@
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [],
-    "parentLabel": "Displays"
+    "parentLabel": "Displays",
+    "conditionKey": "displayArrangement"
   },
   {
     "section": "displaySnapToEdge",
@@ -12204,7 +12194,8 @@
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [],
-    "parentLabel": "Displays"
+    "parentLabel": "Displays",
+    "conditionKey": "displayArrangement"
   },
   {
     "section": "displayNiriDrmLease",
@@ -12214,7 +12205,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.",
-    "conditionKey": "blurredWallpaperLayer",
+    "conditionKey": "displayNiriDrmLease",
     "card": "Compositor"
   },
   {
@@ -12223,7 +12214,8 @@
     "tabIndex": 24,
     "category": "Configuration",
     "keywords": [],
-    "parentLabel": "Displays"
+    "parentLabel": "Displays",
+    "conditionKey": "displayOutputVrr"
   },
   {
     "section": "nightModeAutoEnabled",

@@ -130,6 +130,10 @@ QtObject {
     function displayContrast() { return NightModeService.gammaAdjustAvailable; }
     function displayHyprland10Bit() { return CompositorService.isHyprland; }
     function displayNameMode() { return WlrOutputService.wlrOutputAvailable && !CompositorService.isMango; }
+    function displayNiriDrmLease() { return CompositorService.isNiri && NiriService.supports("output-drm-lease"); }
+    function displayNiriMaxBpc() { return CompositorService.isNiri && Object.values(NiriService.outputs).some(output => "max_bpc" in output); }
+    function displayOutputColorProfile() { return WlrOutputService.wlrOutputAvailable && DMSService.capabilities.includes("gamma"); }
+    function displayOutputVrr() { return WlrOutputService.wlrOutputAvailable && (CompositorService.isHyprland || WlrOutputService.outputs.some(output => output.adaptiveSyncSupported)); }
     function displaySnapToEdge() { return WlrOutputService.wlrOutputAvailable && (Quickshell.screens.length > 1 || SettingsData.displayShowDisconnected); }
     function dmsWindowsFloating() { return CompositorService.supportsWindowRules; }
     function dockActiveColor() { return searchDock.appsEntry !== null; }

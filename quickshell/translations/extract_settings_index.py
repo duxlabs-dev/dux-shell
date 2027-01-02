@@ -194,10 +194,19 @@ TAB_INDEX_MAP = {
 
 # Per-instance row files, indexed under the host page; the condition overrides their `visible:`.
 PAGE_PART_FILES = {
-    "DisplayConfig/OutputCard.qml": ("DisplayConfigTab.qml", "true"),
+    "DisplayConfig/OutputCard.qml": ("DisplayConfigTab.qml", "WlrOutputService.wlrOutputAvailable"),
     "DisplayConfig/NiriOutputSettings.qml": ("DisplayConfigTab.qml", "CompositorService.isNiri"),
     "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "CompositorService.isHyprland"),
     "UserAccountForm.qml": ("CreateUserTab.qml", "PolkitService.polkitAvailable"),
+}
+
+# Rows of those files that not every display has
+PART_ROW_CONDITIONS = {
+    "displayOutputVrr": "CompositorService.isHyprland || WlrOutputService.outputs.some(output => output.adaptiveSyncSupported)",
+    "displayOutputColorProfile": 'DMSService.capabilities.includes("gamma")',
+    "displayOutputColorTemperature": 'DMSService.capabilities.includes("gamma")',
+    "displayNiriDrmLease": 'NiriService.supports("output-drm-lease")',
+    "displayNiriMaxBpc": 'Object.values(NiriService.outputs).some(output => "max_bpc" in output)',
 }
 
 # Whole pages that only work while a feature is on, though the sidebar does not gate them.
@@ -881,7 +890,7 @@ def extract_settings_index(root_dir, tab_meta, hub_meta, conditions, subject_tab
 
     for part_file, (host_file, condition) in PAGE_PART_FILES.items():
         content = (settings_dir / part_file).read_text(encoding="utf-8")
-        for entry in find_settings_components(content, host_file, wrappers, tab_meta, hub_meta, lambda key: condition, part_file):
+        for entry in find_settings_components(content, host_file, wrappers, tab_meta, hub_meta, lambda key: fold(f"({condition}) && ({PART_ROW_CONDITIONS.get(key, 'true')})"), part_file):
             if entry["section"] in seen_keys:
                 continue
             seen_keys.add(entry["section"])
