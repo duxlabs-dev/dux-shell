@@ -703,6 +703,7 @@ function umbrielWindowsOnWorkspace(windows, workspace) {
     return windows.filter(win => win.workspace === workspace.id).sort((a, b) => a.x - b.x || a.y - b.y || a.id.localeCompare(b.id)).map(win => ({
                 id: win.id,
                 app_id: win.app_id,
+                title: win.title,
                 activated: win.active === true
             }));
 }
