@@ -336,10 +336,12 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         });
     }
 
-    function launchDesktopEntry(desktopEntry, useNvidia, args, applyOverride = true) {
+    function launchDesktopEntry(desktopEntry, useNvidia, args, applyOverride = true, trackLaunch = true) {
         if (!desktopEntry || !desktopEntry.command)
             return;
         CompositorService.closeOverviewOnWindowFocus();
+        if (trackLaunch)
+            LaunchTracker.markLaunching(desktopEntry);
         let cmd = args?.length ? [...desktopEntry.command, ...args] : desktopEntry.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";
@@ -386,6 +388,7 @@ printf 'uwsm=%s\nelogind=%s\nloginctl=%s\nsystemctl=%s\nusermgr=%s\nhibernate=%s
         if (!desktopEntry || !action || !action.command)
             return;
         CompositorService.closeOverviewOnWindowFocus();
+        LaunchTracker.markLaunching(desktopEntry);
         let cmd = action.command;
 
         const appId = desktopEntry.id || desktopEntry.execString || desktopEntry.exec || "";

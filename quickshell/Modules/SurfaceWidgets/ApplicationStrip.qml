@@ -258,6 +258,10 @@ Item {
             };
         });
     }
+    readonly property list<string> launchingIds: LaunchTracker.launchesOnScreen(dockScreen?.name ?? "")
+    readonly property bool hasLaunchingApps: items.some(item => item.isLaunching)
+    onLaunchingIdsChanged: modelUpdate.schedule()
+
     function launchApp(appId, core, entry) {
         if (core) {
             AppSearchService.executeCoreApp(core);
@@ -298,6 +302,7 @@ Item {
     property int maxVisibleApps: root.options.maxVisibleApps
     property int maxVisibleRunningApps: root.options.maxVisibleRunningApps
     property bool overflowExpanded: false
+    onOverflowExpandedChanged: modelUpdate.schedule()
     property int overflowItemCount: 0
 
     readonly property real targetSize: barHosted ? iconSize * (options.iconSizePercentage ?? 100) / 100 : iconSize
@@ -625,6 +630,27 @@ Item {
                     const overflow = ApplicationModel.overflow(baseResult.items, root.maxVisibleApps, root.maxVisibleRunningApps);
                     root.overflowItemCount = overflow.count;
                     let finalItems = overflow.items;
+                    const unplaced = ApplicationModel.markLaunching(finalItems, root.launchingIds, root.overflowExpanded, Paths.moddedAppId, LaunchTracker.resolveLaunchId);
+                    if (root.options.showRunningApps !== false && unplaced.length > 0) {
+                        const hasSeparator = finalItems.some(item => item.type === "separator");
+                        const hasLeading = finalItems.some(item => item.isPinned);
+                        if (!hasSeparator && hasLeading)
+                            finalItems.push(ApplicationModel.separator("separator_launching"));
+                        for (const appId of unplaced) {
+                            finalItems.push({
+                                uniqueKey: "launching_" + appId,
+                                type: "pinned",
+                                appId,
+                                toplevel: null,
+                                isPinned: false,
+                                isRunning: false,
+                                isLaunching: true,
+                                isCoreApp: false,
+                                coreAppData: null,
+                                isInOverflow: false
+                            });
+                        }
+                    }
                     if (root.options.showTrash) {
                         finalItems.push({
                             uniqueKey: "trash_button",

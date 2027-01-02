@@ -528,6 +528,7 @@ FocusScope {
         onTriggered: dock.startupRevealDone = true
     }
 
+    readonly property bool launchReveal: dock.config.revealOnLaunch && (appProvider.item?.stripItem?.hasLaunchingApps ?? false)
     readonly property bool overviewReveal: dock.config.openOnOverview && CompositorService.overviewActiveForScreen(dock._dockScreenName)
     readonly property bool windowPreviewOpen: appProvider.item?.stripItem?.previewOpen ?? false
     property var _activePopout: null
@@ -566,9 +567,9 @@ FocusScope {
             return true;
 
         if (smartAutoHideActive)
-            return !shouldHideForWindows || hoverOrActive;
+            return !shouldHideForWindows || hoverOrActive || launchReveal;
 
-        return !autoHide || hoverOrActive;
+        return !autoHide || hoverOrActive || launchReveal;
     }
 
     onContextMenuOpenChanged: {

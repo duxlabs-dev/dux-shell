@@ -36,6 +36,19 @@ function folderOwners(pins, moddedAppId) {
     return owners;
 }
 
+// Flags the one visible icon that stands for each launch and returns the launches without one.
+function markLaunching(items, launchIds, overflowExpanded, moddedAppId, resolveLaunchId) {
+    return launchIds.filter(launchId => {
+        const item = items.find(item => {
+            const appIds = item.type === "folder" ? item.folder.apps.map(app => moddedAppId(app)) : [item.appId];
+            return (overflowExpanded || !item.isInOverflow) && appIds.some(appId => resolveLaunchId(appId) === launchId);
+        });
+        if (item)
+            item.isLaunching = true;
+        return !item;
+    });
+}
+
 function separator(key) {
     return { uniqueKey: key, type: "separator", appId: "__SEPARATOR__", toplevel: null, isPinned: false, isRunning: false };
 }
