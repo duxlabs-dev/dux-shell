@@ -10,6 +10,7 @@ import qs.Widgets
 import qs.Modules.ControlCenter.Widgets
 import qs.Modules.DDash
 import "../../DCommon/Common/FocusNavigation.js" as FocusNavigation
+import "../../DCommon/Common/MaterialWallpaper.js" as Art
 import "../../DCommon/Common/WheelInput.js" as WheelInput
 import "../../DCommon/Widgets/ScrollConstants.js" as Scroll
 import "../../Common/WallpaperFormats.js" as WallpaperFormats
@@ -29,8 +30,8 @@ Item {
     property int currentPage: 0
     property string entryId: "wallpaper"
     readonly property var options: DashRegistry.resolvedOptions(entryId)
-    readonly property bool carousel: options.layout === "carousel"
-    readonly property bool paged: options.layout === "paged"
+    readonly property bool carousel: !noOwnWallpapers && options.layout === "carousel"
+    readonly property bool paged: !noOwnWallpapers && options.layout === "paged"
     readonly property bool scrolling: !carousel && !paged
     readonly property int columns: Math.max(DashMetrics.wallpaperColumnsMin, Math.min(DashMetrics.wallpaperColumnsMax, Number(options.columns) || DashMetrics.wallpaperColumnsMin))
     readonly property int rows: Math.max(DashMetrics.wallpaperRowsMin, Math.min(DashMetrics.wallpaperRowsMax, Number(options.rows) || DashMetrics.wallpaperRowsMin))
@@ -38,7 +39,7 @@ Item {
     readonly property int itemsPerPage: scrolling ? 2147483647 : columns * rows
     readonly property int flatIndex: currentPage * itemsPerPage + gridIndex
     readonly property int wallpaperCount: filteredWallpaperPaths.length
-    property int totalPages: Math.max(1, Math.ceil(wallpaperCount / itemsPerPage))
+    property int totalPages: Math.max(1, Math.ceil(itemCount / itemsPerPage))
     property bool active: false
     property bool searchExpanded: false
     readonly property Item focusTarget: wallpaperView
@@ -65,10 +66,30 @@ Item {
     property bool libraryHeld: false
     readonly property bool useLibrary: WallpaperLibraryService.enabled
     readonly property int libraryRevision: WallpaperLibraryService.revision
-    readonly property bool listLoading: useLibrary ? !WallpaperLibraryService.loaded : wallpaperFolderModel.status === FolderListModel.Loading && wallpaperFolderModel.count === 0
-    readonly property bool listReady: useLibrary ? WallpaperLibraryService.loaded : wallpaperFolderModel.status === FolderListModel.Ready
+    readonly property url folderUrl: "file://" + wallpaperDir.split('/').map(s => encodeURIComponent(s)).join('/')
+    // The model lists the shell's working directory when it is created for a folder that is gone.
+    readonly property FolderListModel folderModel: {
+        const model = folderModelLoader.item as FolderListModel;
+        return model?.folder == folderUrl ? model : null;
+    }
+    readonly property bool listLoading: useLibrary ? !WallpaperLibraryService.loaded : folderModel?.status === FolderListModel.Loading && folderModel.count === 0
+    readonly property bool listReady: useLibrary ? WallpaperLibraryService.loaded : folderModel?.status !== FolderListModel.Loading
     property int selectedCount: 0
-    readonly property bool hasWallpapers: useLibrary ? selectedCount > 0 : wallpaperFolderModel.count > 0
+    readonly property bool hasWallpapers: useLibrary ? selectedCount > 0 : (folderModel?.count ?? 0) > 0
+    readonly property bool noOwnWallpapers: WallpaperLibraryService.folders.length === 0 && listReady && !hasWallpapers
+    readonly property bool starterShown: noOwnWallpapers && libraryHeld
+    // "" is the Add tile, the rest are Material preset ids. Image entries are absolute paths.
+    readonly property var starterEntries: {
+        if (!starterShown)
+            return [];
+        const terms = searchTerms();
+        const presets = Art.profiles(SessionData.materialWallpaperProfiles).filter(profile => matchesTerms(terms, MaterialWallpaperOptions.profileLabel(profile), ""));
+        return (terms.length === 0 ? [""] : []).concat(presets.map(profile => profile.id));
+    }
+    readonly property var entries: noOwnWallpapers ? starterEntries : filteredWallpaperPaths
+    readonly property int itemCount: entries.length
+    readonly property string starterSeed: SessionData.materialWallpaperEntry(SessionData.materialWallpaperTarget(targetScreenName)).seed
+    property bool addingWallpaper: false
 
     function cycleFocus(backwards) {
         return FocusNavigation.moveFocus(focusTargets, backwards);
@@ -85,14 +106,31 @@ Item {
         return path ? path.toString().replace(/^file:\/\//, '') : "";
     }
 
-    function wallpaperPathAt(index) {
-        if (index < 0 || index >= wallpaperCount)
-            return "";
-        return filteredWallpaperPaths[index] || "";
+    function presetProfile(id) {
+        return Art.profiles(SessionData.materialWallpaperProfiles).find(profile => profile.id === id);
+    }
+
+    // The entry in use, or null: "" is taken by the Add tile.
+    function currentEntry() {
+        if (!noOwnWallpapers)
+            return listedCurrentWallpaper() || null;
+        if (getCurrentWallpaper() !== "")
+            return null;
+        const entry = SessionData.materialWallpaperEntry(SessionData.materialWallpaperTarget(targetScreenName));
+        return Art.resolvePreset(entry.preset, SessionData.materialWallpaperProfiles);
+    }
+
+    function applyEntry(entry) {
+        if (entry === "")
+            openFolderBrowser(true);
+        else if (entry.startsWith("/"))
+            setCurrentWallpaper(entry);
+        else
+            SessionData.setMaterialWallpaperPreset(SessionData.materialWallpaperTarget(targetScreenName), entry);
     }
 
     function pageItemCount(page) {
-        return Math.max(0, Math.min(itemsPerPage, wallpaperCount - page * itemsPerPage));
+        return Math.max(0, Math.min(itemsPerPage, itemCount - page * itemsPerPage));
     }
 
     function searchTerms() {
@@ -149,15 +187,15 @@ Item {
         if (useLibrary)
             selectedCount = selected.length;
         const paths = useLibrary ? libraryPaths(selected) : [];
-        if (!useLibrary && wallpaperFolderModel.status === FolderListModel.Ready) {
+        if (!useLibrary && folderModel?.status === FolderListModel.Ready) {
             const terms = searchTerms();
-            const rowCount = wallpaperFolderModel.count;
+            const rowCount = folderModel.count;
             for (let i = 0; i < rowCount; i++) {
-                const filePath = cleanFilePath(wallpaperFolderModel.get(i, "filePath"));
+                const filePath = cleanFilePath(folderModel.get(i, "filePath"));
                 if (!filePath)
                     continue;
                 if (terms.length > 0) {
-                    const fileName = wallpaperFolderModel.get(i, "fileName") || filePath.substring(filePath.lastIndexOf('/') + 1);
+                    const fileName = folderModel.get(i, "fileName") || filePath.substring(filePath.lastIndexOf('/') + 1);
                     if (!matchesTerms(terms, fileName, filePath))
                         continue;
                 }
@@ -165,30 +203,18 @@ Item {
             }
         }
 
+        const list = noOwnWallpapers ? starterEntries : paths;
         const selectCurrent = preferCurrentWallpaper && visible && active;
         if (selectCurrent) {
             enableAnimation = false;
-            const currentWallpaper = listedCurrentWallpaper();
-            let matched = false;
-            if (currentWallpaper) {
-                for (let i = 0; i < paths.length; i++) {
-                    if (paths[i] === currentWallpaper) {
-                        currentPage = Math.floor(i / itemsPerPage);
-                        gridIndex = i % itemsPerPage;
-                        matched = true;
-                        break;
-                    }
-                }
-            }
-            if (!matched) {
-                currentPage = 0;
-                gridIndex = 0;
-            }
+            const index = Math.max(0, list.indexOf(currentEntry()));
+            currentPage = Math.floor(index / itemsPerPage);
+            gridIndex = index % itemsPerPage;
         } else {
-            const nextTotal = Math.max(1, Math.ceil(paths.length / itemsPerPage));
+            const nextTotal = Math.max(1, Math.ceil(list.length / itemsPerPage));
             if (currentPage >= nextTotal)
                 currentPage = Math.max(0, nextTotal - 1);
-            const visibleCount = Math.max(0, Math.min(itemsPerPage, paths.length - currentPage * itemsPerPage));
+            const visibleCount = Math.max(0, Math.min(itemsPerPage, list.length - currentPage * itemsPerPage));
             gridIndex = visibleCount > 0 ? Math.min(gridIndex, visibleCount - 1) : 0;
         }
 
@@ -204,7 +230,8 @@ Item {
         }
     }
 
-    function openFolderBrowser() {
+    function openFolderBrowser(adding) {
+        addingWallpaper = adding === true;
         wallpaperBrowserLoader.active = true;
         wallpaperBrowserLoader.item.open();
     }
@@ -287,6 +314,12 @@ Item {
             rebuildWallpaperList(true);
     }
     onUseLibraryChanged: rebuildWallpaperList(true)
+    onFolderModelChanged: Qt.callLater(rebuildWallpaperList, true)
+    onStarterShownChanged: Qt.callLater(() => {
+        viewRevision++;
+        if (visible && active)
+            setInitialSelection();
+    })
     onSearchQueryChanged: {
         currentPage = 0;
         gridIndex = 0;
@@ -327,12 +360,12 @@ Item {
     onItemsPerPageChanged: reselectCurrent()
 
     function revealSelection() {
-        if (scrolling && wallpaperCount > 0)
+        if (scrolling && itemCount > 0)
             scrollGrid.revealIndex(gridIndex);
     }
 
     function selectFlat(index) {
-        if (index < 0 || index >= wallpaperCount)
+        if (index < 0 || index >= itemCount)
             return;
         currentPage = Math.floor(index / itemsPerPage);
         gridIndex = index % itemsPerPage;
@@ -447,9 +480,9 @@ Item {
 
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (gridIndex >= 0 && gridIndex < visibleCount) {
-                const filePath = wallpaperPathAt(currentPage * itemsPerPage + gridIndex);
-                if (filePath)
-                    setCurrentWallpaper(filePath);
+                const entry = entries[flatIndex];
+                if (entry !== undefined)
+                    applyEntry(entry);
             }
             return true;
         }
@@ -544,10 +577,7 @@ Item {
     }
 
     function setInitialSelection() {
-        const currentWallpaper = listedCurrentWallpaper();
-        let index = -1;
-        if (currentWallpaper && wallpaperCount > 0)
-            index = filteredWallpaperPaths.indexOf(currentWallpaper);
+        const index = entries.indexOf(currentEntry());
         const page = index >= 0 ? Math.floor(index / itemsPerPage) : currentPage;
         const cell = index >= 0 ? index % itemsPerPage : 0;
         updateSelectedFileName();
@@ -568,7 +598,9 @@ Item {
         const currentWallpaper = getCurrentWallpaper();
 
         if (!currentWallpaper || currentWallpaper.startsWith("#")) {
-            wallpaperDir = wallpaperBrowserSettings.lastPath;
+            // The file browser also remembers folders that were only looked at.
+            const recent = SessionData.recentWallpapers[0] ?? "";
+            wallpaperDir = recent.substring(0, recent.lastIndexOf('/'));
             return;
         }
 
@@ -576,8 +608,13 @@ Item {
     }
 
     function updateSelectedFileName() {
-        const filePath = wallpaperCount > 0 ? wallpaperPathAt(currentPage * itemsPerPage + gridIndex) : "";
-        selectedFileName = filePath ? filePath.substring(filePath.lastIndexOf('/') + 1) : "";
+        const entry = entries[currentPage * itemsPerPage + gridIndex] ?? "";
+        if (entry.startsWith("/")) {
+            selectedFileName = entry.substring(entry.lastIndexOf('/') + 1);
+            return;
+        }
+        const profile = presetProfile(entry);
+        selectedFileName = profile ? MaterialWallpaperOptions.profileLabel(profile) : "";
     }
 
     function reselectCurrent() {
@@ -632,36 +669,39 @@ Item {
         onTriggered: root.rebuildWallpaperList(false)
     }
 
-    FolderListModel {
-        id: wallpaperFolderModel
+    Loader {
+        id: folderModelLoader
 
-        onCountChanged: {
-            if (status === FolderListModel.Ready)
-                root.rebuildWallpaperList(true);
-        }
-        onStatusChanged: root.rebuildWallpaperList(status === FolderListModel.Ready)
-
-        showDirsFirst: false
-        showDotAndDotDot: false
-        showHidden: false
-        caseSensitive: false
-        nameFilters: WallpaperFormats.nameFilters(true)
-        showFiles: true
-        showDirs: false
-        sortField: {
-            switch (root.sortKey) {
-            case "size":
-                return FolderListModel.Size;
-            case "mtime":
-                return FolderListModel.Time;
-            case "type":
-                return FolderListModel.Type;
-            default:
-                return FolderListModel.Name;
+        active: !root.useLibrary && root.wallpaperDir !== ""
+        sourceComponent: FolderListModel {
+            onCountChanged: {
+                if (status === FolderListModel.Ready)
+                    root.rebuildWallpaperList(true);
             }
+            onStatusChanged: root.rebuildWallpaperList(status === FolderListModel.Ready)
+
+            showDirsFirst: false
+            showDotAndDotDot: false
+            showHidden: false
+            caseSensitive: false
+            nameFilters: WallpaperFormats.nameFilters(true)
+            showFiles: true
+            showDirs: false
+            sortField: {
+                switch (root.sortKey) {
+                case "size":
+                    return FolderListModel.Size;
+                case "mtime":
+                    return FolderListModel.Time;
+                case "type":
+                    return FolderListModel.Type;
+                default:
+                    return FolderListModel.Name;
+                }
+            }
+            sortReversed: root.sortDescending
+            folder: root.folderUrl
         }
-        sortReversed: root.sortDescending
-        folder: !root.useLibrary && wallpaperDir ? "file://" + wallpaperDir.split('/').map(s => encodeURIComponent(s)).join('/') : ""
     }
 
     Item {
@@ -676,7 +716,7 @@ Item {
             }
 
             const ctrlHomeOrEnd = (event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Home || event.key === Qt.Key_End);
-            const plainLeftOrRight = root.wallpaperCount > 0 && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right);
+            const plainLeftOrRight = root.itemCount > 0 && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier)) && (event.key === Qt.Key_Left || event.key === Qt.Key_Right);
             const gridNavigationKey = plainLeftOrRight || event.key === Qt.Key_Up || event.key === Qt.Key_Down || event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Escape || ctrlHomeOrEnd;
             if (!gridNavigationKey)
                 return;
@@ -693,12 +733,23 @@ Item {
         active: false
 
         sourceComponent: FileBrowserSurfaceModal {
-            browserTitle: I18n.tr("Select Wallpaper Directory", "wallpaper directory file browser title")
+            browserTitle: {
+                if (mode === "openFileOrFolder")
+                    return I18n.tr("Add image or folder", "wallpaper folders page, row that adds a picture or a folder");
+                return root.addingWallpaper ? I18n.tr("Select Wallpaper", "wallpaper file browser title") : I18n.tr("Select Wallpaper Directory", "wallpaper directory file browser title");
+            }
             bucket: "wallpaper"
+            showHiddenFiles: root.addingWallpaper
+            // Folders are listed by the DMS background process.
+            mode: root.addingWallpaper && WallpaperLibraryService.connected ? "openFileOrFolder" : "open"
             startPath: root.getCurrentWallpaper()
             filters: WallpaperFormats.nameFilters(true)
             parentPopout: root.parentPopout
-            onAccepted: paths => {
+            onAccepted: (paths, folder) => {
+                if (folder) {
+                    WallpaperLibraryService.addFolder(paths[0]);
+                    return;
+                }
                 root.setCurrentWallpaper(paths[0]);
                 root.wallpaperDir = paths[0].substring(0, paths[0].lastIndexOf('/'));
             }
@@ -737,12 +788,25 @@ Item {
                 id: wallpaperCell
 
                 WallpaperThumbTile {
-                    path: modelData || ""
-                    selected: root.listedCurrentWallpaper() === modelData
+                    readonly property string entry: modelData ?? ""
+                    readonly property bool image: entry.startsWith("/")
+                    readonly property var profile: image ? undefined : root.presetProfile(entry)
+
+                    path: image ? entry : ""
+                    iconName: entry === "" ? "add_photo_alternate" : ""
+                    label: {
+                        if (entry === "")
+                            return I18n.tr("Add");
+                        return profile ? MaterialWallpaperOptions.profileLabel(profile) : "";
+                    }
+                    composition: profile ? Art.composition({
+                        "preset": entry,
+                        "seed": root.starterSeed
+                    }, SessionData.materialWallpaperProfiles) : null
+                    selected: root.currentEntry() === entry
                     onClicked: {
                         root.gridIndex = index;
-                        if (modelData)
-                            root.setCurrentWallpaper(modelData);
+                        root.applyEntry(entry);
                     }
                 }
             }
@@ -938,7 +1002,7 @@ Item {
                 highlight: wallpaperHighlight
                 delegate: wallpaperCell
                 model: ScriptModel {
-                    values: root.scrolling ? root.filteredWallpaperPaths : []
+                    values: root.scrolling ? root.entries : []
                 }
 
                 onCurrentIndexChanged: root.revealSelection()
@@ -952,7 +1016,7 @@ Item {
 
             CcEmptyState {
                 anchors.centerIn: parent
-                visible: root.listReady && root.wallpaperCount === 0
+                visible: root.listReady && root.itemCount === 0 && (!root.noOwnWallpapers || root.searchQuery.trim() !== "")
                 iconName: root.searchQuery.trim() !== "" ? "search_off" : "wallpaper"
                 title: root.searchQuery.trim() !== "" ? I18n.tr("No results found") : I18n.tr("No wallpapers")
 

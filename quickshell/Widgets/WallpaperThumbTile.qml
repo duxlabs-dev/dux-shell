@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
@@ -13,6 +15,10 @@ Item {
     property bool mismatched: false
     property real mismatchedOpacity: 1
     property string sizeText: ""
+    // Set instead of path: a Material wallpaper, or an action shown as icon and label.
+    property var composition: null
+    property string iconName: ""
+    property string label: ""
     readonly property bool animationsEnabled: !Theme.reduceMotion
 
     signal clicked
@@ -21,8 +27,8 @@ Item {
     height: GridView.view.cellHeight
 
     Accessible.role: Accessible.Button
-    Accessible.name: path.substring(path.lastIndexOf("/") + 1)
-    Accessible.checkable: true
+    Accessible.name: label || path.substring(path.lastIndexOf("/") + 1)
+    Accessible.checkable: iconName === ""
     Accessible.checked: selected
     Accessible.description: mismatched ? I18n.tr("Hidden", "wallpaper hidden because it doesn't fit the display") + (sizeText ? ", " + sizeText : "") : ""
     Accessible.onPressAction: root.clicked()
@@ -59,6 +65,40 @@ Item {
                     }
                 }
             }
+
+            Loader {
+                anchors.fill: parent
+                active: root.composition !== null
+                sourceComponent: MaterialWallpaper {
+                    composition: root.composition
+                }
+            }
+        }
+
+        Loader {
+            anchors.centerIn: parent
+            width: parent.width - Theme.spacingS * 2
+            active: root.iconName !== ""
+            sourceComponent: Column {
+                spacing: Theme.spacingXS
+
+                DIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    name: root.iconName
+                    size: Theme.iconSize
+                    color: Theme.surfaceText
+                }
+
+                StyledText {
+                    width: parent.width
+                    text: root.label
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    color: Theme.surfaceText
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.weight: Theme.fontWeightMedium
+                }
+            }
         }
 
         Rectangle {
@@ -75,6 +115,24 @@ Item {
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
                 }
+            }
+        }
+
+        Rectangle {
+            visible: root.composition !== null && root.selected
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Theme.spacingXS
+            width: Theme.iconSize + Theme.spacingXS
+            height: width
+            radius: width / 2
+            color: Theme.primaryContainer
+
+            DIcon {
+                anchors.centerIn: parent
+                name: "check"
+                size: Theme.iconSizeSmall
+                color: Theme.onPrimaryContainer
             }
         }
 
