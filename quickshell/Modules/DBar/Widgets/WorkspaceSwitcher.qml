@@ -422,13 +422,47 @@ BasePill {
     property int dragSourceIndex: -1
     property int dragTargetIndex: -1
     property bool suppressShiftAnimation: false
+    // A drag that reorders through the compositor keeps its dropped layout until the new order arrives,
+    // otherwise the pills flash back to the old order first.
+    property bool reorderPending: false
+    property string reorderSourceId: ""
+    property int reorderDestination: -1
+    signal reorderSettled()
     readonly property int outerHoveredIndex: root.outerHovered ? root.findClosestWorkspaceIndex(root.outerHoverX, root.outerHoverY) : -1
+
+    function finishReorder() {
+        reorderSettleTimer.stop();
+        reorderPending = false;
+        reorderSourceId = "";
+        reorderDestination = -1;
+        dragSourceIndex = -1;
+        dragTargetIndex = -1;
+        reorderSettled();
+        Qt.callLater(() => suppressShiftAnimation = false);
+    }
+
+    Timer {
+        id: reorderSettleTimer
+        interval: 350
+        onTriggered: {
+            root.updateDisplay();
+            root.finishReorder();
+        }
+    }
 
     onWorkspaceListChanged: {
         if (dragSourceIndex >= 0) {
-            dragSourceIndex = -1;
-            dragTargetIndex = -1;
-            suppressShiftAnimation = false;
+            if (reorderPending) {
+                const slot = workspaceList.findIndex(entry => root.recordOf(entry)?.id === reorderSourceId);
+                if (slot !== reorderDestination)
+                    return;
+                root.updateDisplay();
+                root.finishReorder();
+            } else {
+                dragSourceIndex = -1;
+                dragTargetIndex = -1;
+                suppressShiftAnimation = false;
+            }
         }
         Qt.callLater(root.settleChanges);
         if (!motionAllowed()) {
@@ -1045,11 +1079,19 @@ BasePill {
                     readonly property var rootWorkspaceList: root.workspaceList
 
                     onRootWorkspaceListChanged: {
-                        if (!dragging)
+                        if (!dragging || root.reorderPending)
                             return;
                         dragging = false;
                         dragAxisOffset = 0;
                         mouseArea.mousePressed = false;
+                    }
+                }
+
+                Connections {
+                    target: root
+                    function onReorderSettled() {
+                        dragHandler.dragging = false;
+                        dragHandler.dragAxisOffset = 0;
                     }
                 }
 
@@ -1118,7 +1160,20 @@ BasePill {
 
                             if (sourceWs && targetWs && sourceWs.id !== undefined && targetWs.idx !== undefined) {
                                 root.suppressShiftAnimation = true;
-                                CompositorService.moveWorkspace(sourceWs, targetWs);
+                                const destinationIndex = CompositorService.moveWorkspace(sourceWs, targetWs);
+                                if (typeof destinationIndex === "number" && destinationIndex >= 0) {
+                                    const destination = root.workspaceList.findIndex(entry => root.recordOf(entry)?.idx === destinationIndex);
+                                    const slot = destination >= 0 ? destination : root.dragTargetIndex;
+                                    const itemSize = (root.isVertical ? delegateRoot.height : delegateRoot.width) + workspaceRow.spacing;
+                                    root.dragTargetIndex = slot;
+                                    dragHandler.dragAxisOffset = (slot - root.dragSourceIndex) * itemSize;
+                                    root.reorderPending = true;
+                                    root.reorderSourceId = sourceWs.id;
+                                    root.reorderDestination = slot;
+                                    reorderSettleTimer.restart();
+                                    mousePressed = false;
+                                    return;
+                                }
                                 Qt.callLater(() => root.suppressShiftAnimation = false);
                             }
                         }
