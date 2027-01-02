@@ -1,5 +1,6 @@
 .pragma library
 .import "./SettingsSpec.js" as SpecModule
+.import "../../DCommon/Common/settings/SharedSettingsSpec.js" as Shared
 .import "../../DCommon/Common/settings/SpecUtil.js" as Util
 .import "../../DCommon/Common/Shape.js" as Shape
 .import "./BarWidgetDefaults.js" as WidgetDefaults
@@ -153,6 +154,16 @@ function migrateBatteryWidget(settings) {
             if (dock && typeof dock === "object")
                 migrateBatteryWidgetList(dock.widgets, ["widgetId", "id"], isVerticalPosition(dock.position));
         }
+    }
+}
+
+// Migration: can be removed after a few releases. v55: v50 moved every "theme" bar to "lowcharging", put them back.
+function migrateBatteryThemeColor(settings) {
+    if (!Array.isArray(settings.barConfigs))
+        return;
+    for (const bar of settings.barConfigs) {
+        if (bar && bar.batteryColorMode === "lowcharging")
+            bar.batteryColorMode = "theme";
     }
 }
 
@@ -802,7 +813,7 @@ function migrateToVersion(obj, targetVersion) {
 
     if (currentVersion < 30 && targetVersion >= 30) {
         if (settings.dmsWindowsFloating === false)
-            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango"];
+            settings.dmsWindowsFloatingSeeded = ["niri", "hyprland", "mango", "umbriel"];
         delete settings.dmsWindowsFloating;
         settings.configVersion = 30;
     }
@@ -913,7 +924,80 @@ function migrateToVersion(obj, targetVersion) {
         settings.configVersion = 53;
     }
 
+    if (currentVersion < 54 && targetVersion >= 54) {
+        const seeded = settings.dmsWindowsFloatingSeeded;
+        if (Array.isArray(seeded) && ["niri", "hyprland", "mango"].every(name => seeded.includes(name)) && !seeded.includes("umbriel"))
+            settings.dmsWindowsFloatingSeeded = seeded.concat(["umbriel"]);
+        settings.configVersion = 54;
+    }
+
+    if (currentVersion < 55 && targetVersion >= 55) {
+        migrateBatteryThemeColor(settings);
+        settings.configVersion = 55;
+    }
+
+    if (currentVersion < 56 && targetVersion >= 56) {
+        moveWeekNumbers(settings);
+
+        if (settings.temperatureUnit === undefined)
+            legacyUnits(settings);
+        // Default widgets are not saved, but still need the format.
+        if (settings.lockDateFormat && !Array.isArray(settings.lockScreenWidgetInstances))
+            settings.lockScreenWidgetInstances = Shared.lockWidgetDefaults();
+        for (const listKey of ["lockScreenWidgetInstances", "greeterWidgetInstances"]) {
+            if (Array.isArray(settings[listKey]))
+                settings[listKey] = Shared.withDateFormats(settings[listKey], settings.lockDateFormat, true);
+        }
+        if (Array.isArray(settings.desktopWidgetInstances))
+            settings.desktopWidgetInstances = Shared.withDateFormats(settings.desktopWidgetInstances, settings.clockDateFormat, false);
+        delete settings.lockDateFormat;
+
+        // The dash clock used to show the bar's date format, else "ddd, MMM d"; empty now follows the region.
+        const clock = settings.dashOptions?.clock;
+        if (clock?.date === true && clock.dateFormat === undefined) {
+            settings.dashOptions = Object.assign({}, settings.dashOptions, {
+                clock: Object.assign({}, clock, {
+                    dateFormat: settings.clockDateFormat || "ddd, MMM d"
+                })
+            });
+        }
+        settings.configVersion = 56;
+    }
+
     return settings;
+}
+
+// Settings from before temperatureUnit keep their units instead of landing on auto; imperial always showed mph.
+function legacyUnits(settings) {
+    settings.temperatureUnit = settings.useFahrenheit === true ? "f" : "c";
+    if (settings.useFahrenheit === true)
+        settings.windSpeedUnit = "mph";
+    else if (settings.windSpeedUnit !== "ms")
+        settings.windSpeedUnit = "kmh";
+}
+
+function moveWeekNumbers(settings) {
+    if (settings.showWeekNumber === true) {
+        const options = isObject(settings.dashOptions) ? Object.assign({}, settings.dashOptions) : {};
+        options.calendar = Object.assign({
+            weekNumbers: true
+        }, isObject(options.calendar) ? options.calendar : {});
+        settings.dashOptions = options;
+    }
+    delete settings.showWeekNumber;
+}
+
+// Versionless files skip the migrations, so the keys v56 replaced are converted on every load, only where present.
+function adoptLegacyKeys(settings) {
+    const versionless = settings.configVersion === undefined;
+    const imperial = versionless && settings.useFahrenheit === true && settings.temperatureUnit === undefined;
+    Shared.adoptTemperatureUnit(settings);
+    if (!versionless)
+        return;
+    if (imperial)
+        settings.windSpeedUnit = "mph";
+    Shared.adoptLockDateFormat(settings);
+    moveWeekNumbers(settings);
 }
 
 // v53: DMS controls the terminal opacity only when asked to, and follows the surface opacity unless overridden. A custom terminal opacity stays as an override.

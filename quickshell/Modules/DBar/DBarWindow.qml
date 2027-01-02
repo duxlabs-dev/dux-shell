@@ -56,7 +56,7 @@ PanelWindow {
         return body.containsGlobalPoint(gx, gy, padding);
     }
 
-    readonly property bool usesOverlayLayer: CompositorService.framePeerSurfacesUseOverlayForScreen(barWindow.screen) || (isIsland ? LayerShell.envUsesOverlay("DMS_DANKISLAND_LAYER", SettingsData.islandSetting(barConfig, "islandUseOverlayLayer")) : (barConfig?.useOverlayLayer ?? false))
+    readonly property bool usesOverlayLayer: CompositorService.framePeerSurfacesUseOverlayForScreen(barWindow.screen) || SettingsData.barLayer(barConfig) === WlrLayer.Overlay
     // A hosted sheet paints over its edge until it springs back, except over a connected popout this bar draws.
     readonly property int dBarLayer: LayerShell.fromEnv(isIsland ? "DMS_DANKISLAND_LAYER" : "DMS_DANKBAR_LAYER", barWindow.usesOverlayLayer || (!isIsland && islandChrome.sheetOut && !body.popoutOut) ? WlrLayer.Overlay : WlrLayer.Top)
 
@@ -83,7 +83,14 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: dBarLayer
-    WlrLayershell.namespace: isIsland ? "dms:dankisland" : "dms:bar"
+    // A layer surface keeps the namespace it was created with, so a bar switched to an island and back keeps it too.
+    readonly property string _wantedNamespace: isIsland ? "dms:dankisland" : "dms:bar"
+    property string layerNamespace: _wantedNamespace
+    WlrLayershell.namespace: layerNamespace
+    onVisibleChanged: {
+        if (!visible)
+            layerNamespace = _wantedNamespace;
+    }
     WlrLayershell.keyboardFocus: islandChrome.keyboardFocusPolicy
 
     IslandHostChrome {
@@ -104,7 +111,15 @@ PanelWindow {
 
     BackgroundEffect.blurRegion: BlurService.enabled ? body.blurRegion : null
 
+    BlurMask {
+        targetWindow: barWindow
+        fillAlpha: body.blurFillAlpha
+        shadowAlpha: body.blurShadowAlpha
+        sharp: !body.blurFadesIn
+    }
+
     Component.onCompleted: {
+        layerNamespace = _wantedNamespace;
         fullscreenMapReleased = !mapHeldByFullscreen;
         KeyboardFocus.registerBarWindow(barWindow);
         SurfaceRecovery.track(barWindow);

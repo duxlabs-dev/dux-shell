@@ -10,12 +10,14 @@ import qs.Modules.Plugins
 PluginComponent {
     id: root
 
+    readonly property bool hasPrinters: CupsService.cupsAvailable && CupsService.getPrintersNum() > 0
+
     Ref {
         service: CupsService
     }
 
     ccWidgetIsToggle: false
-    ccWidgetIcon: "print"
+    ccWidgetIcon: hasPrinters ? "print" : "print_disabled"
     ccWidgetPrimaryText: I18n.tr("Printers")
     ccWidgetSecondaryText: {
         if (!CupsService.cupsAvailable)
@@ -33,7 +35,6 @@ PluginComponent {
             id: detailRoot
 
             readonly property string title: I18n.tr("Printers")
-            readonly property bool hasPrinters: CupsService.cupsAvailable && CupsService.getPrintersNum() > 0
             readonly property var jobs: CupsService.getCurrentPrinterJobs()
             readonly property bool printerStopped: CupsService.getCurrentPrinterState() === "stopped"
 
@@ -52,13 +53,13 @@ PluginComponent {
                     spacing: CcMetrics.detailContentGap
 
                     CcEmptyState {
-                        visible: !detailRoot.hasPrinters
+                        visible: !root.hasPrinters
                         iconName: "print_disabled"
                         title: CupsService.cupsAvailable ? I18n.tr("No printer found", "empty state in printer list") : I18n.tr("Print Server not available")
                     }
 
                     CcGroup {
-                        visible: detailRoot.hasPrinters
+                        visible: root.hasPrinters
 
                         CcListRow {
                             iconName: "print"
@@ -110,17 +111,17 @@ PluginComponent {
 
                     CcSectionLabel {
                         text: I18n.tr("Jobs")
-                        visible: detailRoot.hasPrinters
+                        visible: root.hasPrinters
                     }
 
                     CcEmptyState {
-                        visible: detailRoot.hasPrinters && detailRoot.jobs.length === 0
+                        visible: root.hasPrinters && detailRoot.jobs.length === 0
                         iconName: "work"
                         title: I18n.tr("The job queue of this printer is empty")
                     }
 
                     CcGroup {
-                        visible: detailRoot.hasPrinters && detailRoot.jobs.length > 0
+                        visible: root.hasPrinters && detailRoot.jobs.length > 0
 
                         Repeater {
                             model: detailRoot.jobs

@@ -11,6 +11,7 @@ import "ControllerUtils.js" as Utils
 import "NavigationHelpers.js" as Nav
 import "ItemTransformers.js" as Transform
 import "LiveSections.js" as Live
+import "../../Common/KeyUtils.js" as KeyUtils
 import "../../Common/settings/LauncherFolders.js" as FolderModel
 import qs.Modals.DLauncherV2.Components
 
@@ -132,7 +133,7 @@ Item {
                 m[String.fromCharCode(97 + c)] = Qt.Key_A + c;
             for (var d = 0; d <= 9; d++)
                 m[String(d)] = Qt.Key_0 + d;
-            for (var f = 1; f <= 12; f++)
+            for (var f = 1; f <= 24; f++)
                 m["f" + f] = Qt.Key_F1 + (f - 1);
             m["return"] = Qt.Key_Return;
             m["enter"] = Qt.Key_Enter;
@@ -202,7 +203,7 @@ Item {
         var mods = event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.ShiftModifier | Qt.MetaModifier);
         for (var i = 0; i < dmenuKeybinds.length; i++) {
             var kb = dmenuKeybinds[i];
-            if (kb.key === event.key && kb.modifiers === mods)
+            if (KeyUtils.qtKeysMatch(event.key, kb.key) && kb.modifiers === mods)
                 return kb.n;
         }
         return 0;
@@ -238,8 +239,10 @@ Item {
 
     onActiveChanged: {
         ClipboardService.invalidateLauncherSearchCache();
-        if (active)
+        if (active) {
+            DSearchService.ensureChecked();
             return;
+        }
 
         if (searchMode === "dmenu") {
             _endDmenuSession();
@@ -368,6 +371,7 @@ Item {
     }
 
     function pasteSelected() {
+        _flushSearch();
         if (!selectedItem)
             return;
         if (selectedItem.type === "clipboard") {
@@ -631,6 +635,7 @@ Item {
     property var _lastPluginOrder: []
     property string _lastPluginQuery: ""
     property string _lastPluginMode: ""
+    property string _fileResultsQuery: ""
 
     property bool _searchPending: false
 
@@ -643,8 +648,22 @@ Item {
         _pluginPhasePending = false;
         _pluginPhaseForceFirst = false;
         _phase1Items = [];
+        _fileResultsQuery = "";
         isSearching = false;
         isFileSearching = false;
+    }
+
+    // Enter acts on the typed query, not on the results of the one before it.
+    function _flushSearch() {
+        if (_searchPending) {
+            _searchPending = false;
+            searchDebounce.stop();
+            performSearch();
+        }
+        if (!_pluginPhasePending || !searchQuery)
+            return;
+        pluginPhaseTimer.stop();
+        _performPluginPhase();
     }
 
     // Leading-edge debounce: search immediately when idle, coalesce bursts
@@ -769,6 +788,7 @@ Item {
             fileSearchType = fileTypeOverride !== undefined ? fileTypeOverride : (SessionData.launcherLastFileSearchType || "all");
         }
         modeChanged(mode, !isAutoSwitch && notPersist !== true);
+        _queryDrivenSearch = true;
         performSearch();
         var filesInAll = mode === "all" && (SettingsData.dankLauncherV2IncludeFilesInAll || SettingsData.dankLauncherV2IncludeFoldersInAll) && searchQuery.length > 0;
         if (mode === "files" || filesInAll) {
@@ -963,7 +983,7 @@ Item {
             });
             dmenuSize = msg.size || "";
             dmenuIcon = msg.icon || "";
-            dmenuDisableHistory = !!msg.disableHistory;
+            dmenuDisableHistory = !!msg.disableHistory || dmenuPassword;
             dmenuFreqKey = msg.freqKey || "";
             dmenuFreqCap = msg.freqCap || 0;
             dmenuView = msg.view || "";
@@ -1072,10 +1092,11 @@ Item {
         });
     }
 
-    function _sendDmenuMultiSelection(items) {
+    function _sendDmenuMultiSelection(items, keybindN) {
         _writeDmenuSelection({
             kind: "multi",
-            items: items
+            items: items,
+            keybindN: keybindN || 0
         });
     }
 
@@ -1098,7 +1119,7 @@ Item {
             _toggleDmenuMultiSelect(selectedItem);
     }
 
-    function confirmDmenuMultiSelection() {
+    function confirmDmenuMultiSelection(keybindN) {
         var chosen = dmenuMultiSelected.slice();
         if (chosen.length > 0) {
             chosen.sort(function (a, b) {
@@ -1118,18 +1139,18 @@ Item {
                     });
             }
             if (items.length > 0) {
-                _sendDmenuMultiSelection(items);
+                _sendDmenuMultiSelection(items, keybindN);
                 itemExecuted();
                 return;
             }
         }
         if (selectedItem && selectedItem.type === "dmenu" && !selectedItem.data.nonSelectable) {
-            _sendDmenuRowSelection(selectedItem);
+            _sendDmenuRowSelection(selectedItem, keybindN);
             itemExecuted();
             return;
         }
         if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
-            _sendDmenuFreeText(searchQuery);
+            _sendDmenuFreeText(searchQuery, keybindN);
             itemExecuted();
         }
     }
@@ -1137,15 +1158,8 @@ Item {
     function acceptDmenuViaKeybind(n) {
         if (searchMode !== "dmenu")
             return;
-        if (selectedItem && selectedItem.type === "dmenu" && !selectedItem.data.nonSelectable) {
-            _sendDmenuRowSelection(selectedItem, n);
-            itemExecuted();
-            return;
-        }
-        if ((searchQuery || dmenuStreamEnded) && !dmenuOnlyMatch && !dmenuNoCustom) {
-            _sendDmenuFreeText(searchQuery, n);
-            itemExecuted();
-        }
+        _flushSearch();
+        confirmDmenuMultiSelection(n);
     }
 
     function loadPluginCategories(pluginId) {
@@ -1207,7 +1221,8 @@ Item {
         if (fileSearchExt === ext)
             return;
         fileSearchExt = ext;
-        performFileSearch();
+        _searchVersion++;
+        fileSearchDebounce.restart();
     }
 
     function setFileSearchFolder(folder) {
@@ -1824,6 +1839,10 @@ Item {
                 newSections[i].collapsed = collapsedSections[sid];
         }
 
+        // A late plugin or clipboard update rebuilds everything but the file results.
+        if (searchQuery && _fileResultsQuery === searchQuery)
+            newSections = _withFileSections(newSections, sections.filter(_isFileSection));
+
         _applyHighlights(newSections, searchQuery);
         _setSections(newSections);
 
@@ -1874,7 +1893,7 @@ Item {
         var queryTypes = splitBothTypes ? ["file", "dir"] : [effectiveType];
         var pending = queryTypes.length;
         var aggregatedItems = [];
-        const currentVersion = _searchVersion;
+        const currentVersion = ++_searchVersion;
         const currentMode = searchMode;
 
         for (var t = 0; t < queryTypes.length; t++) {
@@ -1922,8 +1941,21 @@ Item {
         }
     }
 
+    function _isFileSection(section) {
+        return section.id === "files" || section.id === "folders";
+    }
+
+    function _withFileSections(base, fileSections) {
+        return base.concat(fileSections).sort(function (a, b) {
+            if (a.priority !== b.priority)
+                return a.priority - b.priority;
+            return a.id.localeCompare(b.id);
+        });
+    }
+
     function _applyFileSearchResults(fileItems, effectiveType) {
         var restoreSelection = preserveSelectionAfterUpdate(searchMode === "files");
+        _fileResultsQuery = searchMode === "all" ? searchQuery : "";
         var fileSections = [];
         var showType = effectiveType;
         var order = SettingsData.launcherPluginOrder || [];
@@ -1980,20 +2012,8 @@ Item {
             }
         }
 
-        var newSections;
-        if (searchMode === "files") {
-            newSections = fileSections;
-        } else {
-            var existingNonFile = sections.filter(function (s) {
-                return s.id !== "files" && s.id !== "folders" && !Live.isLive(s.id);
-            });
-            newSections = existingNonFile.concat(fileSections);
-        }
-        newSections.sort(function (a, b) {
-            if (a.priority !== b.priority)
-                return a.priority - b.priority;
-            return a.id.localeCompare(b.id);
-        });
+        var base = searchMode === "files" ? [] : sections.filter(s => !_isFileSection(s) && !Live.isLive(s.id));
+        var newSections = _withFileSections(base, fileSections);
         _applyHighlights(newSections, searchQuery);
         _setSections(newSections);
         selectedFlatIndex = restoreSelection(flatModel);
@@ -2293,7 +2313,7 @@ Item {
 
         var pluginTriggers = PluginService.getAllPluginTriggers();
         for (var trigger in pluginTriggers) {
-            if (trigger && query.startsWith(trigger)) {
+            if (Utils.matchesTrigger(query, trigger)) {
                 return {
                     pluginId: pluginTriggers[trigger],
                     query: query.substring(trigger.length).trim()
@@ -2303,7 +2323,7 @@ Item {
 
         var builtInTriggers = AppSearchService.getBuiltInLauncherTriggers();
         for (var trigger in builtInTriggers) {
-            if (trigger && query.startsWith(trigger)) {
+            if (Utils.matchesTrigger(query, trigger)) {
                 return {
                     pluginId: builtInTriggers[trigger],
                     query: query.substring(trigger.length).trim(),
@@ -2581,7 +2601,8 @@ Item {
         }
 
         return {
-            usageCount: usageData?.usageCount || 0
+            usageCount: usageData?.usageCount || 0,
+            recency: AppSearchService.recencyWeight(usageData?.lastUsed) / 100
         };
     }
 
@@ -3053,11 +3074,7 @@ Item {
     }
 
     function executeSelected(newInstance = false) {
-        if (_searchPending) {
-            _searchPending = false;
-            searchDebounce.stop();
-            performSearch();
-        }
+        _flushSearch();
         if (searchMode === "dmenu" && dmenuMultiSelect) {
             confirmDmenuMultiSelection();
             return;
@@ -3105,7 +3122,7 @@ Item {
             var browseTrigger = item.data.isBuiltIn ? AppSearchService.getBuiltInPluginTrigger(browsePluginId) : PluginService.getPluginTrigger(browsePluginId);
 
             if (browseTrigger && browseTrigger.length > 0) {
-                searchQueryRequested(browseTrigger);
+                searchQueryRequested(Utils.triggerPrefix(browseTrigger));
             } else if (Live.isLive(item.section)) {
                 _liveAll[browsePluginId] = true;
                 delete _liveCache[item.section];

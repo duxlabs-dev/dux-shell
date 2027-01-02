@@ -22,6 +22,10 @@ Column {
     property bool overflowAvailable: true
     readonly property var barConfig: SettingsData.getBarConfig(barId)
     readonly property bool autoOverflow: barConfig?.[sectionId + "OverflowMode"] !== "bar"
+    readonly property bool hasOverflowWidget: items.some(entry => entry.enabled && OverflowLayout.placement({
+                "widgetId": entry.id,
+                "overflowMode": entry.overflowMode
+            }) !== "bar")
     readonly property int overflowPosition: barConfig?.[sectionId + "OverflowPosition"] ?? OverflowLayout.defaultPosition(sectionId, items.length)
     // An omitted key is the default; resetting clears it so the position keeps following the widget count.
     readonly property var overflowStore: ({
@@ -110,6 +114,7 @@ Column {
         }
 
         SettingsDropdownRow {
+            visible: root.autoOverflow || root.hasOverflowWidget
             readonly property var positionLabels: {
                 const labels = [I18n.tr("Start", "noun, overflow button position before the first widget", true)];
                 const seen = {};

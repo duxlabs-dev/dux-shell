@@ -56,9 +56,8 @@ func TestScoreAndCommon(t *testing.T) {
 		{name: "the biggest chromatic cluster wins Common, the most colorful Score", population: map[color.ARGB]int{red: 100, teal: 300, gray: 900}, common: teal, commonOK: true, score: red, scoreOK: true},
 		{name: "a tie resolves the same way every run", population: map[color.ARGB]int{red: 300, teal: 300}, common: teal, commonOK: true, score: red, scoreOK: true},
 		{name: "only gray", population: map[color.ARGB]int{gray: 900}, score: gray, scoreOK: true},
-		// Navy scores highest, but at tone 12 it fails the bar until the cutoff walks down past where pink clears it.
-		{name: "the cutoff bar prefers a well-lit color", population: map[color.ARGB]int{navy: 900, pink: 50}, common: navy, commonOK: true, score: pink, scoreOK: true},
-		{name: "the bar walks down until a dark color clears it", population: map[color.ARGB]int{navy: 900}, common: navy, commonOK: true, score: navy, scoreOK: true},
+		{name: "a larger dark region does not outvote a light color", population: map[color.ARGB]int{navy: 300, pink: 100}, common: navy, commonOK: true, score: pink, scoreOK: true},
+		{name: "a dark color alone is still the seed", population: map[color.ARGB]int{navy: 900}, common: navy, commonOK: true, score: navy, scoreOK: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -124,11 +123,6 @@ func TestScoreIconChromeLikeCenterFocus(t *testing.T) {
 	greenHct := color.NewARGB(255, green.R, green.G, green.B).ToHct()
 	assert.InDelta(t, blueHct.Hue, got.Hue, 5.0)
 	assert.Greater(t, num.DifferenceDegrees(got.Hue, greenHct.Hue), 60.0)
-
-	// Wallpaper Score rejects dark/mid-tone blue and red and lands on green instead.
-	wallpaper, ok := Score(pop)
-	require.True(t, ok)
-	assert.Less(t, num.DifferenceDegrees(wallpaper.Hue, greenHct.Hue), 10.0)
 }
 
 func TestScoreIconKeepsDarkBrandColors(t *testing.T) {

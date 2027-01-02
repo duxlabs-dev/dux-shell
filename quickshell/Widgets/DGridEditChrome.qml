@@ -140,7 +140,7 @@ Item {
         iconSize: root.iconSize
         iconName: root.removeIcon
         iconColor: Theme.onErrorContainer
-        tooltipText: I18n.tr("Remove")
+        Accessible.name: I18n.tr("Remove")
         visible: root.removable && root.buttonsShown
         enabled: !root.dragging && !root.resizing
         containmentMask: ButtonMask {
@@ -180,7 +180,7 @@ Item {
         iconName: "tune"
         iconColor: Theme.onPrimary
         focusRingColor: Theme.onPrimary
-        tooltipText: I18n.tr("Options")
+        Accessible.name: I18n.tr("Options")
         visible: root.showOptionsButton
         enabled: !root.dragging && !root.resizing
         containmentMask: ButtonMask {

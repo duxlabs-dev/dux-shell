@@ -96,7 +96,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: DisplayConfigState.hasOutputBackend
+            when: WlrOutputService.wlrOutputAvailable
 
             SettingsCard {
                 width: parent.width
@@ -152,7 +152,7 @@ Item {
 
                         DButton {
                             id: newButton
-                            tooltipText: I18n.tr("New profile")
+                            Accessible.name: I18n.tr("New profile")
                             iconName: "add"
                             text: ""
                             horizontalPadding: Theme.spacingM
@@ -191,45 +191,37 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsFieldRow {
                     visible: root.showNewProfileDialog
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingS
 
-                        DTextField {
-                            id: newProfileField
-                            outlined: true
-                            leftIconName: "badge"
-                            labelText: I18n.tr("Profile name")
-                            width: parent.width - createButton.width - cancelNewButton.width - Theme.spacingS * 2
-                            text: root.newProfileName
-                            onTextChanged: root.newProfileName = text
-                            onAccepted: {
-                                if (text.trim())
-                                    DisplayConfigState.createProfile(text.trim());
-                                root.showNewProfileDialog = false;
+                    SettingsField {
+                        leftIconName: "badge"
+                        labelText: I18n.tr("Profile name")
+                        text: root.newProfileName
+                        onTextChanged: root.newProfileName = text
+                        onAccepted: {
+                            if (text.trim())
+                                DisplayConfigState.createProfile(text.trim());
+                            root.showNewProfileDialog = false;
+                        }
+                        Component.onCompleted: forceActiveFocus()
+
+                        actions: [
+                            DButton {
+                                text: I18n.tr("Create")
+                                enabled: root.newProfileName.trim() !== ""
+                                onClicked: {
+                                    DisplayConfigState.createProfile(root.newProfileName.trim());
+                                    root.showNewProfileDialog = false;
+                                }
+                            },
+                            DButton {
+                                text: I18n.tr("Cancel")
+                                backgroundColor: "transparent"
+                                textColor: Theme.surfaceText
+                                onClicked: root.showNewProfileDialog = false
                             }
-                            Component.onCompleted: forceActiveFocus()
-                        }
-
-                        DButton {
-                            id: createButton
-                            text: I18n.tr("Create")
-                            enabled: root.newProfileName.trim() !== ""
-                            onClicked: {
-                                DisplayConfigState.createProfile(root.newProfileName.trim());
-                                root.showNewProfileDialog = false;
-                            }
-                        }
-
-                        DButton {
-                            id: cancelNewButton
-                            text: I18n.tr("Cancel")
-                            backgroundColor: "transparent"
-                            textColor: Theme.surfaceText
-                            onClicked: root.showNewProfileDialog = false
-                        }
+                        ]
                     }
                 }
 
@@ -309,11 +301,16 @@ Item {
             iconName: "monitor"
             settingKey: "displayArrangement"
             title: I18n.tr("Arrangement", "card title for monitor arrangement")
-            visible: DisplayConfigState.hasOutputBackend
+            visible: WlrOutputService.wlrOutputAvailable
+
+            SettingsNoteRow {
+                visible: DisplayConfigState.overridingOutputBlocks.length > 0
+                text: I18n.tr("Remove these output blocks from your niri config, they override the settings here: %1", "display arrangement warning, %1 is a list of monitor names taken from niri output blocks").arg(DisplayConfigState.overridingOutputBlocks.join(", "))
+            }
 
             SettingsToggleRow {
                 settingKey: "displaySnapToEdge"
-                visible: monitorCanvas.filteredOutputs.length > 1
+                visible: monitorCanvas.filteredOutputs.length > 1 // search: Quickshell.screens.length > 1 || SettingsData.displayShowDisconnected
                 text: I18n.tr("Snap", "verb, toggle to snap monitors to edges when arranging")
                 description: I18n.tr("Dragged displays line up with neighboring edges without overlapping", "display arrangement snap toggle description")
                 checked: SettingsData.displaySnapToEdge

@@ -1025,14 +1025,6 @@ FocusScope {
                             event.accepted = true;
                         }
 
-                        onHoveredChanged: {
-                            if (hovered) {
-                                addHintTooltip.schedule();
-                                return;
-                            }
-                            addHintTooltip.dismiss();
-                        }
-
                         Loader {
                             anchors.fill: parent
                             active: addHintItem.visible
@@ -1050,14 +1042,6 @@ FocusScope {
                         }
 
                         FocusRing {}
-
-                        DTooltipHost {
-                            id: addHintTooltip
-
-                            text: I18n.tr("Add a widget here")
-                            target: addHintItem
-                            side: "top"
-                        }
                     }
                 }
 
@@ -1141,7 +1125,7 @@ FocusScope {
                         editMode: root.host.editMode
                         configIndex: root.configIndex
                         model: widgetModel
-                        live: root.host.shouldBeVisible && shown
+                        live: root.live && shown
                         expandedSection: holdsBand ? detailBand.shownSection : ""
                         bandHeight: holdsBand ? detailBand.height : 0
                         bandTargetHeight: holdsBand ? detailBand.targetHeight : 0
@@ -1211,7 +1195,6 @@ FocusScope {
                     coverage: Math.max(codecSelectorLoader.item?.presence ?? 0, portSelectorLoader.item?.presence ?? 0)
                     model: widgetModel
                     screenName: root.host.triggerScreen?.name || ""
-                    screenModel: root.host.triggerScreen?.model || ""
                     transientSurfaceTracker: root.host.transientSurfaceTracker
                     runningToplevels: root.runningToplevels
                     onCodecSelectorRequested: device => root.showCodecSelector(device)

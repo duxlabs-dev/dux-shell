@@ -10,6 +10,16 @@ Item {
     id: root
 
     property bool isVisible: false
+    onIsVisibleChanged: {
+        if (isVisible)
+            forceActiveFocus();
+    }
+    Keys.onEscapePressed: event => {
+        if (!root.isVisible)
+            return;
+        root.settingsRequested();
+        event.accepted = true;
+    }
     property bool frameManagesGap: false
     property bool customFontRequested: false
     readonly property bool customFontEnabled: customFontRequested || SettingsData.notepadFontFamily !== ""
@@ -116,8 +126,8 @@ Item {
                     SettingsSliderRow {
                         text: I18n.tr("Font Size")
                         value: SettingsData.notepadFontSize
-                        minimum: 8
-                        maximum: 48
+                        minimum: SettingsData.notepadFontSizeMin
+                        maximum: SettingsData.notepadFontSizeMax
                         step: 1
                         unit: "px"
                         onSliderValueChanged: newValue => {
@@ -169,6 +179,15 @@ Item {
                         fallbackValue: "right"
                         onValueSelected: value => {
                             SettingsData.notepadSlideoutSide = value;
+                        }
+                    }
+
+                    SettingsToggleRow {
+                        visible: SettingsData.notepadDefaultMode !== "popout"
+                        text: I18n.tr("Use overlay layer")
+                        checked: SettingsData.notepadUseOverlayLayer
+                        onToggled: checked => {
+                            SettingsData.notepadUseOverlayLayer = checked;
                         }
                     }
 

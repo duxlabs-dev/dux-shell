@@ -20,6 +20,9 @@ Rectangle {
     border.width: selected ? Theme.outlineWidthFocused : Theme.layerOutlineWidth
     border.color: selected ? iconColor : Theme.outlineMedium
     scale: mouseArea.pressed ? 0.97 : 1
+    Accessible.role: Accessible.Button
+    Accessible.name: label + ": " + count
+    Accessible.onPressAction: root.clicked()
 
     Behavior on scale {
         NumberAnimation {

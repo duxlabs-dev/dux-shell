@@ -191,7 +191,6 @@ Column {
                                         textColor: Theme.primary
                                         backgroundColor: "transparent"
                                         borderWidth: 0
-                                        focusedBorderWidth: 0
                                         topPadding: 0
                                         bottomPadding: 0
                                         keyForwardTargets: [renameKeyHandler]
@@ -363,7 +362,7 @@ Column {
             id: newTabButton
             buttonSize: Theme.buttonHeightXS
             iconName: "add"
-            tooltipText: I18n.tr("New tab")
+            Accessible.name: I18n.tr("New tab")
             iconSize: Theme.iconSizeMedium
             iconColor: Theme.surfaceText
             onClicked: root.newTabRequested()

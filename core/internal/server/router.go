@@ -10,6 +10,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/bluez"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/clipboard"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/coredump"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/cups"
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
@@ -19,6 +20,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/locale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	serverLyrics "github.com/duxlabs-dev/dux-shell/core/internal/server/lyrics"
@@ -33,6 +35,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/thememode"
 	serverThemes "github.com/duxlabs-dev/dux-shell/core/internal/server/themes"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/timedate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wallpaper"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
 	serverWeather "github.com/duxlabs-dev/dux-shell/core/internal/server/weather"
@@ -235,6 +238,22 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 		rfkill.HandleRequest(conn, req, rfkillManager)
 	}))
 
+	mux.HandlePrefix("timedate.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+		if timedateManager == nil {
+			conn.RespondError(req.ID, "timedate manager not initialized")
+			return
+		}
+		timedate.HandleRequest(conn, req, timedateManager)
+	}))
+
+	mux.HandlePrefix("locale.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
+		if localeManager == nil {
+			conn.RespondError(req.ID, "locale manager not initialized")
+			return
+		}
+		locale.HandleRequest(conn, req, localeManager)
+	}))
+
 	mux.HandlePrefix("dbus.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
 		if dbusManager == nil {
 			conn.RespondError(req.ID, "dbus manager not initialized")
@@ -266,6 +285,14 @@ func newRequestMux(readiness *systemd.Readiness) *ipc.Mux {
 		}
 		wellbeing.HandleRequest(conn, req, wellbeingManager)
 	}))
+
+	mux.HandlePrefix("coredump.", func(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request, _ *ipc.Subscriber) {
+		if coredumpManager == nil {
+			conn.RespondError(req.ID, "coredump manager not initialized")
+			return
+		}
+		coredump.HandleRequest(ctx, conn, req, coredumpManager)
+	})
 
 	mux.HandlePrefix("globalshortcuts.", requestHandler(func(conn *ipc.ConnWriter, req ipc.Request) {
 		if globalShortcutsManager == nil {

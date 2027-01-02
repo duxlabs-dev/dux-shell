@@ -28,6 +28,7 @@ Rectangle {
     property bool keyboardSelected: false
     property bool keyboardHints: false
     property bool animateHeight: true
+    property var heightSpring: NotificationMetrics.heightSpring
     property bool groupExpanded: false
     property int groupCount: 1
     property real outerRadius: Theme.groupedListOuterRadius
@@ -52,6 +53,11 @@ Rectangle {
     readonly property real targetHeight: Math.max(NotificationMetrics.appIconSize, content.implicitHeight) + NotificationMetrics.cardPadding * 2
     readonly property bool isAnimating: heightMotion.running
     property bool _laidOut: false
+    property real _collapsedHeight: 0
+    property real _expandedHeight: 0
+    readonly property real imageReveal: isScreenshot ? reveal.value : 0
+    // how far the shown height is from the laid out one while the description opens or closes
+    readonly property real revealShift: reveal.running ? (reveal.value - reveal.target) * Math.max(0, _expandedHeight - _collapsedHeight) : 0
 
     signal closeRequested
     signal dismissRequested
@@ -73,6 +79,8 @@ Rectangle {
             return;
         const image = data.image || "";
         if (!image.startsWith("image://qsimage/") && !NotificationService.notificationIconFromImage(image).startsWith("/"))
+            return;
+        if (!NotificationService.findHistoryEntry(data))
             return;
         const path = NotificationService.getImageCachePath(data);
         contentImage.grabToImage(result => {
@@ -96,7 +104,17 @@ Rectangle {
 
     implicitHeight: targetHeight
     height: heightMotion.value
+    onDescriptionExpandedChanged: {
+        if (_laidOut)
+            reveal.retarget(descriptionExpanded ? 1 : 0);
+        else
+            reveal.snapTo(descriptionExpanded ? 1 : 0);
+    }
     onTargetHeightChanged: {
+        if (descriptionExpanded)
+            _expandedHeight = targetHeight;
+        else
+            _collapsedHeight = targetHeight;
         if (_laidOut && animateHeight) {
             heightMotion.retarget(targetHeight);
             return;
@@ -129,6 +147,13 @@ Rectangle {
 
     NotificationHeightMotion {
         id: heightMotion
+        spring: root.heightSpring
+    }
+
+    NotificationHeightMotion {
+        id: reveal
+        spring: root.heightSpring
+        positionEpsilon: 0.001
     }
 
     Behavior on color {
@@ -232,7 +257,7 @@ Rectangle {
             readonly property real thumbnailTop: header.height + Theme.spacingS
             readonly property real textHeight: header.height + (root.headerOnly ? 0 : NotificationMetrics.contentSpacing + messageText.implicitHeight)
             width: parent.width
-            height: root.largeImage ? textHeight + (root.contentImageShown ? NotificationMetrics.contentSpacing + imagePreview.height : 0) : Math.max(textHeight, root.contentImageShown ? thumbnailTop + NotificationMetrics.thumbnailSize - (actionsRow.visible ? NotificationMetrics.contentSpacing + actionsRow.height : 0) : 0)
+            height: root.largeImage ? textHeight + (root.contentImageShown ? NotificationMetrics.contentSpacing + imagePreview.largeWidth / contentImage.aspectRatio : 0) : Math.max(textHeight, root.contentImageShown ? thumbnailTop + NotificationMetrics.thumbnailSize - (actionsRow.visible ? NotificationMetrics.contentSpacing + actionsRow.height : 0) : 0)
 
             Item {
                 id: header
@@ -333,83 +358,91 @@ Rectangle {
                 }
             }
 
-            Column {
-                id: messageText
-                anchors.left: parent.left
-                y: header.height + NotificationMetrics.contentSpacing
-                width: Math.max(0, parent.width - messageBlock.thumbnailReserve)
-                visible: !root.headerOnly
-                spacing: NotificationMetrics.contentSpacing
+            Item {
+                width: parent.width
+                height: parent.height + Math.min(0, root.revealShift)
+                clip: root.revealShift < 0
 
-                StyledText {
-                    id: summaryText
-                    width: parent.width
-                    visible: !root.headerOnly && text.length > 0
-                    text: root.notificationData?.summary || ""
-                    horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: NotificationMetrics.summarySize
-                    font.weight: Theme.fontWeightMedium
-                    color: Theme.onSurface
-                    elide: root.descriptionExpanded ? Text.ElideNone : Text.ElideRight
-                    maximumLineCount: root.descriptionExpanded ? -1 : 1
-                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                }
+                Column {
+                    id: messageText
+                    anchors.left: parent.left
+                    y: header.height + NotificationMetrics.contentSpacing
+                    width: Math.max(0, parent.width - messageBlock.thumbnailReserve)
+                    visible: !root.headerOnly
+                    spacing: NotificationMetrics.contentSpacing
 
-                StyledText {
-                    id: bodyText
-                    width: parent.width
-                    visible: !root.headerOnly && text.length > 0 && (!root.privacyMode || root.descriptionExpanded)
-                    text: root.interactive ? root.notificationData?.htmlBody || "" : (root.notificationData?.body || "").replace(/<[^>]*>/g, '')
-                    textFormat: root.interactive ? Text.StyledText : Text.PlainText
-                    horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: NotificationMetrics.bodySize
-                    color: Theme.onSurfaceVariant
-                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                    maximumLineCount: root.descriptionExpanded ? -1 : NotificationMetrics.collapsedLines
-                    elide: root.descriptionExpanded ? Text.ElideNone : Text.ElideRight
-                    linkColor: Theme.primary
-                    onLinkActivated: link => {
-                        if (root.interactive && HtmlSanitize.isSafeLink(link))
-                            Qt.openUrlExternally(link);
+                    StyledText {
+                        id: summaryText
+                        width: parent.width
+                        visible: !root.headerOnly && text.length > 0
+                        text: root.notificationData?.summary || ""
+                        horizontalAlignment: Text.AlignLeft
+                        font.pixelSize: NotificationMetrics.summarySize
+                        font.weight: Theme.fontWeightMedium
+                        color: Theme.onSurface
+                        elide: root.descriptionExpanded ? Text.ElideNone : Text.ElideRight
+                        maximumLineCount: root.descriptionExpanded ? -1 : 1
+                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: root.interactive
-                        cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => {
-                            if (bodyText.hoveredLink)
-                                mouse.accepted = false;
+                    StyledText {
+                        id: bodyText
+                        width: parent.width
+                        visible: !root.headerOnly && text.length > 0 && (!root.privacyMode || root.descriptionExpanded)
+                        text: root.interactive ? root.notificationData?.htmlBody || "" : (root.notificationData?.body || "").replace(/<[^>]*>/g, '')
+                        textFormat: root.interactive ? Text.StyledText : Text.PlainText
+                        horizontalAlignment: Text.AlignLeft
+                        font.pixelSize: NotificationMetrics.bodySize
+                        color: Theme.onSurfaceVariant
+                        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                        maximumLineCount: root.descriptionExpanded ? -1 : NotificationMetrics.collapsedLines
+                        elide: root.descriptionExpanded ? Text.ElideNone : Text.ElideRight
+                        linkColor: Theme.primary
+                        onLinkActivated: link => {
+                            if (root.interactive && HtmlSanitize.isSafeLink(link))
+                                Qt.openUrlExternally(link);
                         }
-                        onClicked: mouse => {
-                            if (bodyText.hoveredLink)
-                                return;
-                            if (root.bodyInvokesAction) {
-                                root.bodyClicked();
-                                return;
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.interactive
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: mouse => {
+                                if (bodyText.hoveredLink)
+                                    mouse.accepted = false;
                             }
-                            if (root.canExpand)
-                                root.expandRequested();
+                            onClicked: mouse => {
+                                if (bodyText.hoveredLink)
+                                    return;
+                                if (root.bodyInvokesAction) {
+                                    root.bodyClicked();
+                                    return;
+                                }
+                                if (root.canExpand)
+                                    root.expandRequested();
+                            }
                         }
                     }
-                }
 
-                StyledText {
-                    width: parent.width
-                    visible: !root.headerOnly && root.privacyMode && !root.descriptionExpanded && root.hasBody
-                    text: I18n.tr("Message Content", "notification privacy mode placeholder")
-                    horizontalAlignment: Text.AlignLeft
-                    font.pixelSize: NotificationMetrics.bodySize
-                    color: Theme.onSurfaceVariant
+                    StyledText {
+                        width: parent.width
+                        visible: !root.headerOnly && root.privacyMode && !root.descriptionExpanded && root.hasBody
+                        text: I18n.tr("Message Content", "notification privacy mode placeholder")
+                        horizontalAlignment: Text.AlignLeft
+                        font.pixelSize: NotificationMetrics.bodySize
+                        color: Theme.onSurfaceVariant
+                    }
                 }
             }
 
             ClippingRectangle {
                 id: imagePreview
-                readonly property bool alignRight: root.largeImage ? I18n.isRtl : !I18n.isRtl
-                x: alignRight ? parent.width - width : 0
-                y: root.largeImage ? messageBlock.textHeight + NotificationMetrics.contentSpacing : messageBlock.thumbnailTop
-                width: root.largeImage ? Math.min(parent.width, NotificationMetrics.imageMaxHeight * contentImage.aspectRatio) : Math.min(NotificationMetrics.thumbnailSize, NotificationMetrics.thumbnailSize * contentImage.aspectRatio)
+                readonly property real thumbnailWidth: Math.min(NotificationMetrics.thumbnailSize, NotificationMetrics.thumbnailSize * contentImage.aspectRatio)
+                readonly property real largeWidth: Math.min(parent.width, NotificationMetrics.imageMaxHeight * contentImage.aspectRatio)
+                readonly property real largeY: messageBlock.textHeight + NotificationMetrics.contentSpacing
+                x: (parent.width - width) * (I18n.isRtl ? root.imageReveal : 1 - root.imageReveal)
+                y: messageBlock.thumbnailTop + (largeY - messageBlock.thumbnailTop) * root.imageReveal
+                width: thumbnailWidth + (largeWidth - thumbnailWidth) * root.imageReveal
                 height: width / contentImage.aspectRatio
                 radius: Theme.cornerRadiusM
                 color: "transparent"
@@ -418,7 +451,7 @@ Rectangle {
                 Image {
                     id: contentImage
                     readonly property real aspectRatio: implicitWidth > 0 && implicitHeight > 0 ? implicitWidth / implicitHeight : 1
-                    readonly property real decodeSize: root.persistImage || root.largeImage ? NotificationMetrics.imageDecodeSize : NotificationMetrics.thumbnailSize * 2
+                    readonly property real decodeSize: root.persistImage || root.largeImage || root.imageReveal > 0 ? NotificationMetrics.imageDecodeSize : NotificationMetrics.thumbnailSize * 2
                     anchors.fill: parent
                     source: root.contentVisible || root.persistImage ? root.contentImageSource : ""
                     sourceSize: Qt.size(decodeSize, decodeSize)
@@ -441,6 +474,9 @@ Rectangle {
             width: parent.width - messageBlock.thumbnailReserve
             height: actions.implicitHeight
             visible: root.interactive && !root.headerOnly && (root.showActions || root.showDismiss)
+            transform: Translate {
+                y: root.revealShift
+            }
 
             Flow {
                 id: actions

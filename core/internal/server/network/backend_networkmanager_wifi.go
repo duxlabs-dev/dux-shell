@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"maps"
 	"os/user"
+	"slices"
 	"sort"
 
 	"github.com/Wifx/gonetworkmanager/v2"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/qrcode"
+	"github.com/godbus/dbus/v5"
 )
 
 func (b *NetworkManagerBackend) GetWiFiEnabled() (bool, error) {
@@ -459,11 +461,11 @@ func apNeedsCredentials(flags, wpaFlags, rsnFlags uint32) bool {
 		rsnFlags != uint32(gonetworkmanager.Nm80211APSecNone)
 }
 
-func getSavedWiFiProfiles(connections []gonetworkmanager.Connection) map[string]savedWiFiProfile {
+func getSavedWiFiProfiles(connections []gonetworkmanager.Connection, cache *profileCache) map[string]savedWiFiProfile {
 	profiles := make(map[string]savedWiFiProfile)
 
 	for _, conn := range connections {
-		connSettings, err := conn.GetSettings()
+		connSettings, err := cache.get(conn)
 		if err != nil || !isClientWiFiConnection(connSettings) {
 			continue
 		}
@@ -540,12 +542,13 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	}
 
 	settingsMgr := s.(gonetworkmanager.Settings)
+	generation := b.profiles.currentGeneration()
 	connections, err := settingsMgr.ListConnections()
 	if err != nil {
 		return nil, fmt.Errorf("failed to get connections: %w", err)
 	}
 
-	savedProfiles := getSavedWiFiProfiles(connections)
+	savedProfiles := getSavedWiFiProfiles(connections, b.profiles)
 
 	b.stateMutex.RLock()
 	currentSSID := b.state.WiFiSSID
@@ -554,7 +557,7 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	wifiBSSID := b.state.WiFiBSSID
 	b.stateMutex.RUnlock()
 
-	networks := nmWiFiNetworks(w, apPaths, savedProfiles, nmWiFiLink{
+	networks := b.nmWiFiNetworks(w, apPaths, savedProfiles, nmWiFiLink{
 		connected: wifiConnected,
 		ssid:      currentSSID,
 		bssid:     wifiBSSID,
@@ -565,6 +568,7 @@ func (b *NetworkManagerBackend) updateWiFiNetworks() ([]WiFiNetwork, error) {
 	b.state.WiFiNetworks = networks
 	b.setSavedWiFiNetworksLocked(savedProfiles)
 	b.stateMutex.Unlock()
+	b.reapplySavedProfiles(generation)
 
 	return networks, nil
 }
@@ -576,32 +580,48 @@ type nmWiFiLink struct {
 	signal    uint8
 }
 
-func nmWiFiNetworks(w gonetworkmanager.DeviceWireless, apPaths []gonetworkmanager.AccessPoint, savedProfiles map[string]savedWiFiProfile, link nmWiFiLink, device string) []WiFiNetwork {
+func (b *NetworkManagerBackend) accessPointProps(path dbus.ObjectPath) (map[string]dbus.Variant, error) {
+	obj := b.nmObject(path)
+	if obj == nil {
+		return nil, errors.New("D-Bus connection unavailable")
+	}
+	var props map[string]dbus.Variant
+	err := obj.Call(dbusPropsInterface+".GetAll", 0, dbusNMAccessPointInterface).Store(&props)
+	return props, err
+}
+
+func (b *NetworkManagerBackend) nmWiFiNetworks(w gonetworkmanager.DeviceWireless, apPaths []gonetworkmanager.AccessPoint, savedProfiles map[string]savedWiFiProfile, link nmWiFiLink, device string) []WiFiNetwork {
 	seenSSIDs := make(map[string]int)
 	networks := make([]WiFiNetwork, 0, len(apPaths)+1)
 
 	for _, ap := range apPaths {
-		ssid, err := ap.GetPropertySSID()
-		if err != nil || ssid == "" {
+		props, err := b.accessPointProps(ap.GetPath())
+		if err != nil {
 			continue
 		}
-		mode, _ := ap.GetPropertyMode()
+		ssidBytes, _ := props["Ssid"].Value().([]byte)
+		ssid := string(ssidBytes)
+		if ssid == "" {
+			continue
+		}
+		modeValue, _ := props["Mode"].Value().(uint32)
+		mode := gonetworkmanager.Nm80211Mode(modeValue)
 		if mode == gonetworkmanager.Nm80211ModeAp {
 			continue
 		}
 
-		strength, _ := ap.GetPropertyStrength()
-		bssid, _ := ap.GetPropertyHWAddress()
+		strength, _ := props["Strength"].Value().(uint8)
+		bssid, _ := props["HwAddress"].Value().(string)
 		existingIndex, exists := seenSSIDs[ssid]
 		if exists && !preferWiFiAP(bssid, strength, networks[existingIndex], link.bssid) {
 			continue
 		}
 
-		flags, _ := ap.GetPropertyFlags()
-		wpaFlags, _ := ap.GetPropertyWPAFlags()
-		rsnFlags, _ := ap.GetPropertyRSNFlags()
-		freq, _ := ap.GetPropertyFrequency()
-		maxBitrate, _ := ap.GetPropertyMaxBitrate()
+		flags, _ := props["Flags"].Value().(uint32)
+		wpaFlags, _ := props["WpaFlags"].Value().(uint32)
+		rsnFlags, _ := props["RsnFlags"].Value().(uint32)
+		freq, _ := props["Frequency"].Value().(uint32)
+		maxBitrate, _ := props["MaxBitrate"].Value().(uint32)
 
 		secured := apNeedsCredentials(flags, wpaFlags, rsnFlags)
 
@@ -689,10 +709,15 @@ func (b *NetworkManagerBackend) updateSavedWiFiNetworks() error {
 		return fmt.Errorf("failed to get connections: %w", err)
 	}
 
-	savedProfiles := getSavedWiFiProfiles(connections)
+	savedProfiles := getSavedWiFiProfiles(connections, b.profiles)
 
 	b.stateMutex.Lock()
 	b.state.WiFiNetworks = mergeSavedProfilesIntoWiFiNetworks(b.state.WiFiNetworks, savedProfiles, b.state.WiFiSSID, b.state.WiFiConnected)
+	devices := slices.Clone(b.state.WiFiDevices)
+	for i, device := range devices {
+		devices[i].Networks = mergeSavedProfilesIntoWiFiNetworks(device.Networks, savedProfiles, device.SSID, device.Connected)
+	}
+	b.state.WiFiDevices = devices
 	b.setSavedWiFiNetworksLocked(savedProfiles)
 	b.stateMutex.Unlock()
 
@@ -1016,7 +1041,7 @@ func updateConnectionCredentials(b *NetworkManagerBackend, conn gonetworkmanager
 		}
 	}
 
-	err := UpdateConnectionProfile(b.nmObject(conn.GetPath()), true, func(s nmSettings) error {
+	err := b.updateProfile(conn.GetPath(), func(s nmSettings) error {
 		err := applyCredentials(s)
 		if !req.SaveOnly {
 			return err
@@ -1053,12 +1078,7 @@ func (b *NetworkManagerBackend) SetWiFiAutoconnect(ssid string, autoconnect bool
 		return fmt.Errorf("connection not found: %w", err)
 	}
 
-	obj := b.nmObject(conn.GetPath())
-	if obj == nil {
-		return fmt.Errorf("D-Bus connection unavailable")
-	}
-
-	err = UpdateConnectionProfile(obj, true, func(s nmSettings) error {
+	err = b.updateProfile(conn.GetPath(), func(s nmSettings) error {
 		if _, ok := s["connection"]; !ok {
 			return fmt.Errorf("connection metadata not found")
 		}
@@ -1150,12 +1170,13 @@ func (b *NetworkManagerBackend) updateAllWiFiDevices() {
 	}
 
 	settingsMgr := s.(gonetworkmanager.Settings)
+	generation := b.profiles.currentGeneration()
 	connections, err := settingsMgr.ListConnections()
 	if err != nil {
 		return
 	}
 
-	savedProfiles := getSavedWiFiProfiles(connections)
+	savedProfiles := getSavedWiFiProfiles(connections, b.profiles)
 
 	var devices []WiFiDevice
 	var apModeDevicePaths map[string]bool
@@ -1200,7 +1221,7 @@ func (b *NetworkManagerBackend) updateAllWiFiDevices() {
 		apPaths, err := devInfo.wireless.GetAccessPoints()
 		var networks []WiFiNetwork
 		if err == nil {
-			networks = nmWiFiNetworks(devInfo.wireless, apPaths, savedProfiles, nmWiFiLink{
+			networks = b.nmWiFiNetworks(devInfo.wireless, apPaths, savedProfiles, nmWiFiLink{
 				connected: connected,
 				ssid:      ssid,
 				bssid:     bssid,
@@ -1232,6 +1253,17 @@ func (b *NetworkManagerBackend) updateAllWiFiDevices() {
 	b.state.WiFiDevices = devices
 	b.setSavedWiFiNetworksLocked(savedProfiles)
 	b.stateMutex.Unlock()
+	b.reapplySavedProfiles(generation)
+}
+
+// reapplySavedProfiles repairs a slow refresh that published profiles from before a change.
+func (b *NetworkManagerBackend) reapplySavedProfiles(generation uint64) {
+	if b.profiles.currentGeneration() == generation {
+		return
+	}
+	if err := b.updateSavedWiFiNetworks(); err != nil {
+		log.Warnf("Failed to reapply saved WiFi profiles: %v", err)
+	}
 }
 
 func (b *NetworkManagerBackend) getWifiDeviceForConnection(deviceName string) (*wifiDeviceInfo, error) {

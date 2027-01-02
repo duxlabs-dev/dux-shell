@@ -16,10 +16,12 @@ type RebootInfo struct {
 }
 
 func needsReboot(p Package) bool {
-	if p.Repo == RepoFlatpak || p.Repo == RepoAUR || p.Repo == RepoHomebrew {
+	if p.Uninstall || p.Repo == RepoFlatpak || p.Repo == RepoAUR || p.Repo == RepoHomebrew {
 		return false
 	}
-	return rebootPackageRe().MatchString(strings.ToLower(p.Name))
+	name := strings.ToLower(p.Name)
+	// linux-pam is a userspace library, not a kernel.
+	return !strings.HasPrefix(name, "linux-pam") && rebootPackageRe().MatchString(name)
 }
 
 func markRebootPackages(pkgs []Package) {

@@ -20,6 +20,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/bluez"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/brightness"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/clipboard"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/coredump"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/cups"
 	serverDbus "github.com/duxlabs-dev/dux-shell/core/internal/server/dbus"
 	serverDgop "github.com/duxlabs-dev/dux-shell/core/internal/server/dgop"
@@ -28,6 +29,8 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/firewall"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/freedesktop"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/globalshortcuts"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/locale"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/location"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
@@ -37,6 +40,7 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/sysupdate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/tailscale"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/thememode"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/timedate"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/trayrecovery"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wallpaper"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
@@ -48,7 +52,7 @@ import (
 	"github.com/spf13/afero"
 )
 
-const APIVersion = 47
+const APIVersion = 49
 
 var CLIVersion = "dev"
 
@@ -81,6 +85,8 @@ var brightnessManager *brightness.Manager
 var wlrOutputManager *wlroutput.Manager
 var evdevManager *evdev.Manager
 var rfkillManager *rfkill.Manager
+var timedateManager *timedate.Manager
+var localeManager *locale.Manager
 var clipboardManager *clipboard.Manager
 var dbusManager *serverDbus.Manager
 var wlContext *wlcontext.SharedContext
@@ -91,6 +97,7 @@ var locationManager *location.Manager
 var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
+var coredumpManager *coredump.Manager
 var globalShortcutsManager *globalshortcuts.Manager
 var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
@@ -111,6 +118,9 @@ var firewallInitMu sync.Mutex
 var cupsMu sync.Mutex
 var cupsSubscriberCount int
 var cupsEverAvailable bool
+
+// Serializes construction, which makes blocking IPP requests, without holding cupsMu.
+var cupsInitMu sync.Mutex
 
 var appPaths = utils.App()
 
@@ -215,35 +225,46 @@ func InitializeAppPickerManager() error {
 	return nil
 }
 
-// Reports whether the cups capability was newly gained, not whether a manager was created.
-func initializeCupsManagerLocked() (bool, error) {
-	if cupsManager != nil {
-		return false, nil
+func initializeCupsManager() (*cups.Manager, error) {
+	cupsInitMu.Lock()
+	defer cupsInitMu.Unlock()
+
+	cupsMu.Lock()
+	mgr := cupsManager
+	cupsMu.Unlock()
+	if mgr != nil {
+		return mgr, nil
 	}
-	manager, err := cups.NewManager()
+
+	mgr, err := cups.NewManager()
 	if err != nil {
 		log.Warnf("Failed to initialize cups manager: %v", err)
-		return false, err
+		return nil, err
 	}
-	cupsManager = manager
+	cupsMu.Lock()
+	cupsManager = mgr
+	cupsMu.Unlock()
 	log.Info("CUPS manager initialized")
-	gained := !cupsEverAvailable
-	cupsEverAvailable = true
-	return gained, nil
+	return mgr, nil
 }
 
 func ensureCupsManager() (*cups.Manager, error) {
-	cupsMu.Lock()
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
-	cupsMu.Unlock()
+	mgr, err := initializeCupsManager()
 	if err != nil {
 		return nil, err
 	}
+	announceCupsAvailable()
+	return mgr, nil
+}
+
+func announceCupsAvailable() {
+	cupsMu.Lock()
+	gained := !cupsEverAvailable
+	cupsEverAvailable = true
+	cupsMu.Unlock()
 	if gained {
 		notifyCapabilityChange()
 	}
-	return mgr, nil
 }
 
 // Sticky: the manager is torn down when nobody is subscribed, but CUPS itself stays available.
@@ -434,6 +455,50 @@ func InitializeRfkillManager() error {
 	return nil
 }
 
+func InitializeTimedateManager() error {
+	manager, err := timedate.NewManager()
+	if err != nil {
+		return err
+	}
+	timedateManager = manager
+	go followTimezone(manager.Subscribe("localtime"))
+
+	log.Info("Timedate manager initialized")
+	return nil
+}
+
+func followTimezone(states <-chan timedate.State) {
+	for state := range states {
+		changed, err := localtime.SetZone(state.Timezone)
+		if err != nil {
+			log.Warnf("Failed to load time zone %q: %v", state.Timezone, err)
+		}
+		if !changed {
+			continue
+		}
+		if waylandManager != nil {
+			waylandManager.TriggerUpdate()
+		}
+		if themeModeManager != nil {
+			themeModeManager.TriggerUpdate()
+		}
+		if wallpaperManager != nil {
+			wallpaperManager.TriggerUpdate()
+		}
+	}
+}
+
+func InitializeLocaleManager() error {
+	manager, err := locale.NewManager()
+	if err != nil {
+		return err
+	}
+	localeManager = manager
+
+	log.Info("Locale manager initialized")
+	return nil
+}
+
 func InitializeClipboardManager() error {
 	log.Info("Attempting to initialize clipboard manager...")
 
@@ -507,6 +572,16 @@ func InitializeWellbeingManager() error {
 	}
 	wellbeingManager = manager
 	log.Info("Wellbeing manager initialized")
+	return nil
+}
+
+func InitializeCoredumpManager() error {
+	manager, err := coredump.NewManager()
+	if err != nil {
+		return err
+	}
+	coredumpManager = manager
+	log.Info("Coredump manager initialized")
 	return nil
 }
 
@@ -658,6 +733,14 @@ func getCapabilities() Capabilities {
 		caps = append(caps, "rfkill")
 	}
 
+	if timedateManager != nil {
+		caps = append(caps, "timedate")
+	}
+
+	if localeManager != nil {
+		caps = append(caps, "locale")
+	}
+
 	if clipboardManager != nil {
 		caps = append(caps, "clipboard")
 	}
@@ -676,6 +759,10 @@ func getCapabilities() Capabilities {
 
 	if wellbeingManager != nil {
 		caps = append(caps, "wellbeing")
+	}
+
+	if coredumpManager != nil {
+		caps = append(caps, "coredump")
 	}
 
 	if dbusManager != nil {
@@ -942,6 +1029,24 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		}, mgr.GetState)
 	}
 
+	if slices.Contains(services, "timedate") && timedateManager != nil {
+		mgr := timedateManager
+		id := clientID + "-timedate"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "timedate", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
+	if slices.Contains(services, "locale") && localeManager != nil {
+		mgr := localeManager
+		id := clientID + "-locale"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "locale", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
+	}
+
 	if shouldSubscribe("clipboard") && clipboardManager != nil {
 		mgr := clipboardManager
 		id := clientID + "-clipboard"
@@ -967,6 +1072,15 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 		forwardSubscription(&wg, eventChan, stopChan, "wellbeing", source, func() {
 			mgr.Unsubscribe(id, source)
 		}, mgr.Snapshot)
+	}
+
+	if shouldSubscribe("coredump") && coredumpManager != nil {
+		mgr := coredumpManager
+		id := clientID + "-coredump"
+		source := mgr.Subscribe(id)
+		forwardSubscription(&wg, eventChan, stopChan, "coredump", source, func() {
+			mgr.Unsubscribe(id, source)
+		}, mgr.GetState)
 	}
 
 	if shouldSubscribe("sysupdate") && sysUpdateManager != nil {
@@ -1037,27 +1151,35 @@ func handleSubscribe(ctx context.Context, conn *ipc.ConnWriter, req ipc.Request)
 func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan struct{}, clientID string) {
 	cupsMu.Lock()
 	cupsSubscriberCount++
-	gained, err := initializeCupsManagerLocked()
-	mgr := cupsManager
 	cupsMu.Unlock()
 
-	if err != nil {
-		log.Warnf("Failed to initialize CUPS manager for subscription: %v", err)
-	}
-	if gained {
-		notifyCapabilityChange()
-	}
-	if mgr == nil {
-		releaseCupsSubscriber()
-		return
-	}
+	wg.Go(func() {
+		mgr, err := initializeCupsManager()
+		if err != nil {
+			releaseCupsSubscriber()
+			return
+		}
 
-	id := clientID + "-cups"
-	states := mgr.Subscribe(id)
-	forwardSubscription(wg, events, stop, "cups", states, func() {
-		mgr.Unsubscribe(id, states)
-		releaseCupsSubscriber()
-	}, mgr.GetState)
+		select {
+		case <-stop:
+			releaseCupsSubscriber()
+			return
+		default:
+		}
+
+		id := clientID + "-cups"
+		states := mgr.Subscribe(id)
+		// DMSService re-dials when the capability arrives before the state.
+		select {
+		case events <- ServiceEvent{Service: "cups", Data: mgr.GetState()}:
+			announceCupsAvailable()
+		case <-stop:
+		}
+		forwardSubscription(wg, events, stop, "cups", states, func() {
+			mgr.Unsubscribe(id, states)
+			releaseCupsSubscriber()
+		}, nil)
+	})
 }
 
 func cleanupManagers() {
@@ -1100,6 +1222,12 @@ func cleanupManagers() {
 	if rfkillManager != nil {
 		rfkillManager.Close()
 	}
+	if timedateManager != nil {
+		timedateManager.Close()
+	}
+	if localeManager != nil {
+		localeManager.Close()
+	}
 	if clipboardManager != nil {
 		clipboardManager.Close()
 	}
@@ -1129,6 +1257,9 @@ func cleanupManagers() {
 	}
 	if wellbeingManager != nil {
 		wellbeingManager.Close()
+	}
+	if coredumpManager != nil {
+		coredumpManager.Close()
 	}
 	if globalShortcutsProvider != nil {
 		globalShortcutsProvider.Close()
@@ -1183,7 +1314,16 @@ func (s *Server) Listen() error { return s.ipc.Listen() }
 func (s *Server) SocketPath() string { return s.ipc.SocketPath() }
 
 func (s *Server) Close() {
+	FlushWellbeing()
 	s.ipc.Close()
+}
+
+// The process can exit before Serve's deferred cleanup has run.
+func FlushWellbeing() {
+	if wellbeingManager == nil {
+		return
+	}
+	wellbeingManager.Flush()
 }
 
 func Start(printDocs bool) error {
@@ -1288,6 +1428,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" loginctl.setLockBeforeSuspend - Set lock before suspend (params: enabled)")
 		log.Info(" loginctl.setSleepInhibitorEnabled - Enable/disable sleep inhibitor (params: enabled)")
 		log.Info(" loginctl.lockerReady        - Signal locker UI is ready (releases sleep inhibitor)")
+		log.Info(" loginctl.lockRefused        - Signal the compositor refused the lock (clears locked)")
 		log.Info(" loginctl.terminate          - Terminate session")
 		log.Info(" loginctl.subscribe          - Subscribe to session state changes (streaming)")
 		log.Info("Freedesktop:")
@@ -1298,6 +1439,7 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" freedesktop.accounts.setLanguage      - Set language (params: language)")
 		log.Info(" freedesktop.accounts.setLocation      - Set location (params: location)")
 		log.Info(" freedesktop.accounts.getUserIconFile  - Get user icon (params: username)")
+		log.Info(" freedesktop.accounts.getUser          - Get user icon and lock state (params: username)")
 		log.Info(" freedesktop.settings.getColorScheme   - Get color scheme")
 		log.Info(" freedesktop.settings.setIconTheme     - Set icon theme (params: iconTheme)")
 		log.Info("Wayland:")
@@ -1424,6 +1566,15 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Info(" wellbeing.logBreak                     - Count one break reminder outcome for today (params: outcome = completed|skipped|snoozed)")
 		log.Info(" wellbeing.breaks                       - Per-day break reminder outcomes ending today (params: days?)")
 		log.Info(" wellbeing.clearBreaks                  - Delete the break reminder statistics")
+		log.Info("Crashes:")
+		log.Info(" coredump.getState                      - Crashed programs not dismissed yet")
+		log.Info(" coredump.dismiss                       - Dismiss one crash, or all of them (params: id?)")
+		log.Info(" coredump.getHistory                    - Stored crashes, newest first")
+		log.Info(" coredump.getIssueTracker               - Issue tracker of a program (params: program, desktopId?)")
+		log.Info(" coredump.getReport                     - Crash details with the stack trace (params: id)")
+		log.Info(" coredump.cancelReport                  - Stop waiting for the crash details")
+		log.Info(" coredump.getSymbols                    - Function names and source lines from debuginfod (params: id)")
+		log.Info(" coredump.cancelSymbols                 - Stop the running symbol lookup")
 		log.Info("Global shortcuts:")
 		log.Info(" globalshortcuts.getState               - Apps with saved shortcuts and pending prompts")
 		log.Info(" globalshortcuts.submit                 - Answer a prompt (params: token, shortcuts [{id, triggers}])")
@@ -1540,6 +1691,10 @@ func (s *Server) Serve(printDocs bool) error {
 		log.Warnf("Wellbeing manager unavailable: %v", err)
 	}
 
+	if err := InitializeCoredumpManager(); err != nil {
+		log.Debugf("Coredump manager unavailable: %v", err)
+	}
+
 	if err := InitializeWallpaperManager(); err != nil {
 		log.Warnf("Wallpaper scheduler unavailable: %v", err)
 	} else {
@@ -1573,14 +1728,20 @@ func (s *Server) Serve(printDocs bool) error {
 			waylandManager.SetGeoClient(geoClient)
 		}
 		if themeModeManager != nil {
-			themeModeManager.SetGeoClient(geoClient)
+			themeModeManager.SetGeoClient(geolocation.NonBlocking(geoClient, themeModeManager.TriggerUpdate))
 		}
 
 		if err := InitializeLocationManager(geoClient); err != nil {
 			log.Warnf("Location manager unavailable: %v", err)
-		} else {
-			notifyCapabilityChange()
+			return
 		}
+		notifyCapabilityChange()
+
+		<-loginctlReady
+		if loginctlManager == nil {
+			return
+		}
+		locationManager.WatchLoginctl(loginctlManager)
 	}()
 
 	go func() {
@@ -1645,6 +1806,22 @@ func (s *Server) Serve(printDocs bool) error {
 	go func() {
 		if err := InitializeRfkillManager(); err != nil {
 			log.Debugf("Rfkill manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
+		}
+	}()
+
+	go func() {
+		if err := InitializeTimedateManager(); err != nil {
+			log.Debugf("Timedate manager unavailable: %v", err)
+		} else {
+			notifyCapabilityChange()
+		}
+	}()
+
+	go func() {
+		if err := InitializeLocaleManager(); err != nil {
+			log.Debugf("Locale manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
 		}

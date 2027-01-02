@@ -1061,8 +1061,9 @@ BasePill {
                 MouseArea {
                     id: mouseArea
                     anchors.fill: parent
+                    visible: !isPlaceholder
                     hoverEnabled: !isPlaceholder
-                    cursorShape: isPlaceholder ? Qt.ArrowCursor : (dragHandler.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor)
+                    cursorShape: dragHandler.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                     enabled: !isPlaceholder
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
 

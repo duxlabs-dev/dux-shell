@@ -1,13 +1,22 @@
 package cups
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/pkg/ipp"
 	"github.com/godbus/dbus/v5"
+)
+
+// timers pause during suspend while the lease does not, so renew far more often than it expires
+const (
+	dbusLeaseSeconds      = 86400
+	dbusRenewInterval     = time.Hour
+	dbusReconnectInterval = 10 * time.Second
 )
 
 var cupsNotifierMatch = dbus.WithMatchInterface("org.cups.cupsd.Notifier")
@@ -93,7 +102,7 @@ func (sm *DBusSubscriptionManager) createDBusSubscription() (int, error) {
 			"job-state-changed",
 		},
 		"notify-recipient-uri":  "dbus:/",
-		"notify-lease-duration": 86400,
+		"notify-lease-duration": dbusLeaseSeconds,
 	}
 
 	resp, err := sm.client.SendRequest(fmt.Sprintf("%s/", sm.baseURL), req, nil)
@@ -116,19 +125,94 @@ func (sm *DBusSubscriptionManager) createDBusSubscription() (int, error) {
 	return 0, fmt.Errorf("no subscription ID returned")
 }
 
+func (sm *DBusSubscriptionManager) renewSubscription() error {
+	req := ipp.NewRequest(ipp.OperationRenewSubscription, 1)
+	req.OperationAttributes[ipp.AttributePrinterURI] = fmt.Sprintf("%s/", sm.baseURL)
+	req.OperationAttributes[ipp.AttributeRequestingUserName] = "dms"
+	req.OperationAttributes["notify-subscription-id"] = sm.subscriptionID
+	req.SubscriptionAttributes["notify-lease-duration"] = dbusLeaseSeconds
+
+	_, err := sm.client.SendRequest(fmt.Sprintf("%s/", sm.baseURL), req, nil)
+	return err
+}
+
+func (sm *DBusSubscriptionManager) renewOrRecreate() {
+	err := sm.renewSubscription()
+	if err == nil {
+		return
+	}
+
+	if !isSubscriptionGone(err) {
+		log.Warnf("[CUPS] Failed to renew subscription %d: %v", sm.subscriptionID, err)
+		return
+	}
+
+	subID, err := sm.createDBusSubscription()
+	if err != nil {
+		log.Warnf("[CUPS] Failed to recreate expired subscription %d: %v", sm.subscriptionID, err)
+		return
+	}
+
+	log.Infof("[CUPS] Subscription %d expired, replaced with ID %d", sm.subscriptionID, subID)
+	sm.subscriptionID = subID
+	requestRefresh(sm.eventChan)
+}
+
+func isSubscriptionGone(err error) bool {
+	ippErr, ok := errors.AsType[ipp.IPPError](err)
+	return ok && ippErr.Status == ipp.StatusErrorNotFound
+}
+
+func requestRefresh(events chan<- SubscriptionEvent) {
+	select {
+	case events <- SubscriptionEvent{EventName: "refresh"}:
+	default:
+	}
+}
+
+func (sm *DBusSubscriptionManager) reconnectBus(signals chan *dbus.Signal) bool {
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return false
+	}
+	if err := conn.AddMatchSignal(cupsNotifierMatch); err != nil {
+		return false
+	}
+	conn.Signal(signals)
+	sm.conn = conn
+	return true
+}
+
 func (sm *DBusSubscriptionManager) dbusListenerLoop() {
 	defer sm.wg.Done()
 
 	signalChan := make(chan *dbus.Signal, 10)
 	sm.conn.Signal(signalChan)
-	defer sm.conn.RemoveSignal(signalChan)
+	defer func() { sm.conn.RemoveSignal(signalChan) }()
+
+	renewTicker := time.NewTicker(dbusRenewInterval)
+	defer renewTicker.Stop()
 
 	for {
 		select {
 		case <-sm.stopChan:
 			return
-		case sig := <-signalChan:
-			if sig == nil {
+		case <-renewTicker.C:
+			if signalChan == nil {
+				signals := make(chan *dbus.Signal, 10)
+				if !sm.reconnectBus(signals) {
+					continue
+				}
+				signalChan = signals
+				renewTicker.Reset(dbusRenewInterval)
+				requestRefresh(sm.eventChan)
+			}
+			sm.renewOrRecreate()
+		case sig, ok := <-signalChan:
+			if !ok {
+				log.Warnf("[CUPS] System bus connection lost, retrying every %s", dbusReconnectInterval)
+				signalChan = nil
+				renewTicker.Reset(dbusReconnectInterval)
 				continue
 			}
 

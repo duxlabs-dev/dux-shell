@@ -440,6 +440,10 @@ var LOCAL_SPEC = {
         def: -1,
         onChange: "updateCompositorLayout"
     },
+    umbrielOptions: {
+        def: {},
+        onChange: "updateCompositorLayout"
+    },
     focusFollowsMouse: {
         def: -1,
         onChange: "updateCompositorInput"
@@ -591,9 +595,6 @@ var LOCAL_SPEC = {
     firstDayOfWeek: {
         def: -1
     },
-    showWeekNumber: {
-        def: false
-    },
     calendarBackend: {
         def: "auto"
     },
@@ -607,7 +608,8 @@ var LOCAL_SPEC = {
         def: false
     },
     windSpeedUnit: {
-        def: "kmh"
+        def: "auto",
+        coerce: oneOf(["auto", "kmh", "ms", "mph"])
     },
     qmlCacheEnabled: {
         def: true
@@ -1298,7 +1300,9 @@ var LOCAL_SPEC = {
         def: ""
     },
     notepadFontSize: {
-        def: 14
+        def: 14,
+        min: 8,
+        max: 48
     },
     notificationSummaryFontSize: {
         def: 0
@@ -1314,6 +1318,9 @@ var LOCAL_SPEC = {
     },
     notepadSlideoutSide: {
         def: "right"
+    },
+    notepadUseOverlayLayer: {
+        def: false
     },
     notepadDefaultMode: {
         def: "slideout"
@@ -1351,9 +1358,6 @@ var LOCAL_SPEC = {
     muteSoundsWhenMediaPlaying: {
         def: true
     },
-    acMonitorTimeout: {
-        def: 0
-    },
     acLockTimeout: {
         def: 0
     },
@@ -1366,12 +1370,6 @@ var LOCAL_SPEC = {
     acProfileName: {
         def: ""
     },
-    acPostLockMonitorTimeout: {
-        def: 0
-    },
-    batteryMonitorTimeout: {
-        def: 0
-    },
     batteryLockTimeout: {
         def: 0
     },
@@ -1383,9 +1381,6 @@ var LOCAL_SPEC = {
     },
     batteryProfileName: {
         def: ""
-    },
-    batteryPostLockMonitorTimeout: {
-        def: 0
     },
     batteryChargeLimit: {
         def: 100
@@ -1511,6 +1506,9 @@ var LOCAL_SPEC = {
     matugenTemplateMangowc: {
         def: true
     },
+    matugenTemplateUmbriel: {
+        def: true
+    },
     matugenTemplateQt5ct: {
         def: true
     },
@@ -1556,6 +1554,9 @@ var LOCAL_SPEC = {
         onChange: "regenSystemThemes"
     },
     matugenTemplateGhostty: {
+        def: true
+    },
+    matugenTemplateWitty: {
         def: true
     },
     matugenTemplateKitty: {
@@ -1754,6 +1755,15 @@ var LOCAL_SPEC = {
     notificationDndAllowCritical: {
         def: true
     },
+    crashNotificationsEnabled: {
+        def: true
+    },
+    crashDebuginfodEnabled: {
+        def: false
+    },
+    crashMutedPrograms: {
+        def: []
+    },
     notificationDndWhileScreenSharing: {
         def: true
     },
@@ -1786,6 +1796,9 @@ var LOCAL_SPEC = {
         def: true
     },
     osdBrightnessEnabled: {
+        def: true
+    },
+    osdBrightnessExternalEnabled: {
         def: true
     },
     osdIdleInhibitorEnabled: {
@@ -1969,7 +1982,7 @@ var LOCAL_SPEC = {
                 maximizeWidgetIcons: false,
                 maximizeWidgetText: false,
                 widgetPadding: 8,
-                batteryColorMode: "lowcharging",
+                batteryColorMode: "theme",
                 gothCornersEnabled: false,
                 gothCornerRadiusOverride: false,
                 gothCornerRadiusValue: 12,

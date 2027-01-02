@@ -492,7 +492,8 @@ const includeTable = {
     windowrules: {
         niri: [kdlInclude("windowrules")],
         hyprland: [luaInclude("windowrules")],
-        mango: [confInclude("windowrules", "dms/windowrules.conf")]
+        mango: [confInclude("windowrules", "dms/windowrules.conf")],
+        umbriel: [umbrielInclude("windowrules")]
     },
     cursor: {
         niri: [kdlInclude("cursor")],
@@ -500,10 +501,17 @@ const includeTable = {
         mango: [confInclude("cursor")],
         umbriel: [umbrielInclude("cursor")]
     },
+    colors: {
+        niri: [kdlInclude("colors")],
+        hyprland: [luaInclude("colors")],
+        mango: [confInclude("colors")],
+        umbriel: [umbrielInclude("colors")]
+    },
     animations: {
         niri: [kdlInclude("animations")],
         hyprland: [luaInclude("animations")],
-        mango: [confInclude("animations")]
+        mango: [confInclude("animations")],
+        umbriel: [umbrielInclude("animations")]
     },
     binds: {
         niri: [kdlInclude("binds")],

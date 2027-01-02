@@ -135,7 +135,7 @@ Singleton {
             "id": "vpn",
             "text": I18n.tr("VPN", "virtual private network, widget and page title"),
             "description": I18n.tr("VPN status and quick connect"),
-            "icon": "vpn_lock",
+            "icon": "vpn_key",
             "section": "right"
         },
         {
@@ -284,6 +284,12 @@ Singleton {
                 "warning": !CompositorService.isMango ? I18n.tr("Requires MangoWC compositor") : (!MangoService.available ? I18n.tr("Mango service not available") : undefined)
             },
             "sysmon": dgop,
+            "weather": {
+                "warning": SettingsData.weatherEnabled ? undefined : I18n.tr("Requires %1", "reason a setting is greyed out, %1 is a setting label").arg(I18n.tr("Weather"))
+            },
+            "input_method_name": {
+                "warning": Fcitx5Service.available && Fcitx5Service.configurable ? undefined : I18n.tr("Requires %1", "missing program").arg("fcitx5")
+            },
             "systemUpdate": {
                 "enabled": SystemUpdateService.sysupdateAvailable,
                 "warning": SystemUpdateService.sysupdateAvailable ? undefined : I18n.tr("Requires DMS server with sysupdate capability")
@@ -341,7 +347,7 @@ Singleton {
             "description": "",
             "settings": {
                 "tab": "dankbar_settings",
-                "section": "islandMediaLyrics"
+                "section": "islandMediaClockVisible"
             }
         },
         {
@@ -351,8 +357,7 @@ Singleton {
             "description": I18n.tr("Current time and date display"),
             "locked": true,
             "settings": {
-                "tab": "dankbar_appearance",
-                "section": "islandHomeClockDisplay"
+                "tab": "island_clock"
             }
         },
         {
@@ -392,7 +397,7 @@ Singleton {
             "description": "",
             "settings": {
                 "tab": "dankbar_appearance",
-                "section": "islandHomeBrightnessDisplay"
+                "section": "islandActivities"
             }
         },
         {

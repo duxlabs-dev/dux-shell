@@ -25,6 +25,7 @@ func init() {
 }
 
 func main() {
+	dropMallocLimitEnv()
 	qtruntime.MaybeRunAndExit(qtruntimeembed.Extract)
 	disableMemProfilingUnlessRequested()
 	clipboard.MaybeServeAndExit()

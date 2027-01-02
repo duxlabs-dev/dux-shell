@@ -8,6 +8,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 ColumnLayout {
     id: root
@@ -694,12 +695,12 @@ ColumnLayout {
                                 case Qt.Key_Plus:
                                 case Qt.Key_Equal:
                                     event.accepted = true;
-                                    SettingsData.notepadFontSize = Math.min(48, SettingsData.notepadFontSize + 1);
+                                    SettingsData.adjustNotepadFontSize(1);
                                     break;
                                 case Qt.Key_Minus:
                                 case Qt.Key_Underscore:
                                     event.accepted = true;
-                                    SettingsData.notepadFontSize = Math.max(8, SettingsData.notepadFontSize - 1);
+                                    SettingsData.adjustNotepadFontSize(-1);
                                     break;
                                 }
                             }
@@ -707,6 +708,7 @@ ColumnLayout {
 
                         MouseArea {
                             property bool skipNextOpen: false
+                            property real wheelDistance: 0
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             cursorShape: Qt.IBeamCursor
@@ -719,6 +721,18 @@ ColumnLayout {
                                     return;
                                 const pos = mapToItem(root, mouse.x, mouse.y);
                                 root.openContextMenu(pos.x, pos.y, false);
+                            }
+                            onWheel: wheel => {
+                                if (!(wheel.modifiers & Qt.ControlModifier)) {
+                                    wheelDistance = 0;
+                                    wheel.accepted = false;
+                                    return;
+                                }
+                                wheel.accepted = true;
+                                const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+                                wheelDistance = res.distance;
+                                if (res.steps !== 0)
+                                    SettingsData.adjustNotepadFontSize(res.steps);
                             }
                         }
 
@@ -898,7 +912,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "search"
-                    tooltipText: I18n.tr("Search", "search field placeholder")
+                    Accessible.name: I18n.tr("Search", "search field placeholder")
                     iconSize: Theme.iconSizeMedium
                     iconColor: root.searchVisible ? Theme.primary : Theme.surfaceText
                     onClicked: root.searchVisible ? root.hideSearch() : root.showSearch()
@@ -938,7 +952,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "settings"
-                    tooltipText: I18n.tr("Settings")
+                    Accessible.name: I18n.tr("Settings")
                     iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceText
                     onClicked: root.settingsRequested()
@@ -1018,7 +1032,7 @@ ColumnLayout {
             DActionButton {
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "undo"
-                tooltipText: I18n.tr("Undo")
+                Accessible.name: I18n.tr("Undo")
                 iconSize: Theme.iconSizeSmall
                 iconColor: textArea.canUndo ? Theme.surfaceText : Theme.surfaceTextAlpha
                 enabled: textArea.canUndo
@@ -1028,7 +1042,7 @@ ColumnLayout {
             DActionButton {
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "redo"
-                tooltipText: I18n.tr("Redo")
+                Accessible.name: I18n.tr("Redo")
                 iconSize: Theme.iconSizeSmall
                 iconColor: textArea.canRedo ? Theme.surfaceText : Theme.surfaceTextAlpha
                 enabled: textArea.canRedo
@@ -1230,7 +1244,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "content_copy"
-                    tooltipText: I18n.tr("Copy path")
+                    Accessible.name: I18n.tr("Copy path")
                     iconSize: Theme.iconSizeSmall
                     iconColor: Theme.surfaceTextMedium
                     onClicked: {

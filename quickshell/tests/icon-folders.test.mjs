@@ -301,6 +301,15 @@ test("a theme run asks for folder colors only with the toggle on, and the toggle
     assert.equal(themeRun(false, off.key, styled).command, null, "a style alone asks for nothing");
 });
 
+test("turning DMS templates off skips every template that has its own switch", () => {
+    const skipped = settings => {
+        const { command } = themeRun(false, "", undefined, settings);
+        return command[command.indexOf("--skip-templates") + 1].split(",").sort();
+    };
+    const everySwitchOff = Object.fromEntries(Object.keys(SPEC).filter(key => key.startsWith("matugenTemplate")).map(key => [key, false]));
+    assert.deepEqual(skipped({ runDmsMatugenTemplates: false }), skipped(everySwitchOff));
+});
+
 test("a theme run sends the Dux Icons style only when Dux Icons is the pick", () => {
     const styled = IconFolders.style("themed", "clover", "both", { color: "ring", files: "color" });
     assert.deepEqual(iconStyleRunArgs("dux-icons", styled), ["--icon-app-style", "themed", "--icon-gradient", "--icon-shape", "clover", "--icon-file-style", "color"]);

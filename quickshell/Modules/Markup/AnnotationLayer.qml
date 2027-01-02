@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Quickshell.Widgets
 import qs.Common
 import "MarkupHelpers.js" as Helpers
+import "../../DCommon/Common/WheelInput.js" as WheelInput
 
 // Drawing surface sized to the content in content units. Hosts supply the content and handle export.
 Item {
@@ -170,6 +171,7 @@ Item {
     }
 
     function redo() {
+        commitText();
         if (!canRedo)
             return;
         moving = null;
@@ -495,6 +497,7 @@ Item {
         id: textInput
 
         visible: root.editingText
+        enabled: root.editingText
         x: root.textAnchor?.x ?? 0
         y: root.textAnchor?.y ?? 0
         color: root.strokeColor
@@ -566,6 +569,7 @@ Item {
 
                     onPressed: mouse => {
                         mouse.accepted = true;
+                        root.forceActiveFocus(Qt.MouseFocusReason);
                         if (root.selectedIndex >= 0 && root.selectedIndex < root.shapes.length) {
                             startShape = root.shapes[root.selectedIndex];
                             startBox = root.shapeBounds(startShape);
@@ -608,6 +612,7 @@ Item {
         property point start
         property var dragStartShape: null
         property bool draggingShape: false
+        property real wheelDistance: 0
         // Moves only the magnified copy of a zoom.
         property bool draggingView: false
 
@@ -624,20 +629,24 @@ Item {
         onWheel: wheel => {
             const p = Qt.point(wheel.x, wheel.y);
             if (!root.contains(root.drawArea, p)) {
+                wheelDistance = 0;
                 wheel.accepted = false;
                 return;
             }
             // A size change mid-drag would be overwritten by the move on release.
-            if (wheel.angleDelta.y === 0 || root.moving)
+            if (root.moving)
                 return;
-            const step = wheel.angleDelta.y > 0 ? 1 : -1;
-            const zoomIndex = root.draft ? -1 : root.zoomViewIndexAt(p);
             wheel.accepted = true;
+            const res = WheelInput.verticalNotchSteps(wheel, wheelDistance);
+            wheelDistance = res.distance;
+            if (res.steps === 0)
+                return;
+            const zoomIndex = root.draft ? -1 : root.zoomViewIndexAt(p);
             if (zoomIndex !== -1) {
-                root.stepZoom(zoomIndex, step);
+                root.stepZoom(zoomIndex, res.steps);
                 return;
             }
-            root.changeStrokeSize(step);
+            root.changeStrokeSize(res.steps);
         }
 
         cursorShape: {
@@ -662,11 +671,12 @@ Item {
                 return;
             }
             const p = Qt.point(mouse.x, mouse.y);
+            root.commitText();
+            root.forceActiveFocus(Qt.MouseFocusReason);
             if (!root.contains(root.drawArea, p)) {
                 mouse.accepted = false;
                 return;
             }
-            root.commitText();
             start = p;
             if (root.tool === "select") {
                 if (root.selectedIndex !== -1) {

@@ -141,6 +141,7 @@ Item {
         case "rpm":
         case "dpkg":
         case "xbps":
+        case "moss":
             return SystemUpdateService.shellPackageName || SystemUpdateService.shellInstallMethod;
         case "nix":
             return "Nix";
@@ -268,6 +269,8 @@ Item {
             text = I18n.tr("%1 package will be installed via %2.", "singular, %1 is 1, %2 the package managers").arg(1).arg(via);
         else
             text = I18n.tr("%1 packages will be installed via %2.", "plural, %1 is a package count, %2 the package managers").arg(pkgs.length).arg(via);
+        if (SystemUpdateService.removalNotice)
+            text += "\n\n" + SystemUpdateService.removalNotice;
         if (!root.upgradeRunsInTerminal)
             return text;
         return text + " " + I18n.tr("Runs in a terminal.", "system update confirmation, the upgrade opens a terminal window");
@@ -329,6 +332,7 @@ Item {
 
                 DIconButton {
                     id: optionsButton
+                    visible: SystemUpdateService.sysupdateAvailable
                     anchors.verticalCenter: parent.verticalCenter
                     variant: "tonal"
                     widthMode: "wide"
@@ -344,7 +348,7 @@ Item {
                     variant: "tonal"
                     widthMode: "wide"
                     iconName: "refresh"
-                    tooltipText: I18n.tr("Check for updates")
+                    Accessible.name: I18n.tr("Check for updates")
                     onClicked: SystemUpdateService.checkForUpdates()
                 }
 
@@ -563,11 +567,11 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     id: ignoredPackageError
                     visible: false
-                    title: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
-                    titleColor: Theme.error
+                    text: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
+                    severity: "error"
                 }
 
                 Repeater {
@@ -617,7 +621,7 @@ Item {
                     }
 
                     SettingsNoteRow {
-                        enabled: SettingsData.updaterUseCustomCommand
+                        visible: SettingsData.updaterUseCustomCommand
                         text: I18n.tr("Custom command and terminal params are split on whitespace; paths with spaces will break.")
                     }
 
@@ -659,7 +663,7 @@ Item {
 
         // Settings search lands on rows that only register while the sheet is open
         function openForSearch() {
-            if (opened || searchTarget === "" || !root.visible)
+            if (opened || searchTarget === "" || !root.visible || !SystemUpdateService.sysupdateAvailable)
                 return;
             for (let i = 0; i < optionsGroup.content.length; i++) {
                 if (optionsGroup.content[i].settingKey === searchTarget) {
@@ -681,6 +685,7 @@ Item {
         SettingsGroup {
             id: optionsGroup
             width: parent.width
+            visible: SystemUpdateService.sysupdateAvailable
 
             SettingsDropdownRow {
                 settingKey: "systemUpdaterCheckInterval"
@@ -741,6 +746,7 @@ Item {
                 visible: BatteryService.batteryAvailable
                 text: I18n.tr("Pause checks on battery", "software updates toggle, skip background checks on battery power")
                 checked: SettingsData.updaterPauseOnBattery
+                disabledReason: SettingsData.updaterIntervalSeconds === 0 ? SettingsReason.requires(I18n.tr("Check interval")) : ""
                 onToggled: checked => SettingsData.set("updaterPauseOnBattery", checked)
             }
 
@@ -772,7 +778,7 @@ Item {
                 settingKey: "systemUpdaterFlatpak"
                 tags: ["flatpak", "include"]
                 text: I18n.tr("Include Flatpak updates")
-                visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "flatpak") // search: true
                 checked: SettingsData.updaterIncludeFlatpak
                 onToggled: checked => SettingsData.set("updaterIncludeFlatpak", checked)
             }
@@ -781,7 +787,7 @@ Item {
                 settingKey: "systemUpdaterHomebrew"
                 tags: ["homebrew", "brew", "include"]
                 text: I18n.tr("Include Homebrew updates", "software updates setting, toggle to include homebrew packages in updates")
-                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew")
+                visible: (SystemUpdateService.backends || []).some(b => b.repo === "homebrew") // search: true
                 checked: SettingsData.updaterIncludeHomebrew
                 onToggled: checked => SettingsData.set("updaterIncludeHomebrew", checked)
             }
@@ -790,7 +796,7 @@ Item {
                 settingKey: "systemUpdaterAUR"
                 tags: ["aur", "paru", "yay", "shelly"]
                 text: I18n.tr("Include AUR updates")
-                visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id))
+                visible: (SystemUpdateService.backends || []).some(b => ["paru", "yay", "shelly"].includes(b.id)) // search: true
                 checked: SettingsData.updaterAllowAUR
                 onToggled: checked => SettingsData.set("updaterAllowAUR", checked)
             }
@@ -799,7 +805,7 @@ Item {
                 settingKey: "systemUpdaterReopenAfterUpgrade"
                 tags: ["reopen", "popout", "terminal", "upgrade"]
                 text: I18n.tr("Reopen panel after update")
-                visible: root.upgradeRunsInTerminal
+                visible: root.upgradeRunsInTerminal // search: true
                 checked: SettingsData.updaterReopenAfterUpgrade
                 onToggled: checked => SettingsData.set("updaterReopenAfterUpgrade", checked)
             }
@@ -809,7 +815,7 @@ Item {
                 tags: ["window", "popout", "floating", "log", "output"]
                 text: I18n.tr("Show upgrade in a window", "software updates toggle")
                 description: I18n.tr("Opens a floating window with the live output", "show upgrade in a window toggle description")
-                visible: !root.upgradeRunsInTerminal
+                visible: !root.upgradeRunsInTerminal // search: !(SettingsData.updaterUseCustomCommand && SettingsData.updaterCustomCommand.trim())
                 checked: SettingsData.updaterUpgradeInWindow
                 onToggled: checked => SettingsData.set("updaterUpgradeInWindow", checked)
             }

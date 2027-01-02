@@ -498,7 +498,7 @@ func (b *IWDBackend) maybeReplaceSavedPSK(att *connectAttempt) {
 		return
 	}
 
-	b.sigWG.Go(func() {
+	b.spawn(func() {
 		b.requestReplacementPSK(att.ssid)
 	})
 }
@@ -548,7 +548,7 @@ func (b *IWDBackend) requestReplacementPSK(ssid string) {
 }
 
 func (b *IWDBackend) startAttemptWatchdog(att *connectAttempt) {
-	b.sigWG.Go(func() {
+	b.spawn(func() {
 
 		ticker := time.NewTicker(250 * time.Millisecond)
 		defer ticker.Stop()

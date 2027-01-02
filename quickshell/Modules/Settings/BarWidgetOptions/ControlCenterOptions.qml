@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
@@ -20,14 +21,16 @@ Column {
         {
             "id": "vpn",
             "label": I18n.tr("VPN", "virtual private network, widget and page title"),
-            "icon": "vpn_lock",
-            "setting": "showVpnIcon"
+            "icon": "vpn_key",
+            "setting": "showVpnIcon",
+            "reason": NetworkService.vpnAvailable ? "" : SettingsReason.requires("NetworkManager")
         },
         {
             "id": "bluetooth",
             "label": I18n.tr("Bluetooth"),
             "icon": "bluetooth",
-            "setting": "showBluetoothIcon"
+            "setting": "showBluetoothIcon",
+            "hidden": !BluetoothService.available
         },
         {
             "id": "audio",
@@ -51,25 +54,29 @@ Column {
             "icon": "brightness_high",
             "setting": "showBrightnessIcon",
             "subLabel": I18n.tr("Brightness value"),
-            "subSetting": "showBrightnessPercent"
+            "subSetting": "showBrightnessPercent",
+            "hidden": !BrightnessService.brightnessAvailable
         },
         {
             "id": "battery",
             "label": I18n.tr("Battery"),
             "icon": "battery_full",
-            "setting": "showBatteryIcon"
+            "setting": "showBatteryIcon",
+            "hidden": !BatteryService.batteryAvailable
         },
         {
             "id": "printer",
             "label": I18n.tr("Printer", "toggle for the printer indicator icon"),
             "icon": "print",
-            "setting": "showPrinterIcon"
+            "setting": "showPrinterIcon",
+            "reason": CupsService.cupsAvailable ? "" : SettingsReason.requires("CUPS")
         },
         {
             "id": "screenSharing",
             "label": I18n.tr("Screen sharing"),
             "icon": "screen_record",
-            "setting": "showScreenSharingIcon"
+            "setting": "showScreenSharingIcon",
+            "hidden": !CompositorService.isNiri
         },
         {
             "id": "idleInhibitor",
@@ -100,6 +107,14 @@ Column {
                 ordered.push(group);
         }
         return ordered;
+    }
+    readonly property var shownGroups: orderedGroups.filter(group => !group.hidden)
+
+    // Hidden entries keep their place in the saved order
+    function reorder(indices) {
+        const moved = indices.map(i => shownGroups[i].id);
+        let next = 0;
+        page.set("controlCenterGroupOrder", orderedGroups.map(group => group.hidden ? group.id : moved[next++]));
     }
 
     function setSetting(key, value) {
@@ -142,8 +157,8 @@ Column {
         SettingsReorderList {
             id: indicatorList
 
-            model: root.orderedGroups
-            onReordered: indices => root.page.set("controlCenterGroupOrder", indices.map(i => root.orderedGroups[i].id))
+            model: root.shownGroups
+            onReordered: indices => root.reorder(indices)
 
             delegate: SettingsReorderRow {
                 id: indicatorRow
@@ -153,22 +168,24 @@ Column {
                 reorderList: indicatorList
                 iconName: modelData.icon
                 title: modelData.label
-                clickable: true
+                subtitle: modelData.reason ?? ""
+                clickable: !modelData.reason
                 onClicked: root.setSetting(modelData.setting, !root.page.value(modelData.setting))
 
                 DToggle {
                     hideText: true
+                    text: indicatorRow.title
+                    description: indicatorRow.modelData.reason ?? ""
+                    enabled: !indicatorRow.modelData.reason
                     checked: root.page.value(indicatorRow.modelData.setting)
                     onToggled: value => root.setSetting(indicatorRow.modelData.setting, value)
                 }
 
                 body: SettingsToggleRow {
                     width: parent.width
-                    visible: !!indicatorRow.modelData.subSetting
+                    visible: !!indicatorRow.modelData.subSetting && !!root.page.value(indicatorRow.modelData.setting)
                     height: visible ? implicitHeight : 0
-                    paintBackground: false
                     text: indicatorRow.modelData.subLabel ?? ""
-                    enabled: root.page.value(indicatorRow.modelData.setting)
                     checked: !!root.page.value(indicatorRow.modelData.subSetting ?? "")
                     onToggled: value => root.setSetting(indicatorRow.modelData.subSetting, value)
                 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
 	"os/exec"
 )
 
@@ -21,11 +22,11 @@ func (rpmOstreeBackend) Repo() RepoKind       { return RepoOSTree }
 func (rpmOstreeBackend) NeedsAuth() bool      { return true }
 func (rpmOstreeBackend) RunsInTerminal() bool { return false }
 
-func (b rpmOstreeBackend) IsAvailable(ctx context.Context) bool {
+func (b rpmOstreeBackend) IsAvailable(_ context.Context) bool {
 	if !commandExists("rpm-ostree") {
 		return false
 	}
-	return ostreeBooted(ctx)
+	return ostreeBooted()
 }
 
 type ostreeStatus struct {
@@ -50,17 +51,9 @@ type ostreeCached struct {
 	Deployment string `json:"deployment"`
 }
 
-func ostreeBooted(ctx context.Context) bool {
-	cmd := exec.CommandContext(ctx, "rpm-ostree", "status", "--json")
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-	var s ostreeStatus
-	if err := json.Unmarshal(out, &s); err != nil {
-		return false
-	}
-	return len(s.Deployments) > 0
+func ostreeBooted() bool {
+	_, err := os.Stat("/run/ostree-booted")
+	return err == nil
 }
 
 func (rpmOstreeBackend) CheckUpdates(ctx context.Context) ([]Package, error) {

@@ -53,7 +53,7 @@ Item {
     }
 
     function _captureSameEdgeDock() {
-        if (!frameOwnsConnectedChrome || !resolvedConnectedBarSide || !_dockOccupiesSide(resolvedConnectedBarSide)) {
+        if (SettingsData.launcherStyle !== "dock" || !frameOwnsConnectedChrome || !resolvedConnectedBarSide || !_dockOccupiesSide(resolvedConnectedBarSide)) {
             _dockMorphSnapshot = null;
             return;
         }
@@ -179,7 +179,7 @@ Item {
     readonly property int modalWidth: Math.min(spotlight ? (_dmenuSizeOverride ? LauncherMetrics.sizeWidth(_dmenuSizeOverride) : LauncherMetrics.spotlightWidth) : baseWidth, screenWidth - LauncherMetrics.screenMargin)
     readonly property int modalHeight: spotlight ? _contentImplicitH : Math.min(baseHeight, screenHeight - LauncherMetrics.screenMargin)
 
-    readonly property string preferredConnectedBarSide: SettingsData.frameLauncherEmergeSide
+    readonly property string preferredConnectedBarSide: SettingsData.launcherEmergeSide(effectiveScreen)
 
     readonly property bool frameConnectedMode: connected && FrameTransitionState.effectiveFrameEnabled && Theme.isConnectedEffect && !!effectiveScreen && SettingsData.isScreenInPreferences(effectiveScreen, SettingsData.frameScreenPreferences)
     readonly property bool frameConnected: CompositorService.usesConnectedFrameChromeForScreen(effectiveScreen)
@@ -950,10 +950,19 @@ Item {
                 id: dismissArea
                 visible: false
                 anchors.fill: parent
-                anchors.topMargin: contentContainer.dockTop ? contentContainer.dockThicknessForEdge("top") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 0 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.bottomMargin: contentContainer.dockBottom ? contentContainer.dockThicknessForEdge("bottom") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 1 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.leftMargin: contentContainer.dockLeft ? contentContainer.dockThicknessForEdge("left") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 2 ? Theme.px(Theme.barHeight, root.dpr) : 0)
-                anchors.rightMargin: contentContainer.dockRight ? contentContainer.dockThicknessForEdge("right") : (typeof SettingsData !== "undefined" && SettingsData.barPosition === 3 ? Theme.px(Theme.barHeight, root.dpr) : 0)
+
+                function edgeMargin(side, barPos, dockPresent) {
+                    if (root._dockBlocksEmergence && root.resolvedConnectedBarSide === side)
+                        return 0;
+                    if (dockPresent)
+                        return contentContainer.dockThicknessForEdge(side);
+                    return typeof SettingsData !== "undefined" && SettingsData.barPosition === barPos ? Theme.px(Theme.barHeight, root.dpr) : 0;
+                }
+
+                anchors.topMargin: edgeMargin("top", 0, contentContainer.dockTop)
+                anchors.bottomMargin: edgeMargin("bottom", 1, contentContainer.dockBottom)
+                anchors.leftMargin: edgeMargin("left", 2, contentContainer.dockLeft)
+                anchors.rightMargin: edgeMargin("right", 3, contentContainer.dockRight)
             }
 
             Item {
@@ -1124,7 +1133,7 @@ Item {
 
                             readonly property real publishedOpacity: opacity
 
-                            opacity: root._dockMorphActive ? FluidGeometry.expandedOpacity(root._dockMorphProgress) : (root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0))))
+                            opacity: root.connectedFluidMotion ? 1 : (root._fluidMotionActive ? FluidGeometry.chromeOpacity(morph.value) : ((Theme.isDirectionalEffect && !Theme.isConnectedEffect) ? 1 : (root.launcherMotionVisible ? 1 : 0)))
                             visible: root._renderActive
                             scale: contentContainer.scaleValue
                             x: Theme.snap(contentContainer.animX + (parent.width - width) * (1 - contentContainer.scaleValue) * 0.5, root.dpr)
@@ -1156,8 +1165,8 @@ Item {
                             SurfaceContentClip {
                                 id: contentClip
                                 readonly property bool isFloatingWindowSurface: root.isFloatingWindowSurface
-                                active: root._fluidMotionActive && !root.connectedFluidMotion
-                                body: root.fluidBody
+                                active: root._dockMorphActive || (root._fluidMotionActive && !root.connectedFluidMotion)
+                                body: root._dockMorphActive ? fluidMotion.value : root.fluidBody
                                 targetRect: root.fluidTarget
                             }
                         }
@@ -1181,6 +1190,7 @@ Item {
             WindowBlur {
                 targetWindow: contentWindow
                 surfaceColor: root.backgroundColor
+                backdropAlpha: root.useBackgroundDarken ? Theme.scrimAlpha : 0
                 readonly property real s: Math.min(1, modalContainer.publishedScale)
                 readonly property real op: Math.max(0, Math.min(1, (modalContainer.opacity - 0.06) * 2))
                 readonly property real visibleScale: s * op

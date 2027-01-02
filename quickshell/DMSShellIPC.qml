@@ -464,7 +464,7 @@ Item {
         }
 
         function close(): string {
-            const islandClosed = [...SettingsData.islandDashActivities, "wellbeing", "profiles"].filter(activity => PopoutService.closeIslandActivity(activity)).length > 0;
+            const islandClosed = [...SettingsData.islandDashActivities, "wellbeing", "profiles", "plugin"].filter(activity => PopoutService.closeIslandActivity(activity)).length > 0;
             if (root.dankDashPopoutLoaderRef.item)
                 root.dankDashPopoutLoaderRef.item.dashVisible = false;
             return islandClosed || root.dankDashPopoutLoaderRef.item ? "DASH_CLOSE_SUCCESS" : "DASH_CLOSE_FAILED";
@@ -875,6 +875,15 @@ Item {
         return action(barConfig);
     }
 
+    // An overlay island honors autoHide like a regular bar; docked and free islands do not.
+    function withAutoHideBarConfig(selector: string, value: string, action: var): string {
+        return withBarConfig(selector, value, true, bar => {
+            if (SettingsData.isIslandBarConfig(bar) && !SettingsData.isIslandOverlayBarConfig(bar))
+                return "BAR_IS_ISLAND";
+            return action(bar);
+        });
+    }
+
     IpcHandler {
         function reveal(selector: string, value: string): string {
             return withBarConfig(selector, value, false, bar => {
@@ -921,7 +930,7 @@ Item {
         }
 
         function autoHide(selector: string, value: string): string {
-            return withBarConfig(selector, value, false, bar => {
+            return withAutoHideBarConfig(selector, value, bar => {
                 SettingsData.updateBarConfig(bar.id, {
                     autoHide: true
                 });
@@ -930,7 +939,7 @@ Item {
         }
 
         function manualHide(selector: string, value: string): string {
-            return withBarConfig(selector, value, false, bar => {
+            return withAutoHideBarConfig(selector, value, bar => {
                 SettingsData.updateBarConfig(bar.id, {
                     autoHide: false
                 });
@@ -939,7 +948,7 @@ Item {
         }
 
         function toggleAutoHide(selector: string, value: string): string {
-            return withBarConfig(selector, value, false, bar => {
+            return withAutoHideBarConfig(selector, value, bar => {
                 SettingsData.updateBarConfig(bar.id, {
                     autoHide: !bar.autoHide
                 });
@@ -948,7 +957,7 @@ Item {
         }
 
         function toggleReveal(selector: string, value: string): string {
-            return withBarConfig(selector, value, false, bar => {
+            return withAutoHideBarConfig(selector, value, bar => {
                 if (!bar.autoHide && !BarWidgetService.dankBarItems[bar.id]?.fullscreenAutoHide)
                     return "BAR_AUTO_HIDE_DISABLED";
                 if (!(bar.visible ?? true)) {
@@ -1975,14 +1984,15 @@ Item {
                 };
                 return results[CompositorService.toggleSpecialWorkspace(name)];
             }
-            if (!CompositorService.isHyprland)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
-            CompositorService.toggleSpecialWorkspace(name);
+            if (CompositorService.toggleSpecialWorkspace(name) === "failed")
+                return "SCRATCHPAD_TOGGLE_FAILED";
             return "SCRATCHPAD_TOGGLED";
         }
 
         function move(name: string): string {
-            if (!CompositorService.isHyprland && !CompositorService.isNiri)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
             const active = CompositorService.scratchpadFocusedWindow();
             if (!active)
@@ -1993,7 +2003,7 @@ Item {
         }
 
         function restore(): string {
-            if (!CompositorService.isHyprland && !CompositorService.isNiri)
+            if (!CompositorService.supportsScratchpads)
                 return "SCRATCHPAD_UNSUPPORTED_COMPOSITOR";
             const active = CompositorService.scratchpadFocusedWindow();
             if (!active)
@@ -2019,7 +2029,7 @@ Item {
         }
 
         function open(): string {
-            if (!CompositorService.isNiri && !CompositorService.isHyprland && !CompositorService.isMango)
+            if (!CompositorService.supportsWindowRules)
                 return "WINDOW_RULES_UNSUPPORTED_COMPOSITOR";
             root.windowRuleModalLoaderRef.active = true;
             if (root.windowRuleModalLoaderRef.item) {
@@ -2038,7 +2048,7 @@ Item {
         }
 
         function toggle(): string {
-            if (!CompositorService.isNiri && !CompositorService.isHyprland && !CompositorService.isMango)
+            if (!CompositorService.supportsWindowRules)
                 return "WINDOW_RULES_UNSUPPORTED_COMPOSITOR";
             root.windowRuleModalLoaderRef.active = true;
             if (root.windowRuleModalLoaderRef.item) {

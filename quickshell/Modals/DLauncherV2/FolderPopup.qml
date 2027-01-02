@@ -293,7 +293,6 @@ Item {
             controlHeight: root.headerHeight
             cornerRadius: Theme.fullRadius(width, height)
             backgroundColor: "transparent"
-            normalBorderColor: "transparent"
             textColor: Theme.onSurface
             font.pixelSize: Theme.fontSizeLarge
             font.weight: Theme.fontWeightMedium

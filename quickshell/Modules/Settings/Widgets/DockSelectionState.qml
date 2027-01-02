@@ -7,18 +7,9 @@ Item {
     id: root
 
     property string selectedDockId: SettingsUiState.dockHubSelection
-    onSelectedDockIdChanged: {
-        if (SettingsUiState.dockHubSelection !== selectedDockId)
-            SettingsUiState.dockHubSelection = selectedDockId;
-    }
 
-    Connections {
-        target: SettingsUiState
-
-        function onDockHubSelectionChanged() {
-            if (root.selectedDockId !== SettingsUiState.dockHubSelection)
-                root.selectedDockId = SettingsUiState.dockHubSelection;
-        }
+    function select(id) {
+        SettingsUiState.dockHubSelection = id;
     }
 
     Connections {
@@ -31,10 +22,11 @@ Item {
 
     Component.onCompleted: normalizeSelection()
 
+    // An object made for one dock must not move the user's selection.
     function normalizeSelection() {
-        if (SettingsData.getDockConfig(root.selectedDockId))
+        if (SettingsData.getDockConfig(SettingsUiState.dockHubSelection))
             return;
-        root.selectedDockId = SettingsData.dockConfigs[0]?.id ?? "";
+        select(SettingsData.dockConfigs[0]?.id ?? "");
     }
 
     readonly property var config: {

@@ -27,9 +27,12 @@ DPopout {
     sideBlurRadius: contentLoader.item?.surfaceRadius ?? 0
     inputMargin: editMode ? CcMetrics.editOverflow : 0
     minimumSurfaceWidth: editMode ? CcMetrics.sheetWidthFor(gridColumnCap) : 0
+    minimumSurfaceHeight: maxPopupHeight
+    snapsWhileOpening: expandedSection === _openedSection
 
     property string expandedSection: ""
     property string pendingSection: ""
+    property string _openedSection: ""
     // Outlives the content, which unloads a while after closing.
     property int currentPage: 0
     property var triggerScreen: null
@@ -205,6 +208,7 @@ DPopout {
             openWindow.cancel();
             requestedWindow = "";
             requestedScreenshotMode = "";
+            _openedSection = pendingSection;
             expandedSection = pendingSection;
             pendingSection = "";
             return;

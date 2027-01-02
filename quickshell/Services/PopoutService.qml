@@ -41,6 +41,63 @@ Singleton {
     property var dankLauncherV2Modal: null
     property var dankLauncherV2ModalLoader: null
     property var dankIslandRouter: null
+    property var dockLauncherHosts: []
+    readonly property bool dockLauncherOpen: dockLauncherHosts.some(host => host?.launcherOpen === true)
+
+    function registerDockLauncherHost(host) {
+        if (!host || dockLauncherHosts.includes(host))
+            return;
+        dockLauncherHosts = dockLauncherHosts.concat([host]);
+    }
+
+    function unregisterDockLauncherHost(host) {
+        if (!host || !dockLauncherHosts.includes(host))
+            return;
+        dockLauncherHosts = dockLauncherHosts.filter(item => item !== host);
+    }
+
+    function dockLauncherHostForScreen(screen) {
+        const name = screen?.name ?? "";
+        const eligible = dockLauncherHosts.filter(host => host && host.hasApps && host.config?.enabled && !host.usesConnectedFrameChrome && !host.hiddenForFullscreen && !(host.fullscreenOnScreen && !host.usesOverlayLayer && !SettingsData.launcherUseOverlayLayer) && (host.hostWindow?.visible ?? true) && (!name || host.modelData?.name === name));
+        if (eligible.length === 0)
+            return null;
+        return eligible.find(host => host.config.mode !== "taskbar") ?? eligible[0];
+    }
+
+    function openDockLauncher(query, mode, screen) {
+        const target = screen ?? CompositorService.getFocusedScreen();
+        const host = dockLauncherHostForScreen(target);
+        if (!host)
+            return false;
+        for (const other of dockLauncherHosts) {
+            if (other !== host && other?.launcherOpen)
+                other.closeLauncher();
+        }
+        return host.openLauncher(query || "", mode || "");
+    }
+
+    function toggleDockLauncher(query, mode, screen) {
+        const target = screen ?? CompositorService.getFocusedScreen();
+        const host = dockLauncherHostForScreen(target);
+        if (!host)
+            return false;
+        if (host.launcherOpen) {
+            host.closeLauncher();
+            return true;
+        }
+        return openDockLauncher(query, mode, target);
+    }
+
+    function closeDockLauncher() {
+        let closed = false;
+        for (const host of dockLauncherHosts) {
+            if (!host?.launcherOpen)
+                continue;
+            host.closeLauncher();
+            closed = true;
+        }
+        return closed;
+    }
     property var spotlightBarModal: null
     property var spotlightBarModalLoader: null
     property var powerMenuModal: null
@@ -1361,17 +1418,24 @@ Singleton {
         return notepadSlideouts[0];
     }
 
-    function slideoutClearance(screen, edge) {
+    function _slideoutForEdge(screen, edge) {
         const screenName = screen?.name ?? "";
         if (!screenName || !notepadSlideouts)
-            return 0;
+            return null;
         for (let i = 0; i < notepadSlideouts.length; i++) {
             const s = notepadSlideouts[i];
-            if (!s || !s.isVisible || s.modelData?.name !== screenName || s.slideEdge !== edge)
-                continue;
-            return s.frameInsetEdge + s.alignedEdgeGap + s.alignedWidth;
+            if (s && s.mappedVisible && s.modelData?.name === screenName && s.slideEdge === edge)
+                return s;
         }
-        return 0;
+        return null;
+    }
+
+    function slideoutClearance(screen, edge) {
+        return _slideoutForEdge(screen, edge)?.currentClearance ?? 0;
+    }
+
+    function slideoutTargetClearance(screen, edge) {
+        return _slideoutForEdge(screen, edge)?.targetClearance ?? 0;
     }
 
     // The remembered mode wins until the user changes the default in settings.

@@ -21,7 +21,10 @@ function service(globals) {
         I18n: { tr: text => text },
         Quickshell: { screens: [] },
         CompositorService: { getFocusedScreen: () => null },
-        SettingsData: { getScreenDisplayName: screen => screen?.name ?? "" },
+        SettingsData: {
+            getScreenDisplayName: screen => screen?.name ?? "",
+            getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean)
+        },
         SessionData: {
             lastBrightnessDevice: "",
             getBrightnessExponential: () => false,
@@ -43,7 +46,6 @@ function service(globals) {
         currentDevice: "",
         lastIpcGroup: [],
         lastIpcDevice: "",
-        clearDevicePendingOsd() {},
         linearToExponential: value => value,
         deviceSwitched() {},
         brightnessChanged() {}
@@ -51,6 +53,9 @@ function service(globals) {
     context.root = context;
     for (const name of [
         "isDeviceUserControlled",
+        "markDevicePendingOsd",
+        "isDevicePendingOsd",
+        "clearDevicePendingOsd",
         "updateSingleDevice",
         "updateFromBrightnessState",
         "getDeviceBrightness",
@@ -66,7 +71,12 @@ function service(globals) {
         "lastIpcTargets",
         "resolveScreen",
         "pinnedDevices",
+        "screenPinKeys",
         "screenPinnedDevices",
+        "migrateScreenPins",
+        "_screenHasSharedPins",
+        "toggleScreenPin",
+        "clearScreenPins",
         "screenMatchedDevice",
         "screenAutoTargets",
         "screenBrightnessTargets",
@@ -145,7 +155,7 @@ test("pins read legacy single-device strings and skip unplugged devices", () => 
 test("each screen targets its own pins and only unpinned screens follow the last target", () => {
     const context = service({
         devices: [{ id: "ddc:i2c-11" }, { id: "ddc:i2c-12" }, { id: "ddc:i2c-13" }, { id: "backlight:a" }],
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "DP-1": ["ddc:i2c-11"], "DP-2": ["ddc:i2c-12", "ddc:i2c-13"] } },
         lastIpcDevice: "backlight:a"
     });
@@ -162,7 +172,7 @@ test("each screen targets its own pins and only unpinned screens follow the last
 test("only screens that target the changed device react to it", () => {
     const context = service({
         devices: [{ id: "ddc:i2c-11" }, { id: "ddc:i2c-12" }, { id: "ddc:i2c-13" }],
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "DP-1": ["ddc:i2c-11"], "DP-2": ["ddc:i2c-12", "ddc:i2c-13"] } }
     });
 
@@ -180,7 +190,7 @@ test("pins silence a device that changes on its own but never the keyboard backl
     const devices = [{ id: panel, class: "backlight" }, { id: touchBar, class: "backlight" }, { id: keyboard, class: "leds" }];
     const context = service({
         devices,
-        SettingsData: { getScreenDisplayName: screen => screen.name },
+        SettingsData: { getScreenDisplayName: screen => screen.name, getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean) },
         CacheData: { brightnessDevicePins: { "eDP-1": [panel] } },
         lastIpcDevice: panel
     });
@@ -276,7 +286,10 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     const hdmi = { name: "HDMI-A-1", model: "Mi Monitor" };
     const context = service({
         Quickshell: { screens: [dp3, hdmi] },
-        SettingsData: { getScreenDisplayName: screen => screen?.model || screen?.name || "" },
+        SettingsData: {
+            getScreenDisplayName: screen => screen?.model || screen?.name || "",
+            getScreenKeys: screen => [screen?.name, screen?.model].filter(Boolean)
+        },
         devices: [{ id: "software:DP-3", class: "software" }, { id: "software:HDMI-A-1", class: "software" }],
         CacheData: { brightnessDevicePins: { G243FW: ["software:DP-3"], "Mi Monitor": ["software:HDMI-A-1"], "DP-9": ["software:DP-3"] } }
     });
@@ -286,6 +299,135 @@ test("screenPinnedDevices resolves screen names under displayNameMode model and 
     assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["software:DP-3"]);
     assert.deepEqual(plain(context.screenPinnedDevices(hdmi)), ["software:HDMI-A-1"]);
     assert.deepEqual(plain(context.screenPinnedDevices("DP-9")), ["software:DP-3"]);
+});
+
+test("screenPinnedDevices resolves legacy Unknown pin keys", () => {
+    const screen = { name: "DP-3", model: "Unknown" };
+    const context = service({
+        Quickshell: { screens: [screen] },
+        SettingsData: {
+            getScreenDisplayName: () => "G243FW",
+            getScreenKeys: () => ["G243FW", "DP-3", "Unknown-0", "Unknown"]
+        },
+        devices: [{ id: "software:DP-3", class: "software" }],
+        CacheData: { brightnessDevicePins: { "Unknown-0": ["software:DP-3"] } }
+    });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["software:DP-3"]);
+});
+
+test("migrateScreenPins merges legacy pins into the canonical key", () => {
+    const screen = { name: "DP-3", model: "Unknown" };
+    const context = service({
+        Quickshell: { screens: [screen] },
+        SettingsData: {
+            getScreenDisplayName: () => "G243FW",
+            getScreenKeys: () => ["G243FW", "DP-3", "Unknown-0", "Unknown"]
+        },
+        devices: [{ id: "software:DP-3", class: "software" }, { id: "ddc:i2c-11", class: "ddc" }],
+        CacheData: {
+            brightnessDevicePins: { "Unknown-0": ["software:DP-3"], "G243FW": ["ddc:i2c-11"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    assert.equal(context.migrateScreenPins("DP-3"), "G243FW");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "G243FW": ["ddc:i2c-11", "software:DP-3"] });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-3")), ["ddc:i2c-11", "software:DP-3"]);
+});
+
+test("migrateScreenPins keeps bare model keys shared with another screen", () => {
+    const screen = { name: "DP-3", model: "Unknown" };
+    const context = service({
+        Quickshell: { screens: [screen] },
+        SettingsData: {
+            getScreenDisplayName: () => "G243FW",
+            getScreenKeys: () => ["G243FW", "DP-3", "Unknown-0", "Unknown"],
+            getScreenMigrationKeys: () => ["Unknown-0"]
+        },
+        devices: [{ id: "software:DP-3", class: "software" }],
+        CacheData: {
+            brightnessDevicePins: { "Unknown-0": ["software:DP-3"], "Unknown": ["software:DP-4"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    assert.equal(context.migrateScreenPins("DP-3"), "G243FW");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "Unknown": ["software:DP-4"], "G243FW": ["software:DP-3"] });
+});
+
+test("toggleScreenPin seeds shared model pins and unpins one screen", () => {
+    const screens = [{ name: "DP-1", model: "Panel", x: 0 }, { name: "DP-2", model: "Panel", x: 1920 }];
+    const context = service({
+        Quickshell: { screens },
+        SettingsData: {
+            getScreenDisplayName: screen => screen.name === "DP-1" ? "Panel-0" : "Panel-1",
+            getScreenKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1", "Panel"] : ["Panel-1", "DP-2", "Panel"],
+            getScreenMigrationKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1"] : ["Panel-1", "DP-2"]
+        },
+        devices: [{ id: "ddc:a" }, { id: "ddc:b" }],
+        CacheData: {
+            brightnessDevicePins: { "Panel": ["ddc:a"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-1")), ["ddc:a"]);
+    context.toggleScreenPin("DP-1", "ddc:a");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "Panel": ["ddc:a"], "Panel-0": [] });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-1")), []);
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-2")), ["ddc:a"]);
+    context.toggleScreenPin("DP-1", "ddc:a");
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-1")), ["ddc:a"]);
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-2")), ["ddc:a"]);
+});
+
+test("pinning a device keeps pins read from a shared model key", () => {
+    const screens = [{ name: "DP-1", model: "Panel", x: 0 }, { name: "DP-2", model: "Panel", x: 1920 }];
+    const context = service({
+        Quickshell: { screens },
+        SettingsData: {
+            getScreenDisplayName: screen => screen.name === "DP-1" ? "Panel-0" : "Panel-1",
+            getScreenKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1", "Panel"] : ["Panel-1", "DP-2", "Panel"],
+            getScreenMigrationKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1"] : ["Panel-1", "DP-2"]
+        },
+        devices: [{ id: "ddc:a" }, { id: "ddc:b" }],
+        CacheData: {
+            brightnessDevicePins: { "Panel": ["ddc:a"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    context.toggleScreenPin("DP-1", "ddc:b");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins["Panel-0"]), ["ddc:b", "ddc:a"]);
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins["Panel"]), ["ddc:a"]);
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-1")), ["ddc:b", "ddc:a"]);
+});
+
+test("clearScreenPins stops shared fallback without clearing another screen", () => {
+    const screens = [{ name: "DP-1", model: "Panel", x: 0 }, { name: "DP-2", model: "Panel", x: 1920 }];
+    const context = service({
+        Quickshell: { screens },
+        SettingsData: {
+            getScreenDisplayName: screen => screen.name === "DP-1" ? "Panel-0" : "Panel-1",
+            getScreenKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1", "Panel"] : ["Panel-1", "DP-2", "Panel"],
+            getScreenMigrationKeys: screen => screen.name === "DP-1" ? ["Panel-0", "DP-1"] : ["Panel-1", "DP-2"]
+        },
+        devices: [{ id: "ddc:a" }],
+        CacheData: {
+            brightnessDevicePins: { "Panel": ["ddc:a"] },
+            set(key, value) {
+                this[key] = value;
+            }
+        }
+    });
+    context.clearScreenPins("DP-1");
+    assert.deepEqual(plain(context.CacheData.brightnessDevicePins), { "Panel": ["ddc:a"], "Panel-0": [] });
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-1")), []);
+    assert.deepEqual(plain(context.screenPinnedDevices("DP-2")), ["ddc:a"]);
 });
 
 test("sliderDefaultTargets enforces explicit device, legacy fallback, and pins", () => {
@@ -360,4 +502,52 @@ test("state updates refresh devices current and percentage while preserving disp
     assert.equal(context.devices[1].current, 45);
     assert.equal(context.devices[1].percentage, 90);
     assert.equal(context.devices[1].displayMax, 50);
+});
+
+test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight updates while preserving DMS-initiated OSD", () => {
+    const events = [];
+    const context = service({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 300, percentage: 50, max: 600, backend: "sysfs", displayMax: 100 }
+        ],
+        deviceBrightness: { "backlight:intel_backlight": 50 },
+        brightnessChanged(showOsd, deviceIds) {
+            events.push({ showOsd, deviceIds: plain(deviceIds) });
+        }
+    });
+    context.SettingsData.osdBrightnessExternalEnabled = false;
+
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 330, currentPercent: 55, max: 600, backend: "sysfs" });
+    assert.equal(context.deviceBrightness["backlight:intel_backlight"], 55);
+    assert.deepEqual(events, [{ showOsd: false, deviceIds: ["backlight:intel_backlight"] }]);
+
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 360, currentPercent: 60, max: 600, backend: "sysfs" }
+        ]
+    });
+    assert.equal(context.deviceBrightness["backlight:intel_backlight"], 60);
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+
+    context.markDevicePendingOsd("backlight:intel_backlight");
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 390, currentPercent: 65, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
+
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 402, currentPercent: 67, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+
+    context.pendingOsdDevices = { "backlight:intel_backlight": Date.now() - 5000 };
+    context.updateSingleDevice({ id: "backlight:intel_backlight", class: "backlight", current: 420, currentPercent: 70, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
+
+    context.markDevicePendingOsd("backlight:intel_backlight");
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "backlight:intel_backlight", class: "backlight", current: 438, currentPercent: 73, max: 600, backend: "sysfs" }
+        ]
+    });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:intel_backlight"] });
+    assert.equal(context.pendingOsdDevices["backlight:intel_backlight"], undefined);
 });

@@ -3,19 +3,27 @@ package plugins
 import (
 	"encoding/json"
 	"errors"
+	"net"
+	"net/http"
+	"net/http/cgi"
+	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/clipolicy"
 	"github.com/duxlabs-dev/dux-shell/core/internal/registries"
 	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/crypto/ssh/agent"
 )
 
 const testRegistryURL = "https://example.com/test-registry.git"
@@ -69,6 +77,10 @@ func (m *mockGitClient) CheckoutRevision(path string, revision string) error {
 		return m.checkoutFunc(path, revision)
 	}
 	return nil
+}
+
+func (m *mockGitClient) LocalChanges(string) (bool, bool, error) {
+	return false, false, nil
 }
 
 func TestRealGitClientRevisionCheckout(t *testing.T) {
@@ -377,7 +389,6 @@ func TestRegistriesDisabledByPolicy(t *testing.T) {
 func TestUpdate(t *testing.T) {
 	t.Run("skips the pull while the clone is fresh", func(t *testing.T) {
 		registry, fs, tmpDir := setupTestRegistry(t)
-		registry.maxAge = registryMaxAge
 		dir := filepath.Join(tmpDir, "test")
 		require.NoError(t, fs.MkdirAll(dir, 0o755))
 
@@ -402,12 +413,12 @@ func TestUpdate(t *testing.T) {
 
 	t.Run("pulls when the stamp is dated in the future", func(t *testing.T) {
 		registry, fs, tmpDir := setupTestRegistry(t)
-		registry.maxAge = registryMaxAge
 		src := registry.registries[0]
 		require.NoError(t, fs.MkdirAll(filepath.Join(tmpDir, src.Name), 0o755))
-		require.NoError(t, afero.WriteFile(fs, registry.stampPath(src), nil, 0o600))
+		stamp := filepath.Join(tmpDir, src.Name+".pulled")
+		require.NoError(t, afero.WriteFile(fs, stamp, nil, 0o600))
 		future := time.Now().Add(24 * time.Hour)
-		require.NoError(t, fs.Chtimes(registry.stampPath(src), future, future))
+		require.NoError(t, fs.Chtimes(stamp, future, future))
 
 		pulls := 0
 		registry.git = &mockGitClient{
@@ -730,6 +741,67 @@ func TestRealGitClientHasUpdatesIgnoresLocalAheadAfterRemoteRewind(t *testing.T)
 	assert.Equal(t, first.String(), remoteHash)
 }
 
+func TestSilentServerTimesOut(t *testing.T) {
+	dir := t.TempDir()
+	agentSocket, err := net.Listen("unix", filepath.Join(dir, "agent"))
+	require.NoError(t, err)
+	defer agentSocket.Close()
+	go func() {
+		for {
+			conn, err := agentSocket.Accept()
+			if err != nil {
+				return
+			}
+			go agent.ServeAgent(agent.NewKeyring(), conn) //nolint:errcheck
+		}
+	}()
+	knownHosts := filepath.Join(dir, "known_hosts")
+	require.NoError(t, os.WriteFile(knownHosts, nil, 0o600))
+	t.Setenv("SSH_AUTH_SOCK", agentSocket.Addr().String())
+	t.Setenv("SSH_KNOWN_HOSTS", knownHosts)
+	silent, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer silent.Close()
+	client := &realGitClient{timeout: 50 * time.Millisecond}
+
+	for _, scheme := range []string{"http", "ssh"} {
+		url := scheme + "://" + silent.Addr().String() + "/plugin"
+		cloned := filepath.Join(dir, scheme)
+		pulled, base := setupUpstream(t, "plugin")
+		repo, err := git.PlainOpen(pulled)
+		require.NoError(t, err)
+		_, err = repo.CreateRemote(&config.RemoteConfig{Name: "origin", URLs: []string{url}})
+		require.NoError(t, err)
+		calls := map[string]func() error{
+			"clone": func() error { return client.PlainClone(cloned, url) },
+			"pull":  func() error { return client.Pull(pulled) },
+			"fetch": func() error { return client.CheckoutRevision(pulled, testCommit) },
+		}
+		if scheme == "ssh" {
+			calls["list"] = func() error {
+				_, _, _, err := client.HasUpdates(pulled)
+				return err
+			}
+		}
+		for name, call := range calls {
+			t.Run(scheme+" "+name, func(t *testing.T) {
+				done := make(chan error, 1)
+				go func() { done <- call() }()
+				select {
+				case err := <-done:
+					var netErr net.Error
+					require.ErrorAs(t, err, &netErr)
+					require.True(t, netErr.Timeout(), err)
+				case <-time.After(5 * time.Second):
+					t.Fatal("still waiting for a silent server")
+				}
+			})
+		}
+		require.NoDirExists(t, cloned)
+		require.Equal(t, base, headOf(t, pulled))
+	}
+}
+
 func TestNewRegistryCachesPerUser(t *testing.T) {
 	cache := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache)
@@ -737,4 +809,89 @@ func TestNewRegistryCachesPerUser(t *testing.T) {
 	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
 	require.NoError(t, err)
 	assert.Equal(t, filepath.Join(cache, "dms", "registries"), registry.cacheDir)
+}
+
+func TestRealGitClientShallowRegistrySync(t *testing.T) {
+	gitBin, err := exec.LookPath("git")
+	if err != nil {
+		t.Skip("git binary not available")
+	}
+	execPathOut, err := exec.Command(gitBin, "--exec-path").Output()
+	require.NoError(t, err)
+	httpBackend := filepath.Join(strings.TrimSpace(string(execPathOut)), "git-http-backend")
+	if _, err := os.Stat(httpBackend); err != nil {
+		t.Skip("git-http-backend not available")
+	}
+
+	root := t.TempDir()
+	// A git hook exports GIT_DIR and friends, which would point these commands at the outer repo.
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "GIT_") {
+			t.Setenv(name, "")
+			os.Unsetenv(name)
+		}
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", "")
+	t.Setenv("GIT_CONFIG_SYSTEM", "")
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("XDG_CACHE_HOME", root)
+
+	runGit := func(dir string, args ...string) string {
+		t.Helper()
+		cmd := exec.Command(gitBin, append([]string{"-C", dir}, args...)...)
+		out, err := cmd.CombinedOutput()
+		require.NoError(t, err, "git %v failed: %s", args, out)
+		return strings.TrimSpace(string(out))
+	}
+
+	work := filepath.Join(root, "work")
+	bare := filepath.Join(root, "repo.git")
+	require.NoError(t, os.MkdirAll(work, 0o755))
+	runGit(work, "init", "-b", "master")
+
+	commit := func(content string) {
+		t.Helper()
+		require.NoError(t, os.WriteFile(filepath.Join(work, "value.txt"), []byte(content), 0o644))
+		runGit(work, "add", "value.txt")
+		runGit(work, "-c", "user.name=DMS Test", "-c", "user.email=test@example.com", "commit", "-m", content)
+	}
+
+	commit("v1")
+	commit("v2")
+	runGit(work, "tag", "v2.0")
+	runGit(work, "branch", "other")
+	runGit(root, "clone", "--bare", "--quiet", work, bare)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		(&cgi.Handler{
+			Path: httpBackend,
+			Env:  []string{"GIT_PROJECT_ROOT=" + root, "GIT_HTTP_EXPORT_ALL=1"},
+		}).ServeHTTP(w, r)
+	}))
+	defer srv.Close()
+	url := srv.URL + "/repo.git"
+
+	registry, err := NewRegistryWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+
+	shallowDir := filepath.Join(t.TempDir(), "shallow")
+	require.NoError(t, registry.git.PlainClone(shallowDir, url))
+	assert.Equal(t, "1", runGit(shallowDir, "rev-list", "--count", "HEAD"))
+	assert.Empty(t, runGit(shallowDir, "tag", "-l"))
+	assert.NotContains(t, runGit(shallowDir, "for-each-ref", "--format=%(refname)", "refs/remotes"), "other")
+
+	commit("v3")
+	commit("v4")
+	runGit(work, "push", "--quiet", bare, "HEAD")
+	require.NoError(t, registry.git.Pull(shallowDir))
+	assert.Equal(t, "1", runGit(shallowDir, "rev-list", "--count", "HEAD"))
+	data, err := os.ReadFile(filepath.Join(shallowDir, "value.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "v4", string(data))
+
+	manager, err := NewManagerWithFs(afero.NewMemMapFs())
+	require.NoError(t, err)
+	pluginDir := filepath.Join(t.TempDir(), "plugin")
+	require.NoError(t, manager.gitClient.PlainClone(pluginDir, url))
+	assert.Equal(t, "4", runGit(pluginDir, "rev-list", "--count", "HEAD"))
 }

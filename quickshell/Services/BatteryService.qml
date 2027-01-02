@@ -243,7 +243,7 @@ Singleton {
 
         onTriggered: {
             root.suppressSound = false;
-            root.applyPowerProfile();
+            root.applyPowerProfile(true);
         }
     }
 
@@ -255,7 +255,8 @@ Singleton {
         }
     }
 
-    function applyPowerProfile() {
+    // PowerProfiles.profile is a default until the daemon has answered: force skips the comparison with it.
+    function applyPowerProfile(force = false) {
         if (!batteryAvailable)
             return;
 
@@ -266,7 +267,7 @@ Singleton {
 
         const targetProfile = parseInt(profileValue);
 
-        if (isNaN(targetProfile) || PowerProfiles.profile === targetProfile)
+        if (isNaN(targetProfile) || (!force && PowerProfiles.profile === targetProfile))
             return;
 
         PowerProfileWatcher.applyProfile(targetProfile);
@@ -498,7 +499,7 @@ Singleton {
         case "level":
             return _rampColor(BatteryDevices.levelRamp(percentage, charging, SettingsData.batteryLowThreshold, SettingsData.batteryCriticalThreshold));
         default:
-            return neutral;
+            return low ? Theme.error : charging || pluggedIn ? accent : neutral;
         }
     }
 

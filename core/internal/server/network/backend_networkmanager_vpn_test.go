@@ -332,7 +332,7 @@ func TestCancelledBrowserLoginIsNotAFailure(t *testing.T) {
 
 	assert.NotNil(t, backend.cancelBrowserLoginFor("a"))
 	assert.ErrorIs(t, <-errs, errVPNBrowserLoginCancelled)
-	backend.handleVPNStateChange(nmVPNStateFailed, 0)
+	backend.handleDBusSignal(&dbus.Signal{Name: dbusNMActiveConnInterface + ".StateChanged", Body: []any{uint32(4), uint32(2)}})
 
 	assert.Empty(t, backend.state.VPNError)
 	assert.False(t, backend.state.IsConnectingVPN)

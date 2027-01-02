@@ -52,7 +52,7 @@ function facade(compositor, globals) {
         filterCurrentDisplay,
         ...globals
     });
-    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
+    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "_windowOnOtherScreen", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
         lift(compositorService, name, context);
     return context;
 }
@@ -136,6 +136,19 @@ test("niri active window: focused window on the bar's screen wins, foreign activ
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, { appId: "dead", title: "dead" }), { activeWindow: null, onActiveWorkspace: false, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "DP-3", false, s.toplevels[3], null), { activeWindow: 3, onActiveWorkspace: true, pid: 0 });
     assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[0], s.toplevels[0]), { activeWindow: 1, onActiveWorkspace: true, pid: 102 });
+});
+
+test("niri previous window from another screen is never retained", () => {
+    const s = niriState("twoScreens");
+    const own = { activeWindow: 1, onActiveWorkspace: true, pid: 102 };
+    // Opening the popout takes focus, leaving no active toplevel.
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[0]), own);
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", true, null, s.toplevels[0]), own);
+    // Focus moved on to a third window, on yet another screen.
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, s.toplevels[3], s.toplevels[0]), own);
+    // The remembered window itself was moved to another screen.
+    s.windows.find(w => w.id === 13).workspace_id = 1;
+    assert.deepEqual(focusedAppNiri(s, "HDMI-A-1", false, null, s.toplevels[2]), own);
 });
 
 test("niri last-focused fallback applies only while the popout is open, ghosts on empty workspaces are dropped", () => {
@@ -248,4 +261,59 @@ test("niri maximized: counts while its column is viewed or a floating window is 
     assert.equal(niriMaximized(s, 10), true);
     assert.equal(niriMaximized(s, 11), false);
     assert.equal(niriMaximized(s, 12), true);
+});
+
+test("umbriel pairs same-titled windows by activation and survives a title still in flight", () => {
+    const windows = [
+        { id: "a", app_id: "foot", title: "sh", active: false },
+        { id: "b", app_id: "foot", title: "sh", active: true },
+        { id: "c", app_id: "firefox", title: "old", active: false }
+    ];
+    const toplevels = [
+        { appId: "foot", title: "sh", activated: true },
+        { appId: "foot", title: "sh", activated: false },
+        { appId: "firefox", title: "new", activated: false },
+        { appId: "unknown", title: "", activated: false }
+    ];
+    const pairs = model.umbrielPairs(windows, toplevels);
+    assert.deepEqual(toplevels.map(t => pairs.get(t)?.id), ["b", "a", "c", undefined]);
+});
+
+test("umbriel sorts by output, workspace index and position, unmatched windows last", () => {
+    const workspaces = [{ id: "ws-2", index: 2 }, { id: "ws-10", index: 10 }];
+    const win = (id, output, workspace, x, y) => ({ id, app_id: id, title: id, output, workspace, x, y });
+    const windows = [win("e", "DP-2", "ws-2", 0, 0), win("d", "DP-1", "ws-10", 0, 0), win("c", "DP-1", "ws-2", 500, 0), win("b", "DP-1", "ws-2", 0, 600), win("a", "DP-1", "ws-2", 0, 0)];
+    const toplevels = ["new", "e", "d", "c", "b", "a"].map(id => ({ appId: id, title: id }));
+    assert.equal(model.umbrielSortToplevels(windows, workspaces, toplevels).map(t => t.appId).join(), "a,b,c,d,e,new");
+});
+
+test("umbriel active workspace keeps pinned windows and shown scratchpads, per output", () => {
+    const workspaces = [{ id: "ws-1", active: true }, { id: "ws-2", active: false }];
+    const on = win => model.umbrielOnActiveWorkspace({ output: "DP-1", workspace: "ws-2", visible: false, pinned: false, scratchpad: "", ...win }, workspaces, "DP-1");
+    assert.equal(on({ workspace: "ws-1" }), true);
+    assert.equal(on({}), false);
+    assert.equal(on({ workspace: "ws-1", output: "DP-2" }), false);
+    assert.equal(on({ pinned: true, visible: true }), true);
+    assert.equal(on({ scratchpad: "term", visible: true }), true);
+    assert.equal(on({ scratchpad: "term" }), false);
+});
+
+test("umbriel scratchpad requests resolve to a name the config accepts", () => {
+    const target = (declared, name) => model.umbrielScratchpadTarget(declared, name);
+    assert.equal(target([], ""), "");
+    assert.equal(target([], "special"), "");
+    assert.equal(target(["music", "term"], ""), "music");
+    assert.equal(target(["music", "default"], "special"), "default");
+    assert.equal(target(["music", "special"], "special"), "special");
+    assert.equal(target(["music", "term"], "special:term"), "term");
+    assert.equal(target([], "default"), "");
+    for (const [declared, name] of [[["music"], "musci"], [["music"], "default"], [[], "music"]])
+        assert.equal(target(declared, name), null);
+});
+
+test("umbriel scratchpad moves focus the window first unless it already is", () => {
+    const steps = (...args) => JSON.parse(JSON.stringify(model.umbrielScratchpadActions(...args)));
+    assert.deepEqual(steps("window-move-to-scratchpad", "music", "a", "b"), [{ action: "window-focus", window: "a" }, { action: "window-move-to-scratchpad", scratchpad: "music" }]);
+    assert.deepEqual(steps("window-move-to-scratchpad", "", "a", "a"), [{ action: "window-move-to-scratchpad" }]);
+    assert.deepEqual(steps("scratchpad-toggle", "music", "", ""), [{ action: "scratchpad-toggle", scratchpad: "music" }]);
 });

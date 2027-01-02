@@ -14,6 +14,7 @@ type SessionState struct {
 	SessionID         string `json:"sessionId"`
 	SessionPath       string `json:"sessionPath"`
 	Locked            bool   `json:"locked"`
+	LockRequests      uint64 `json:"lockRequests"`
 	Active            bool   `json:"active"`
 	IdleHint          bool   `json:"idleHint"`
 	IdleSinceHint     uint64 `json:"idleSinceHint"`
@@ -52,9 +53,11 @@ type Manager struct {
 	sessionPath           dbus.ObjectPath
 	managerObj            dbus.BusObject
 	sessionObj            dbus.BusObject
+	followWG              sync.WaitGroup
+	outageWG              sync.WaitGroup
+	restored              chan struct{}
 	dirty                 chan struct{}
 	notifierWg            sync.WaitGroup
-	signals               chan *dbus.Signal
 	sigWG                 sync.WaitGroup
 	inhibitMu             sync.Mutex
 	inhibitFile           *os.File
@@ -64,6 +67,9 @@ type Manager struct {
 	inSleepCycle          atomic.Bool
 	sleepCycleID          atomic.Uint64
 	prelockedReady        atomic.Bool
+	hintMu                sync.Mutex
+	missedLockedHint      atomic.Pointer[bool]
+	handledSuspend        atomic.Int64
 	lockerReadyChMu       sync.Mutex
 	lockerReadyCh         chan struct{}
 	lockTimerMu           sync.Mutex
@@ -72,6 +78,11 @@ type Manager struct {
 	fallbackDelay         time.Duration
 	keepLockOnUnlock      bool
 	lockPolicy            LockPolicy
+
+	// Serializes changes of the connection and the session path.
+	bindMu sync.Mutex
+	// Guards conn, managerObj and sessionObj.
+	connMu sync.RWMutex
 }
 
 // LockPolicy holds the lock settings an administrator policy manages; nil

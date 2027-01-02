@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Wayland
 import qs.Common
+import qs.Modules.ControlCenter.Widgets
 import qs.Modules.ProcessList
 import qs.Services
 import qs.DCommon.Widgets
@@ -186,44 +187,13 @@ DFloatingWindow {
                 processesTabLoader.item.handleKey(event);
         }
 
-        Rectangle {
+        CcEmptyState {
             anchors.centerIn: parent
-            width: 400
-            height: 200
-            radius: Theme.cornerRadius
-            color: Theme.errorHover
-            border.color: Theme.error
-            border.width: Theme.outlineWidthFocused
             visible: !DgopService.dgopAvailable
-
-            Column {
-                anchors.centerIn: parent
-                spacing: Theme.spacingL
-
-                DIcon {
-                    name: "error"
-                    size: 48
-                    color: Theme.error
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-
-                StyledText {
-                    text: I18n.tr("System Monitor Unavailable")
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.weight: Theme.fontWeightMedium
-                    color: Theme.error
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-
-                StyledText {
-                    text: I18n.tr("%1 not available", "%1 is a tool or environment variable name").arg("DMS_SOCKET")
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceText
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                }
-            }
+            iconName: "error"
+            iconColor: Theme.error
+            title: I18n.tr("System Monitor Unavailable")
+            subtitle: I18n.tr("%1 not available", "%1 is a tool or environment variable name").arg("DMS_SOCKET")
         }
 
         ColumnLayout {
@@ -349,7 +319,8 @@ DFloatingWindow {
                         Loader {
                             id: processesTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            // Built when first shown, then kept while the window is open.
+                            active: processListModal.visible && (currentTab === 0 || item !== null)
                             visible: currentTab === 0
                             sourceComponent: ProcessesView {
                                 searchText: processListModal.searchText
@@ -363,7 +334,7 @@ DFloatingWindow {
                         Loader {
                             id: performanceTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 1 || item !== null)
                             visible: currentTab === 1
                             sourceComponent: PerformanceView {
                                 currentKey: processListModal.performanceKey
@@ -373,7 +344,7 @@ DFloatingWindow {
                         Loader {
                             id: disksTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 2 || item !== null)
                             visible: currentTab === 2
                             sourceComponent: DisksView {}
                         }
@@ -381,7 +352,7 @@ DFloatingWindow {
                         Loader {
                             id: systemTabLoader
                             anchors.fill: parent
-                            active: processListModal.visible
+                            active: processListModal.visible && (currentTab === 3 || item !== null)
                             visible: currentTab === 3
                             sourceComponent: SystemView {}
                         }

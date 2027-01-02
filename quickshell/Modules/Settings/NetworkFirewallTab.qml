@@ -75,7 +75,7 @@ Item {
         return !!z && !z.builtin && !z.readOnly;
     }
 
-    // Mirrors the backend checks, so the controls only enable where the change can succeed.
+    // Mirrors the backend checks, so the controls only show where the change can succeed.
     function canChangeZone(z) {
         return isCustomZone(z) && z.name !== FirewallService.defaultZone && z.interfaces.length === 0;
     }
@@ -300,6 +300,7 @@ Item {
             visible: root.showZones
             headerActions: DButton {
                 text: I18n.tr("Add")
+                variant: "tonal"
                 iconName: "add"
                 buttonHeight: Theme.buttonHeightXS
                 enabled: !FirewallService.busy
@@ -319,12 +320,12 @@ Item {
                     summary: root.zoneSummary(modelData)
                     selected: root.zoneName === modelData.name
                     toggleVisible: false
-                    deletable: root.isCustomZone(modelData)
-                    deleteEnabled: root.canChangeZone(modelData) && !FirewallService.busy
+                    deletable: root.canChangeZone(modelData)
+                    deleteEnabled: !FirewallService.busy
                     onClicked: SettingsUiState.selectedFirewallZone = modelData.name
                     onDeleteRequested: FirewallService.removeZone(modelData.name)
-                    renameVisible: root.isCustomZone(modelData)
-                    renameEnabled: root.canChangeZone(modelData) && !FirewallService.busy
+                    renameVisible: root.canChangeZone(modelData)
+                    renameEnabled: !FirewallService.busy
                     onRenameRequested: {
                         zoneDialog.renaming = modelData.name;
                         zoneDialog.show(modelData.name);
@@ -353,6 +354,7 @@ Item {
                 visible: !root.readOnly && root.movableInterfaces.length > 0 && (root.zone?.interfaces.length ?? 0) > 0
                 enabled: !FirewallService.busy
                 text: I18n.tr("Move here", "firewalld button on a zone that already has interfaces")
+                variant: "tonal"
                 iconName: "swap_horiz"
                 buttonHeight: Theme.buttonHeightXS
                 onClicked: moveHereHeaderMenu.openDropdownMenu()
@@ -418,7 +420,7 @@ Item {
 
                     DActionButton {
                         iconName: "edit"
-                        tooltipText: I18n.tr("Rename")
+                        Accessible.name: I18n.tr("Rename")
                         onClicked: {
                             interfaceDialog.iface = interfaceRow.modelData;
                             interfaceDialog.show(FirewallService.interfaceLabel(interfaceRow.modelData));
@@ -457,6 +459,7 @@ Item {
             headerActions: DButton {
                 visible: !root.readOnly
                 text: I18n.tr("Add")
+                variant: "tonal"
                 iconName: "add"
                 buttonHeight: Theme.buttonHeightXS
                 onClicked: root.openRule(null, false)
@@ -464,9 +467,7 @@ Item {
 
             SettingsNoteRow {
                 visible: root.readOnly
-                noteIconName: "info"
-                tint: Theme.surfaceVariantText
-                tintBackground: SettingsMetrics.controlSurface
+                severity: "info"
                 text: I18n.tr("This zone is managed by another program, so its rules can't be edited here.", "firewall info message")
             }
 

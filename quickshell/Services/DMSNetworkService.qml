@@ -84,12 +84,17 @@ Singleton {
     property var wifiNetworks: []
     property var savedConnections: []
     property var ssidToConnectionName: ({})
+    // NetworkManager can report Wi-Fi as enabled without an adapter.
+    readonly property bool wifiOn: wifiConnected || (wifiDevices.length > 0 && (wifiEnabled || wifiToggling))
     property var wifiSignalIcon: {
         if (isConnecting) {
             return "wifi";
         }
-        if (!wifiConnected) {
+        if (!wifiOn) {
             return "wifi_off";
+        }
+        if (!wifiConnected) {
+            return "wifi";
         }
         if (wifiSignalStrength >= 50) {
             return "wifi";
@@ -232,6 +237,7 @@ Singleton {
     property string activeDevice: vpnActive.length > 0 ? (vpnActive[0].device || "") : ""
     property string activeState: vpnActive.length > 0 ? (vpnActive[0].state || "") : ""
     property bool vpnConnected: activeUuids.length > 0
+    readonly property string vpnIcon: vpnConnected || vpnIsBusy || vpnConnecting ? "vpn_key" : "vpn_key_off"
     property alias available: root.vpnAvailable
     property alias isBusy: root.vpnIsBusy
     property alias connected: root.vpnConnected
@@ -939,12 +945,17 @@ Singleton {
     function toggleWifiRadio() {
         if (!networkAvailable || wifiToggling)
             return;
+        // Switching off without an adapter would keep one plugged in later off.
+        if (wifiEnabled && wifiDevices.length === 0) {
+            ToastService.showInfo(I18n.tr("No adapters"));
+            return;
+        }
         wifiToggling = true;
         DMSService.sendRequest("network.wifi.toggle", null, response => {
             wifiToggling = false;
 
             if (response.error) {
-                log.warn("Failed to toggle WiFi:", response.error);
+                ToastService.showError(I18n.tr("Failed to toggle Wi-Fi", "toast title when switching the Wi-Fi radio on or off fails"), response.error);
             } else if (response.result) {
                 wifiEnabled = response.result.enabled;
                 ToastService.showInfo(wifiEnabled ? I18n.tr("Wi-Fi enabled") : I18n.tr("Wi-Fi disabled"));

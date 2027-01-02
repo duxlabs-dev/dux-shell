@@ -75,6 +75,7 @@ type NetworkManagerBackend struct {
 	cellularDevices map[string]*cellularDeviceInfo
 	wifiDevice      any
 	settings        any
+	profiles        *profileCache
 
 	// Device lookups for hotplug, injectable so tests can simulate the
 	// window in which NetworkManager does not own its bus name yet.
@@ -133,6 +134,10 @@ type NetworkManagerBackend struct {
 	cachedWiFiSecretMu sync.Mutex
 	// Guarded by stateMutex.
 	vpnUnaskedFields []string
+	// The activation ConnectVPN started, empty until ActivateConnection returns,
+	// and a count telling attempts apart. Both guarded by stateMutex.
+	connectingVPNPath    dbus.ObjectPath
+	connectingVPNAttempt uint64
 
 	// The one browser VPN login (Fortinet or GlobalProtect SAML) allowed at a time.
 	browserLogin *browserLogin
@@ -225,6 +230,7 @@ func (b *NetworkManagerBackend) Initialize() error {
 	if s, err := gonetworkmanager.NewSettings(); err == nil {
 		b.settings = s
 	}
+	b.profiles = newProfileCache()
 
 	devices, err := nm.GetDevices()
 	if err != nil {
@@ -315,6 +321,12 @@ func (b *NetworkManagerBackend) Initialize() error {
 				hwAddress: hwAddr,
 			})
 		}
+	}
+
+	// Set after setWifiDeviceInfo: it would add match rules that startSignalPump adds again.
+	b.dbusConn, err = dbus.SystemBus()
+	if err != nil {
+		return err
 	}
 
 	wifiEnabled, err := nm.GetPropertyWirelessEnabled()
@@ -513,6 +525,7 @@ func (b *NetworkManagerBackend) removeCellularDeviceByPath(path dbus.ObjectPath)
 }
 
 func (b *NetworkManagerBackend) Close() {
+	b.cancelBrowserLogin(func(browserLoginOwner) bool { return true }, false)
 	close(b.stopChan)
 	b.StopMonitoring()
 

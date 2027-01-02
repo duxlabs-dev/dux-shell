@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Notifications
 import qs.Modules.Plugins
 import qs.Services
@@ -14,11 +15,7 @@ BasePill {
     property bool editingBar: false
 
     readonly property bool hideWhenEmpty: SettingsData.widgetOption("notificationButton", widgetData, "hideWhenEmpty")
-    readonly property bool shouldHide: !editingBar && hideWhenEmpty && widgetData?.enabled !== false && NotificationService.notifications.length === 0
-
-    width: shouldHide ? 0 : (isVerticalOrientation ? barThickness : visualWidth)
-    height: shouldHide ? 0 : (isVerticalOrientation ? visualHeight : barThickness)
-    visible: !shouldHide
+    readonly property bool surfaceHidden: !editingBar && hideWhenEmpty && widgetData?.enabled !== false && NotificationService.notifications.length === 0
 
     content: Component {
         Item {
@@ -45,15 +42,10 @@ BasePill {
         }
     }
 
-    MouseArea {
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
+    BarPillMouseArea {
+        pill: root
         acceptedButtons: Qt.MiddleButton
-        cursorShape: Qt.PointingHandCursor
         onPressed: mouse => {
-            root.triggerRipple(this, mouse.x, mouse.y);
             SessionData.setDoNotDisturb(!SessionData.doNotDisturb);
         }
     }

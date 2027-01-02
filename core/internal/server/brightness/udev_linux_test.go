@@ -3,7 +3,9 @@ package brightness
 import (
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/pilebones/go-udev/netlink"
 )
@@ -165,5 +167,39 @@ func TestHandleChange_InvalidBrightnessValue(t *testing.T) {
 	state := m.GetState()
 	if state.Devices[0].Current != 500 {
 		t.Error("state should be unchanged with invalid brightness value")
+	}
+}
+
+func TestReadEvents_CloseEndsTheWait(t *testing.T) {
+	m, _ := setupTestManager(t)
+	um := &UdevMonitor{stop: make(chan struct{})}
+	fds, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_DGRAM, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer syscall.Close(fds[1])
+
+	done := make(chan error, 1)
+	conn := &netlink.UEventConn{NetlinkConn: netlink.NetlinkConn{Fd: fds[0]}}
+	go func() { done <- um.readEvents(m, conn, &netlink.RuleDefinitions{}) }()
+
+	// Not from udev, so it is dropped and the monitor goes on waiting.
+	if err := syscall.Sendto(fds[1], []byte("forged"), 0, nil); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-done:
+		t.Fatalf("monitor stopped by itself: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+
+	um.Close()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("expected a clean stop, got %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("monitor still waiting after Close")
 	}
 }

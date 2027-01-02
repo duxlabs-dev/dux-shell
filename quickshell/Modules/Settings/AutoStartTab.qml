@@ -402,215 +402,177 @@ Item {
             url: Site.docs + "/dms/autostart#how-entries-start"
         }
 
-            SettingsCard {
-                settingKey: "autostartAddEntry"
-                tags: ["autostart", "add", "entry", "command", "startup"]
+        SettingsCard {
+            settingKey: "autostartAddEntry"
+            tags: ["autostart", "add", "entry", "command", "startup"]
+            width: parent.width
+            iconName: "add_circle"
+            title: I18n.tr("Add entry")
+            description: I18n.tr("These add entries to the XDG autostart directory (%1)", "autostart note, %1 is a path").arg("~/.config/autostart/*.desktop")
+
+            SettingsDropdownRow {
                 width: parent.width
-                iconName: "add_circle"
-                title: I18n.tr("Add entry")
-
-                SettingsDropdownRow {
-                    width: parent.width
-                    text: I18n.tr("Type", "noun, dropdown label for the kind of entry")
-                    currentValue: root.newEntryType === "desktop" ? I18n.tr("Desktop app") : I18n.tr("Command line")
-                    options: [I18n.tr("Desktop app"), I18n.tr("Command line")]
-                    onValueChanged: val => {
-                        root.newEntryType = val === I18n.tr("Desktop app") ? "desktop" : "command";
-                    }
+                text: I18n.tr("Type", "noun, dropdown label for the kind of entry")
+                currentValue: root.newEntryType === "desktop" ? I18n.tr("Desktop app") : I18n.tr("Command line")
+                options: [I18n.tr("Desktop app"), I18n.tr("Command line")]
+                onValueChanged: val => {
+                    root.newEntryType = val === I18n.tr("Desktop app") ? "desktop" : "command";
                 }
+            }
 
-                SettingsRow {
-                    id: appPickerRow
+            SettingsRow {
+                id: appPickerRow
 
-                    readonly property var selectedApp: root.desktopApps.find(a => (a.id || a.execString) === root.newEntryDesktopId) ?? null
+                readonly property var selectedApp: root.desktopApps.find(a => (a.id || a.execString) === root.newEntryDesktopId) ?? null
 
-                    visible: root.newEntryType === "desktop"
-                    title: I18n.tr("App", "noun, application picker label in autostart add entry")
-                    subtitle: root.newEntryDesktopId ? (selectedApp?.name || selectedApp?.id || root.newEntryDesktopId) : I18n.tr("No application selected")
-                    clickable: true
-                    showChevron: true
-                    onClicked: appBrowserPopup.show()
+                visible: root.newEntryType === "desktop"
+                title: I18n.tr("App", "noun, application picker label in autostart add entry")
+                subtitle: root.newEntryDesktopId ? (selectedApp?.name || selectedApp?.id || root.newEntryDesktopId) : I18n.tr("No application selected")
+                clickable: true
+                showChevron: true
+                onClicked: appBrowserPopup.show()
+                leading: AppIconRenderer {
+                    width: Theme.iconSize
+                    height: Theme.iconSize
+                    iconValue: appPickerRow.selectedApp?.icon || "application-x-executable"
+                    iconSize: Theme.iconSize
+                    fallbackText: (appPickerRow.selectedApp?.name || "?").charAt(0).toUpperCase()
+                }
+            }
+
+            SettingsFieldRow {
+                visible: root.newEntryType === "desktop"
+
+                SettingsField {
+                    leftIconName: "terminal"
+                    labelText: I18n.tr("Command")
+                    supportingText: I18n.tr("Wrap the app command. %command% is replaced with the actual executable", "autostart command field hint, keep %command% verbatim")
+                    placeholderText: "%command%"
+                    text: root.newEntryCommandWrapper
+                    onTextChanged: root.newEntryCommandWrapper = text
+                }
+            }
+
+            SettingsTextFieldRow {
+                visible: root.newEntryType === "command"
+                leftIconName: "badge"
+                text: I18n.tr("Name")
+                placeholderText: I18n.tr("e.g. My Script")
+                value: root.newEntryName
+                onValueEdited: value => root.newEntryName = value
+            }
+
+            SettingsTextFieldRow {
+                visible: root.newEntryType === "command"
+                leftIconName: "terminal"
+                text: I18n.tr("Command", "noun, text field label for a shell command")
+                placeholderText: I18n.tr("e.g. /usr/bin/my-script --flag")
+                value: root.newEntryExec
+                onValueEdited: value => root.newEntryExec = value
+            }
+
+            DButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: I18n.tr("Add to autostart")
+                iconName: "add"
+                enabled: {
+                    if (root.newEntryType === "desktop")
+                        return root.newEntryDesktopId !== "";
+                    return root.newEntryName !== "" && root.newEntryExec !== "";
+                }
+                onClicked: root.addEntry()
+            }
+        }
+
+        SettingsNoteRow {
+            visible: root.startedBy !== ""
+            severity: "info"
+            text: I18n.tr("Started by %1", "autostart settings, what launches the entries at login").arg(root.startedBy)
+        }
+
+        SettingsCard {
+            id: entriesCard
+            width: parent.width
+            iconName: "line_start"
+            title: I18n.tr("Entries", "card title listing autostart entries")
+            settingKey: "autostartEntries"
+            collapsible: true
+            expanded: true
+
+            headerActions: DActionButton {
+                iconName: "delete_sweep"
+                iconSize: Theme.iconSizeSmall
+                iconColor: Theme.error
+                Accessible.name: I18n.tr("Clear All")
+                onClicked: clearAllConfirm.showWithOptions({
+                    "title": I18n.tr("Clear All"),
+                    "message": I18n.tr("Remove all autostart entries?", "confirm dialog message before deleting every autostart entry"),
+                    "confirmText": I18n.tr("Clear All"),
+                    "danger": true,
+                    "onConfirm": () => root.entries.forEach(e => root.removeEntry(e.filePath))
+                })
+            }
+
+            Repeater {
+                model: root.entries
+
+                delegate: SettingsRow {
+                    id: entryRow
+
+                    required property var modelData
+
+                    title: modelData.name
+                    titleColor: modelData.hidden ? Theme.surfaceVariantText : Theme.surfaceText
+                    subtitle: modelData.hidden ? I18n.tr("Disabled") : modelData.exec
+                    singleLineTitle: true
                     leading: AppIconRenderer {
                         width: Theme.iconSize
                         height: Theme.iconSize
-                        iconValue: appPickerRow.selectedApp?.icon || "application-x-executable"
+                        iconValue: entryRow.modelData.icon || "application-x-executable"
                         iconSize: Theme.iconSize
-                        fallbackText: (appPickerRow.selectedApp?.name || "?").charAt(0).toUpperCase()
+                        fallbackText: (entryRow.modelData.name || "?").charAt(0).toUpperCase()
+                    }
+
+                    DToggle {
+                        hideText: true
+                        text: entryRow.title
+                        checked: !entryRow.modelData.hidden
+                        onToggled: checked => root.setHidden(entryRow.modelData, !checked)
+                    }
+
+                    DActionButton {
+                        iconName: "delete"
+                        iconColor: Theme.error
+                        Accessible.name: I18n.tr("Remove")
+                        onClicked: root.removeEntry(entryRow.modelData.filePath)
                     }
                 }
+            }
 
-                SettingsRow {
-                    visible: root.newEntryType === "desktop"
-                    body: DTextField {
-                        outlined: true
-                        leftIconName: "terminal"
-                        labelText: I18n.tr("Command")
-                        supportingText: I18n.tr("Wrap the app command. %command% is replaced with the actual executable", "autostart command field hint, keep %command% verbatim")
-                        width: parent.width
-                        placeholderText: "%command%"
-                        text: root.newEntryCommandWrapper
-                        onTextChanged: root.newEntryCommandWrapper = text
-                    }
-                }
+            SettingsRow {
+                visible: root.entries.length === 0
+                subtitle: I18n.tr("No autostart entries")
+            }
+        }
 
-                SettingsRow {
-                    visible: root.newEntryType === "command"
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingM
+        SettingsCard {
+            settingKey: "autostartTrayIconFix"
+            tags: ["tray", "icons", "fix", "systemd"]
+            width: parent.width
+            iconName: "handyman"
+            title: I18n.tr("Tray icon fix")
+            visible: root.autostartController === "systemd" || root.needsSetup // search: true
 
-                        DTextField {
-                            outlined: true
-                            leftIconName: "badge"
-                            labelText: I18n.tr("Name")
-                            width: parent.width
-                            placeholderText: I18n.tr("e.g. My Script")
-                            text: root.newEntryName
-                            onTextChanged: root.newEntryName = text
-                        }
-
-                        DTextField {
-                            outlined: true
-                            leftIconName: "terminal"
-                            labelText: I18n.tr("Command", "noun, text field label for a shell command")
-                            width: parent.width
-                            placeholderText: I18n.tr("e.g. /usr/bin/my-script --flag")
-                            text: root.newEntryExec
-                            onTextChanged: root.newEntryExec = text
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("These add entries to the XDG autostart directory (%1)", "autostart note, %1 is a path").arg("~/.config/autostart/*.desktop")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
+            SettingsRow {
+                subtitle: I18n.tr("If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps")
 
                 DButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: I18n.tr("Add to autostart")
-                    iconName: "add"
-                    enabled: {
-                        if (root.newEntryType === "desktop")
-                            return root.newEntryDesktopId !== "";
-                        return root.newEntryName !== "" && root.newEntryExec !== "";
-                    }
-                    onClicked: root.addEntry()
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Generate override")
+                    iconName: "build"
+                    onClicked: root.generateTrayIconFixSystemdOverride()
                 }
             }
-
-            SettingsNoteRow {
-                visible: root.startedBy !== ""
-                paintBackground: false
-                paddingH: 0
-                paddingV: 0
-                outlined: true
-                noteIconName: "info"
-                tint: Theme.surfaceVariantText
-                tintBackground: "transparent"
-                text: I18n.tr("Started by %1", "autostart settings, what launches the entries at login").arg(root.startedBy)
-            }
-
-            SettingsCard {
-                id: entriesCard
-                width: parent.width
-                iconName: "line_start"
-                title: I18n.tr("Entries", "card title listing autostart entries")
-                settingKey: "autostartEntries"
-                collapsible: true
-                expanded: true
-
-                headerActions: DActionButton {
-                    iconName: "delete_sweep"
-                    iconSize: Theme.iconSizeSmall
-                    iconColor: Theme.error
-                    tooltipText: I18n.tr("Clear All")
-                    onClicked: clearAllConfirm.showWithOptions({
-                        "title": I18n.tr("Clear All"),
-                        "message": I18n.tr("Remove all autostart entries?", "confirm dialog message before deleting every autostart entry"),
-                        "confirmText": I18n.tr("Clear All"),
-                        "danger": true,
-                        "onConfirm": () => root.entries.forEach(e => root.removeEntry(e.filePath))
-                    })
-                }
-
-                Repeater {
-                    model: root.entries
-
-                    delegate: SettingsRow {
-                        id: entryRow
-
-                        required property var modelData
-
-                        title: modelData.name
-                        titleColor: modelData.hidden ? Theme.surfaceVariantText : Theme.surfaceText
-                        subtitle: modelData.hidden ? I18n.tr("Disabled") : modelData.exec
-                        singleLineTitle: true
-                        leading: AppIconRenderer {
-                            width: Theme.iconSize
-                            height: Theme.iconSize
-                            iconValue: entryRow.modelData.icon || "application-x-executable"
-                            iconSize: Theme.iconSize
-                            fallbackText: (entryRow.modelData.name || "?").charAt(0).toUpperCase()
-                        }
-
-                        DToggle {
-                            hideText: true
-                            text: entryRow.title
-                            checked: !entryRow.modelData.hidden
-                            onToggled: checked => root.setHidden(entryRow.modelData, !checked)
-                        }
-
-                        DActionButton {
-                            iconName: "delete"
-                            iconColor: Theme.error
-                            tooltipText: I18n.tr("Remove")
-                            onClicked: root.removeEntry(entryRow.modelData.filePath)
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    visible: root.entries.length === 0
-                    subtitle: I18n.tr("No autostart entries")
-                }
-            }
-
-            SettingsCard {
-                settingKey: "autostartTrayIconFix"
-                tags: ["tray", "icons", "fix", "systemd"]
-                width: parent.width
-                iconName: "handyman"
-                title: I18n.tr("Tray icon fix")
-                visible: root.autostartController === "systemd" || root.needsSetup
-
-                SettingsRow {
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingM
-
-                        StyledText {
-                            width: parent.width
-                            text: I18n.tr("If autostart app icons don't appear in the system tray, generate a systemd override to ensure DMS starts before autostart apps")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            wrapMode: Text.WordWrap
-                        }
-
-                        DButton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: I18n.tr("Generate override")
-                            iconName: "build"
-                            onClicked: root.generateTrayIconFixSystemdOverride()
-                        }
-                    }
-                }
-            }
+        }
     }
 }

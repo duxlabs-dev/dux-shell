@@ -803,15 +803,28 @@ Item {
                 readonly property int rootCurrentPage: root.currentPage
 
                 onRootCurrentPageChanged: {
+                    pagerSnapAnim.stop();
                     if (currentIndex !== rootCurrentPage)
                         currentIndex = rootCurrentPage;
+                }
+
+                function snapToPage(page) {
+                    const target = originY + page * height;
+                    pagerSnapAnim.stop();
+                    if (Math.abs(target - contentY) < 0.5) {
+                        contentY = target;
+                        return;
+                    }
+                    pagerSnapAnim.from = contentY;
+                    pagerSnapAnim.to = target;
+                    pagerSnapAnim.restart();
                 }
 
                 NumberAnimation {
                     id: pagerSnapAnim
                     target: pager
                     property: "contentY"
-                    duration: root.enableAnimation && DashMetrics.animationsEnabled ? DashMetrics.fadeDuration : 0
+                    duration: root.enableAnimation && DashMetrics.animationsEnabled ? DashMetrics.transitionDuration : 0
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: Theme.expressiveCurves.expressiveEffects
                 }
@@ -831,10 +844,8 @@ Item {
                             if (page !== root.currentPage) {
                                 root.gridIndex = Math.min(root.gridIndex, root.pageItemCount(page) - 1);
                                 root.currentPage = page;
-                            } else {
-                                pagerSnapAnim.to = minY + page * pager.height;
-                                pagerSnapAnim.restart();
                             }
+                            pager.snapToPage(page);
                             return;
                         }
                         if (WheelInput.isTouchpad(event)) {
@@ -847,12 +858,12 @@ Item {
                         }
                         if (event.angleDelta.y === 0)
                             return;
-                        wheelDistance += event.angleDelta.y;
-                        if (Math.abs(wheelDistance) < DashMetrics.wheelNotch)
+                        const res = WheelInput.accumulateSteps(wheelDistance, event.angleDelta.y, DashMetrics.wheelNotch);
+                        wheelDistance = res.distance;
+                        if (res.steps === 0)
                             return;
-                        const next = root.currentPage + (wheelDistance > 0 ? -1 : 1);
-                        wheelDistance = 0;
-                        if (next < 0 || next >= root.totalPages)
+                        const next = Math.max(0, Math.min(root.totalPages - 1, root.currentPage - res.steps));
+                        if (next === root.currentPage)
                             return;
                         root.gridIndex = Math.min(root.gridIndex, root.pageItemCount(next) - 1);
                         root.currentPage = next;

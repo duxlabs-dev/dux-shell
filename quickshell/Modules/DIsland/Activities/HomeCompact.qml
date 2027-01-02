@@ -309,30 +309,17 @@ Item {
 
     function connectivityIconName(type) {
         if (type === "wifi") {
-            if (!NetworkService.wifiAvailable || !NetworkService.networkAvailable)
-                return "wifi_off";
-            if (NetworkService.wifiToggling)
-                return "sync";
-            if (!NetworkService.wifiEnabled)
+            if (!NetworkService.wifiAvailable || !NetworkService.networkAvailable || !NetworkService.wifiOn)
                 return "wifi_off";
             return NetworkService.wifiSignalIcon;
         }
 
-        if (!BluetoothService.available)
-            return "bluetooth_disabled";
-        return BluetoothService.connected ? "bluetooth_connected" : "bluetooth";
+        return BluetoothService.statusIcon;
     }
 
     function connectivityIconColor(type) {
-        if (type === "wifi") {
-            if (!NetworkService.wifiAvailable || !NetworkService.networkAvailable)
-                return root.mediumForeground;
-            if (NetworkService.wifiToggling || NetworkService.isWifiConnecting || NetworkService.wifiConnected)
-                return Theme.widgetActiveIconColor;
-            if (!NetworkService.wifiEnabled)
-                return root.mediumForeground;
-            return root.foreground;
-        }
+        if (type === "wifi")
+            return NetworkService.isWifiConnecting || NetworkService.wifiConnected ? Theme.widgetActiveIconColor : root.mediumForeground;
 
         if (!BluetoothService.available || !BluetoothService.enabled)
             return root.mediumForeground;
@@ -341,12 +328,12 @@ Item {
 
     function connectivityIconOpacity(type) {
         if (type === "wifi")
-            return NetworkService.wifiAvailable && NetworkService.networkAvailable && (NetworkService.wifiEnabled || NetworkService.wifiToggling) ? 1 : 0.5;
+            return NetworkService.wifiAvailable && NetworkService.networkAvailable && NetworkService.wifiOn ? 1 : 0.5;
         return BluetoothService.available && BluetoothService.enabled ? 1 : 0.5;
     }
 
     function connectivityBusy(type) {
-        return type === "wifi" ? (NetworkService.wifiToggling || NetworkService.isWifiConnecting) : BluetoothService.connecting;
+        return type === "wifi" ? NetworkService.isWifiConnecting : BluetoothService.connecting;
     }
 
     function toggleConnectivity(type) {
@@ -455,6 +442,7 @@ Item {
     component IslandClock: ClockContent {
         vertical: root.isVertical
         displayMode: root.clockDisplay
+        dateFormat: root.controller.homeClockDateFormat
         fontSize: root.textSize
         availableWidth: root.width
         textColor: root.foreground

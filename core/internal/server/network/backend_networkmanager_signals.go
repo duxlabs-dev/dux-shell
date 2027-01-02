@@ -5,6 +5,7 @@ import (
 
 	"github.com/Wifx/gonetworkmanager/v2"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -16,6 +17,41 @@ const (
 	wifiNetworksUpdateDelay = 500 * time.Millisecond
 )
 
+var modemMatchRules = [][]dbus.MatchOption{
+	{dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusMMPath)), dbus.WithMatchInterface(dbusPropsInterface), dbus.WithMatchMember("PropertiesChanged")},
+	{dbus.WithMatchObjectPath(dbus.ObjectPath(dbusMMPath)), dbus.WithMatchInterface(dbusObjectManagerInterface)},
+}
+
+func (b *NetworkManagerBackend) signalMatchRules() [][]dbus.MatchOption {
+	propertiesOf := func(path dbus.ObjectPath) []dbus.MatchOption {
+		return []dbus.MatchOption{dbus.WithMatchObjectPath(path), dbus.WithMatchInterface(dbusPropsInterface), dbus.WithMatchMember("PropertiesChanged")}
+	}
+	rules := [][]dbus.MatchOption{
+		propertiesOf(dbusNMPath),
+		{dbus.WithMatchObjectPath(dbusNMSettingsPath), dbus.WithMatchInterface(dbusNMSettingsInterface), dbus.WithMatchMember("NewConnection")},
+		{dbus.WithMatchObjectPath(dbusNMSettingsPath), dbus.WithMatchInterface(dbusNMSettingsInterface), dbus.WithMatchMember("ConnectionRemoved")},
+		{dbus.WithMatchPathNamespace(dbusNMSettingsPath), dbus.WithMatchInterface(dbusNMSettingsConnectionInterface), dbus.WithMatchMember("Updated")},
+		{dbus.WithMatchObjectPath(dbusNMPath), dbus.WithMatchInterface(dbusNMInterface), dbus.WithMatchMember("DeviceAdded")},
+		{dbus.WithMatchObjectPath(dbusNMPath), dbus.WithMatchInterface(dbusNMInterface), dbus.WithMatchMember("DeviceRemoved")},
+		nameOwnerMatchOptions(),
+		// activating->activated/failed fires on the active-connection object, not the
+		// manager's ActiveConnections property. VPN.Connection covers plugin VPNs;
+		// Connection.Active covers the rest, including WireGuard.
+		{dbus.WithMatchPathNamespace(dbusNMActiveConnPath), dbus.WithMatchInterface(dbusNMVPNConnInterface), dbus.WithMatchMember("VpnStateChanged")},
+		{dbus.WithMatchPathNamespace(dbusNMActiveConnPath), dbus.WithMatchInterface(dbusNMActiveConnInterface), dbus.WithMatchMember("StateChanged")},
+	}
+	for _, info := range b.wifiDevicesSnapshot() {
+		rules = append(rules, propertiesOf(info.device.GetPath()))
+	}
+	for _, info := range b.ethernetDevicesSnapshot() {
+		rules = append(rules, propertiesOf(info.device.GetPath()))
+	}
+	for _, info := range b.cellularDevicesSnapshot() {
+		rules = append(rules, propertiesOf(info.device.GetPath()))
+	}
+	return rules
+}
+
 func (b *NetworkManagerBackend) startSignalPump() error {
 	conn, err := dbus.SystemBus()
 	if err != nil {
@@ -23,168 +59,19 @@ func (b *NetworkManagerBackend) startSignalPump() error {
 	}
 	b.dbusConn = conn
 
-	signals := make(chan *dbus.Signal, 256)
+	signals, err := systembus.Subscribe(conn, b.signalMatchRules())
+	if err != nil {
+		return err
+	}
 	b.signals = signals
-	conn.Signal(signals)
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsInterface),
-		dbus.WithMatchMember("NewConnection"),
-	); err != nil {
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsInterface),
-		dbus.WithMatchMember("ConnectionRemoved"),
-	); err != nil {
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-			dbus.WithMatchInterface(dbusNMSettingsInterface),
-			dbus.WithMatchMember("NewConnection"),
-		)
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsConnectionInterface),
-		dbus.WithMatchMember("Updated"),
-	); err != nil {
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-			dbus.WithMatchInterface(dbusNMSettingsInterface),
-			dbus.WithMatchMember("NewConnection"),
-		)
-		conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-			dbus.WithMatchInterface(dbusNMSettingsInterface),
-			dbus.WithMatchMember("ConnectionRemoved"),
-		)
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusNMInterface),
-		dbus.WithMatchMember("DeviceAdded"),
-	); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusNMInterface),
-		dbus.WithMatchMember("DeviceRemoved"),
-	); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(nameOwnerMatchOptions()...); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	for _, info := range b.wifiDevicesSnapshot() {
-		if err := conn.AddMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		); err != nil {
-			conn.RemoveSignal(signals)
-			return err
-		}
-	}
-
-	for _, info := range b.ethernetDevicesSnapshot() {
-		if err := conn.AddMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		); err != nil {
-			conn.RemoveSignal(signals)
-			return err
-		}
-	}
-
-	// activating->activated/failed fires on the active-connection object, not the
-	// manager's ActiveConnections property. VPN.Connection covers plugin VPNs;
-	// Connection.Active covers the rest, including WireGuard.
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMActiveConnPath)),
-		dbus.WithMatchInterface(dbusNMVPNConnInterface),
-		dbus.WithMatchMember("VpnStateChanged"),
-	); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMActiveConnPath)),
-		dbus.WithMatchInterface(dbusNMActiveConnInterface),
-		dbus.WithMatchMember("StateChanged"),
-	); err != nil {
-		conn.RemoveSignal(signals)
-		return err
-	}
-
-	for _, info := range b.cellularDevicesSnapshot() {
-		if err := conn.AddMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		); err != nil {
-			conn.RemoveSignal(signals)
-			return err
-		}
-	}
+	b.profiles.clear()
 
 	// ModemManager is optional: without it cellular still works, just without
 	// radio metrics, so match failures are not fatal.
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusMMPath)),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	); err != nil {
-		log.Warnf("Failed to watch ModemManager properties: %v", err)
-	}
-
-	if err := conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusMMPath)),
-		dbus.WithMatchInterface(dbusObjectManagerInterface),
-	); err != nil {
-		log.Warnf("Failed to watch ModemManager objects: %v", err)
+	for _, rule := range modemMatchRules {
+		if err := conn.AddMatchSignal(rule...); err != nil {
+			log.Warnf("Failed to watch ModemManager: %v", err)
+		}
 	}
 
 	b.refreshModems()
@@ -214,86 +101,10 @@ func (b *NetworkManagerBackend) stopSignalPump() {
 		return
 	}
 
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
-
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsInterface),
-		dbus.WithMatchMember("NewConnection"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsInterface),
-		dbus.WithMatchMember("ConnectionRemoved"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMSettingsPath)),
-		dbus.WithMatchInterface(dbusNMSettingsConnectionInterface),
-		dbus.WithMatchMember("Updated"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusNMInterface),
-		dbus.WithMatchMember("DeviceAdded"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusNMPath)),
-		dbus.WithMatchInterface(dbusNMInterface),
-		dbus.WithMatchMember("DeviceRemoved"),
-	)
-	b.dbusConn.RemoveMatchSignal(nameOwnerMatchOptions()...)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMActiveConnPath)),
-		dbus.WithMatchInterface(dbusNMVPNConnInterface),
-		dbus.WithMatchMember("VpnStateChanged"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusNMActiveConnPath)),
-		dbus.WithMatchInterface(dbusNMActiveConnInterface),
-		dbus.WithMatchMember("StateChanged"),
-	)
-
-	for _, info := range b.wifiDevicesSnapshot() {
-		b.dbusConn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-	}
-
-	for _, info := range b.ethernetDevicesSnapshot() {
-		b.dbusConn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-	}
-
-	for _, info := range b.cellularDevicesSnapshot() {
-		b.dbusConn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(info.device.GetPath())),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-	}
-
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchPathNamespace(dbus.ObjectPath(dbusMMPath)),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
-	b.dbusConn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusMMPath)),
-		dbus.WithMatchInterface(dbusObjectManagerInterface),
-	)
-
 	if b.signals != nil {
+		systembus.RemoveMatches(b.dbusConn, b.signalMatchRules())
+		systembus.RemoveMatches(b.dbusConn, modemMatchRules)
 		b.dbusConn.RemoveSignal(b.signals)
-		close(b.signals)
 	}
 
 	b.sigWG.Wait()
@@ -302,33 +113,33 @@ func (b *NetworkManagerBackend) stopSignalPump() {
 }
 
 func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
-	if sig.Name == dbusNMSettingsInterface+".NewConnection" ||
-		sig.Name == dbusNMSettingsInterface+".ConnectionRemoved" ||
-		sig.Name == dbusNMSettingsConnectionInterface+".Updated" {
-		b.bumpProfilesRevision()
-		b.ListVPNProfiles()
-		if err := b.updateSavedWiFiNetworks(); err != nil {
-			b.updateWiFiNetworks()
+	switch sig.Name {
+	case dbusNMSettingsConnectionInterface + ".Updated":
+		b.profiles.forget(sig.Path)
+		b.refreshProfiles()
+		return
+	case dbusNMSettingsInterface + ".NewConnection", dbusNMSettingsInterface + ".ConnectionRemoved":
+		if len(sig.Body) >= 1 {
+			path, _ := sig.Body[0].(dbus.ObjectPath)
+			b.profiles.forget(path)
 		}
-		b.updateHotspotState()
-		b.listEthernetConnections()
-		b.listCellularConnections()
-		if b.onStateChange != nil {
-			b.onStateChange()
-		}
+		b.refreshProfiles()
 		return
 	}
 
 	if sig.Name == dbusNMVPNConnInterface+".VpnStateChanged" {
-		if len(sig.Body) >= 2 {
-			state, _ := sig.Body[0].(uint32)
-			reason, _ := sig.Body[1].(uint32)
-			b.handleVPNStateChange(state, reason)
-		}
+		b.handleActiveConnectionStateChange()
 		return
 	}
 
 	if sig.Name == dbusNMActiveConnInterface+".StateChanged" {
+		if len(sig.Body) >= 2 {
+			state, _ := sig.Body[0].(uint32)
+			reason, _ := sig.Body[1].(uint32)
+			if gonetworkmanager.NmActiveConnectionState(state) == gonetworkmanager.NmActiveConnectionStateDeactivated {
+				b.setConnectingVPNError(sig.Path, reason)
+			}
+		}
 		b.handleActiveConnectionStateChange()
 		return
 	}
@@ -346,8 +157,13 @@ func (b *NetworkManagerBackend) handleDBusSignal(sig *dbus.Signal) {
 		if len(sig.Body) >= 3 {
 			name, _ := sig.Body[0].(string)
 			newOwner, _ := sig.Body[2].(string)
-			if name == dbusNMInterface && newOwner != "" {
+			if name != dbusNMInterface {
+				return
+			}
+			b.profiles.clear()
+			if newOwner != "" {
 				b.resyncDevices()
+				b.refreshProfiles()
 			}
 		}
 		return
@@ -455,6 +271,20 @@ func (b *NetworkManagerBackend) handleNetworkManagerChange(changes map[string]db
 	}
 }
 
+func (b *NetworkManagerBackend) refreshProfiles() {
+	b.bumpProfilesRevision()
+	b.ListVPNProfiles()
+	if err := b.updateSavedWiFiNetworks(); err != nil {
+		b.updateWiFiNetworks()
+	}
+	b.updateHotspotState()
+	b.listEthernetConnections()
+	b.listCellularConnections()
+	if b.onStateChange != nil {
+		b.onStateChange()
+	}
+}
+
 func (b *NetworkManagerBackend) bumpProfilesRevision() {
 	b.stateMutex.Lock()
 	b.state.ConnectionProfilesRevision++
@@ -471,17 +301,16 @@ func (b *NetworkManagerBackend) handleActiveConnectionStateChange() {
 	}
 }
 
-func (b *NetworkManagerBackend) handleVPNStateChange(state, reason uint32) {
-	if state == nmVPNStateFailed {
-		b.stateMutex.Lock()
-		if uuid := b.state.ConnectingVPNUUID; uuid != "" {
-			b.state.VPNError = vpnFailureMessage(reason, b.vpnUnaskedFields)
-			b.state.VPNErrorUuid = uuid
-		}
-		b.stateMutex.Unlock()
+// setConnectingVPNError keeps NM's reason if path is the connecting VPN's activation.
+// VpnStateChanged carries it too, but arrives after the attempt has ended.
+func (b *NetworkManagerBackend) setConnectingVPNError(path dbus.ObjectPath, reason uint32) {
+	b.stateMutex.Lock()
+	defer b.stateMutex.Unlock()
+	if b.state.ConnectingVPNUUID == "" || path != b.connectingVPNPath {
+		return
 	}
-
-	b.handleActiveConnectionStateChange()
+	b.state.VPNError = vpnFailureMessage(reason, b.vpnUnaskedFields)
+	b.state.VPNErrorUuid = b.state.ConnectingVPNUUID
 }
 
 func (b *NetworkManagerBackend) handleDeviceChange(devicePath dbus.ObjectPath, changes map[string]dbus.Variant) {

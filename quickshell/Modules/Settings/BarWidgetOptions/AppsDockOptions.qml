@@ -39,6 +39,11 @@ Column {
         const override = root.apps.get("launcherLogoColorOverride");
         return root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") !== "apps" && override !== "" && override !== "primary" && override !== "surface";
     }
+    readonly property bool launcherLogoAdjustable: {
+        const mode = root.apps.get("launcherLogoMode");
+        return root.apps.get("launcherEnabled") && mode !== "apps" && mode !== "dank" && root.apps.get("launcherLogoColorOverride") !== "";
+    }
+    readonly property bool runningAppsListed: !root.dockHosted || root.apps.get("showRunningApps")
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -54,16 +59,18 @@ Column {
 
     SettingsCard {
         settingKey: "barWidgetAppsDock"
+        visible: root.dockHosted || !root.page.vertical || CompositorService.canFilterWorkspaces
 
         SettingsToggleRow {
             text: I18n.tr("Compact mode")
-            visible: !root.dockHosted
+            visible: !root.dockHosted && !root.page.vertical
             checked: root.page.value("runningAppsCompactMode")
             onToggled: checked => root.page.set("runningAppsCompactMode", checked)
         }
 
         SettingsToggleRow {
             text: I18n.tr("Current workspace", "Running apps filter: only show apps from the active workspace")
+            visible: CompositorService.canFilterWorkspaces
             checked: root.page.value("runningAppsCurrentWorkspace")
             onToggled: checked => root.page.set("runningAppsCurrentWorkspace", checked)
         }
@@ -109,6 +116,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["maxVisibleRunningApps"]
             text: I18n.tr("Max running apps")
+            visible: root.runningAppsListed
             minimumLabel: I18n.tr("All")
             value: root.apps.get("maxVisibleRunningApps")
             minimum: 0
@@ -118,6 +126,7 @@ Column {
 
         SettingsToggleRow {
             text: I18n.tr("Show badge")
+            visible: root.apps.get("maxVisibleApps") > 0 || (root.runningAppsListed && root.apps.get("maxVisibleRunningApps") > 0)
             checked: root.apps.get("showOverflowBadge")
             onToggled: checked => root.apps.set("showOverflowBadge", checked)
         }
@@ -139,7 +148,7 @@ Column {
             readonly property var modes: ["apps", "os", "dank", "compositor", "custom"]
 
             text: I18n.tr("Icon")
-            enabled: root.apps.get("launcherEnabled")
+            visible: root.apps.get("launcherEnabled")
             buttonPadding: Theme.spacingS
             minButtonWidth: 44
             textSize: Theme.fontSizeSmall
@@ -202,7 +211,7 @@ Column {
                 if (!root.launcherLogoColorCustom)
                     root.apps.set("launcherLogoColorOverride", "#ffffff");
             }
-            onCustomColorSelected: selectedColor => root.apps.set("launcherLogoColorOverride", selectedColor)
+            onCustomColorSelected: selectedColor => root.apps.set("launcherLogoColorOverride", selectedColor.toString())
         }
 
         SettingsSliderRow {
@@ -220,7 +229,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoBrightness"]
             text: I18n.tr("Brightness")
-            visible: root.launcherLogoColorCustom
+            visible: root.launcherLogoAdjustable
             value: Math.round(root.apps.get("launcherLogoBrightness") * 100)
             minimum: 0
             maximum: 100
@@ -231,7 +240,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["launcherLogoContrast"]
             text: I18n.tr("Contrast")
-            visible: root.launcherLogoColorCustom
+            visible: root.launcherLogoAdjustable
             value: Math.round(root.apps.get("launcherLogoContrast") * 100)
             minimum: 0
             maximum: 200
@@ -254,7 +263,7 @@ Column {
             resetStore: root.apps
             resetKeys: ["trashFileManager"]
             text: I18n.tr("Open with", "trash setting label, which file manager opens the trash")
-            enabled: root.apps.get("showTrash")
+            visible: root.apps.get("showTrash")
             currentValue: root.apps.get("trashFileManager")
             options: TrashService.availableFileManagers || []
             onValueChanged: value => root.apps.set("trashFileManager", value)
@@ -292,7 +301,7 @@ Column {
             resetStore: root.page
             resetKeys: ["appsDockActiveColorMode"]
             text: I18n.tr("Active color")
-            enabled: root.page.value("appsDockColorizeActive")
+            visible: root.page.value("appsDockColorizeActive")
             options: root.activeColorOptions
             currentMode: root.page.value("appsDockActiveColorMode")
             onModeSelected: mode => root.page.set("appsDockActiveColorMode", mode)

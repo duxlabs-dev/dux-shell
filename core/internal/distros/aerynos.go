@@ -55,7 +55,7 @@ func (a *AerynOSDistribution) DetectDependencies(ctx context.Context, wm deps.Wi
 
 // No dux-greeter package exists in the AerynOS repo, so the greeter is not offered.
 func (a *AerynOSDistribution) DetectDependenciesWithTerminal(ctx context.Context, wm deps.WindowManager, terminal deps.Terminal) ([]deps.Dependency, error) {
-	installed := mossPackages(ctx, "--installed")
+	installed := installedMossPackages(ctx)
 	has := func(pkg string) bool { _, ok := installed[pkg]; return ok }
 
 	compositor := a.detectWindowManager(wm)
@@ -111,9 +111,9 @@ func (a *AerynOSDistribution) detectDMS(installed map[string]string) deps.Depend
 
 var ansiEscape = lazyregexp.New(`\x1b\[[0-9;]*m`)
 
-// mossPackages maps each package moss lists to its version. moss exits non-zero on an empty list.
-func mossPackages(ctx context.Context, filter string) map[string]string {
-	cmd := exec.CommandContext(ctx, "moss", "pkg", "list", filter)
+// moss exits non-zero on an empty list.
+func installedMossPackages(ctx context.Context) map[string]string {
+	cmd := exec.CommandContext(ctx, "moss", "pkg", "list", "--installed")
 	cmd.Env = append(os.Environ(), "NO_COLOR=1")
 	out, err := cmd.Output()
 	if err != nil {
@@ -202,15 +202,8 @@ func (a *AerynOSDistribution) InstallPackages(ctx context.Context, dependencies 
 		if err := a.runMoss(ctx, sudoPassword, progressChan, "Refreshing moss repositories...", "moss repo update", 0.20, 0.35); err != nil {
 			return err
 		}
-		var skipped []string
-		pkgs, skipped = withoutUnpublished(pkgs, mossPackages(ctx, "--available"))
-		for _, pkg := range skipped {
-			a.log(fmt.Sprintf("%s is not in the enabled moss repositories yet; skipping it, dux-shell still brings its own runtime", pkg))
-		}
-		if len(pkgs) > 0 {
-			if err := a.runMoss(ctx, sudoPassword, progressChan, fmt.Sprintf("Installing %d moss packages...", len(pkgs)), mossAddCommand(pkgs), 0.40, 0.85); err != nil {
-				return err
-			}
+		if err := a.runMoss(ctx, sudoPassword, progressChan, fmt.Sprintf("Installing %d moss packages...", len(pkgs)), mossAddCommand(pkgs), 0.40, 0.85); err != nil {
+			return err
 		}
 	}
 
@@ -236,19 +229,6 @@ func (a *AerynOSDistribution) runMoss(ctx context.Context, sudoPassword string, 
 		return fmt.Errorf("failed to run %s: %w", command, err)
 	}
 	return nil
-}
-
-// dux-qt-runtime reaches the default unstable stream later than volatile, and moss fails the whole add on one
-// unknown name. dux-shell depends on the runtime it needs, so skipping it here is safe.
-func withoutUnpublished(pkgs []string, available map[string]string) (keep, skipped []string) {
-	for _, pkg := range pkgs {
-		if _, ok := available[pkg]; pkg == "dux-qt-runtime" && !ok {
-			skipped = append(skipped, pkg)
-			continue
-		}
-		keep = append(keep, pkg)
-	}
-	return keep, skipped
 }
 
 // moss install and moss remove only print help; pkg add is the real command.

@@ -79,8 +79,10 @@ DPopout {
     }
 
     onShouldBeVisibleChanged: {
-        if (shouldBeVisible)
-            checkMatchingRule();
+        if (!shouldBeVisible)
+            return;
+        CompositorService.refreshSpecialWorkspaceNames();
+        checkMatchingRule();
     }
 
     onCurrentWindowChanged: {

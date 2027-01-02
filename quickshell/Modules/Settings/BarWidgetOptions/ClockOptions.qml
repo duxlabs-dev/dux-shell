@@ -23,6 +23,13 @@ Column {
         return TimezoneData.TIMEZONES.filter(entry => entry.label.toLowerCase().includes(q) || entry.id.toLowerCase().includes(q));
     }
 
+    // The clock shows no tooltip while its bar opens popouts on hover.
+    readonly property string tooltipReason: {
+        if (root.page.dockHosted)
+            return "";
+        return SettingsData.barOpensPopoutsOnHover(SettingsData.getBarConfig(root.page.barId)) ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Hover popouts"))) : "";
+    }
+
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
@@ -92,7 +99,9 @@ Column {
         root.renamingIndex = -1;
         if (index < 0 || index >= tooltipTimezones.length)
             return;
-        const { timeZone } = TimezoneData.normalizeEntry(tooltipTimezones[index]);
+        const {
+            timeZone
+        } = TimezoneData.normalizeEntry(tooltipTimezones[index]);
         if (!timeZone)
             return;
         const updated = tooltipTimezones.slice();
@@ -116,7 +125,7 @@ Column {
             resetStore: root.page
             resetKeys: ["clockDateOrder"]
             text: I18n.tr("Order", "noun, clock widget option for time and date order")
-            enabled: !root.page.value("clockCompactMode")
+            disabledReason: root.page.value("clockCompactMode") ? SettingsReason.disabledBy(I18n.tr("Compact mode")) : ""
             model: [I18n.tr("Time first"), I18n.tr("Date first")]
             currentIndex: root.page.value("clockDateOrder") === "dateFirst" ? 1 : 0
             onSelectionChanged: (index, selected) => {
@@ -182,7 +191,7 @@ Column {
             resetStore: root.page
             resetKeys: ["clockClickAction"]
             text: I18n.tr("Click action", "clock widget option: what clicking the clock opens")
-            options: [I18n.tr("Dashboard"), I18n.tr("Date & time"), I18n.tr("Custom command"), I18n.tr("None", "bar click action")]
+            options: [I18n.tr("Dashboard"), I18n.tr("Region", "settings page name for language, formats and location"), I18n.tr("Custom command"), I18n.tr("None", "bar click action")]
             currentValue: options[actions.indexOf(root.page.value("clockClickAction"))] ?? options[0]
             onValueChanged: value => root.page.set("clockClickAction", actions[options.indexOf(value)] ?? "dash")
         }
@@ -197,11 +206,23 @@ Column {
             onEditingFinished: value => root.page.set("clockClickCommand", value.trim())
         }
 
+        SettingsDateFormatRow {
+            tags: ["clock", "date", "format", "bar"]
+            settingKey: "clockDateFormat"
+            text: I18n.tr("Date format", "date format setting label")
+            description: I18n.tr("Applies to all bar clocks", "clock widget date format note") + " · " + preview
+            format: SettingsData.clockDateFormat
+            defaultLabel: I18n.tr("Follow region", "date format option: use the Region page's date format")
+            defaultFormat: SettingsData.effectiveRegionDateFormat
+            placeholderText: I18n.tr("Enter custom top bar format (e.g., ddd MMM d)")
+            onFormatPicked: format => SettingsData.set("clockDateFormat", format)
+        }
+
         SettingsNavRow {
-            iconName: "schedule"
-            title: I18n.tr("Date & time")
-            hint: I18n.tr("Clock format, calendar")
-            onClicked: keyboard => root.page.parentModal?.navigateTo("date_time", keyboard)
+            iconName: "globe"
+            title: I18n.tr("Region", "settings page name for language, formats and location")
+            hint: SettingsTabs.page("region")?.hint ?? ""
+            onClicked: keyboard => root.page.parentModal?.navigateTo("region", keyboard)
         }
     }
 
@@ -210,21 +231,21 @@ Column {
         tags: ["clock", "timezone", "time zone", "tooltip", "world"]
         iconName: "public"
         title: I18n.tr("Tooltip time zones", "card title, clock widget hover tooltip time zones")
+        description: root.tooltipReason || I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
 
         headerActions: DButton {
             id: addTzBtn
+            enabled: root.tooltipReason === ""
             text: I18n.tr("Add")
+            variant: "tonal"
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
             onClicked: root.openTimezoneSheet("tooltip")
         }
 
-        SettingsRow {
-            subtitle: I18n.tr("Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"", "explains the clock tooltip time zones list")
-        }
-
         SettingsReorderList {
             id: tzReorderList
+            enabled: root.tooltipReason === ""
             visible: root.tooltipTimezones.length > 0
             model: root.tooltipTimezones
             onReordered: indices => root.reorderTimezones(indices)
@@ -252,7 +273,6 @@ Column {
                         DTextField {
                             id: inlineLabelField
                             width: parent.width - confirmRenameBtn.width - parent.spacing
-                            outlined: true
                             labelText: I18n.tr("Label", "tooltip time zone display label")
                             placeholderText: tzRow.timeZone
                             text: tzRow.label
@@ -268,7 +288,6 @@ Column {
                             id: confirmRenameBtn
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "check"
-                            tooltipText: I18n.tr("Save")
                             Accessible.name: I18n.tr("Save")
                             onClicked: root.commitRename(tzRow.index, inlineLabelField.text)
                         }
@@ -277,8 +296,7 @@ Column {
 
                 DActionButton {
                     iconName: root.renamingIndex === tzRow.index ? "close" : "edit"
-                    tooltipText: root.renamingIndex === tzRow.index ? I18n.tr("Cancel") : I18n.tr("Rename")
-                    Accessible.name: tooltipText
+                    Accessible.name: root.renamingIndex === tzRow.index ? I18n.tr("Cancel") : I18n.tr("Rename")
                     onClicked: root.renamingIndex = root.renamingIndex === tzRow.index ? -1 : tzRow.index
                 }
 
@@ -289,9 +307,9 @@ Column {
             }
         }
 
-        SettingsEmptyRow {
+        SettingsRow {
             visible: root.tooltipTimezones.length === 0
-            text: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
+            subtitle: I18n.tr("No tooltip time zones", "empty state, clock tooltip time zones list")
         }
     }
 
@@ -318,7 +336,7 @@ Column {
 
             DTextField {
                 width: parent.width
-                outlined: true
+                backgroundColor: Theme.chipSurface
                 labelText: I18n.tr("Label (optional)", "optional short label for a tooltip time zone")
                 placeholderText: root.tzSheetMode === "secondary" ? "UTC" : "Tokyo"
                 text: root.newTimezoneLabel

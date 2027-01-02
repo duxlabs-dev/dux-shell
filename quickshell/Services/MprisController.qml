@@ -255,7 +255,7 @@ Singleton {
     }
 
     function displayTrackTitle(player: MprisPlayer): string {
-        return (player?.trackTitle || "").trim();
+        return (player?.trackTitle || "").replace(/[\r\n\u2028\u2029]+/g, " ").trim();
     }
 
     function normalizedTrackArtist(player: MprisPlayer): string {

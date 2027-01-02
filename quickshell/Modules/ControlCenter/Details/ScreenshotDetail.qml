@@ -64,7 +64,7 @@ Item {
                 }
 
                 CcListRow {
-                    visible: CompositorService.isHyprland || CompositorService.isNiri || CompositorService.isMango
+                    visible: CompositorService.supportsWindowCapture
                     iconName: "web_asset"
                     title: I18n.tr("Window", "screenshot capture mode")
                     clickable: true

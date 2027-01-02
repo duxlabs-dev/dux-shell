@@ -59,20 +59,11 @@ Item {
     SettingsPage {
         SettingsDeferred {
             SettingsCard {
+                description: I18n.tr("Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.", "compositor includes page note, %1 is the compositor name").arg(CompositorService.displayName)
                 width: parent.width
                 tags: ["niri", "hyprland", "mango", "umbriel", "include", "config", "compositor", "manage", "unmanage", "opt out", "restore", "manual", "files"]
                 settingKey: "compositorIncludes"
                 iconName: "description"
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.", "compositor includes page note, %1 is the compositor name").arg(CompositorService.displayName)
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                    }
-                }
 
                 IncludeRow {
                     kind: "outputs"
@@ -102,6 +93,12 @@ Item {
                     kind: "cursor"
                     page: "personalization"
                     title: I18n.tr("Cursor")
+                }
+
+                IncludeRow {
+                    kind: "colors"
+                    page: "theme_apps"
+                    title: I18n.tr("Colors")
                 }
 
                 IncludeRow {

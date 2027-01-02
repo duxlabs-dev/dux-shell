@@ -83,6 +83,9 @@
   "%1 classes": {
     "%1 classes": "%1 класи"
   },
+  "%1 closed unexpectedly": {
+    "%1 closed unexpectedly": ""
+  },
   "%1 connected": {
     "%1 connected": "%1 підключено"
   },
@@ -120,7 +123,7 @@
     "%1 fixes": "%1 виправлення"
   },
   "%1 found problems in its config.": {
-    "%1 found problems in its config.": ""
+    "%1 found problems in its config.": "У конфігурації %1 знайдено проблеми"
   },
   "%1 h %2 m left": {
     "%1 h %2 m left": "залишилося %1 год %2 хв"
@@ -156,7 +159,7 @@
     "%1 is inactive": "%1 неактивний"
   },
   "%1 is not installed, so the config cannot be checked": {
-    "%1 is not installed, so the config cannot be checked": ""
+    "%1 is not installed, so the config cannot be checked": "%1 не встановлено, тому перевірка конфігурації неможлива"
   },
   "%1 is not installed. Install the package to manage the greeter.": {
     "%1 is not installed. Install the package to manage the greeter.": "%1 не встановлено. Встановіть пакунок, щоб управляти екраном входу."
@@ -239,9 +242,6 @@
   "%1 packages will be installed via %2.": {
     "%1 packages will be installed via %2.": "%1 пакетів буде встановлено через %2"
   },
-  "%1 position": {
-    "%1 position": "Позиція %1"
-  },
   "%1 printer": {
     "%1 printer": "%1 принтер"
   },
@@ -249,7 +249,7 @@
     "%1 printers": "%1 принтерів"
   },
   "%1 problems": {
-    "%1 problems": ""
+    "%1 problems": "%1 проблем"
   },
   "%1 process": {
     "%1 process": "%1 процес"
@@ -258,7 +258,7 @@
     "%1 processes": "%1 процесів"
   },
   "%1 rejects this config": {
-    "%1 rejects this config": ""
+    "%1 rejects this config": "%1 відхиляє цю конфігурацію"
   },
   "%1 second": {
     "%1 second": "%1 секунда"
@@ -311,8 +311,11 @@
   "%1 years": {
     "%1 years": "%1 років"
   },
+  "%1 · %2": {
+    "%1 · %2": "%1 · %2"
+  },
   "%1, line %2": {
-    "%1, line %2": ""
+    "%1, line %2": "%1, рядок %2"
   },
   "%1: %2": {
     "%1: %2": "%1: %2"
@@ -335,6 +338,9 @@
   "%1m ago": {
     "%1m ago": "%1 хв тому"
   },
+  "%1× guideline": {
+    "%1× guideline": "%1× рекомендація"
+  },
   "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": {
     "'Alternative' lets the key unlock on its own. 'Second factor' requires password or fingerprint first, then the key.": "«Альтернатива» дозволяє ключу розблокувати систему самостійно. «Другий фактор» вимагає спочатку пароль або відбиток пальця, а потім ключ"
   },
@@ -348,7 +354,7 @@
     "+ %1 more": "+ ще %1"
   },
   "+%1": {
-    "+%1": ""
+    "+%1": "+%1"
   },
   "+%1 conditions": {
     "+%1 conditions": "+%1 умови"
@@ -363,7 +369,7 @@
     "1 notification": "1 сповіщення"
   },
   "1 problem": {
-    "1 problem": ""
+    "1 problem": "1 проблема"
   },
   "1 task": {
     "1 task": "1 завдання"
@@ -411,7 +417,7 @@
     "A modern desktop shell for Wayland": "Сучасна оболонка стільниці для Wayland"
   },
   "A new window layout with tabs, navigation controls, and a status bar.": {
-    "A new window layout with tabs, navigation controls, and a status bar.": ""
+    "A new window layout with tabs, navigation controls, and a status bar.": "Новий макет вікон із вкладками, елементами навігації та рядком стану"
   },
   "A newer dms binary is installed.": {
     "A newer dms binary is installed.": "Встановлено новішу бінарну версію dms"
@@ -433,6 +439,9 @@
   },
   "AC power": {
     "AC power": "Живлення від мережі"
+  },
+  "AQI": {
+    "AQI": "ІЯП"
   },
   "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": {
     "AUR helpers are interactive — see the terminal window for prompts. This popout will return to idle when the upgrade exits.": "Помічники AUR є інтерактивними — дивіться вікно термінала для запитів. Це спливаюче вікно перейде в режим очікування після завершення оновлення"
@@ -469,6 +478,9 @@
   },
   "Accessibility": {
     "Accessibility": "Спеціальні можливості"
+  },
+  "Account type": {
+    "Account type": ""
   },
   "Accounts": {
     "Accounts": "Облікові записи"
@@ -553,12 +565,6 @@
   },
   "Add": {
     "Add": "Додати"
-  },
-  "Add \"%1\" to the %2 group?": {
-    "Add \"%1\" to the %2 group?": "Додати «%1» до групи %2?"
-  },
-  "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": {
-    "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": "Додати «%1» до групи %2? Користувачі мають вийти з системи та увійти знову, а потім запустити %3, щоб опублікувати тему екрана входу"
   },
   "Add Desktop Widget": {
     "Add Desktop Widget": "Додати пристосунок робочого столу"
@@ -668,17 +674,20 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Додає вогнуті криві в місцях стикування панелі з краєм екрана"
   },
+  "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": {
+    "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": ""
+  },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
-    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": ""
+    "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "Додає кольори DMS до профілів Zen та Material Fox і вмикає userChrome. Перезапустіть переглядач, щоб застосувати зміни"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "Додає їх до групи %1, щоб вони могли запускати %2"
   },
-  "Adds them to the %1 group so they can use sudo": {
-    "Adds them to the %1 group so they can use sudo": "Додає їх до групи %1, щоб вони могли використовувати sudo"
-  },
   "Adjustment": {
     "Adjustment": "Регулювання"
+  },
+  "Administrator": {
+    "Administrator": ""
   },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "Потрібен доступ адміністратора. Натисніть «Застосувати зміни» в Налаштування → Привітання"
@@ -706,6 +715,9 @@
   },
   "Afternoon": {
     "Afternoon": "День"
+  },
+  "Air Quality": {
+    "Air Quality": "Якість повітря"
   },
   "Airplane mode": {
     "Airplane mode": "Режим польоту"
@@ -746,6 +758,9 @@
   "All interfaces": {
     "All interfaces": "Усі інтерфейси"
   },
+  "All open applications will be closed. Save your work first.": {
+    "All open applications will be closed. Save your work first.": ""
+  },
   "All plugins": {
     "All plugins": "Всі розширення"
   },
@@ -772,9 +787,6 @@
   },
   "Allow critical": {
     "Allow critical": "Дозволити критичні"
-  },
-  "Allow greeter access?": {
-    "Allow greeter access?": "Дозволити доступ через екран входу?"
   },
   "Allow greeter login access": {
     "Allow greeter login access": "Дозволити вхід через екран входу"
@@ -826,6 +838,9 @@
   },
   "Alternative (OR)": {
     "Alternative (OR)": "Альтернатива (АБО)"
+  },
+  "Always": {
+    "Always": ""
   },
   "Always here": {
     "Always here": "Завжди тут"
@@ -885,7 +900,7 @@
     "Annotate region captures": "Анотація знімків області"
   },
   "Annotation": {
-    "Annotation": ""
+    "Annotation": "Анотація"
   },
   "Anonymous": {
     "Anonymous": "Анонімний"
@@ -956,8 +971,17 @@
   "Applications": {
     "Applications": "Програми"
   },
+  "Applies after the next login": {
+    "Applies after the next login": ""
+  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Застосовує збережений профіль, що відповідає підключеним дисплеям"
+  },
+  "Applies to all bar clocks": {
+    "Applies to all bar clocks": ""
+  },
+  "Applies to new sessions": {
+    "Applies to new sessions": ""
   },
   "Apply": {
     "Apply": "Застосувати"
@@ -1054,6 +1078,9 @@
   },
   "At least one group must remain selected": {
     "At least one group must remain selected": "Принаймні одна група повинна залишатися виділеною"
+  },
+  "At least one option must remain enabled": {
+    "At least one option must remain enabled": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "Принаймні один вихід має залишатися увімкненим"
@@ -1166,9 +1193,6 @@
   "Auto height": {
     "Auto height": "Авто висота"
   },
-  "Auto location": {
-    "Auto location": "Автоматичне розташування"
-  },
   "Auto mode is on. Manual profile selection is disabled.": {
     "Auto mode is on. Manual profile selection is disabled.": "Автоматичний режим увімкнено, ручний вибір профілю вимкнено"
   },
@@ -1257,7 +1281,7 @@
     "Autostart entries will not run at login because %1 is not active.": "Записи автозапуску не будуть виконані під час входу, оскільки %1 не активний"
   },
   "Autostart entries will run from the next login": {
-    "Autostart entries will run from the next login": ""
+    "Autostart entries will run from the next login": "Записи автозапуску будуть виконані після наступного входу в систему"
   },
   "Available": {
     "Available": "Доступно"
@@ -1337,17 +1361,11 @@
   "Bar %1": {
     "Bar %1": "Панель %1"
   },
-  "Bar format": {
-    "Bar format": "Формат панелі"
-  },
   "Bar inset padding": {
     "Bar inset padding": "Внутрішні відступи панелі"
   },
   "Bar size": {
     "Bar size": "Розмір панелі"
-  },
-  "Bar visibility": {
-    "Bar visibility": "Видимість панелі"
   },
   "Bar widget background behind the compact face": {
     "Bar widget background behind the compact face": "Фон пристосунка панелі у компактному режимі"
@@ -1390,6 +1408,9 @@
   },
   "Behavior": {
     "Behavior": "Поведінка"
+  },
+  "Below": {
+    "Below": "Нижче"
   },
   "Bento style only": {
     "Bento style only": "Тільки стиль Bento"
@@ -1444,6 +1465,9 @@
   },
   "Bluetooth": {
     "Bluetooth": "Bluetooth"
+  },
+  "Bluetooth is off": {
+    "Bluetooth is off": ""
   },
   "Bluetooth media controls": {
     "Bluetooth media controls": "Керування медіа Bluetooth"
@@ -1602,10 +1626,10 @@
     "Browse, install, registries": "Перегляд, встановлення, реєстри"
   },
   "Browser, terminal, file manager, media": {
-    "Browser, terminal, file manager, media": "Браузер, термінал, файловий менеджер, медіа"
+    "Browser, terminal, file manager, media": "Переглядач, термінал, файловий менеджер, медіа"
   },
   "Browsers": {
-    "Browsers": ""
+    "Browsers": "Переглядачі"
   },
   "Built-in": {
     "Built-in": "Вбудовані"
@@ -1614,7 +1638,7 @@
     "Built-in apps": "Вбудовані програми"
   },
   "Built-in display": {
-    "Built-in display": ""
+    "Built-in display": "Вбудований дисплей"
   },
   "Built-in plugins": {
     "Built-in plugins": "Вбудовані розширення"
@@ -1627,6 +1651,9 @@
   },
   "Button color": {
     "Button color": "Колір кнопки"
+  },
+  "Button position": {
+    "Button position": ""
   },
   "CA certificate": {
     "CA certificate": "Сертифікат CA"
@@ -1641,7 +1668,7 @@
     "CPU time": "Час ЦП"
   },
   "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": {
-    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": ""
+    "CPU, memory, and more in one bar widget and dash card. Pause processes or change their priority.": "ЦП, пам'ять та інше в однорядовому пристосунку та картці дашборду. Призупиняйте процеси або змінюйте їхній пріоритет"
   },
   "CPU, memory, network, and disk monitoring": {
     "CPU, memory, network, and disk monitoring": "Моніторинг процесора, пам'яті, мережі та диска"
@@ -1673,11 +1700,17 @@
   "Calendar backend": {
     "Calendar backend": "Бекенд календаря"
   },
+  "Calendar backend, default task list": {
+    "Calendar backend, default task list": ""
+  },
   "Calls / Headset": {
     "Calls / Headset": "Дзвінки / Гарнітура"
   },
   "Camera": {
     "Camera": "Камера"
+  },
+  "Camera notch": {
+    "Camera notch": "Виріз камери"
   },
   "Cancel all jobs for \"%1\"?": {
     "Cancel all jobs for \"%1\"?": "Скасувати всі завдання для «%1»?"
@@ -1697,8 +1730,17 @@
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "Неможливо видалити єдиного адміністратора"
   },
+  "Cannot delete your own account": {
+    "Cannot delete your own account": ""
+  },
   "Cannot disable the only output": {
     "Cannot disable the only output": "Неможливо вимкнути єдиний вихід"
+  },
+  "Cannot lock the only administrator": {
+    "Cannot lock the only administrator": ""
+  },
+  "Cannot lock your own account": {
+    "Cannot lock your own account": ""
   },
   "Cannot open trash: '%1' is not installed": {
     "Cannot open trash: '%1' is not installed": "Не вдалося відкрити кошик: «%1» не встановлено"
@@ -1769,6 +1811,9 @@
   "Center dragged windows": {
     "Center dragged windows": "Центрувати перетягнуті вікна"
   },
+  "Center focused column": {
+    "Center focused column": ""
+  },
   "Center on pin": {
     "Center on pin": "Центрувати за закріпленою міткою"
   },
@@ -1789,6 +1834,9 @@
   },
   "Change firewall default?": {
     "Change firewall default?": "Змінити типові налаштування брандмауера?"
+  },
+  "Change password": {
+    "Change password": ""
   },
   "Change shape": {
     "Change shape": "Змінити форму"
@@ -1827,7 +1875,7 @@
     "Changing these replaces the tablet section in your niri config": "Зміна цих параметрів замінить розділ планшета у вашому конфігу niri"
   },
   "Changing this replaces the touch section in your niri config": {
-    "Changing this replaces the touch section in your niri config": ""
+    "Changing this replaces the touch section in your niri config": "Зміна цього параметра замінить розділ сенсорної панелі у вашій конфігурації niri"
   },
   "Channel": {
     "Channel": "Канал"
@@ -1866,7 +1914,7 @@
     "Cheatsheet": "Шпаргалка"
   },
   "Check Config": {
-    "Check Config": ""
+    "Check Config": "Перевірити конфігурацію"
   },
   "Check for system updates": {
     "Check for system updates": "Наявність оновлень системи"
@@ -1878,13 +1926,19 @@
     "Check interval": "Інтервал перевірки"
   },
   "Check on Save": {
-    "Check on Save": ""
+    "Check on Save": "Перевіряти при збереженні"
   },
   "Check on startup": {
     "Check on startup": "Перевіряти при запуску"
   },
   "Check status": {
     "Check status": "Перевірити статус"
+  },
+  "Check that Umbriel accepts the generated config": {
+    "Check that Umbriel accepts the generated config": "Перевірте, чи Umbriel приймає згенеровану конфігурацію"
+  },
+  "Check your compositor config and try again.": {
+    "Check your compositor config and try again.": "Перевірте конфігурацію композитора та спробуйте ще раз"
   },
   "Check your custom command in Settings → Dock → Trash.": {
     "Check your custom command in Settings → Dock → Trash.": "Перевірте свою власну команду в Налаштування → Док → Кошик"
@@ -1893,7 +1947,7 @@
     "Checking for updates...": "Перевірка оновлень..."
   },
   "Checking the %1 config…": {
-    "Checking the %1 config…": ""
+    "Checking the %1 config…": "Перевірка конфігурації %1…"
   },
   "Checking whether sudo authentication is needed...": {
     "Checking whether sudo authentication is needed...": "Перевірка необхідності sudo-автентифікації..."
@@ -1917,7 +1971,7 @@
     "Choose a power profile": "Оберіть профіль живлення"
   },
   "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": {
-    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": ""
+    "Choose animation styles for niri, Hyprland, or mangowm. Use a scratchpad on niri.": "Виберіть стилі анімації для niri, Hyprland або mangowm. Використовуйте чернетки в niri"
   },
   "Choose color": {
     "Choose color": "Вибрати колір"
@@ -1941,7 +1995,7 @@
     "Choose which displays show this widget": "Оберіть дисплеї, на яких відображати цей пристосунок"
   },
   "Chromium browsers": {
-    "Chromium browsers": ""
+    "Chromium browsers": "Переглядачі Chromium"
   },
   "Cipher": {
     "Cipher": "Шифр"
@@ -2072,9 +2126,6 @@
   "Clock": {
     "Clock": "Годинник"
   },
-  "Clock format, calendar": {
-    "Clock format, calendar": "Формат годинника, календар"
-  },
   "Clock style": {
     "Clock style": "Стиль годинника"
   },
@@ -2098,6 +2149,9 @@
   },
   "Close Window": {
     "Close Window": "Закрити вікно"
+  },
+  "Close and mute app": {
+    "Close and mute app": ""
   },
   "Close on window focus": {
     "Close on window focus": "Закрити при фокусі на вікні"
@@ -2172,7 +2226,7 @@
     "Colors from wallpaper": "Кольори зі шпалер"
   },
   "Colors in This File": {
-    "Colors in This File": ""
+    "Colors in This File": "Кольори в цьому файлі"
   },
   "Column Display": {
     "Column Display": "Відображення колонки"
@@ -2241,7 +2295,7 @@
     "Compositor animations": "Композиторні анімації"
   },
   "Compositors": {
-    "Compositors": ""
+    "Compositors": "Композитори"
   },
   "Compression": {
     "Compression": "Стиснення"
@@ -2471,8 +2525,23 @@
   "Cosine": {
     "Cosine": "Косинус"
   },
+  "Could not change date and time settings": {
+    "Could not change date and time settings": ""
+  },
+  "Could not change the system locale": {
+    "Could not change the system locale": ""
+  },
+  "Could not change the time zone automatically": {
+    "Could not change the time zone automatically": ""
+  },
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "Не вдалося прочитати правила брандмауера: %1"
+  },
+  "Could not update %1": {
+    "Could not update %1": "Не вдалося оновити %1"
+  },
+  "Could not update the generated %1 config": {
+    "Could not update the generated %1 config": "Не вдалося оновити згенеровану конфігурацію %1"
   },
   "Couldn't load hotspot password": {
     "Couldn't load hotspot password": "Не вдалося завантажити пароль точки доступу"
@@ -2491,6 +2560,12 @@
   },
   "Cover art": {
     "Cover art": "Обкладинка"
+  },
+  "Crashed apps": {
+    "Crashed apps": ""
+  },
+  "Crashes are not shown": {
+    "Crashes are not shown": ""
   },
   "Create a new %1 session (^N)": {
     "Create a new %1 session (^N)": "Створити нову сесію %1 (^N)"
@@ -2533,6 +2608,9 @@
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": "Ctrl+%1 використовується для редагування пароля"
+  },
+  "Currency": {
+    "Currency": ""
   },
   "Current": {
     "Current": "Поточний"
@@ -2664,7 +2742,7 @@
     "DMS and system updates": "Оновлення DMS та системи"
   },
   "DMS can keep this config's colors in sync with your wallpaper.": {
-    "DMS can keep this config's colors in sync with your wallpaper.": ""
+    "DMS can keep this config's colors in sync with your wallpaper.": "DMS може синхронізувати кольори цієї конфігурації з вашими шпалерами"
   },
   "DMS chooser": {
     "DMS chooser": "Вибір DMS"
@@ -2697,7 +2775,7 @@
     "DMS will then manage %1 animations and override animation settings in your config.": "Після цього DMS керуватиме %1 анімаціями та замінить налаштування анімації у вашій конфігурації."
   },
   "DMS writes this file. Your changes are replaced the next time the theme or settings change.": {
-    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": ""
+    "DMS writes this file. Your changes are replaced the next time the theme or settings change.": "Цей файл створюється DMS. Ваші зміни будуть замінені під час наступної зміни теми або налаштувань"
   },
   "Daemon": {
     "Daemon": "Демон"
@@ -2783,6 +2861,9 @@
   "Day": {
     "Day": "День"
   },
+  "Day and month names": {
+    "Day and month names": ""
+  },
   "Day date": {
     "Day date": "Дата з днем"
   },
@@ -2818,9 +2899,6 @@
   },
   "Default apps": {
     "Default apps": "Типові програми"
-  },
-  "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": {
-    "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": "Типово залишає це на відкуп niri, який робить діалогові вікна та вікна фіксованого розміру плаваючими, а решту розставляє плиткою"
   },
   "Default selected action": {
     "Default selected action": "Вибрана дія за замовчуванням"
@@ -2921,6 +2999,9 @@
   "Details for \"%1": {
     "Details for \"%1\"": "Деталі для «%1»"
   },
+  "Detect location automatically": {
+    "Detect location automatically": ""
+  },
   "Device": {
     "Device": "Пристрій"
   },
@@ -2956,6 +3037,9 @@
   },
   "Dim": {
     "Dim": "Приглушений"
+  },
+  "Dim unfocused windows": {
+    "Dim unfocused windows": ""
   },
   "Direction": {
     "Direction": "Напрямок"
@@ -3014,14 +3098,11 @@
   "Disabled (%1)": {
     "Disabled (%1)": "Вимкнено (%1)"
   },
+  "Disabled by %1": {
+    "Disabled by %1": "Вимкнено через %1"
+  },
   "Disabled by Auto": {
     "Disabled by Auto": "Вимкнено автоматично"
-  },
-  "Disabled by Click through": {
-    "Disabled by Click through": "Вимкнено через «Пропускати кліки»"
-  },
-  "Disabled by Connected popouts": {
-    "Disabled by Connected popouts": "Вимкнено підключеними спливаючими вікнами"
   },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "Вимкнено режимом рамки"
@@ -3100,6 +3181,9 @@
   },
   "Display assignment conflict": {
     "Display assignment conflict": "Конфлікт призначення дисплея"
+  },
+  "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": {
+    "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": ""
   },
   "Display brightness control": {
     "Display brightness control": "Керування яскравістю дисплея"
@@ -3221,6 +3305,12 @@
   "Download": {
     "Download": "Завантаження"
   },
+  "Download debug symbols": {
+    "Download debug symbols": ""
+  },
+  "Downloading debug symbols...": {
+    "Downloading debug symbols...": ""
+  },
   "Drag": {
     "Drag": "Перетягування"
   },
@@ -3249,7 +3339,7 @@
     "Dragged displays line up with neighboring edges without overlapping": "Перетягнуті дисплеї вирівнюються з сусідніми краями без накладання"
   },
   "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": {
-    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": ""
+    "Draw on screenshots or on your screen directly, with arrow, text and pixelation tools.": "Малюйте на знімках екрана або безпосередньо на екрані за допомогою інструментів стрілок, тексту та пікселізації"
   },
   "Draw, highlight and add text on a region before it is saved": {
     "Draw, highlight and add text on a region before it is saved": "Малювання, виділення та додавання тексту до області перед її збереженням"
@@ -3338,6 +3428,9 @@
   "E": {
     "E": "Сх"
   },
+  "EAQI": {
+    "EAQI": "ЄІЯП"
+  },
   "Edge": {
     "Edge": "Край"
   },
@@ -3360,7 +3453,7 @@
     "Edge to edge": "Від краю до краю"
   },
   "Edit %1": {
-    "Edit %1": ""
+    "Edit %1": "Редагувати %1"
   },
   "Edit App": {
     "Edit App": "Редагувати програму"
@@ -3393,7 +3486,7 @@
     "Edit shortcut": "Редагувати комбінацію клавіш"
   },
   "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": {
-    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": ""
+    "Edit text and Markdown with tabs, preview, spellcheck, and crash recovery.": "Редагуйте текст і Markdown із вкладками, попереднім переглядом, перевіркою орфографії та відновленням після збоїв"
   },
   "Edit widgets": {
     "Edit widgets": "Редагувати пристосунки"
@@ -3411,7 +3504,7 @@
     "Editing the login screen, shared with the lock screen": "Редагування екрана входу спільно з екраном блокування"
   },
   "Editor": {
-    "Editor": ""
+    "Editor": "Редактор"
   },
   "Education": {
     "Education": "Освіта"
@@ -3545,6 +3638,12 @@
   "Ethernet": {
     "Ethernet": "Ethernet"
   },
+  "European (EAQI)": {
+    "European (EAQI)": "Європейський (ЄІЯП)"
+  },
+  "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": {
+    "European Air Quality Index. The highlighted marker shows the category: good, fair, moderate, poor, very poor, or extremely poor.": "Європейський індекс якості повітря. Виділений маркер показує категорію: добра, задовільна, помірна, погана, дуже погана або надзвичайно погана"
+  },
   "Evenly space tabs": {
     "Evenly space tabs": "Рівномірний інтервал між вкладками"
   },
@@ -3647,11 +3746,14 @@
   "Extreme": {
     "Extreme": "Екстремальний"
   },
+  "Extremely poor": {
+    "Extremely poor": "Надзвичайно погана"
+  },
   "Fade": {
     "Fade": "Затухання"
   },
   "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": {
-    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": ""
+    "Fade in and out of the lock screen. Show blurred wallpaper on inactive monitors.": "Плавна поява та зникнення екрана блокування. Відображення розмитих шпалер на неактивних моніторах"
   },
   "Fade to display off": {
     "Fade to display off": "Згасання до вимкнення дисплея"
@@ -3733,6 +3835,9 @@
   },
   "Failed to disconnect": {
     "Failed to disconnect": "Не вдалося відключитися"
+  },
+  "Failed to download debug symbols": {
+    "Failed to download debug symbols": ""
   },
   "Failed to duplicate %1": {
     "Failed to duplicate %1": "Не вдалося дублікувати %1"
@@ -3879,7 +3984,7 @@
     "Failed to save screenshot": "Не вдалося зберегти знімок екрана"
   },
   "Failed to save window rule": {
-    "Failed to save window rule": ""
+    "Failed to save window rule": "Не вдалося зберегти правило вікна"
   },
   "Failed to set brightness": {
     "Failed to set brightness": "Не вдалося встановити яскравість"
@@ -3906,7 +4011,7 @@
     "Failed to set profile image": "Не вдалося встановити зображення профілю"
   },
   "Failed to set up autostart": {
-    "Failed to set up autostart": ""
+    "Failed to set up autostart": "Не вдалося налаштувати автозапуск"
   },
   "Failed to start connection to %1": {
     "Failed to start connection to %1": "Не вдалося розпочати підключення до %1"
@@ -3925,6 +4030,9 @@
   },
   "Failed to switch port": {
     "Failed to switch port": "Не вдалося переключити порт"
+  },
+  "Failed to toggle Wi-Fi": {
+    "Failed to toggle Wi-Fi": ""
   },
   "Failed to toggle airplane mode": {
     "Failed to toggle airplane mode": "Не вдалося перемкнути режим польоту"
@@ -3950,6 +4058,9 @@
   "Failed to update connectivity checking": {
     "Failed to update connectivity checking": "Не вдалося оновити перевірку підключення"
   },
+  "Failed to update groups": {
+    "Failed to update groups": ""
+  },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "Не вдалося записати запис в автозапуск"
   },
@@ -3964,6 +4075,9 @@
   },
   "Faint edge on cards, pills and widgets": {
     "Faint edge on cards, pills and widgets": "Легка рамка на картках, пігулках і пристосунках"
+  },
+  "Fair": {
+    "Fair": "Задовільна"
   },
   "Family": {
     "Family": "Сімейство"
@@ -4014,7 +4128,7 @@
     "Fill": "Заповнити"
   },
   "Fill gaps": {
-    "Fill gaps": ""
+    "Fill gaps": "Заповнити проміжки"
   },
   "Fill mode": {
     "Fill mode": "Режим заповнення"
@@ -4056,7 +4170,7 @@
     "Finish strength": "Сила завершення"
   },
   "Firefox and Zen profiles": {
-    "Firefox and Zen profiles": ""
+    "Firefox and Zen profiles": "Профілі Firefox та Zen"
   },
   "Fires even when an app inhibits shortcuts": {
     "Fires even when an app inhibits shortcuts": "Спрацьовує, навіть якщо програма блокує гарячі клавіші"
@@ -4136,8 +4250,14 @@
   "Floating": {
     "Floating": "Плавучий"
   },
+  "Floating Height": {
+    "Floating Height": ""
+  },
   "Floating Position": {
     "Floating Position": "Позиція плаваючих вікон"
+  },
+  "Floating Width": {
+    "Floating Width": ""
   },
   "Floating windows": {
     "Floating windows": "Плаваючі вікна"
@@ -4183,6 +4303,9 @@
   },
   "Focus window": {
     "Focus window": "Фокусувати вікно"
+  },
+  "Focus windows that ask for attention": {
+    "Focus windows that ask for attention": ""
   },
   "Focused": {
     "Focused": "У фокусі"
@@ -4231,6 +4354,9 @@
   },
   "Follow playback": {
     "Follow playback": "Слідувати за відтворенням"
+  },
+  "Follow region": {
+    "Follow region": ""
   },
   "Follow wallpaper": {
     "Follow wallpaper": "Слідувати за шпалерами"
@@ -4357,6 +4483,9 @@
   },
   "Full day & month": {
     "Full day & month": "Повні день і місяць"
+  },
+  "Full trace": {
+    "Full trace": ""
   },
   "Full with year": {
     "Full with year": "Повна з роком"
@@ -4491,25 +4620,22 @@
     "Glow falloff": "Затухання сяйва"
   },
   "Go to Line": {
-    "Go to Line": ""
+    "Go to Line": "Перейти до рядка"
   },
   "Go to line %1": {
-    "Go to line %1": ""
+    "Go to line %1": "Перейти до рядка %1"
   },
   "Golden Hour": {
     "Golden Hour": "Золота година"
+  },
+  "Good": {
+    "Good": "Добра"
   },
   "Goth corners": {
     "Goth corners": "Готичні кути"
   },
   "Governor": {
     "Governor": "Регулятор"
-  },
-  "Grant": {
-    "Grant": "Надати"
-  },
-  "Grant administrator privileges": {
-    "Grant administrator privileges": "Надати права адміністратора"
   },
   "Grant permission": {
     "Grant permission": "Надати дозвіл"
@@ -4569,7 +4695,7 @@
     "Group apps": "Групувати програми"
   },
   "Group apps in folders. Browse the icons view and see thumbnails for media files.": {
-    "Group apps in folders. Browse the icons view and see thumbnails for media files.": ""
+    "Group apps in folders. Browse the icons view and see thumbnails for media files.": "Групуйте програми в теках. Переглядайте іконки та мініатюри медіафайлів"
   },
   "Group by app": {
     "Group by app": "Групувати за програмою"
@@ -4603,6 +4729,9 @@
   },
   "Hardware": {
     "Hardware": "Апаратне забезпечення"
+  },
+  "Hazardous": {
+    "Hazardous": "Небезпечно"
   },
   "Haze": {
     "Haze": "Серпанок"
@@ -4648,9 +4777,6 @@
   },
   "Hibernate failed": {
     "Hibernate failed": "Гібернація не вдалася"
-  },
-  "Hidden": {
-    "Hidden": "Приховано"
   },
   "Hidden (%1)": {
     "Hidden (%1)": "Приховано (%1)"
@@ -4790,6 +4916,9 @@
   "Home compact": {
     "Home compact": "Компактний головний екран"
   },
+  "Home directory": {
+    "Home directory": ""
+  },
   "Horizontal": {
     "Horizontal": "Горизонтальний"
   },
@@ -4848,7 +4977,7 @@
     "How long the title stays after a track change": "Як довго залишається назва після зміни треку"
   },
   "How much of the wallpaper's color backgrounds take, in the shell and themed apps": {
-    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": ""
+    "How much of the wallpaper's color backgrounds take, in the shell and themed apps": "Ступінь впливу кольору шпалер на фон оболонки та тематичних програм"
   },
   "Hue": {
     "Hue": "Відтінок"
@@ -5010,9 +5139,6 @@
   "Image viewer": {
     "Image viewer": "Переглядач зображень"
   },
-  "Imperial units": {
-    "Imperial units": "Імперські одиниці"
-  },
   "Import": {
     "Import": "Імпортувати"
   },
@@ -5070,6 +5196,12 @@
   "Index numbers": {
     "Index numbers": "Індексні номери"
   },
+  "Index scale": {
+    "Index scale": "Шкала індексу"
+  },
+  "Indicator": {
+    "Indicator": ""
+  },
   "Indicator style": {
     "Indicator style": "Стиль індикатора"
   },
@@ -5112,9 +5244,6 @@
   "Injected palettes": {
     "Injected palettes": "Додані палітри"
   },
-  "Inline": {
-    "Inline": "Вбудований"
-  },
   "Inner authentication": {
     "Inner authentication": "Внутрішня автентифікація"
   },
@@ -5146,7 +5275,7 @@
     "Input method settings": "Налаштування методу введення"
   },
   "Insert %1 (%2)": {
-    "Insert %1 (%2)": ""
+    "Insert %1 (%2)": "Вставити %1 (%2)"
   },
   "Insert your security key...": {
     "Insert your security key...": "Вставте свій ключ безпеки..."
@@ -5158,13 +5287,13 @@
     "Install": "Встановити"
   },
   "Install DMS on Linux Mint and AerynOS with the Dux installer.": {
-    "Install DMS on Linux Mint and AerynOS with the Dux installer.": ""
+    "Install DMS on Linux Mint and AerynOS with the Dux installer.": "Встановіть DMS на Linux Mint та AerynOS за допомогою інсталятора Dux"
   },
   "Install Plugin": {
     "Install Plugin": "Встановити розширення"
   },
   "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": {
-    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": ""
+    "Install and preview cursor themes, see fonts as you pick them, and theme KDE apps outside Plasma.": "Встановлюйте та переглядайте теми курсорів, бачте шрифти під час вибору та змінюйте тему програм KDE поза Plasma"
   },
   "Install color themes from the DMS theme registry": {
     "Install color themes from the DMS theme registry": "Встановити кольорові теми з реєстру тем DMS"
@@ -5221,13 +5350,13 @@
     "Installed: %1": "Встановлено: %1"
   },
   "Installed: %1. Turn it on in %2 under Settings, Plugins.": {
-    "Installed: %1. Turn it on in %2 under Settings, Plugins.": ""
+    "Installed: %1. Turn it on in %2 under Settings, Plugins.": "Встановлено: %1. Увімкніть його в %2 у розділі «Налаштування» → «Розширення»"
   },
   "Installing: %1": {
     "Installing: %1": "Встановлення: %1"
   },
   "Installs into %1. Turn it on there under Settings, Plugins.": {
-    "Installs into %1. Turn it on there under Settings, Plugins.": ""
+    "Installs into %1. Turn it on there under Settings, Plugins.": "Встановлюється в %1. Увімкніть його там у розділі «Налаштування» → «Розширення»"
   },
   "Instrumental": {
     "Instrumental": "Інструментальний"
@@ -5304,6 +5433,9 @@
   "Isolate displays": {
     "Isolate displays": "Ізолювати дисплеї"
   },
+  "Issue tracker": {
+    "Issue tracker": ""
+  },
   "It runs in a terminal; restart it from there.": {
     "It runs in a terminal; restart it from there.": "Він запускається в терміналі; перезапустіть його звідти"
   },
@@ -5339,6 +5471,9 @@
   },
   "Keep fullscreen on close": {
     "Keep fullscreen on close": "Зберігати повноекранний режим при закритті"
+  },
+  "Keep home directory": {
+    "Keep home directory": ""
   },
   "Keep in Bar": {
     "Keep in Bar": "Залишити в панелі"
@@ -5377,7 +5512,7 @@
     "Keybinds": "Гарячі клавіші"
   },
   "Keyboard backlight": {
-    "Keyboard backlight": ""
+    "Keyboard backlight": "Підсвічування клавіатури"
   },
   "Keyboard layout": {
     "Keyboard layout": "Розкладка клавіатури"
@@ -5427,8 +5562,11 @@
   "Language": {
     "Language": "Мова"
   },
-  "Language, time and date locale": {
-    "Language, time and date locale": "Локаль мови, часу та дати"
+  "Language priority": {
+    "Language priority": ""
+  },
+  "Language, formats and units": {
+    "Language, formats and units": ""
   },
   "Lap detected": {
     "Lap detected": "Виявлено зациклювання"
@@ -5525,9 +5663,6 @@
   },
   "Layers, fullscreen, exclusive zone": {
     "Layers, fullscreen, exclusive zone": "Шари, повний екран, ексклюзивна зона"
-  },
-  "Layout": {
-    "Layout": "Макет"
   },
   "Layout overrides": {
     "Layout overrides": "Заміни макета"
@@ -5748,9 +5883,6 @@
   "Lock screen content": {
     "Lock screen content": "Вміст екрана блокування"
   },
-  "Lock screen format": {
-    "Lock screen format": "Формат екрана блокування"
-  },
   "Locked": {
     "Locked": "Заблоковано"
   },
@@ -5762,6 +5894,12 @@
   },
   "Log out": {
     "Log out": "Вийти"
+  },
+  "Log out now?": {
+    "Log out now?": ""
+  },
+  "Logged in": {
+    "Logged in": ""
   },
   "Login screen appearance and authentication": {
     "Login screen appearance and authentication": "Зовнішній вигляд екрана входу та автентифікація"
@@ -5862,9 +6000,6 @@
   "Major page faults": {
     "Major page faults": "Серйозні помилки сторінок"
   },
-  "Make admin": {
-    "Make admin": "Зробити адміністратором"
-  },
   "Manage Registries": {
     "Manage Registries": "Керувати реєстрами"
   },
@@ -5872,7 +6007,7 @@
     "Manage all connections": "Керування всіма підключеннями"
   },
   "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": {
-    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": ""
+    "Manage all your NetworkManager connections from Settings, including enterprise networks and VPNs.": "Керуйте всіма підключеннями NetworkManager у налаштуваннях, включаючи корпоративні мережі та VPN"
   },
   "Managed by Frame in Connected Mode": {
     "Managed by Frame in Connected Mode": "Керується рамкою в підключеному режимі"
@@ -5883,8 +6018,8 @@
   "Managed by administrator policy": {
     "Managed by administrator policy": "Керується політикою адміністратора"
   },
-  "Managed by the primary PAM source": {
-    "Managed by the primary PAM source": "Керується основним джерелом PAM"
+  "Managed by another service": {
+    "Managed by another service": ""
   },
   "Managed files": {
     "Managed files": "Керовані файли"
@@ -5897,9 +6032,6 @@
   },
   "Manual": {
     "Manual": "Ручний"
-  },
-  "Manual Coordinates": {
-    "Manual Coordinates": "Координати вручну"
   },
   "Manual Gaps": {
     "Manual Gaps": "Ручні проміжки"
@@ -5968,13 +6100,16 @@
     "Match Criteria": "Критерії відповідності"
   },
   "Match app, folder, and file icons to your Material colors.": {
-    "Match app, folder, and file icons to your Material colors.": ""
+    "Match app, folder, and file icons to your Material colors.": "Підберіть іконки програм, тек і файлів під ваші кольори Material"
   },
   "Match compositor screen-edge gaps": {
-    "Match compositor screen-edge gaps": ""
+    "Match compositor screen-edge gaps": "Узгодження проміжків по краях екрана композитора"
   },
   "Match folder colors to theme": {
     "Match folder colors to theme": "Підлаштувати кольори теки під тему"
+  },
+  "Match notch color": {
+    "Match notch color": "Відповідати кольору вирізу"
   },
   "Match type": {
     "Match type": "Відповідати типу"
@@ -6074,6 +6209,12 @@
   },
   "Maximum title width": {
     "Maximum title width": "Максимальна ширина заголовка"
+  },
+  "Mean PM2.5 of the past 24 hours in µg/m³": {
+    "Mean PM2.5 of the past 24 hours in µg/m³": "Середній рівень PM2.5 за останні 24 години в мкг/м³"
+  },
+  "Measurement": {
+    "Measurement": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Медіа / Запускач"
@@ -6322,7 +6463,7 @@
     "Move an interface here": "Перемістити інтерфейс сюди"
   },
   "Move down": {
-    "Move down": ""
+    "Move down": "Перемістити вниз"
   },
   "Move here": {
     "Move here": "Перемістити сюди"
@@ -6343,7 +6484,7 @@
     "Move to scratchpad: %1": "Перемістити до чернеток: %1"
   },
   "Move up": {
-    "Move up": ""
+    "Move up": "Перемістити вгору"
   },
   "Move workspace to this display": {
     "Move workspace to this display": "Перенести робочий стіл на цей дисплей"
@@ -6370,7 +6511,7 @@
     "Multimedia": "Мультимедіа"
   },
   "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": {
-    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": ""
+    "Multiple pages, improved editor, new Airplane Mode and screenshot tiles.": "Кілька сторінок, покращений редактор, новий «Режим польоту» та плитки знімків екрана"
   },
   "Multiplexers": {
     "Multiplexers": "Мультиплексори"
@@ -6417,6 +6558,9 @@
   "Name format": {
     "Name format": "Формат імені"
   },
+  "Name, password, login, groups": {
+    "Name, password, login, groups": ""
+  },
   "Named workspaces and scratchpads": {
     "Named workspaces and scratchpads": "Іменовані робочі простори та чернетки"
   },
@@ -6437,9 +6581,6 @@
   },
   "Needs": {
     "Needs": "Потребує"
-  },
-  "Needs Plugin activities on and the workspace source shown": {
-    "Needs Plugin activities on and the workspace source shown": "Потрібно увімкнути дії плагіна та відобразити вихідний код робочої області"
   },
   "Network": {
     "Network": "Мережа"
@@ -6474,11 +6615,8 @@
   "New Window Rule": {
     "New Window Rule": "Нове правило вікна"
   },
-  "New York, NY": {
-    "New York, NY": "Нью-Йорк, штат Нью-Йорк"
-  },
   "New distributions": {
-    "New distributions": ""
+    "New distributions": "Нові дистрибутиви"
   },
   "New event": {
     "New event": "Нова подія"
@@ -6501,6 +6639,9 @@
   "New windows": {
     "New windows": "Нові вікна"
   },
+  "New windows become master": {
+    "New windows become master": ""
+  },
   "New windows on top of the stack": {
     "New windows on top of the stack": "Нові вікна зверху стопки"
   },
@@ -6508,7 +6649,7 @@
     "Next": "Далі"
   },
   "Next Problem": {
-    "Next Problem": ""
+    "Next Problem": "Наступна проблема"
   },
   "Next Transition": {
     "Next Transition": "Наступний перехід"
@@ -6524,6 +6665,9 @@
   },
   "Next input method": {
     "Next input method": "Наступний метод введення"
+  },
+  "Next month": {
+    "Next month": ""
   },
   "Next page": {
     "Next page": "Наступна сторінка"
@@ -6643,19 +6787,25 @@
     "No codecs found": "Кодеків не знайдено"
   },
   "No colors found": {
-    "No colors found": ""
+    "No colors found": "Кольори не знайдено"
   },
   "No config open": {
-    "No config open": ""
+    "No config open": "Конфігурація не відкрита"
   },
   "No configurable settings": {
     "No configurable settings": "Немає налаштувань, які можна змінити"
+  },
+  "No crashes": {
+    "No crashes": ""
   },
   "No cursor theme found there": {
     "No cursor theme found there": "Тема курсора тут не знайдена"
   },
   "No custom theme file": {
     "No custom theme file": "Спеціального файлу теми немає"
+  },
+  "No debug symbols found": {
+    "No debug symbols found": ""
   },
   "No devices": {
     "No devices": "Пристроїв немає"
@@ -6685,7 +6835,7 @@
     "No errors": "Помилок немає"
   },
   "No events": {
-    "No events": ""
+    "No events": "Подій немає"
   },
   "No excluded apps configured": {
     "No excluded apps configured": "Виключені програми не налаштовані"
@@ -6747,6 +6897,9 @@
   "No launcher plugins installed.": {
     "No launcher plugins installed.": "Розширення запускача не встановлено"
   },
+  "No location set": {
+    "No location set": ""
+  },
   "No match criteria": {
     "No match criteria": "Критерії відповідності відсутні"
   },
@@ -6799,7 +6952,7 @@
     "No printers configured": "Жодного принтера не налаштовано"
   },
   "No problems to show": {
-    "No problems to show": ""
+    "No problems to show": "Немає проблем для відображення"
   },
   "No profile": {
     "No profile": "Немає профілю"
@@ -6990,6 +7143,9 @@
   "Not supported in Settings": {
     "Not supported in Settings": "Не підтримується в налаштуваннях"
   },
+  "Not synced": {
+    "Not synced": ""
+  },
   "Notch": {
     "Notch": "Виріз"
   },
@@ -7028,9 +7184,6 @@
   },
   "Notifies when today's screen time passes the limit": {
     "Notifies when today's screen time passes the limit": "Сповіщає, коли сьогоднішній екранний час перевищує ліміт"
-  },
-  "Notifies when today's use of this app passes the limit": {
-    "Notifies when today's use of this app passes the limit": "Сповіщає, коли сьогоднішнє використання цієї програми перевищує ліміт"
   },
   "Notify at most": {
     "Notify at most": "Сповіщати максимум"
@@ -7105,7 +7258,7 @@
     "On": "УВІМ."
   },
   "On Surface": {
-    "On Surface": ""
+    "On Surface": "На поверхні"
   },
   "On activation": {
     "On activation": "При активації"
@@ -7119,8 +7272,17 @@
   "On change shows the song title for a moment when the track changes": {
     "On change shows the song title for a moment when the track changes": "При зміні треку на мить відображається назва пісні"
   },
+  "On every app that does not draw its own": {
+    "On every app that does not draw its own": ""
+  },
+  "On every app, even ones that draw their own": {
+    "On every app, even ones that draw their own": ""
+  },
   "On indefinitely": {
     "On indefinitely": "Увімкнено безстроково"
+  },
+  "On request": {
+    "On request": ""
   },
   "On-demand": {
     "On-demand": "За запитом"
@@ -7138,7 +7300,7 @@
     "Once a week": "Раз на тиждень"
   },
   "One tone": {
-    "One tone": ""
+    "One tone": "Однотонний"
   },
   "Ongoing activities kept as small icons beside the island content. 0 hides them": {
     "Ongoing activities kept as small icons beside the island content. 0 hides them": "Поточні дії відображаються у вигляді маленьких значків поруч із вмістом острова. 0 їх приховує."
@@ -7151,6 +7313,9 @@
   },
   "Only in groups": {
     "Only in groups": "Тільки в групах"
+  },
+  "Only on apps that ask for one": {
+    "Only on apps that ask for one": ""
   },
   "Only on battery": {
     "Only on battery": "Тільки від батареї"
@@ -7168,10 +7333,13 @@
     "Only when low": "Тільки при низькому заряді"
   },
   "Only with empty search": {
-    "Only with empty search": ""
+    "Only with empty search": "Тільки з порожнім пошуком"
   },
   "Opacity": {
     "Opacity": "Непрозорість"
+  },
+  "Opacity while dragging": {
+    "Opacity while dragging": ""
   },
   "Opaque": {
     "Opaque": "Непрозорий"
@@ -7195,10 +7363,10 @@
     "Open a new note": "Створити нову нотатку"
   },
   "Open a niri, Hyprland or Mango config to check it.": {
-    "Open a niri, Hyprland or Mango config to check it.": ""
+    "Open a niri, Hyprland or Mango config to check it.": "Відкрийте конфігурацію niri, Hyprland або Mango, щоб перевірити її"
   },
   "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": {
-    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": ""
+    "Open a niri, Hyprland or Mango config. It is checked when you open it and every time you save.": "Відкрийте конфігурацію niri, Hyprland або Mango. Вона перевіряється під час відкриття та щоразу при збереженні"
   },
   "Open and close": {
     "Open and close": "Відкрити та закрити"
@@ -7234,7 +7402,7 @@
     "Open network": "Відкрита мережа"
   },
   "Open the Dux Forge panel when a save finds problems, instead of a notification": {
-    "Open the Dux Forge panel when a save finds problems, instead of a notification": ""
+    "Open the Dux Forge panel when a save finds problems, instead of a notification": "Відкривати панель Dux Forge, якщо при збереженні знайдено проблеми, замість сповіщення"
   },
   "Open widgets": {
     "Open widgets": "Відкрити пристосунки"
@@ -7389,9 +7557,6 @@
   "Overlay": {
     "Overlay": "Накладання"
   },
-  "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": "Розміщення накладання передає введення порожньої смуги у вікна"
-  },
   "Overridden by config": {
     "Overridden by config": "Перевизначено конфігурацією"
   },
@@ -7399,13 +7564,19 @@
     "Override": "Перевизначення"
   },
   "Override Font Family": {
-    "Override Font Family": ""
+    "Override Font Family": "Перевизначити сімейство шрифтів"
   },
   "Override border size": {
     "Override border size": "Замінити розмір межі"
   },
+  "Override frame radius": {
+    "Override frame radius": "Перевизначити радіус рамки"
+  },
   "Override global window opacity": {
-    "Override global window opacity": ""
+    "Override global window opacity": "Перевизначити глобальну непрозорість вікон"
+  },
+  "Override location": {
+    "Override location": ""
   },
   "Override window radius": {
     "Override window radius": "Перевизначити радіус вікна"
@@ -7443,6 +7614,9 @@
   "PIN": {
     "PIN": "PIN-код"
   },
+  "PM2.5 %1 µg/m³": {
+    "PM2.5 %1 µg/m³": "PM2.5 %1 мкг/м³"
+  },
   "Package name (e.g., docker)": {
     "Package name (e.g., docker)": "Назва пакета (наприклад, docker)"
   },
@@ -7466,6 +7640,9 @@
   },
   "Paged grid": {
     "Paged grid": "Посторінкова сітка"
+  },
+  "Paints the compact island black so it blends with the camera notch": {
+    "Paints the compact island black so it blends with the camera notch": "Фарбує компактний острівець у чорний колір, щоб він зливався з вирізом камери"
   },
   "Pair": {
     "Pair": "Створити пару"
@@ -7499,6 +7676,9 @@
   },
   "Panel width (columns)": {
     "Panel width (columns)": "Ширина панелі (стовпці)"
+  },
+  "Paper size": {
+    "Paper size": ""
   },
   "Parabolic": {
     "Parabolic": "Параболічний"
@@ -7535,9 +7715,6 @@
   },
   "Password must be 8 to 63 characters, or a 64-digit hex key.": {
     "Password must be 8 to 63 characters, or a 64-digit hex key.": "Пароль має бути від 8 до 63 символів або 64-значним шістнадцятковим ключем"
-  },
-  "Password set": {
-    "Password set": "Пароль встановлено"
   },
   "Password updated": {
     "Password updated": "Пароль оновлено"
@@ -7642,13 +7819,13 @@
     "Pick Color": "Вибрати колір"
   },
   "Pick Color from Screen": {
-    "Pick Color from Screen": ""
+    "Pick Color from Screen": "Вибрати колір з екрана"
   },
   "Pick a different file manager in Settings → Dock → Trash.": {
     "Pick a different file manager in Settings → Dock → Trash.": "Оберіть іншого файлового менеджера в Налаштування → Док → Кошик"
   },
   "Pick from Screen": {
-    "Pick from Screen": ""
+    "Pick from Screen": "Вибрати з екрана"
   },
   "Pick how long to pause notifications": {
     "Pick how long to pause notifications": "Оберіть тривалість паузи для сповіщень"
@@ -7666,7 +7843,10 @@
     "Pick on map": "Вибрати на карті"
   },
   "Picking a color needs the dms command.": {
-    "Picking a color needs the dms command.": ""
+    "Picking a color needs the dms command.": "Для вибору кольору потрібна команда dms"
+  },
+  "Picks the time zone from your location": {
+    "Picks the time zone from your location": ""
   },
   "Pill": {
     "Pill": "Пігулка"
@@ -7798,7 +7978,7 @@
     "Plugins by %1": "Розширення від %1"
   },
   "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": {
-    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": ""
+    "Plugins can now show timers, progress and more in the island. We plan to use this more in future releases.": "Тепер розширення можуть відображати таймери, прогрес та інше на «острові». Ми плануємо частіше використовувати це в майбутніх релізах"
   },
   "Plugins shown in All mode without a trigger. Drag to reorder": {
     "Plugins shown in All mode without a trigger. Drag to reorder": "Розширення, що відображаються в режимі «Усі» без тригера. Перетягніть для зміни порядку"
@@ -7814,6 +7994,9 @@
   },
   "Polkit integration is disabled. User management requires Polkit to elevate privileges.": {
     "Polkit integration is disabled. User management requires Polkit to elevate privileges.": "Інтеграція з Polkit вимкнена. Управління користувачами потребує Polkit для підвищення привілеїв"
+  },
+  "Poor": {
+    "Poor": "Погана"
   },
   "Popout": {
     "Popout": "Спливаюче вікно"
@@ -8022,8 +8205,14 @@
   "Previous input method": {
     "Previous input method": "Попередній метод введення"
   },
+  "Previous month": {
+    "Previous month": ""
+  },
   "Previous page": {
     "Previous page": "Попередня сторінка"
+  },
+  "Previous workspace": {
+    "Previous workspace": ""
   },
   "Primary": {
     "Primary": "Основний"
@@ -8175,9 +8364,6 @@
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "QtMultimedia недоступний"
   },
-  "QtMultimedia is not available - video screensaver requires qt multimedia services": {
-    "QtMultimedia is not available - video screensaver requires qt multimedia services": "QtMultimedia недоступний — відеозаставка потребує сервісів qt multimedia"
-  },
   "Quality": {
     "Quality": "Якість"
   },
@@ -8307,6 +8493,9 @@
   "Recent Colors": {
     "Recent Colors": "Останні кольори"
   },
+  "Recent crashes": {
+    "Recent crashes": ""
+  },
   "Recently used apps": {
     "Recently used apps": "Нещодавно використані програми"
   },
@@ -8351,6 +8540,9 @@
   },
   "Regex": {
     "Regex": "Регулярний вираз"
+  },
+  "Region": {
+    "Region": ""
   },
   "Registries": {
     "Registries": "Реєстри"
@@ -8424,20 +8616,14 @@
   "Remove": {
     "Remove": "Вилучити"
   },
-  "Remove \"%1\" from the %2 group?": {
-    "Remove \"%1\" from the %2 group?": "Видалити «%1» з групи %2?"
-  },
   "Remove '%1' from your icon folder?": {
     "Remove '%1' from your icon folder?": "Видалити '%1' з папки значків?"
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "Видалити ярлик?"
   },
-  "Remove admin": {
-    "Remove admin": "Видалити адміністратора"
-  },
   "Remove all autostart entries?": {
-    "Remove all autostart entries?": ""
+    "Remove all autostart entries?": "Видалити всі записи автозапуску?"
   },
   "Remove all shortcuts": {
     "Remove all shortcuts": "Видалити всі ярлики"
@@ -8457,12 +8643,6 @@
   "Remove from recent colors": {
     "Remove from recent colors": "Видалити з нещодавніх кольорів"
   },
-  "Remove greeter access?": {
-    "Remove greeter access?": "Видалити доступ до екрану входу?"
-  },
-  "Remove greeter login access": {
-    "Remove greeter login access": "Видалити доступ до входу через екран входу"
-  },
   "Remove icon theme": {
     "Remove icon theme": "Видалити тему значків"
   },
@@ -8480,6 +8660,9 @@
   },
   "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": {
     "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": "Видалити скорочення %1? Запис відв'язки буде додано до %2, він зберігатиметься між оновленнями DMS."
+  },
+  "Remove these output blocks from your niri config, they override the settings here: %1": {
+    "Remove these output blocks from your niri config, they override the settings here: %1": ""
   },
   "Remove upvote": {
     "Remove upvote": "Скасувати голос"
@@ -8505,6 +8688,9 @@
   "Rendering": {
     "Rendering": "Рендеринг"
   },
+  "Reopen": {
+    "Reopen": ""
+  },
   "Reopen panel after update": {
     "Reopen panel after update": "Відкрити панель після оновлення"
   },
@@ -8527,7 +8713,7 @@
     "Replace": "Замінити"
   },
   "Replace All": {
-    "Replace All": ""
+    "Replace All": "Замінити все"
   },
   "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am": {
     "Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"": "Замінити відображуваний підпис макета власним текстом, наприклад «am-phonetic-alt» → «am»"
@@ -8542,7 +8728,7 @@
     "Replace settings of profile \"%1\"?": "Замінити налаштування профілю \"%1\"?"
   },
   "Replace with %1": {
-    "Replace with %1": ""
+    "Replace with %1": "Замінити на %1"
   },
   "Replacement": {
     "Replacement": "Заміна"
@@ -8574,9 +8760,6 @@
   "Requires night mode support": {
     "Requires night mode support": "Потребує підтримки нічного режиму"
   },
-  "Requires remembering the last user and session. Enable those options first.": {
-    "Requires remembering the last user and session. Enable those options first.": "Потребує запам'ятовування останнього користувача та сесії. Спочатку увімкніть ці опції"
-  },
   "Requires restart": {
     "Requires restart": "Потребує перезапуску"
   },
@@ -8599,7 +8782,7 @@
     "Reset Size": "Скинути розмір"
   },
   "Reset a plugin's settings, or disable all plugins and restore them later.": {
-    "Reset a plugin's settings, or disable all plugins and restore them later.": ""
+    "Reset a plugin's settings, or disable all plugins and restore them later.": "Скинути налаштування розширення, або вимкнути всі розширення та відновити їх пізніше"
   },
   "Reset all settings for %1 to their default values?": {
     "Reset all settings for %1 to their default values?": "Скинути всі налаштування для %1 до типових значень?"
@@ -8608,7 +8791,7 @@
     "Reset to %1": "Скинути до %1"
   },
   "Reset to when applied": {
-    "Reset to when applied": ""
+    "Reset to when applied": "Скинути до моменту застосування"
   },
   "Resident": {
     "Resident": "Резидентний"
@@ -8791,7 +8974,7 @@
     "Run full sync": "Запустити повну синхронізацію"
   },
   "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": {
-    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": ""
+    "Run the compositor's own config check every time a niri, Hyprland or Mango config is saved": "Запускати власну перевірку конфігурації композитора щоразу, коли зберігається конфігурація niri, Hyprland або Mango"
   },
   "Run user templates": {
     "Run user templates": "Запустити шаблони користувача"
@@ -8844,11 +9027,14 @@
   "SW": {
     "SW": "Пд-Зх"
   },
+  "Same as language": {
+    "Same as language": ""
+  },
   "Same as workspace change": {
     "Same as workspace change": "Так само, як і зміна робочого простору"
   },
   "Same keys as %1": {
-    "Same keys as %1": ""
+    "Same keys as %1": "Такі ж клавіші, як у %1"
   },
   "Satellites": {
     "Satellites": "Супутники"
@@ -8875,7 +9061,7 @@
     "Save and paste": "Зберегти та вставити"
   },
   "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": {
-    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": ""
+    "Save and switch settings profiles. Try out a new rice and go back anytime, or share it with others.": "Зберігайте та перемикайте профілі налаштувань. Спробуйте новий сорт рису й повертайтеся будь-коли або поділіться ним з іншими"
   },
   "Save credentials": {
     "Save credentials": "Зберегти облікові дані"
@@ -8884,7 +9070,7 @@
     "Save location, format, capture behavior": "Зберегти місце розташування, формат, поведінку захоплення"
   },
   "Save opened files as you type": {
-    "Save opened files as you type": ""
+    "Save opened files as you type": "Зберігайте відкриті файли під час введення"
   },
   "Save password": {
     "Save password": "Зберегти пароль"
@@ -9057,9 +9243,6 @@
   "Search sessions...": {
     "Search sessions...": "Пошук сесій..."
   },
-  "Search settings": {
-    "Search settings": "Налаштування пошуку"
-  },
   "Search shortcuts...": {
     "Search shortcuts...": "Пошук комбінацій.."
   },
@@ -9079,7 +9262,7 @@
     "Secondary": "Другорядний"
   },
   "Secondary time zone": {
-    "Secondary time zone": ""
+    "Secondary time zone": "Другий часовий пояс"
   },
   "Section dividers": {
     "Section dividers": "Розділювачі секцій"
@@ -9210,14 +9393,11 @@
   "Separate appearance": {
     "Separate appearance": "Окремий зовнішній вигляд"
   },
-  "Separate appearance for unfocused displays is not supported on this compositor.": {
-    "Separate appearance for unfocused displays is not supported on this compositor.": "Окремий вигляд для нефокусних дисплеїв не підтримується цим композитором"
-  },
   "Separate light and dark": {
     "Separate light and dark": "Окремі світлий і темний"
   },
   "Separate network": {
-    "Separate network": ""
+    "Separate network": "Окрема мережа"
   },
   "Separate per display": {
     "Separate per display": "Окремо для кожного дисплея"
@@ -9270,11 +9450,29 @@
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "Встановіть власні назви для ваших пристроїв виведення аудіо"
   },
+  "Set date and time": {
+    "Set date and time": ""
+  },
+  "Set date and time manually": {
+    "Set date and time manually": ""
+  },
+  "Set in your %1": {
+    "Set in your %1": ""
+  },
   "Set notification rules": {
     "Set notification rules": "Налаштувати правила сповіщень"
   },
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Встановіть одну з цих змінних середовища, а потім перезапустіть оболонку:\n%1\n\nТільки %2 потребує встановлення %3"
+  },
+  "Set time": {
+    "Set time": ""
+  },
+  "Set time automatically": {
+    "Set time automatically": ""
+  },
+  "Set time zone automatically": {
+    "Set time zone automatically": ""
   },
   "Set up": {
     "Set up": "Налаштувати"
@@ -9283,7 +9481,7 @@
     "Set up a Wi-Fi hotspot for sharing this connection.": "Налаштувати точку доступу Wi-Fi для спільного використання цього підключення"
   },
   "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": {
-    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": ""
+    "Sets the theme color in Chrome, Chromium, Brave, Edge and Helium through a system policy. Needs admin rights and locks the browser's own color picker": "Встановлює колір теми в Chrome, Chromium, Brave, Edge та Helium через системну політику. Потребує прав адміністратора та блокує власний вибір кольорів переглядача"
   },
   "Setting": {
     "Setting": "Налаштування"
@@ -9327,9 +9525,6 @@
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "Фігури використовують кольори теми %1"
   },
-  "Share gamma control settings": {
-    "Share gamma control settings": "Спільне керування гаммою"
-  },
   "Share input state": {
     "Share input state": "Спільний стан введення"
   },
@@ -9350,6 +9545,9 @@
   },
   "Shell animations": {
     "Shell animations": "Анімації оболонки"
+  },
+  "Shell format": {
+    "Shell format": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift + Enter для копіювання"
@@ -9412,7 +9610,7 @@
     "Show \"config reloaded\" toast": "Показати сповіщення «конфігурацію перезавантажено»"
   },
   "Show %1": {
-    "Show %1": ""
+    "Show %1": "Показати %1"
   },
   "Show AM/PM": {
     "Show AM/PM": "Показувати AM/PM"
@@ -9424,7 +9622,7 @@
     "Show Line Numbers": "Показувати номери рядків"
   },
   "Show Problems": {
-    "Show Problems": ""
+    "Show Problems": "Показати проблеми"
   },
   "Show QR Code": {
     "Show QR Code": "Показати QR-код"
@@ -9432,8 +9630,11 @@
   "Show Saved Items": {
     "Show Saved Items": "Показувати збережені елементи"
   },
+  "Show a dialog when an app crashes": {
+    "Show a dialog when an app crashes": ""
+  },
   "Show a second time zone beside the clock, or more time zones on hover.": {
-    "Show a second time zone beside the clock, or more time zones on hover.": ""
+    "Show a second time zone beside the clock, or more time zones on hover.": "Показати другий часовий пояс поруч із годинником або більше часових поясів при наведенні"
   },
   "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo": {
     "Show additional time zones when hovering the clock, e.g. \"UTC\" or \"Asia/Tokyo\"": "Показувати додаткові часові пояси при наведенні на годинник, наприклад «UTC» або «Ukraine/Kyiv»"
@@ -9465,17 +9666,26 @@
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
     "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "Показувати розмиті шпалери замість однотонного фону. Вимкніть для захисту OLED-екрана від вигоряння"
   },
+  "Show brightness OSD for external changes": {
+    "Show brightness OSD for external changes": ""
+  },
   "Show charge rate": {
     "Show charge rate": "Показати швидкість заряду"
   },
   "Show city": {
     "Show city": "Показати місто"
   },
+  "Show close buttons": {
+    "Show close buttons": ""
+  },
   "Show compositor": {
     "Show compositor": "Показати композитор"
   },
   "Show date": {
     "Show date": "Показати дату"
+  },
+  "Show desktop": {
+    "Show desktop": ""
   },
   "Show device": {
     "Show device": "Показувати пристрій"
@@ -9524,6 +9734,9 @@
   },
   "Show input method info on switch": {
     "Show input method info on switch": "Показувати інформацію про метод введення при перемиканні"
+  },
+  "Show less": {
+    "Show less": ""
   },
   "Show lock": {
     "Show lock": "Показати блокування"
@@ -9639,6 +9852,9 @@
   "Show window title": {
     "Show window title": "Показати заголовок вікна"
   },
+  "Show window titles": {
+    "Show window titles": ""
+  },
   "Show workspace changes in the island instead of the regular OSD": {
     "Show workspace changes in the island instead of the regular OSD": "Відображати зміни робочого простору на острові замість звичайного екранного меню"
   },
@@ -9679,7 +9895,7 @@
     "Shutdown": "Вимкнення"
   },
   "Sidebar background": {
-    "Sidebar background": ""
+    "Sidebar background": "Фон бічної панелі"
   },
   "Signal": {
     "Signal": "Сигнал"
@@ -9764,6 +9980,9 @@
   },
   "Snap": {
     "Snap": "Snap"
+  },
+  "Snap to screen edges": {
+    "Snap to screen edges": ""
   },
   "Snooze": {
     "Snooze": "Відкласти"
@@ -9882,6 +10101,9 @@
   "Split direction stays fixed when the container resizes": {
     "Split direction stays fixed when the container resizes": "Напрямок поділу залишається фіксованим при зміні розміру контейнера"
   },
+  "Split toward cursor": {
+    "Split toward cursor": ""
+  },
   "Spool Area Full": {
     "Spool Area Full": "Буфер друку повний"
   },
@@ -9930,6 +10152,9 @@
   "Stacked": {
     "Stacked": "Один над одним"
   },
+  "Stacking": {
+    "Stacking": ""
+  },
   "Stamp": {
     "Stamp": "Штамп"
   },
@@ -9955,7 +10180,7 @@
     "Started": "Запущено"
   },
   "Started by %1": {
-    "Started by %1": ""
+    "Started by %1": "Запущено %1"
   },
   "Starting hotspot...": {
     "Starting hotspot...": "Запуск точки доступу..."
@@ -9967,7 +10192,7 @@
     "Starting...": "Запуск..."
   },
   "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": {
-    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": ""
+    "Starts up to 3x faster than 2.1 and uses up to 40% less memory and 35% less GPU memory.": "Запускається до 3 разів швидше за версію 2.1 і використовує до 40% менше оперативної пам'яті та на 35% менше пам'яті GPU"
   },
   "Startup Behavior": {
     "Startup Behavior": "Поведінка при запуску"
@@ -10114,7 +10339,7 @@
     "Surface opacity": "Прозорість поверхні"
   },
   "Surface tint": {
-    "Surface tint": ""
+    "Surface tint": "Відтінок поверхні"
   },
   "Surfaces": {
     "Surfaces": "Поверхні"
@@ -10197,6 +10422,9 @@
   "Sync with portal": {
     "Sync with portal": "Синхронізувати з порталом"
   },
+  "Synced with time server": {
+    "Synced with time server": ""
+  },
   "Synchronized": {
     "Synchronized": "Синхронізовано"
   },
@@ -10220,6 +10448,9 @@
   },
   "System default": {
     "System default": "Системне типове"
+  },
+  "System locale": {
+    "System locale": ""
   },
   "System notification area icons": {
     "System notification area icons": "Іконки системного лотка"
@@ -10259,6 +10490,12 @@
   },
   "Tab": {
     "Tab": "Вкладка"
+  },
+  "Tab position": {
+    "Tab position": ""
+  },
+  "Tab style": {
+    "Tab style": ""
   },
   "Table": {
     "Table": "Таблиця"
@@ -10375,7 +10612,7 @@
     "Text style": "Стиль тексту"
   },
   "The %1 config is valid": {
-    "The %1 config is valid": ""
+    "The %1 config is valid": "Конфігурація %1 є дійсною"
   },
   "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": {
     "The %1 environment variable is not set or the socket is unavailable. Automated plugin management requires it.": "Змінна середовища %1 не задана або сокет не доступний. Це потрібно для автоматизованого керування плагінами."
@@ -10385,9 +10622,6 @@
   },
   "The Default action only overrides priority": {
     "The Default action only overrides priority": "Типова дія лише замінює пріоритет"
-  },
-  "The Island holds this edge on a display this bar covers, so the bar stays hidden there": {
-    "The Island holds this edge on a display this bar covers, so the bar stays hidden there": "Острів утримує край на дисплеї, який покриває ця панель, тому панель там залишається прихованою"
   },
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": "Острів займає своє місце на цій панелі"
@@ -10402,7 +10636,7 @@
     "The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).": "Наведені нижче налаштування змінять ваші параметри GTK та Qt. Якщо ви бажаєте зберегти поточну конфігурацію, будь ласка, зробіть резервну копію (%1 та %2)"
   },
   "The check failed with exit code %1.": {
-    "The check failed with exit code %1.": ""
+    "The check failed with exit code %1.": "Перевірка завершилася помилкою з кодом %1"
   },
   "The click that focuses a window does not reach the app": {
     "The click that focuses a window does not reach the app": "Клік, що фокусує вікно, не передається в програму"
@@ -10425,6 +10659,9 @@
   "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": {
     "The highlighted marker shows the UV category: low, moderate, high, very high, or extreme.": "Підсвічений маркер показує категорію УФ: низька, помірна, висока, дуже висока або екстремальна"
   },
+  "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": {
+    "The highlighted marker shows the mean PM2.5 of the past 24 hours against the WHO guideline of 15 µg/m³ and its interim targets of 25, 37.5, 50 and 75 µg/m³.": "Виділений маркер показує середній рівень PM2.5 за останні 24 години порівняно з рекомендацією ВООЗ 15 мкг/м³ та її проміжними цілями 25, 37.5, 50 та 75 мкг/м³"
+  },
   "The job queue of this printer is empty": {
     "The job queue of this printer is empty": "Черга завдань цього принтера порожня"
   },
@@ -10432,7 +10669,7 @@
     "The key also reaches the focused window": "Клавіша також надходить до вікна у фокусі"
   },
   "The line changed since the check. Save to check it again.": {
-    "The line changed since the check. Save to check it again.": ""
+    "The line changed since the check. Save to check it again.": "Рядок змінився з моменту перевірки. Збережіть, щоб перевірити знову"
   },
   "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": {
     "The login screen follows your theme, wallpaper, widgets and behavior live. Only authentication changes need applying.": "Екран входу в реальному часі слідує за вашою темою, шпалерами, пристосунками та поведінкою. Потрібно застосувати лише зміни автентифікації"
@@ -10470,6 +10707,9 @@
   "The state the app believes it is in": {
     "The state the app believes it is in": "Стан, у якому, на думку програми, вона перебуває"
   },
+  "The symbol server sees which app crashed": {
+    "The symbol server sees which app crashed": ""
+  },
   "Theme": {
     "Theme": "Тема"
   },
@@ -10477,7 +10717,7 @@
     "Theme & colors": "Тема та кольори"
   },
   "Theme Colors": {
-    "Theme Colors": ""
+    "Theme Colors": "Кольори теми"
   },
   "Theme color": {
     "Theme color": "Колір теми"
@@ -10540,7 +10780,7 @@
     "This command has options the editor doesn't manage, so edit them in your config file": "Ця команда має параметри, якими редактор не керує, тому відредагуйте їх у вашому конфігураційному файлі."
   },
   "This config uses the DMS colors, so they follow your wallpaper.": {
-    "This config uses the DMS colors, so they follow your wallpaper.": ""
+    "This config uses the DMS colors, so they follow your wallpaper.": "Ця конфігурація використовує кольори DMS, тому вони відповідають вашим шпалерам"
   },
   "This connection is temporary and is lost on reboot.": {
     "This connection is temporary and is lost on reboot.": "Це з'єднання тимчасове та втрачається після перезавантаження."
@@ -10555,7 +10795,7 @@
     "This display does not report VRR support": "Цей дисплей не повідомляє про підтримку VRR"
   },
   "This file is not part of a config. Showing the last %1 config checked.": {
-    "This file is not part of a config. Showing the last %1 config checked.": ""
+    "This file is not part of a config. Showing the last %1 config checked.": "Цей файл не є частиною конфігурації. Відображення останньої перевіреної конфігурації %1"
   },
   "This may take a few seconds": {
     "This may take a few seconds": "Це може зайняти кілька секунд"
@@ -10638,11 +10878,20 @@
   "Time": {
     "Time": "Час"
   },
-  "Time and date": {
-    "Time and date": "Час і дата"
+  "Time & dates": {
+    "Time & dates": ""
   },
   "Time first": {
     "Time first": "Спочатку час"
+  },
+  "Time format": {
+    "Time format": ""
+  },
+  "Time zone": {
+    "Time zone": ""
+  },
+  "Time zone and system clock": {
+    "Time zone and system clock": ""
   },
   "Timed Out": {
     "Timed Out": "Час очікування вичерпано"
@@ -10688,6 +10937,9 @@
   },
   "Title template": {
     "Title template": "Шаблон заголовка"
+  },
+  "Titles": {
+    "Titles": ""
   },
   "To Full": {
     "To Full": "До повного заряду"
@@ -10798,7 +11050,7 @@
     "Touchpad": "Сенсорна панель"
   },
   "Touchscreen": {
-    "Touchscreen": ""
+    "Touchscreen": "Сенсорний екран"
   },
   "Track screen time": {
     "Track screen time": "Відстежувати екранний час"
@@ -10863,6 +11115,12 @@
   "Turn off a widget to use the bar scroll action over it": {
     "Turn off a widget to use the bar scroll action over it": "Вимкніть пристосунок, щоб використовувати дію прокрутки панелі над ним"
   },
+  "Turn off automatic time to change manually": {
+    "Turn off automatic time to change manually": ""
+  },
+  "Turn off automatic time zone to change manually": {
+    "Turn off automatic time zone to change manually": ""
+  },
   "Turn off displays after": {
     "Turn off displays after": "Вимкнути дисплеї через"
   },
@@ -10873,7 +11131,7 @@
     "Turn off now": "Вимкнути зараз"
   },
   "Two tone": {
-    "Two tone": ""
+    "Two tone": "Двотонний"
   },
   "Two-finger": {
     "Two-finger": "Двома пальцями"
@@ -10896,6 +11154,12 @@
   "URL": {
     "URL": "URL"
   },
+  "US (AQI)": {
+    "US (AQI)": "США (ІЯП)"
+  },
+  "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": {
+    "US Air Quality Index. The highlighted marker shows the category: good, moderate, unhealthy for sensitive groups, unhealthy, very unhealthy, or hazardous.": "Індекс якості повітря США. Виділений маркер показує категорію: добра, помірна, шкідлива для чутливих груп, шкідлива, дуже шкідлива або небезпечна"
+  },
   "UV Index": {
     "UV Index": "УФ-індекс"
   },
@@ -10916,6 +11180,12 @@
   },
   "Ungrouped": {
     "Ungrouped": "Негрупований"
+  },
+  "Unhealthy": {
+    "Unhealthy": "Шкідливо"
+  },
+  "Unhealthy for sensitive groups": {
+    "Unhealthy for sensitive groups": "Шкідливо для чутливих груп"
   },
   "Uninstall": {
     "Uninstall": "Видалити"
@@ -10957,7 +11227,7 @@
     "Unknown Track": "Невідомий трек"
   },
   "Unknown value %1": {
-    "Unknown value %1": ""
+    "Unknown value %1": "Невідоме значення %1"
   },
   "Unlink": {
     "Unlink": "Від'єднати"
@@ -11041,7 +11311,7 @@
     "Up to date": "Оновлено"
   },
   "Upcoming": {
-    "Upcoming": ""
+    "Upcoming": "Незабаром"
   },
   "Update": {
     "Update": "Оновити"
@@ -11104,13 +11374,10 @@
     "Usage": "Використання"
   },
   "Use DMS Colors": {
-    "Use DMS Colors": ""
+    "Use DMS Colors": "Використовувати кольори DMS"
   },
   "Use Dynamic": {
     "Use Dynamic": "Використовувати динамічні"
-  },
-  "Use IP Location": {
-    "Use IP Location": "Використовувати розташування за IP"
   },
   "Use Monospace Font": {
     "Use Monospace Font": "Використовувати моноширинний шрифт"
@@ -11179,10 +11446,13 @@
     "Used": "Використано"
   },
   "Used %1 times": {
-    "Used %1 times": ""
+    "Used %1 times": "Використано %1 разів"
+  },
+  "Used for weather, night mode, and timezones": {
+    "Used for weather, night mode, and timezones": ""
   },
   "Used once": {
-    "Used once": ""
+    "Used once": "Використано один раз"
   },
   "User": {
     "User": "Користувач"
@@ -11220,20 +11490,14 @@
   "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": {
     "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": "Ім'я користувача має починатися з малої літери або підкреслення і містити лише малі літери, цифри, дефіси або підкреслення"
   },
-  "Users": {
-    "Users": "Користувачі"
-  },
   "Users & accounts": {
     "Users & accounts": "Користувачі та облікові записи"
   },
-  "Uses sunrise/sunset times based on your location.": {
-    "Uses sunrise/sunset times based on your location.": "Використовує час сходу/заходу сонця на основі вашого місцезнаходження"
+  "Uses the location from Region": {
+    "Uses the location from Region": ""
   },
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Використовує ваші шпалери, шрифти та налаштування екрана блокування"
-  },
-  "Using shared settings from Gamma Control": {
-    "Using shared settings from Gamma Control": "Використовуються спільні налаштування з Gamma Control"
   },
   "Utilities": {
     "Utilities": "Утиліти"
@@ -11309,6 +11573,12 @@
   },
   "Very High": {
     "Very High": "Дуже високий"
+  },
+  "Very poor": {
+    "Very poor": "Дуже погана"
+  },
+  "Very unhealthy": {
+    "Very unhealthy": "Дуже шкідливо"
   },
   "Vibrant": {
     "Vibrant": "Насичений"
@@ -11394,6 +11664,12 @@
   "W": {
     "W": "Вт"
   },
+  "WHO": {
+    "WHO": "ВООЗ"
+  },
+  "WHO guideline": {
+    "WHO guideline": "Рекомендація ВООЗ"
+  },
   "Waiting": {
     "Waiting": "Очікування"
   },
@@ -11408,6 +11684,9 @@
   },
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Режим заповнення шпалер"
+  },
+  "Wallpaper in workspace previews": {
+    "Wallpaper in workspace previews": ""
   },
   "Wallpaper layer": {
     "Wallpaper layer": "Шар шпалер"
@@ -11471,6 +11750,12 @@
   },
   "When locked": {
     "When locked": "Під час блокування"
+  },
+  "When needed": {
+    "When needed": ""
+  },
+  "Where are you?": {
+    "Where are you?": ""
   },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Який сервіс PAM використовує екран блокування для автентифікації"
@@ -11580,14 +11865,14 @@
   "Wind": {
     "Wind": "Вітер"
   },
-  "Wind speed in m/s": {
-    "Wind speed in m/s": "Швидкість вітру в м/с"
+  "Wind speed": {
+    "Wind speed": ""
   },
   "Window": {
     "Window": "Вікно"
   },
   "Window & Appearance": {
-    "Window & Appearance": ""
+    "Window & Appearance": "Вікна та зовнішній вигляд"
   },
   "Window Height": {
     "Window Height": "Висота вікна"
@@ -11613,6 +11898,21 @@
   "Window rules": {
     "Window rules": "Правила вікон"
   },
+  "Window shadows": {
+    "Window shadows": ""
+  },
+  "Window spread": {
+    "Window spread": ""
+  },
+  "Window spread shows all displays": {
+    "Window spread shows all displays": ""
+  },
+  "Window spread shows all workspaces": {
+    "Window spread shows all workspaces": ""
+  },
+  "Window tabs": {
+    "Window tabs": ""
+  },
   "Windows": {
     "Windows": "Вікна"
   },
@@ -11626,7 +11926,10 @@
     "With no bar, Dot or dock launcher on, shortcuts are the only way back to settings": "Якщо панель, Dot або запускач dock вимкнені, гарячі клавіші є єдиним способом повернутися до налаштувань"
   },
   "With windows on 1 and 4, also shows 2 and 3": {
-    "With windows on 1 and 4, also shows 2 and 3": ""
+    "With windows on 1 and 4, also shows 2 and 3": "При наявності вікон на 1 та 4, також показує 2 та 3"
+  },
+  "Within guideline": {
+    "Within guideline": "У межах рекомендацій"
   },
   "Wobble damping": {
     "Wobble damping": "Демпфування коливання"
@@ -11651,9 +11954,6 @@
   },
   "Working directory": {
     "Working directory": "Робоча директорія"
-  },
-  "Working...": {
-    "Working...": "Працюю..."
   },
   "Works here": {
     "Works here": "Працює тут"
@@ -11684,6 +11984,9 @@
   },
   "Workspaces up to the count are always shown and can be opened": {
     "Workspaces up to the count are always shown and can be opened": "Робочі простори до заданої кількості завжди відображаються і можуть бути відкриті"
+  },
+  "Wrap around": {
+    "Wrap around": "Перенос"
   },
   "Wrap the app command. %command% is replaced with the actual executable": {
     "Wrap the app command. %command% is replaced with the actual executable": "Обгортка команди запуску програми. %command% замінюється на фактичний виконуваний файл"
@@ -11748,8 +12051,20 @@
   "You're all caught up": {
     "You're all caught up": "Ви переглянули всі оновлення"
   },
+  "Your account": {
+    "Your account": ""
+  },
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Ваш композитор не підтримує ext-background blur"
+  },
+  "Your config.toml overrides DMS animation settings: %1": {
+    "Your config.toml overrides DMS animation settings: %1": ""
+  },
+  "Your config.toml overrides DMS cursor settings: %1": {
+    "Your config.toml overrides DMS cursor settings: %1": "Ваш config.toml перевизначає налаштування курсора DMS: %1"
+  },
+  "Your config.toml overrides DMS layout settings: %1": {
+    "Your config.toml overrides DMS layout settings: %1": "Ваш config.toml перевизначає налаштування макета DMS: %1"
   },
   "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": {
     "Your greeter slot and any cache links to your home are removed. Administrator access may be required. Set up links them again.": "Ваш слот привітання та будь-які кеш-посилання на ваш домашній каталог видалено. Може знадобитися доступ адміністратора. «Налаштувати» прив'яже їх знову"
@@ -11789,6 +12104,9 @@
   },
   "adverb, wallpaper changes every day at a set time": {
     "Daily": "Щодня"
+  },
+  "air quality category": {
+    "Moderate": "Помірна"
   },
   "and %1 more": {
     "and %1 more": "та ще %1"
@@ -11969,7 +12287,7 @@
     "Override": "Заміна"
   },
   "noun, brightness response curve": {
-    "Curve": ""
+    "Curve": "Крива"
   },
   "noun, overflow button position before the first widget": {
     "Start": "Старт"

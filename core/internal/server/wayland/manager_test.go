@@ -2,6 +2,7 @@ package wayland
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -11,10 +12,13 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	wlclient "github.com/duxlabs-dev/dux-go/wayland/client"
 
+	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
+	mocks_geolocation "github.com/duxlabs-dev/dux-shell/core/internal/mocks/geolocation"
 	mocks_wlcontext "github.com/duxlabs-dev/dux-shell/core/internal/mocks/wlcontext"
 	"github.com/duxlabs-dev/dux-shell/core/internal/proto/wlr_gamma_control"
 )
@@ -900,4 +904,95 @@ func TestOutputState_MarkFailedDetectsRefusal(t *testing.T) {
 			assert.Equal(t, 2, out.retryCount)
 		})
 	}
+}
+
+func locationTestManager() *Manager {
+	config := DefaultConfig()
+	config.Enabled = true
+	config.UseIPLocation = true
+	return &Manager{
+		config:        config,
+		cmdq:          make(chan cmd, 8),
+		stopChan:      make(chan struct{}),
+		updateTrigger: make(chan struct{}, 1),
+		dirty:         make(chan struct{}, 1),
+	}
+}
+
+func requireCmd(t *testing.T, m *Manager, reason string) {
+	t.Helper()
+	select {
+	case <-m.cmdq:
+	case <-time.After(5 * time.Second):
+		t.Fatal(reason)
+	}
+}
+
+func TestLateGeoClientAppliesSchedule(t *testing.T) {
+	m := locationTestManager()
+	m.wg.Add(1)
+	go m.schedulerLoop()
+	defer func() {
+		close(m.stopChan)
+		m.wg.Wait()
+	}()
+
+	requireCmd(t, m, "no startup apply")
+	require.Eventually(t, func() bool { return !m.GetState().NextTransition.IsZero() }, 5*time.Second, time.Millisecond)
+
+	looking := make(chan struct{})
+	release := make(chan struct{})
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().GetLocation().RunAndReturn(func() (geolocation.Location, error) {
+		close(looking)
+		<-release
+		return geolocation.Location{Latitude: 40, Longitude: -80}, nil
+	}).Once()
+	m.SetGeoClient(client)
+
+	select {
+	case <-looking:
+	case <-time.After(5 * time.Second):
+		close(release)
+		t.Fatal("a late client must start a lookup")
+	}
+	requireCmd(t, m, "no apply for the client itself")
+	assert.False(t, m.hasValidSchedule())
+
+	close(release)
+	requireCmd(t, m, "a resolved location must apply the schedule")
+	assert.True(t, m.hasValidSchedule())
+}
+
+func TestFailedLocationLookupBacksOff(t *testing.T) {
+	m := locationTestManager()
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().GetLocation().Return(geolocation.Location{}, errors.New("offline")).Once()
+	m.geoClient = client
+
+	m.lookupLocation(client)
+
+	assert.Positive(t, m.requestLocation(), "a trigger during the backoff must not look up again")
+	assert.False(t, m.locating)
+}
+
+func TestResumeRefreshesCachedLocation(t *testing.T) {
+	m := locationTestManager()
+	lat, lon := 52.37, 4.9
+	m.cachedIPLat, m.cachedIPLon = &lat, &lon
+	client := mocks_geolocation.NewMockClient(t)
+	client.EXPECT().ForgetIPLocation().Twice()
+	client.EXPECT().GetLocation().Return(geolocation.Location{}, errors.New("offline")).Once()
+	client.EXPECT().GetLocation().Return(geolocation.Location{Latitude: 40.71, Longitude: -74.01}, nil).Once()
+	m.geoClient = client
+
+	m.refreshLocation()
+	m.lookupLocation(client)
+	got, _ := m.getLocation()
+	assert.Equal(t, 52.37, *got, "the old location stays while offline")
+	assert.Positive(t, m.requestLocation(), "a failed refresh must be retried")
+
+	m.lookupLocation(client)
+	got, _ = m.getLocation()
+	assert.Equal(t, 40.71, *got)
 }

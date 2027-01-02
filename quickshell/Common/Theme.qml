@@ -513,7 +513,7 @@ Singleton {
     }
     readonly property real tonalTintAlpha: 0.16
 
-    property color error: currentThemeData.error || "#F2B8B5"
+    property color error: currentThemeData.error || getMatugenColor("error", "#F2B8B5")
     property color errorContainer: currentThemeData.errorContainer || getMatugenColor("error_container", blend(surfaceContainerHigh, error, 0.35))
     property color warning: currentThemeData.warning || "#FF9800"
     property color info: currentThemeData.info || "#2196F3"
@@ -802,7 +802,8 @@ Singleton {
     readonly property real elevationBlurMax: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? Math.min(128, Math.max(32, SettingsData.m3ElevationIntensity * 2)) : 64
 
     readonly property real _elevMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationIntensity !== undefined ? SettingsData.m3ElevationIntensity / 12 : 1
-    readonly property real _opMult: typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1
+    // At intensity 0 the shaders would still draw a 1 px outline.
+    readonly property real _opMult: _elevMult === 0 ? 0 : (typeof SettingsData !== "undefined" && SettingsData.m3ElevationOpacity !== undefined ? SettingsData.m3ElevationOpacity / 60 : 1)
     function normalizeElevationDirection(direction) {
         switch (direction) {
         case "top":
@@ -905,19 +906,15 @@ Singleton {
         })
 
     function elevationOffsetMagnitude(level, fallback, direction) {
-        if (!level) {
+        if (level?.offsetX === undefined && level?.offsetY === undefined)
             return fallback !== undefined ? Math.abs(fallback) : 0;
-        }
         const yMag = Math.abs(level.offsetY !== undefined ? level.offsetY : 0);
         if (yMag > 0)
             return yMag;
         const xMag = Math.abs(level.offsetX !== undefined ? level.offsetX : 0);
-        if (xMag > 0) {
-            if (direction === "left" || direction === "right")
-                return xMag;
-            return xMag / _elevDiagRatio;
-        }
-        return fallback !== undefined ? Math.abs(fallback) : 0;
+        if (direction === "left" || direction === "right")
+            return xMag;
+        return xMag / _elevDiagRatio;
     }
 
     function elevationOffsetXFor(level, direction, fallback) {
@@ -1017,6 +1014,10 @@ Singleton {
             alpha: alpha
         };
     }
+    // Key and ambient shadow at full strength, rounded up to an 8-bit alpha.
+    function elevationShadowAlpha(level, keyAlpha = elevationShadowColor(level).a) {
+        return Math.ceil((1 - (1 - keyAlpha) * (1 - elevationAmbient(level).alpha)) * 255) / 255;
+    }
 
     readonly property var motionDurationScales: [0.5, 0.75, 1, 1.5, 2]
     readonly property bool motionOff: typeof SettingsData !== "undefined" && SettingsData.motionDuration < 0
@@ -1043,13 +1044,19 @@ Singleton {
     readonly property int standardEasing: Easing.OutCubic
     readonly property int emphasizedEasing: Easing.OutQuart
 
+    readonly property bool _smoothMotion: typeof SettingsData !== "undefined" && SettingsData.springBounce === 0
     readonly property var expressiveCurves: {
-        "expressiveFastSpatial": [0.42, 1.67, 0.21, 0.9, 1, 1],
-        "expressiveDefaultSpatial": [0.38, 1.21, 0.22, 1, 1, 1],
-        "expressiveSlowSpatial": [0.39, 1.29, 0.35, 0.98, 1, 1],
-        "expressiveFastEffects": [0.31, 0.94, 0.34, 1, 1, 1],
-        "expressiveEffects": [0.34, 0.8, 0.34, 1, 1, 1],
-        "expressiveSlowEffects": [0.34, 0.88, 0.34, 1, 1, 1]
+        const fastEffects = [0.31, 0.94, 0.34, 1, 1, 1];
+        const effects = [0.34, 0.8, 0.34, 1, 1, 1];
+        const slowEffects = [0.34, 0.88, 0.34, 1, 1, 1];
+        return {
+            "expressiveFastSpatial": _smoothMotion ? fastEffects : [0.42, 1.67, 0.21, 0.9, 1, 1],
+            "expressiveDefaultSpatial": _smoothMotion ? effects : [0.38, 1.21, 0.22, 1, 1, 1],
+            "expressiveSlowSpatial": _smoothMotion ? slowEffects : [0.39, 1.29, 0.35, 0.98, 1, 1],
+            "expressiveFastEffects": fastEffects,
+            "expressiveEffects": effects,
+            "expressiveSlowEffects": slowEffects
+        };
     }
 
     readonly property bool isDirectionalEffect: AnimVariants.isDirectionalEffect
@@ -1116,10 +1123,16 @@ Singleton {
 
     function springPreset(name) {
         const spec = springSpecs[name];
-        const dampingScale = name.endsWith("Spatial") ? spatialSpringDampingScale : 1;
+        const isSpatial = name.endsWith("Spatial");
+        const dampingScale = isSpatial ? spatialSpringDampingScale : 1;
+        const stiffness = spec[0] / (springScale * springScale);
+        let damping = spec[1] / springScale * dampingScale;
+        // Clamp Smooth spatial springs to critical damping to prevent overshoot.
+        if (isSpatial && _smoothMotion)
+            damping = Math.max(damping, 2 * Math.sqrt(stiffness));
         return {
-            "stiffness": spec[0] / (springScale * springScale),
-            "damping": spec[1] / springScale * dampingScale,
+            "stiffness": stiffness,
+            "damping": damping,
             "mass": 1
         };
     }
@@ -1368,6 +1381,8 @@ Singleton {
     readonly property real osdLevelVerticalHeight: 352
     readonly property real osdMediaWidth: 308
     readonly property real dialogMaxWidth: 560
+    readonly property real crashDialogWidth: 640
+    readonly property real crashDialogExpandedWidth: 900
     readonly property real bottomSheetHandleWidth: 36
     readonly property real bottomSheetHandleHeight: 4
     readonly property real popupEnterScale: 0.92
@@ -1810,11 +1825,6 @@ Singleton {
         }
     }
 
-    // The eco leaf's vein breaks into dashes when filled at icon size.
-    function powerProfileIconFilled(profile) {
-        return profile !== 0;
-    }
-
     function getPowerProfileLabel(profile) {
         switch (profile) {
         case 0:
@@ -1834,7 +1844,7 @@ Singleton {
         }
     }
 
-    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors) {
+    function setDesiredTheme(kind, value, isLight, iconTheme, matugenType, stockColors, terminalColors) {
         if (!matugenAvailable) {
             log.warn("matugen not available or disabled - cannot set system theme");
             return;
@@ -1848,7 +1858,8 @@ Singleton {
                 isLight,
                 iconTheme,
                 matugenType,
-                stockColors
+                stockColors,
+                terminalColors
             };
             return;
         }
@@ -1871,6 +1882,9 @@ Singleton {
         }
         if (stockColors) {
             args.push("--stock-colors", JSON.stringify(stockColors));
+        }
+        if (terminalColors) {
+            args.push("--terminal-colors", JSON.stringify(terminalColors));
         }
         if (typeof SettingsData !== "undefined" && SettingsData.syncModeWithPortal) {
             args.push("--sync-mode-with-portal");
@@ -1910,7 +1924,7 @@ Singleton {
         if (typeof SettingsData !== "undefined") {
             const skipTemplates = [];
             if (!SettingsData.runDmsMatugenTemplates) {
-                skipTemplates.push("gtk", "nvim", "niri", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
+                skipTemplates.push("gtk", "nvim", "niri", "hyprland", "mangowc", "umbriel", "qt5ct", "qt6ct", "qtengine", "fcitx5", "firefox", "pywalfox", "zenbrowser", "vesktop", "vencord", "equicord", "betterdiscord", "equibop", "ghostty", "witty", "kitty", "foot", "alacritty", "wezterm", "dgop", "kcolorscheme", "vscode", "emacs", "zed");
             } else {
                 if (!SettingsData.matugenTemplateGtk)
                     skipTemplates.push("gtk");
@@ -1920,6 +1934,8 @@ Singleton {
                     skipTemplates.push("hyprland");
                 if (!SettingsData.matugenTemplateMangowc)
                     skipTemplates.push("mangowc");
+                if (!SettingsData.matugenTemplateUmbriel)
+                    skipTemplates.push("umbriel");
                 if (!SettingsData.matugenTemplateQt5ct)
                     skipTemplates.push("qt5ct");
                 if (!SettingsData.matugenTemplateQt6ct)
@@ -1946,6 +1962,8 @@ Singleton {
                     skipTemplates.push("equibop");
                 if (!SettingsData.matugenTemplateGhostty)
                     skipTemplates.push("ghostty");
+                if (!SettingsData.matugenTemplateWitty)
+                    skipTemplates.push("witty");
                 if (!SettingsData.matugenTemplateKitty)
                     skipTemplates.push("kitty");
                 if (!SettingsData.matugenTemplateFoot)
@@ -2071,55 +2089,15 @@ Singleton {
             const selectedMatugenType = SettingsData.matugenScheme || "scheme-tonal-spot";
             const source = wallpaperImagePath || SettingsData.matugenSeedColor || materialWallpaperSeed;
             const kind = source.startsWith("#") ? "hex" : "image";
-            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null);
+            setDesiredTheme(kind, source, isLight, iconTheme, selectedMatugenType, null, null);
             return;
         }
 
         let darkTheme, lightTheme;
         if (currentTheme === "custom") {
-            if (customThemeRawData && (customThemeRawData.dark || customThemeRawData.light)) {
-                darkTheme = customThemeRawData.dark || customThemeRawData.light;
-                lightTheme = customThemeRawData.light || customThemeRawData.dark;
-
-                if (customThemeRawData.variants) {
-                    const themeId = customThemeRawData.id || "";
-
-                    if (customThemeRawData.variants.type === "multi" && customThemeRawData.variants.flavors && customThemeRawData.variants.accents) {
-                        const defaults = customThemeRawData.variants.defaults || {};
-                        const darkDefaults = defaults.dark || {};
-                        const lightDefaults = defaults.light || defaults.dark || {};
-                        const storedDark = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, darkDefaults, "dark") : darkDefaults;
-                        const storedLight = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeMultiVariant(themeId, lightDefaults, "light") : lightDefaults;
-                        const darkFlavorId = storedDark.flavor || darkDefaults.flavor || "";
-                        const lightFlavorId = storedLight.flavor || lightDefaults.flavor || "";
-                        const darkAccentId = storedDark.accent || darkDefaults.accent || "";
-                        const lightAccentId = storedLight.accent || lightDefaults.accent || "";
-                        const darkFlavor = findVariant(customThemeRawData.variants.flavors, darkFlavorId);
-                        const lightFlavor = findVariant(customThemeRawData.variants.flavors, lightFlavorId);
-                        const darkAccent = findAccent(customThemeRawData.variants.accents, darkAccentId);
-                        const lightAccent = findAccent(customThemeRawData.variants.accents, lightAccentId);
-                        if (darkFlavor) {
-                            darkTheme = mergeColors(darkTheme, darkFlavor.dark || {});
-                            if (darkAccent)
-                                darkTheme = mergeColors(darkTheme, darkAccent[darkFlavor.id] || {});
-                        }
-                        if (lightFlavor) {
-                            lightTheme = mergeColors(lightTheme, lightFlavor.light || {});
-                            if (lightAccent)
-                                lightTheme = mergeColors(lightTheme, lightAccent[lightFlavor.id] || {});
-                        }
-                    } else if (customThemeRawData.variants.options) {
-                        const selectedVariantId = typeof SettingsData !== "undefined" ? SettingsData.getRegistryThemeVariant(themeId, customThemeRawData.variants.default) : customThemeRawData.variants.default;
-                        const variant = findVariant(customThemeRawData.variants.options, selectedVariantId);
-                        if (variant) {
-                            darkTheme = mergeColors(darkTheme, variant.dark || {});
-                            lightTheme = mergeColors(lightTheme, variant.light || {});
-                        }
-                    }
-                }
-            } else {
-                darkTheme = customThemeData;
-                lightTheme = customThemeData;
+            if (customThemeRawData) {
+                darkTheme = resolveCustomTheme(customThemeRawData, "dark");
+                lightTheme = resolveCustomTheme(customThemeRawData, "light");
             }
         } else {
             darkTheme = StockThemes.getThemeByName(currentTheme, false);
@@ -2133,7 +2111,16 @@ Singleton {
 
         const stockColors = buildMatugenColorsFromTheme(darkTheme, lightTheme);
         const themeData = isLight ? lightTheme : darkTheme;
-        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors);
+        setDesiredTheme("hex", themeData.primary, isLight, iconTheme, themeData.matugen_type, stockColors, terminalColorsFromTheme(darkTheme, lightTheme));
+    }
+
+    function terminalColorsFromTheme(darkTheme, lightTheme) {
+        if (!darkTheme.terminalColors && !lightTheme.terminalColors)
+            return null;
+        return {
+            "dark": darkTheme.terminalColors,
+            "light": lightTheme.terminalColors
+        };
     }
 
     function buildMatugenColorsFromTheme(darkTheme, lightTheme) {
@@ -2487,7 +2474,7 @@ Singleton {
             const req = pendingThemeRequest;
             pendingThemeRequest = null;
             log.info("Processing queued theme request");
-            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors);
+            setDesiredTheme(req.kind, req.value, req.isLight, req.iconTheme, req.matugenType, req.stockColors, req.terminalColors);
         }
     }
 

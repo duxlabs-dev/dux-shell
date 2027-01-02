@@ -104,7 +104,7 @@ Row {
                 width: Theme.iconSizeSmall
                 height: Theme.iconSize
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property bool live: visible && (Window.window?.visible ?? false) && MprisController.activePlayer?.playbackState === MprisPlaybackState.Playing
+                readonly property bool live: visible && (Window.window?.visible ?? false) && MprisController.activePlayer?.playbackState === MprisPlaybackState.Playing && !IdleService.monitorsOff
 
                 Loader {
                     active: visualizer.live
@@ -303,22 +303,9 @@ Row {
 
         DIcon {
             id: networkIcon
-            name: {
-                if (NetworkService.wifiToggling)
-                    return "sync";
-                switch (NetworkService.networkStatus) {
-                case "ethernet":
-                    return "lan";
-                case "cellular":
-                    return "network_cell";
-                case "vpn":
-                    return NetworkService.ethernetConnected ? "lan" : (NetworkService.cellularConnected ? "network_cell" : NetworkService.wifiSignalIcon);
-                default:
-                    return NetworkService.wifiSignalIcon;
-                }
-            }
+            name: NetworkService.networkIcon
             size: Theme.iconSizeSmall
-            color: (NetworkService.networkStatus !== "disconnected" || NetworkService.isConnecting) ? root.contentColor : root.dimColor
+            color: (NetworkService.linkConnected || NetworkService.isConnecting) ? root.contentColor : root.dimColor
             anchors.verticalCenter: parent.verticalCenter
             visible: NetworkService.networkAvailable
 
@@ -329,7 +316,8 @@ Row {
         }
 
         DIcon {
-            name: "vpn_lock"
+            name: "vpn_key"
+            filled: true
             size: Theme.iconSizeSmall
             color: root.contentColor
             anchors.verticalCenter: parent.verticalCenter
@@ -338,7 +326,7 @@ Row {
 
         DIcon {
             id: bluetoothIcon
-            name: "bluetooth"
+            name: BluetoothService.statusIcon
             size: Theme.iconSizeSmall
             color: root.contentColor
             anchors.verticalCenter: parent.verticalCenter

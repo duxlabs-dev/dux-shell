@@ -394,6 +394,7 @@ Item {
 
                 headerActions: DButton {
                     text: I18n.tr("Add")
+                    variant: "tonal"
                     iconName: "add"
                     buttonHeight: Theme.buttonHeightXS
                     onClicked: root.addGroup()
@@ -419,7 +420,7 @@ Item {
                         DActionButton {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "edit"
-                            tooltipText: I18n.tr("Rename")
+                            Accessible.name: I18n.tr("Rename")
                             onClicked: {
                                 root.renameTarget = modelData;
                                 renameDialog.show(modelData);
@@ -442,6 +443,7 @@ Item {
 
                 headerActions: DButton {
                     text: I18n.tr("Add")
+                    variant: "tonal"
                     iconName: "add"
                     buttonHeight: Theme.buttonHeightXS
                     onClicked: root.showPicker()
@@ -486,7 +488,7 @@ Item {
                             iconName: "close"
                             iconColor: Theme.error
                             enabled: root.items.length > 1
-                            tooltipText: I18n.tr("Remove")
+                            Accessible.name: I18n.tr("Remove")
                             onClicked: root.saveItems(root.items.filter((_, i) => i !== imRow.index))
                         }
                     }
@@ -530,7 +532,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && root.hotkeyRows.length > 0
+            when: root.editable && root.hotkeyRows.length > 0 // search: Fcitx5Service.configurable
 
             SettingsCard {
                 width: parent.width
@@ -557,7 +559,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.editable && addonModel.count > 0
+            when: root.editable && addonModel.count > 0 // search: Fcitx5Service.configurable
 
             SettingsCard {
                 width: parent.width

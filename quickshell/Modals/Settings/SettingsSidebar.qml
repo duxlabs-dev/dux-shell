@@ -26,6 +26,13 @@ Item {
     property bool searchActive: searchField.text.length > 0
     property bool searchFocused: false
     property int searchSelectedIndex: 0
+    property var searchSelectedResult: null
+    readonly property var searchResults: SettingsSearchService.results
+    // A refresh can add or drop results above the selected one
+    onSearchResultsChanged: {
+        const kept = searchResults.findIndex(result => ["page", "section", "runtimeId", "label"].every(key => result[key] === searchSelectedResult?.[key]));
+        selectResultAt(kept < 0 ? searchSelectedIndex : kept);
+    }
     property bool searchStepped: false
     property string keyboardHighlightId: ""
     readonly property var categoryStructure: SettingsTabs.structure
@@ -156,54 +163,26 @@ Item {
         sidebarFlickable.contentY = Math.max(0, Math.min(itemY - viewH / 4, sidebarFlickable.contentHeight - viewH));
     }
 
-    function openBarWidget(widgetId, addIfMissing) {
-        const widget = BarWidgetCatalog.get(widgetId);
-        let where = SettingsData.locateBarWidget(widgetId, SettingsUiState.selectedBarId);
-        if (!where && addIfMissing) {
-            const barId = SettingsData.getBarConfig(SettingsUiState.selectedBarId) ? SettingsUiState.selectedBarId : (SettingsData.barConfigs[0]?.id ?? "default");
-            const section = widget?.section ?? "right";
-            const index = SettingsData.addBarWidget(barId, section, widgetId);
-            if (index >= 0)
-                where = {
-                    "barId": barId,
-                    "section": section,
-                    "index": index
-                };
-        }
-        if (!where)
-            return;
-        SettingsUiState.selectBarWidget(widgetId, where);
-        pageRequested("dankbar_widgets");
-        if (BarWidgetCatalog.hasOptions(widgetId))
-            parentModal?.navigateTo("bar_widget");
-    }
-
     function selectSearchResult(result, keyboard = true) {
         if (!result)
             return;
-        if (result.runtimeType === "barWidget" || result.runtimeType === "barWidgetAdd") {
-            openBarWidget(result.runtimeId, result.runtimeType === "barWidgetAdd");
-            keyboardHighlightId = "";
-            root.focusAfterNavigation(keyboard);
-            return;
-        }
-        const conditionBar = SettingsSearchService.conditionBarFor(result.conditionKey, SettingsUiState.selectedBarId);
-        if (conditionBar)
-            SettingsUiState.selectedBarId = conditionBar.id;
-        if (result.section)
-            SettingsSearchService.navigateToSection(result.section, true);
-        const page = result.page || SettingsTabs.pageForTabIndex(result.tabIndex);
+        const page = SettingsSearchService.openResult(result);
         if (page)
             pageRequested(page);
         keyboardHighlightId = "";
         root.focusAfterNavigation(keyboard);
     }
 
+    function selectResultAt(index) {
+        searchSelectedIndex = Math.max(0, Math.min(index, searchResults.length - 1));
+        searchSelectedResult = searchResults[searchSelectedIndex] ?? null;
+    }
+
     function navigateSearchResults(delta) {
         if (SettingsSearchService.results.length === 0)
             return;
         searchStepped = true;
-        searchSelectedIndex = Math.max(0, Math.min(searchSelectedIndex + delta, SettingsSearchService.results.length - 1));
+        selectResultAt(searchSelectedIndex + delta);
         Qt.callLater(ensureSearchResultVisible);
     }
 
@@ -264,7 +243,7 @@ Item {
         }
         onTextChanged: {
             SettingsSearchService.search(text);
-            root.searchSelectedIndex = 0;
+            root.selectResultAt(0);
             root.searchStepped = false;
             sidebarFlickable.contentY = 0;
             Qt.callLater(root.ensureSearchResultVisible);
@@ -417,11 +396,11 @@ Item {
                             iconName: modelData.icon || "settings"
                             title: modelData.label
                             hint: modelData.category
-                            accent: SettingsTabs.accentFor(modelData.page || SettingsTabs.pageForTabIndex(modelData.tabIndex))
+                            accent: SettingsTabs.accentFor(modelData.page)
                             highlighted: root.searchSelectedIndex === index
                             highlightRing: root.searchStepped
                             onClicked: keyboard => {
-                                root.searchSelectedIndex = index;
+                                root.selectResultAt(index);
                                 root.selectSearchResult(modelData, keyboard);
                             }
                         }

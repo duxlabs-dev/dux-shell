@@ -236,6 +236,7 @@ function usesOpacity(config) {
     return config.background === "card" || paintsTiles(config);
 }
 
+// "cpu-usage" and "memory-usage" are the light reads for widgets, "cpu" adds clocks, temperature and threads.
 function modulesFor(metrics, extras) {
     const set = {};
     (metrics || []).forEach(m => {
@@ -245,7 +246,11 @@ function modulesFor(metrics, extras) {
         const vals = m.vals || [];
         const has = id => vals.indexOf(id) >= 0;
         const isAll = m.device === type;
-        if (type === "cpu" || type === "memory" || type === "gpu")
+        if (type === "cpu")
+            set[has("temp") || has("clock") ? "cpu" : "cpu-usage"] = true;
+        else if (type === "memory")
+            set["memory-usage"] = true;
+        else if (type === "gpu")
             set[type] = true;
         else if (type === "disk") {
             if (has("read") || has("write"))

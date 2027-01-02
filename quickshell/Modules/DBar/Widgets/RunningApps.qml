@@ -128,7 +128,7 @@ BasePill {
         }
     }
     readonly property int windowCount: _groupByApp ? (groupedWindows?.length || 0) : (sortedToplevels?.length || 0)
-    readonly property bool compactMode: SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
+    readonly property bool compactMode: isVerticalOrientation || SettingsData.widgetOption("runningApps", widgetData, "runningAppsCompactMode")
     readonly property real appIconSize: Theme.barIconSize(barThickness, undefined, barConfig?.maximizeWidgetIcons, barConfig?.iconScale)
     readonly property real iconCellSize: appIconSize + 6
     readonly property real itemVisualWidth: compactMode ? iconCellSize : (iconCellSize + Theme.spacingXS + 120)
@@ -146,8 +146,7 @@ BasePill {
 
     property bool editingBar: false
     readonly property bool editingPlaceholder: windowCount === 0 && editingBar
-
-    visible: windowCount > 0 || editingPlaceholder
+    readonly property bool surfaceHidden: !editingBar && windowCount === 0
 
     property real scrollAccumulator: 0
     property real touchpadThreshold: 500
@@ -186,8 +185,19 @@ BasePill {
 
     content: Component {
         Item {
-            implicitWidth: root.editingPlaceholder ? placeholderGrid.implicitWidth : (layoutLoader.item ? layoutLoader.item.implicitWidth : 0)
-            implicitHeight: root.editingPlaceholder ? placeholderGrid.implicitHeight : (layoutLoader.item ? layoutLoader.item.implicitHeight : 0)
+            // With no windows the pill shows an apps icon rather than going blank as the bar slides it out.
+            readonly property bool empty: root.windowCount === 0 && !root.editingPlaceholder
+            readonly property Item layoutItem: root.editingPlaceholder ? placeholderGrid : layoutLoader.item
+            implicitWidth: empty ? root.iconCellSize : (layoutItem?.implicitWidth ?? 0)
+            implicitHeight: empty ? root.iconCellSize : (layoutItem?.implicitHeight ?? 0)
+
+            DIcon {
+                anchors.centerIn: parent
+                visible: parent.empty
+                name: "apps"
+                size: root.appIconSize
+                color: root.contentColor
+            }
 
             Loader {
                 id: layoutLoader
@@ -341,20 +351,15 @@ BasePill {
             width: root.isVerticalOrientation ? root.barThickness : visualWidth
             height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
 
-            BarPillSurface {
+            BarPillCell {
                 id: visualContent
                 width: delegateItem.visualWidth
                 height: root.iconCellSize
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
-                pressed: mouseArea.pressed
+                area: mouseArea
                 color: isFocused ? Theme.selectedContainer : "transparent"
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: visualContent.radius
-                    color: Theme.withAlpha(isFocused ? Theme.onSelectedContainer : Theme.onSurface, mouseArea.pressed ? Theme.stateLayerPressed : mouseArea.containsMouse ? Theme.stateLayerHover : 0)
-                }
+                stateColor: isFocused ? Theme.onSelectedContainer : Theme.onSurface
 
                 IconImage {
                     id: iconImg
@@ -453,12 +458,6 @@ BasePill {
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
-
-                DRipple {
-                    id: itemRipple
-                    rippleColor: isFocused ? Theme.onSelectedContainer : Theme.onSurface
-                    cornerRadius: visualContent.radius
-                }
             }
 
             MouseArea {
@@ -470,10 +469,6 @@ BasePill {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                onPressed: mouse => {
-                    const pos = mapToItem(visualContent, mouse.x, mouse.y);
-                    itemRipple.trigger(pos.x, pos.y);
-                }
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton) {
                         if (isGrouped && windowCount > 1) {
@@ -527,6 +522,7 @@ BasePill {
 
     function openContextMenu(toplevelObject, item) {
         tooltip.suppress();
+        CompositorService.refreshSpecialWorkspaceNames();
         windowContextMenu.currentWindow = toplevelObject ?? null;
         windowContextMenu.openFromBar(item ? root.menuAnchorFor(item) : root.contextMenuAnchor());
     }

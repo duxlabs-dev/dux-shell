@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Common
 import qs.Modules.DIsland
+import qs.Modules.SurfaceWidgets
 import qs.Services
 import qs.Widgets
 
@@ -308,6 +309,30 @@ Item {
 
     property var blurRegion: null
     property var _blurWidgetItems: []
+    // Alpha of what the pills sit on (bar or island satellites), 0 if nothing.
+    readonly property real _blurSurfaceAlpha: !isIsland ? _backgroundAlpha : islandSatelliteBackground && islandSatellitesEnabled ? islandSatelliteOpacity : 0
+    readonly property real blurShadowAlpha: isIsland ? 0 : barBackground.shadowAlpha
+    // With nothing behind a pill, the blur mask hides its blur until an opacity fade is nearly done.
+    readonly property bool pillFadeHidesBlur: _blurSurfaceAlpha <= 0 && BarMetrics.widgetFill(barConfig).a > 0 && BarMetrics.widgetFill(barConfig).a < 1 && BlurService.maskCut(hostWindow) > 0
+    readonly property real _islandExpandedAlpha: SettingsData.islandSetting(barConfig, "islandExpandedOpacity")
+    // From a clear compact fill, the color animation fades the expanded one in. A hosted island needs its own color to paint one.
+    readonly property bool blurFadesIn: hostsIsland && !islandFree && _backgroundAlpha <= 0 && _islandExpandedAlpha > 0 && _islandExpandedAlpha < 1 && (isIsland ? !SettingsData.islandSetting(barConfig, "islandHighContrast") : !!(SettingsData.islandSetting(barConfig, "islandExpandedColor") || SettingsData.islandSetting(barConfig, "islandActivityColors")))
+    // Lowest settled alpha among the translucent fills blurRegion covers, 1 without any.
+    readonly property real blurFillAlpha: {
+        if (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
+            return 1;
+        const setting = key => SettingsData.islandSetting(barConfig, key);
+        const alphas = [_blurSurfaceAlpha];
+        if (hostsIsland && !islandFree && !(isIsland && setting("islandHighContrast"))) {
+            alphas.push(SettingsData.barTransparency(barConfig));
+            // Without a color of its own, an island in a normal bar wears the bar's fill.
+            if (isIsland || setting("islandExpandedColor") || setting("islandActivityColors"))
+                alphas.push(setting("islandExpandedOpacity"));
+        }
+        if (_blurSurfaceAlpha <= 0 && _blurWidgetItems.length > 0)
+            alphas.push(BarMetrics.widgetFill(barConfig).a);
+        return BlurService.lowestAlpha(alphas);
+    }
 
     function registerBlurWidget(item) {
         if (_blurWidgetItems.indexOf(item) >= 0)
@@ -347,15 +372,38 @@ Item {
             BarWidgetService.stopBarEdit();
     }
 
+    component SurfaceBlurRegion: BlurRegion {
+        targetWindow: barWindow.hostWindow
+        fillAlpha: barWindow._blurSurfaceAlpha
+        shadowAlpha: barWindow.blurShadowAlpha
+    }
+
     Component {
         id: blurRegionComp
         Region {}
     }
 
     Component {
+        id: blurBarRegionComp
+
+        SurfaceBlurRegion {
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
+            x: topBarMouseArea.x + barUnitInset.x + topBarSlide.x
+            y: topBarMouseArea.y + barUnitInset.y + topBarSlide.y
+            width: barUnitInset.width
+            height: barUnitInset.height
+            radius: barBackground.rt
+        }
+    }
+
+    Component {
         id: blurSubRegionComp
-        Region {
+        BlurRegion {
             property Item w
+
+            targetWindow: barWindow.hostWindow
+            fillAlpha: BarMetrics.widgetFill(barWindow.barConfig).a
+            backdropAlpha: barWindow._blurSurfaceAlpha
             item: w
             radius: w?.blurRadius ?? Theme.cornerRadius
             topLeftRadius: w?.blurTopLeftRadius ?? radius
@@ -368,17 +416,18 @@ Item {
     Component {
         id: blurWingRegionComp
 
-        Region {
+        SurfaceBlurRegion {
             id: wingRegion
 
-            property Item wing
+            property var wing
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + barBackground.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + barBackground.y
 
             x: sx + wing.x
             y: sy + wing.y
-            width: wing.width
+            width: wing.shaped ? wing.width : 0
             height: wing.height
 
             Region {
@@ -396,7 +445,10 @@ Item {
         id: blurIslandRegionComp
 
         // Region geometry is int; round inward so the region stays inside the antialiased fill.
-        Region {
+        SurfaceBlurRegion {
+            fillAlpha: barWindow.islandHost?.surfaceOpacity ?? 1
+            maskSafe: !barChromeLoader.joined
+
             readonly property real left: topBarMouseArea.x + islandLoader.x + topBarSlide.x + (barWindow.islandHost?.currentVisualX ?? 0)
             readonly property real top: topBarMouseArea.y + islandLoader.y + topBarSlide.y + (barWindow.islandHost?.currentVisualY ?? 0)
 
@@ -415,10 +467,13 @@ Item {
         id: blurIslandJoinRegionComp
 
         // Overlaps the island body by a pixel on the join side so the body's inward rounding leaves no unblurred seam.
-        Region {
+        SurfaceBlurRegion {
             id: joinRegion
 
-            property Item corner
+            fillAlpha: corner?.color.a ?? 1
+            maskSafe: !barChromeLoader.joined
+
+            property GothCorner corner
             property bool trailing: false
 
             readonly property real cx: topBarMouseArea.x + islandLoader.x + topBarSlide.x + corner.x
@@ -452,7 +507,7 @@ Item {
     Component {
         id: blurChromeRegionComp
 
-        Region {
+        SurfaceBlurRegion {
             property Item chrome
             property string rectKey
             property string cornerKey
@@ -478,7 +533,7 @@ Item {
     Component {
         id: blurChromeFilletComp
 
-        Region {
+        SurfaceBlurRegion {
             property Item chrome
             property string filletKey
 
@@ -506,10 +561,11 @@ Item {
         id: blurSatelliteRegionComp
 
         // Sweeps hang off the body's integer bounds; converting each rect on its own could open a seam between them.
-        Region {
+        SurfaceBlurRegion {
             id: satelliteRegion
 
             property Item surface
+            maskSafe: !barWindow.barPaintsPopouts
 
             readonly property real sx: topBarMouseArea.x + barUnitInset.x + topBarSlide.x + surface.x
             readonly property real sy: topBarMouseArea.y + barUnitInset.y + topBarSlide.y + surface.y
@@ -583,11 +639,12 @@ Item {
         id: blurCornerRegionComp
 
         // The surface paints square corners at the attached edge and the wing roots (#2975); re-add what the body radius rounds off
-        Region {
+        SurfaceBlurRegion {
             id: cornerRegion
 
             property bool atRight: false
             property bool atBottom: false
+            maskSafe: !barChromeLoader.joined && !(barWindow.barConfig?.borderEnabled ?? false)
 
             readonly property real r: barBackground.rt
             readonly property bool attachedEdgeCorner: (barBackground.isTop && !atBottom) || (barBackground.isBottom && atBottom) || (barBackground.isLeft && !atRight) || (barBackground.isRight && atRight)
@@ -611,8 +668,8 @@ Item {
 
         readonly property bool barHasTransparency: !barWindow.isIsland && barWindow._backgroundAlpha > 0 && barWindow._backgroundAlpha < 1
         readonly property bool islandTranslucent: !!barWindow.islandHost && barWindow.islandHost.surfaceOpacity > 0 && barWindow.islandHost.surfaceOpacity < 1
-        readonly property bool islandNotch: barWindow.islandHost?.notch ?? false
-        readonly property bool satelliteTranslucent: barWindow.islandSatelliteBackground && barWindow.islandSatellitesEnabled && barWindow.islandSatelliteOpacity > 0 && barWindow.islandSatelliteOpacity < 1
+        readonly property list<Item> islandJoinCorners: barWindow.islandHost?.surface.joinCorners ?? []
+        readonly property bool satelliteTranslucent: barWindow.isIsland && barWindow._blurSurfaceAlpha > 0 && barWindow._blurSurfaceAlpha < 1
 
         function rebuild() {
             teardown();
@@ -635,23 +692,16 @@ Item {
                 return;
             }
 
-            if (hasBar) {
-                region.x = Qt.binding(() => topBarMouseArea.x + barUnitInset.x + topBarSlide.x);
-                region.y = Qt.binding(() => topBarMouseArea.y + barUnitInset.y + topBarSlide.y);
-                region.width = Qt.binding(() => barUnitInset.width);
-                region.height = Qt.binding(() => barUnitInset.height);
-                region.radius = Qt.binding(() => barBackground.rt);
-            }
-
             const subRegions = [];
+            if (hasBar)
+                subRegions.push(blurBarRegionComp.createObject(region));
             if (islandTranslucent) {
                 const islandSub = blurIslandRegionComp.createObject(region);
                 if (islandSub)
                     subRegions.push(islandSub);
-                const joinCorners = barWindow.islandHost.notch ? barWindow.islandHost.surface.joinCorners : [];
-                for (let i = 0; i < joinCorners.length; i++) {
+                for (let i = 0; i < islandJoinCorners.length; i++) {
                     const sub = blurIslandJoinRegionComp.createObject(region, {
-                        corner: joinCorners[i],
+                        corner: islandJoinCorners[i],
                         trailing: i === 1
                     });
                     if (sub)
@@ -696,8 +746,6 @@ Item {
 
             if (hasBar && barBackground.gothEnabled && barWindow._wingR > 0) {
                 for (const wingItem of [barBackground.leadingWing, barBackground.trailingWing]) {
-                    if (!wingItem.shaped)
-                        continue;
                     const wing = blurWingRegionComp.createObject(region, {
                         wing: wingItem
                     });
@@ -734,7 +782,7 @@ Item {
 
         onBarHasTransparencyChanged: _blurRebuildTimer.restart()
         onIslandTranslucentChanged: _blurRebuildTimer.restart()
-        onIslandNotchChanged: _blurRebuildTimer.restart()
+        onIslandJoinCornersChanged: _blurRebuildTimer.restart()
         onSatelliteTranslucentChanged: _blurRebuildTimer.restart()
 
         readonly property bool blurServiceEnabled: BlurService.enabled
@@ -895,7 +943,6 @@ Item {
 
     readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + ((renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0), _dpr) + _shadowBuffer
     readonly property bool islandSheetOut: islandHost?.sheetOut ?? false
-    property bool islandRoomHeld: false
     readonly property real islandSatelliteShadowBuffer: isIsland && islandSatellitesEnabled && !islandSatelliteBackground ? _shadowBuffer : 0
     // A grown layer surface jumps to its new origin before the client draws at the new size, so a far-edge host never grows for the sheet.
     readonly property bool islandReservesSheet: !!islandHost && axis.isFar
@@ -905,56 +952,11 @@ Item {
     readonly property bool popoutOut: barChromeLoader.item?.popoutActive ?? false
     // A far-edge window would jump while growing, above, so it keeps room.
     readonly property bool popoutRoomAlwaysHeld: axis.isFar
-    // The window sits below hostThickness until the small buffer is out, so the room being released stays held meanwhile.
-    property bool roomShrinking: false
-    property bool popoutRoomShrinking: false
-    readonly property bool popoutRoomHeld: barPaintsPopouts && (popoutRoomAlwaysHeld || popoutOut || popoutRoomState !== "" || popoutRoomShrinking)
+    readonly property bool popoutRoomHeld: barPaintsPopouts && (popoutRoomAlwaysHeld || popoutOut || popoutRoomState !== "")
     readonly property real popoutHostThickness: !popoutRoomHeld ? 0 : ((isVertical ? modelData?.width : modelData?.height) ?? 0) - (layoutInstance?.manualPlacement ? layoutInstance.rowOffset : 0)
     readonly property bool popoutRoomFits: popoutRoomHeld && (isVertical ? hostWindow.width : hostWindow.height) >= popoutHostThickness - 1
-    readonly property real idleHostThickness: isIsland ? Math.max(islandHost?.hostThickness ?? 0, islandStripThickness + islandSatelliteShadowBuffer) : Math.max(barSurfaceThickness, islandRoomHeld || islandReservesSheet ? islandHost?.hostThickness ?? 0 : 0)
+    readonly property real idleHostThickness: isIsland ? Math.max(islandHost?.hostThickness ?? 0, islandStripThickness + islandSatelliteShadowBuffer) : Math.max(barSurfaceThickness, islandSheetOut || islandReservesSheet ? islandHost?.hostThickness ?? 0 : 0)
     readonly property real hostThickness: Math.max(idleHostThickness, popoutHostThickness)
-
-    function _setWindowThickness(thickness) {
-        const win = barWindow.Window.window;
-        if (isVertical)
-            win.width = thickness;
-        else
-            win.height = thickness;
-    }
-
-    // Hyprland squeezes the old buffer into a shrunken layer surface until the next commit, which blanks the bar for a frame.
-    // A plain commit resizes the surface to its buffer, so the buffer goes small first. False when nothing has to shrink.
-    function _shrinkWindow(thickness) {
-        const win = barWindow.Window.window;
-        if (!CompositorService.isHyprland || !win?.visible || (isVertical ? win.width : win.height) <= thickness)
-            return false;
-        roomShrinking = true;
-        _setWindowThickness(thickness);
-        return true;
-    }
-
-    onIslandSheetOutChanged: {
-        if (islandSheetOut) {
-            islandRoomHeld = true;
-            return;
-        }
-        if (CompositorService.isHyprland && !isIsland && !frameHosted && !islandReservesSheet)
-            islandRoomRelease.restart();
-        else
-            islandRoomHeld = false;
-    }
-
-    // Waits out the collapse's last frame.
-    Timer {
-        id: islandRoomRelease
-        interval: Timing.settle
-        onTriggered: {
-            if (barWindow.islandSheetOut)
-                return;
-            if (!barWindow._shrinkWindow(Math.max(barWindow.barSurfaceThickness, barWindow.popoutHostThickness)))
-                barWindow.islandRoomHeld = false;
-        }
-    }
 
     // A window that already has the room draws nothing on its own, and the grant below waits for a frame.
     onPopoutRoomStateChanged: {
@@ -972,30 +974,11 @@ Item {
         }
     }
 
-    Connections {
-        target: barWindow.Window.window
-        enabled: barWindow.roomShrinking
-
-        function onFrameSwapped() {
-            barWindow.roomShrinking = false;
-            barWindow.popoutRoomShrinking = false;
-            if (!barWindow.islandSheetOut && !islandRoomRelease.running)
-                barWindow.islandRoomHeld = false;
-            const win = barWindow.Window.window;
-            if (barWindow.hostThickness > (barWindow.isVertical ? win.width : win.height))
-                barWindow._setWindowThickness(barWindow.hostThickness);
-        }
-    }
-
     // Outlives the close so moving between popouts doesn't resize the window.
     Timer {
         interval: Timing.settleSlow
         running: barWindow.popoutRoomState !== "" && !barWindow.popoutOut
-        onTriggered: {
-            if (!barWindow.popoutRoomAlwaysHeld)
-                barWindow.popoutRoomShrinking = barWindow._shrinkWindow(barWindow.idleHostThickness);
-            ConnectedModeState.setBarRoom(barWindow.popoutRoomKey, "");
-        }
+        onTriggered: ConnectedModeState.setBarRoom(barWindow.popoutRoomKey, "")
     }
     // The host reserves the expanded island's height, so sliding by it would move a compact island off-screen within a frame.
     readonly property real islandCompactThickness: Math.max(islandStripThickness + islandSatelliteShadowBuffer, (islandHost?.outerGap ?? 0) + (islandHost?.compactThickness ?? 0) + (islandHost?.shadowPadding ?? 0))
@@ -1106,7 +1089,7 @@ Item {
         height: axis.isVertical ? Math.max(0, parent.height - barWindow.lengthPaddingStartPx - barWindow.lengthPaddingEndPx - barWindow.taskbarStartInset - barWindow.taskbarEndInset) : maskThickness
     }
 
-    readonly property bool clickThroughEnabled: barConfig?.clickThrough ?? false
+    readonly property bool clickThroughEnabled: SettingsData.barClicksThrough(barConfig)
 
     readonly property var _leftSection: topBarContent ? (barWindow.isVertical ? topBarContent.vLeftSection : topBarContent.hLeftSection) : null
     readonly property var _centerSection: topBarContent ? (barWindow.isVertical ? topBarContent.vCenterSection : topBarContent.hCenterSection) : null
@@ -1283,6 +1266,9 @@ Item {
             if (inOverviewWithShow)
                 return true;
 
+            if (!barWindow.configVisible)
+                return islandPinsReveal;
+
             if (barWindow.fullscreenAutoHide)
                 return hoverReveal || popoutPinsReveal || revealSticky || ipcReveal;
 
@@ -1296,7 +1282,7 @@ Item {
             if (CompositorService.overviewActiveOnScreen(barWindow.screenName))
                 return hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
 
-            return ((barConfig?.visible ?? true) || islandPinsReveal) && (!autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal);
+            return !autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
         }
 
         readonly property var rootWindowBarConfig: rootWindow.barConfig
@@ -1582,7 +1568,7 @@ Item {
                     // Passive: tracks cursor without intercepting clicks or scroll
                     HoverHandler {
                         id: hoverPopoutHandler
-                        enabled: (barConfig?.hoverPopouts ?? false) && !barWindow.clickThroughEnabled && !barWindow.editingWidgets
+                        enabled: topBarContent.hoverPopoutsEnabled && !barWindow.editingWidgets
 
                         property real lastGlobalX: 0
                         property real lastGlobalY: 0

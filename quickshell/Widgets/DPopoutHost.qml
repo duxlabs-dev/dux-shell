@@ -44,7 +44,7 @@ Item {
     readonly property var blurRegion: dragPassthrough ? null : (chromeLoader.item?.blur?.effectiveRegion ?? null)
     // The frame blurs what it owns from below; this window's own blur does not show above the frame.
     readonly property bool frameBlursSide: frameOwnsConnectedChrome && !joinsBar
-    readonly property Item sideBlurShown: shouldBeVisible && !frameBlursSide ? sideBlurItem : null
+    readonly property Item sideBlurShown: blurShown && !frameBlursSide ? sideBlurItem : null
     readonly property rect sideBodyRect: sideBlurItem ? Qt.rect(sideBlurItem.x, sideBlurItem.y, sideBlurItem.width, sideBlurItem.height) : Qt.rect(0, 0, 0, 0)
     property real popupWidth: popoutHandle.popupWidth
     property real popupHeight: popoutHandle.popupHeight
@@ -60,6 +60,7 @@ Item {
     property real sideBlurRadius: popoutHandle.sideBlurRadius
     property real inputMargin: popoutHandle.inputMargin
     property real minimumSurfaceWidth: popoutHandle.minimumSurfaceWidth
+    property real minimumSurfaceHeight: popoutHandle.minimumSurfaceHeight
     property bool _surfaceFitOwed: false
     property real triggerX: popoutHandle.triggerX
     property real triggerY: popoutHandle.triggerY
@@ -82,11 +83,22 @@ Item {
         const padding = Theme.elevationRenderPadding(shadowLevel, effectiveShadowDirection, shadowFallbackOffset, Theme.connectedCornerRadius + inputMargin, Theme.spacingL) + Theme.fluidOvershootLimit;
         const reservedWidth = Theme.px(Math.min(minimumSurfaceWidth, screenWidth), dpr);
         const reserved = reservedWidth > alignedWidth;
+        const posWidth = reserved ? reservedWidth : popupWidth;
+        const bodyWidth = reserved ? reservedWidth : alignedWidth;
+        const targetX = alignedXFor(posWidth, "target");
+        const noneX = alignedXFor(posWidth, "none");
+        const minBodyX = Math.min(targetX, noneX);
+        const maxBodyX = Math.max(targetX, noneX);
+        // Resizing a mapped surface holds its frames until the compositor answers, so growing content needs its room up front.
+        const reservedHeight = Math.max(alignedHeight, Theme.px(Math.min(minimumSurfaceHeight, maxBodyHeight), dpr));
+        const reservedY = alignedYFor(topOverflow + sideTopOverflow, bottomOverflow + sideBottomOverflow, reservedHeight);
+        const bodyY = Math.min(alignedY, reservedY);
+        const bodyHeight = Math.max(alignedY + alignedHeight, reservedY + reservedHeight) - bodyY;
         const body = {
-            x: (reserved ? alignedXFor(reservedWidth) : alignedX) - leftOverflow,
-            y: alignedY - topOverflow - sideTopOverflow,
-            width: (reserved ? reservedWidth : alignedWidth) + leftOverflow + rightOverflow,
-            height: alignedHeight + topOverflow + bottomOverflow + sideTopOverflow + sideBottomOverflow
+            x: minBodyX - leftOverflow,
+            y: bodyY - topOverflow - sideTopOverflow,
+            width: (maxBodyX - minBodyX) + bodyWidth + leftOverflow + rightOverflow,
+            height: bodyHeight + topOverflow + bottomOverflow + sideTopOverflow + sideBottomOverflow
         };
         const area = PopoutBounds.motion(screenWidth, screenHeight, body, _surfaceMotionOrigin, _fluidMotionActive ? 0 : contentContainer.offsetX, _fluidMotionActive ? 0 : contentContainer.offsetY, _fluidMotionActive ? 1 : animationScaleCollapsed, padding, _geometrySpringParams);
         return Qt.rect(area.x, area.y, area.width, area.height);
@@ -116,7 +128,7 @@ Item {
     property var surfaceScreen: null
     readonly property bool frameGapStandaloneActive: CompositorService.frameConfiguredForScreen(screen) && !CompositorService.usesConnectedFrameChromeForScreen(screen)
     readonly property bool directionalRevealActive: Theme.isDirectionalEffect || joinsBar
-    readonly property var effectivePopoutLayer: LayerShell.fromEnv("DMS_POPOUT_LAYER", root.triggerUsesOverlayLayer ? WlrLayer.Overlay : WlrLayer.Top, {
+    readonly property var effectivePopoutLayer: LayerShell.fromEnv("DMS_POPOUT_LAYER", (root.joinsBar ? root.joinsOverlayBar : root.triggerUsesOverlayLayer) ? WlrLayer.Overlay : WlrLayer.Top, {
         "allow": ["top", "overlay"],
         "invalidLayer": WlrLayer.Top,
         "label": "popouts"
@@ -488,9 +500,10 @@ Item {
     // Without a frame, the window of the bar this popout opened from paints its chrome.
     readonly property bool joinsBar: connected && !Theme.isConnectedEffect && SettingsData.barConnectsPopouts(storedBarConfig)
     readonly property bool joinsNormalBar: joinsBar && !SettingsData.isIslandBarConfig(storedBarConfig)
+    readonly property bool joinsOverlayBar: joinsBar && SettingsData.barLayer(storedBarConfig) === WlrLayer.Overlay
     readonly property real satelliteLean: 0.25
     readonly property real joinedBarSpacing: joinsNormalBar ? Theme.px(ShellLayout.forConfig(screen, storedBarConfig?.id)?.spacing ?? storedBarSpacing, dpr) : 0
-    readonly property bool frameOwnsConnectedChrome: connected && !_overStackedModal && effectivePopoutLayer === WlrLayer.Top && (joinsBar ? !CompositorService.fullscreenCoversTopLayer(root.screen) : CompositorService.canShareConnectedFrameChromeForScreen(root.screen))
+    readonly property bool frameOwnsConnectedChrome: connected && !_overStackedModal && effectivePopoutLayer === (joinsOverlayBar ? WlrLayer.Overlay : WlrLayer.Top) && (joinsBar ? joinsOverlayBar || !CompositorService.fullscreenCoversTopLayer(root.screen) : CompositorService.canShareConnectedFrameChromeForScreen(root.screen))
     readonly property bool usesConnectedSurfaceChrome: connected && (Theme.isConnectedEffect || joinsBar)
     readonly property bool usesLocalConnectedSurfaceChrome: usesConnectedSurfaceChrome && !frameOwnsConnectedChrome
 
@@ -849,6 +862,18 @@ Item {
     readonly property real alignedHeight: Theme.pxCeil(popupHeight, dpr)
     readonly property bool _fadeWithOpacity: (!root._fluidMotionActive && !root.directionalRevealActive) || root._supersededClose
 
+    // Item opacity would hide the blur until the fade ends, since Hyprland's mask reads the surface's own alpha.
+    readonly property bool windowFades: _fadeWithOpacity && BlurService.maskCut(surface) > 0
+    readonly property real windowAlpha: windowFades ? contentFade.value : 1
+    readonly property real itemFade: {
+        if (!windowFades)
+            return contentFade.value;
+        const shared = surface?.fadeOpacity ?? 0;
+        return shared > 0 ? Math.min(1, contentFade.value / shared) : 0;
+    }
+    // Blur stays through a window fade out.
+    readonly property bool blurShown: shouldBeVisible || (windowFades && contentFade.value > 0)
+
     OpacityMotion {
         id: contentFade
         enabled: root.animationsEnabled && root._fadeWithOpacity
@@ -873,7 +898,7 @@ Item {
     property real renderedAlignedWidth: alignedWidth
     property real renderedAlignedHeight: alignedHeight
     // Snap rendered geometry while the entrance morph runs so it doesn't ride a second animation.
-    readonly property bool _settlingToOpen: shouldBeVisible && (morph.running || travelSpring.running)
+    readonly property bool _settlingToOpen: shouldBeVisible && popoutHandle.snapsWhileOpening && (morph.running || travelSpring.running)
     readonly property bool _geometryMotion: animationsEnabled && !Theme.reduceMotion && root.attached && shouldBeVisible && !_settlingToOpen && !resizing
     property bool _bodyBatch: false
     readonly property var _resizeSpringParams: Theme.springPreset("standardDefaultSpatial")
@@ -1108,20 +1133,26 @@ Item {
         return exclusion + Theme.connectedCornerRadius * 2;
     }
 
-    function _slideoutClearance(edge, width, oppositeGap) {
+    function _slideoutClearance(edge, width, oppositeGap, clearanceMode = "live") {
+        if (clearanceMode === "none")
+            return 0;
+        const targetExtent = PopoutService.slideoutTargetClearance(screen, edge);
+        // Sit flush against the slideout when the frame owns a horizontal-bar popout so both surfaces fuse without a gap.
+        const horizontalBar = effectiveBarPosition === SettingsData.Position.Top || effectiveBarPosition === SettingsData.Position.Bottom;
+        const slideoutGap = root.frameOwnsConnectedChrome && !root.joinsBar && horizontalBar ? 0 : Theme.popupDistance;
+        const targetClearance = targetExtent + slideoutGap;
+        if (targetExtent <= 0 || targetClearance + width + oppositeGap > screenWidth)
+            return 0;
+        if (clearanceMode === "target")
+            return targetClearance;
         const extent = PopoutService.slideoutClearance(screen, edge);
-        if (extent <= 0)
-            return 0;
-        const clearance = extent + Theme.popupDistance;
-        if (clearance + width + oppositeGap > screenWidth)
-            return 0;
-        return clearance;
+        return extent > 0 ? Math.min(extent, targetExtent) + slideoutGap : 0;
     }
 
-    function _horizontalClearances(baseLeft, baseRight, width = 0) {
+    function _horizontalClearances(baseLeft, baseRight, width = 0, clearanceMode = "live") {
         return {
-            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight)),
-            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft))
+            "left": Math.max(baseLeft, _slideoutClearance("left", width, baseRight, clearanceMode)),
+            "right": Math.max(baseRight, _slideoutClearance("right", width, baseLeft, clearanceMode))
         };
     }
 
@@ -1138,14 +1169,14 @@ Item {
             closeAnimationFinished();
     }
 
-    function _connectedAlignedXFor(width) {
+    function _connectedAlignedXFor(width, clearanceMode = "live") {
         const popupGap = _popupGapValue();
         const edgeGapLeft = _edgeGapFor("left", popupGap);
         const edgeGapRight = _edgeGapFor("right", popupGap);
         const anchorX = root.usesConnectedSurfaceChrome ? connectedAnchorX : triggerX;
         const barLeft = adjacentBarClearance(adjacentBarInfo.leftBar);
         const barRight = adjacentBarClearance(adjacentBarInfo.rightBar);
-        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width);
+        const clear = _horizontalClearances(effectiveBarPosition === SettingsData.Position.Left ? popupGap : Math.max(edgeGapLeft, barLeft), effectiveBarPosition === SettingsData.Position.Right ? popupGap : Math.max(edgeGapRight, barRight), width, clearanceMode);
 
         switch (effectiveBarPosition) {
         case SettingsData.Position.Left:
@@ -1189,9 +1220,9 @@ Item {
         return useAutoGaps ? Math.max(4, storedBarSpacing) : manualGapValue;
     }
 
-    function _standaloneAlignedXFor(width) {
+    function _standaloneAlignedXFor(width, clearanceMode = "live") {
         const popupGap = _standalonePopupGap();
-        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width);
+        const clear = _horizontalClearances(_edgeClearance("left", popupGap, Math.max(0, adjacentBarInfo.leftBar)), _edgeClearance("right", popupGap, Math.max(0, adjacentBarInfo.rightBar)), width, clearanceMode);
         const leftGap = clear.left;
         const rightGap = clear.right;
 
@@ -1226,8 +1257,8 @@ Item {
         }
     }
 
-    function alignedXFor(width) {
-        return Theme.snap(connected ? _connectedAlignedXFor(width) : _standaloneAlignedXFor(width), dpr);
+    function alignedXFor(width, clearanceMode = "live") {
+        return Theme.snap(connected ? _connectedAlignedXFor(width, clearanceMode) : _standaloneAlignedXFor(width, clearanceMode), dpr);
     }
 
     readonly property real alignedX: alignedXFor(popupWidth)
@@ -1263,7 +1294,7 @@ Item {
     readonly property var _horizontalGapX: {
         const baseLeft = connected ? Math.max(_edgeGapFor("left", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.leftBar)) : _edgeClearance("left", _standalonePopupGap(), Math.max(0, adjacentBarInfo.leftBar));
         const baseRight = connected ? Math.max(_edgeGapFor("right", _popupGapValue()), adjacentBarClearance(adjacentBarInfo.rightBar)) : _edgeClearance("right", _standalonePopupGap(), Math.max(0, adjacentBarInfo.rightBar));
-        return _horizontalClearances(baseLeft, baseRight);
+        return _horizontalClearances(baseLeft, baseRight, 0, "target");
     }
     readonly property real _startGapX: _horizontalGapX.left
     readonly property real _endGapX: _horizontalGapX.right
@@ -1654,7 +1685,7 @@ Item {
             readonly property alias blur: popoutBlur
             readonly property real surfaceRadius: root.usesConnectedSurfaceChrome ? Theme.connectedSurfaceRadius : Theme.windowRadius
             readonly property color surfaceColor: root.usesConnectedSurfaceChrome ? Theme.connectedSurfaceColor : Theme.readableSurface
-            readonly property color surfaceBorderColor: root.usesConnectedSurfaceChrome ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderColor
+            readonly property color surfaceBorderColor: root.usesConnectedSurfaceChrome ? Theme.withAlpha(BlurService.borderColor, 0) : BlurService.borderOver(surfaceColor, BlurService.borderColor)
             readonly property real surfaceBorderWidth: root.usesConnectedSurfaceChrome ? 0 : BlurService.borderWidth
             readonly property real surfaceTopLeftRadius: root.usesConnectedSurfaceChrome && (contentContainer.barTop || contentContainer.barLeft) ? 0 : surfaceRadius
             readonly property real surfaceTopRightRadius: root.usesConnectedSurfaceChrome && (contentContainer.barTop || contentContainer.barRight) ? 0 : surfaceRadius
@@ -1670,6 +1701,7 @@ Item {
                 readonly property bool bodyBlurred: !root.frameOwnsConnectedChrome
                 blurEnabled: (bodyBlurred || root.sideBlurShown !== null) && (!root.usesConnectedSurfaceChrome || Theme.connectedSurfaceBlurEnabled)
                 surfaceColor: chrome.surfaceColor
+                sharpMask: !root.fluidMotionEnabled
 
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
                 readonly property bool trackBlurFromBarEdge: root.usesConnectedSurfaceChrome
@@ -1680,8 +1712,8 @@ Item {
 
                 blurX: (trackBlurFromBarEdge ? contentContainer.x + (contentContainer.barRight ? _dxClamp : 0) : contentContainer.x + contentContainer.width * (1 - s) * 0.5 + Theme.snap(contentContainer.animX, root.dpr) - contentContainer.horizontalConnectorExtent * s) - (root.surface?.bandX ?? 0)
                 blurY: ((trackBlurFromBarEdge ? contentContainer.y + (contentContainer.barBottom ? _dyClamp : 0) : contentContainer.y + contentContainer.height * (1 - s) * 0.5 + Theme.snap(contentContainer.animY, root.dpr) - contentContainer.verticalConnectorExtent * s) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                blurWidth: root.shouldBeVisible && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.width - Math.abs(_dxClamp)) : (contentContainer.width + contentContainer.horizontalConnectorExtent * 2) * s) : 0
-                blurHeight: root.shouldBeVisible && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.height + _overflowExtent - Math.abs(_dyClamp)) : (contentContainer.height + contentContainer.verticalConnectorExtent * 2) * s + _overflowExtent) : 0
+                blurWidth: root.blurShown && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.width - Math.abs(_dxClamp)) : (contentContainer.width + contentContainer.horizontalConnectorExtent * 2) * s) : 0
+                blurHeight: root.blurShown && bodyBlurred ? (trackBlurFromBarEdge ? Math.max(0, contentContainer.height + _overflowExtent - Math.abs(_dyClamp)) : (contentContainer.height + contentContainer.verticalConnectorExtent * 2) * s + _overflowExtent) : 0
                 blurRadius: root.usesConnectedSurfaceChrome ? Theme.connectedCornerRadius : Theme.windowRadius
                 sideItem: root.sideBlurShown
                 sideRadius: root.sideBlurRadius
@@ -1807,7 +1839,7 @@ Item {
                         width: rollOutAdjuster.baseWidth
                         height: rollOutAdjuster.baseHeight
 
-                        readonly property real _targetOpacity: root._fadeWithOpacity ? contentFade.value : (root._fluidMotionActive ? root.fluidContentOpacity : 1)
+                        readonly property real _targetOpacity: root._fadeWithOpacity ? root.itemFade : (root._fluidMotionActive ? root.fluidContentOpacity : 1)
                         readonly property real publishedOpacity: opacity
 
                         opacity: _targetOpacity
@@ -1817,7 +1849,7 @@ Item {
                         x: root._supersededClose ? root._supersededContentX : (root._fluidMotionActive ? root.renderedAlignedX - contentContainer.x : Theme.snap(contentContainer.animX, root.dpr))
                         y: root._supersededClose ? root._supersededContentY : (root._fluidMotionActive ? root.renderedAlignedY - contentContainer.y : Theme.snap(contentContainer.animY, root.dpr))
 
-                        layer.enabled: root.attached && root._fadeWithOpacity && (contentFade.running || publishedOpacity < 1)
+                        layer.enabled: root.attached && root._fadeWithOpacity && ((!root.windowFades && contentFade.running) || publishedOpacity < 1)
                         fallbackDevicePixelRatio: root.dpr
 
                         Item {
@@ -1888,23 +1920,25 @@ Item {
                 targetWindow: root.surface
                 applyToWindow: false
                 surfaceColor: Theme.readableSurface
+                sharpMask: !root.fluidMotionEnabled
                 readonly property real s: Math.min(1, contentContainer.scaleValue)
-                readonly property real op: Math.max(0, Math.min(1, (morph.value - 0.08) * 1.6))
+                // Under a window fade the blur covers the painted body and strengthens with it.
+                readonly property real op: root.windowFades ? 1 : Math.max(0, Math.min(1, (morph.value - 0.08) * 1.6))
                 readonly property real visibleScale: s * op
                 readonly property bool revealClipActive: root.directionalRevealActive || root._fluidMotionActive
 
                 blurX: (revealClipActive ? contentContainer.x : contentContainer.x + contentContainer.width * (1 - visibleScale) * 0.5 + Theme.snap(contentContainer.animX, root.dpr)) - (root.surface?.bandX ?? 0)
                 blurY: ((revealClipActive ? contentContainer.y : contentContainer.y + contentContainer.height * (1 - visibleScale) * 0.5 + Theme.snap(contentContainer.animY, root.dpr)) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                blurWidth: root.shouldBeVisible ? (revealClipActive ? contentContainer.width : contentContainer.width * visibleScale) : 0
-                blurHeight: root.shouldBeVisible ? (revealClipActive ? contentContainer.height : contentContainer.height * visibleScale) + root.topOverflow + root.bottomOverflow : 0
+                blurWidth: root.blurShown ? (revealClipActive ? contentContainer.width : contentContainer.width * visibleScale) : 0
+                blurHeight: root.blurShown ? (revealClipActive ? contentContainer.height : contentContainer.height * visibleScale) + root.topOverflow + root.bottomOverflow : 0
                 blurRadius: Theme.windowRadius
                 sideItem: root.sideBlurShown
                 sideRadius: root.sideBlurRadius
                 clipEnabled: revealClipActive
                 clipX: (contentContainer.x + (root._fluidMotionActive ? chrome.fluidBody.x : chrome.revealX)) - (root.surface?.bandX ?? 0)
                 clipY: (contentContainer.y + (root._fluidMotionActive ? chrome.fluidBody.y : chrome.revealY) - root.topOverflow) - (root.surface?.bandY ?? 0)
-                clipWidth: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.width : chrome.revealWidth) : 0
-                clipHeight: root.shouldBeVisible ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
+                clipWidth: root.blurShown ? (root._fluidMotionActive ? chrome.fluidBody.width : chrome.revealWidth) : 0
+                clipHeight: root.blurShown ? (root._fluidMotionActive ? chrome.fluidBody.height : chrome.revealHeight) + root.topOverflow + root.bottomOverflow : 0
             }
 
             Item {
@@ -1967,7 +2001,7 @@ Item {
                     width: chrome.width
                     height: chrome.height
 
-                    readonly property real publishedOpacity: root.directionalRevealActive || root._fluidMotionActive ? 1 : contentFade.value
+                    readonly property real publishedOpacity: root.directionalRevealActive || root._fluidMotionActive ? 1 : root.itemFade
 
                     opacity: publishedOpacity
                     visible: root._contentRenderActive
@@ -1979,7 +2013,7 @@ Item {
                         y: contentContainer.animY
                     }
 
-                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || contentFade.running || opacity < 1)
+                    layer.enabled: root.attached && !root.directionalRevealActive && !root._fluidMotionActive && root._contentRenderActive && (morph.running || (!root.windowFades && contentFade.running) || opacity < 1)
                     layer.smooth: true
                     fallbackDevicePixelRatio: root.dpr
 
@@ -1990,7 +2024,7 @@ Item {
                         visible: !root._fluidMotionActive
                         radius: Theme.windowRadius
                         color: Theme.readableSurface
-                        border.color: BlurService.borderColor
+                        border.color: BlurService.borderOver(color, BlurService.borderColor)
                         border.width: BlurService.borderWidth
                     }
                 }

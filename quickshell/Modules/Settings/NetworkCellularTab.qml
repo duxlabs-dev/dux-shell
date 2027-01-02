@@ -28,163 +28,56 @@ Item {
                 tags: ["cellular", "mobile", "modem", "wwan", "lte", "gsm", "cdma", "network"]
                 width: parent.width
 
-                SettingsRow {
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                SettingsToggleRow {
+                    text: I18n.tr("Cellular")
+                    description: {
+                        if (!NetworkService.cellularHardwareEnabled)
+                            return I18n.tr("Unavailable");
+                        if (NetworkService.cellularToggling)
+                            return NetworkService.cellularEnabled ? I18n.tr("Disabling cellular...") : I18n.tr("Enabling cellular...");
+                        if (!NetworkService.cellularEnabled)
+                            return I18n.tr("Disabled");
+                        const devices = NetworkService.cellularDevices || [];
+                        const connected = devices.filter(d => d.connected).length;
+                        if (devices.length === 0)
+                            return I18n.tr("No devices found");
+                        if (connected === 0)
+                            return I18n.tr("Disconnected");
+                        return I18n.tr("%1 connected").arg(connected);
+                    }
+                    checked: NetworkService.cellularEnabled
+                    enabled: NetworkService.cellularHardwareEnabled
+                    toggling: NetworkService.cellularToggling
+                    onToggled: NetworkService.toggleCellularRadio()
+                }
 
-                        Row {
-                            width: parent.width
-                            spacing: Theme.spacingM
+                Repeater {
+                    model: NetworkService.cellularEnabled ? (NetworkService.cellularDevices || []) : []
 
-                            StyledText {
-                                text: {
-                                    if (!NetworkService.cellularHardwareEnabled)
-                                        return I18n.tr("Unavailable");
-                                    if (NetworkService.cellularToggling)
-                                        return NetworkService.cellularEnabled ? I18n.tr("Disabling cellular...") : I18n.tr("Enabling cellular...");
-                                    if (!NetworkService.cellularEnabled)
-                                        return I18n.tr("Disabled");
-                                    const devices = NetworkService.cellularDevices || [];
-                                    const connected = devices.filter(d => d.connected).length;
-                                    if (devices.length === 0)
-                                        return I18n.tr("No devices found");
-                                    if (connected === 0)
-                                        return I18n.tr("Disconnected");
-                                    return I18n.tr("%1 connected").arg(connected);
-                                }
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: NetworkService.cellularConnected ? Theme.primary : Theme.surfaceVariantText
-                                width: parent.width - cellularControls.width - Theme.spacingM
-                                horizontalAlignment: Text.AlignLeft
-                                anchors.verticalCenter: parent.verticalCenter
+                    delegate: SettingsRow {
+                        id: modemRow
+                        required property var modelData
+
+                        function toggleConnection() {
+                            if (active) {
+                                NetworkService.disconnectCellularDevice(modelData.name);
+                                return;
                             }
-
-                            Row {
-                                id: cellularControls
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Theme.spacingS
-
-                                DToggle {
-                                    checked: NetworkService.cellularEnabled
-                                    enabled: NetworkService.cellularHardwareEnabled && !NetworkService.cellularToggling
-                                    onToggled: NetworkService.toggleCellularRadio()
-                                }
-                            }
+                            NetworkService.connectCellular();
                         }
 
-                        Column {
-                            width: parent.width
-                            spacing: Theme.spacingXS
-                            visible: NetworkService.cellularEnabled && (NetworkService.cellularDevices?.length ?? 0) > 0
+                        iconName: "network_cell"
+                        title: modelData.name || I18n.tr("Unknown")
+                        subtitle: [modelData.state || I18n.tr("Unknown"), modelData.ip].filter(Boolean).join(" • ")
+                        active: modelData.connected || false
+                        clickable: true
+                        onClicked: toggleConnection()
 
-                            StyledText {
-                                text: I18n.tr("Adapters")
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.weight: Theme.fontWeightMedium
-                                color: Theme.surfaceText
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
-
-                            Repeater {
-                                model: NetworkService.cellularDevices || []
-
-                                delegate: Rectangle {
-                                    id: modemDelegate
-                                    required property var modelData
-
-                                    readonly property bool isConnected: modelData.connected || false
-
-                                    width: parent.width
-                                    height: 56
-                                    radius: Theme.cornerRadius
-                                    color: isConnected ? Theme.selectedContainer : modemMouseArea.containsMouse ? Theme.primaryHoverLight : SettingsMetrics.controlColor
-                                    border.width: Theme.layerOutlineWidth
-                                    border.color: Theme.outlineMedium
-
-                                    Row {
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: Theme.spacingM
-                                        anchors.right: modemActions.left
-                                        anchors.rightMargin: Theme.spacingS
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: Theme.spacingS
-
-                                        DIcon {
-                                            name: "network_cell"
-                                            size: 20
-                                            color: modemDelegate.isConnected ? Theme.accentOnSelectedContainer : Theme.surfaceText
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-
-                                        Column {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            spacing: Theme.spacingXXS
-                                            width: parent.width - 20 - Theme.spacingS
-
-                                            StyledText {
-                                                text: modelData.name || I18n.tr("Unknown")
-                                                font.pixelSize: Theme.fontSizeMedium
-                                                color: modemDelegate.isConnected ? Theme.onSelectedContainer : Theme.surfaceText
-                                                font.weight: Theme.fontWeightMedium
-                                                elide: Text.ElideRight
-                                                width: parent.width
-                                                horizontalAlignment: Text.AlignLeft
-                                            }
-
-                                            StyledText {
-                                                text: {
-                                                    const state = modelData.state || I18n.tr("Unknown");
-                                                    const ip = modelData.ip || "";
-                                                    return ip.length > 0 ? state + " • " + ip : state;
-                                                }
-                                                font.pixelSize: Theme.fontSizeSmall
-                                                color: Theme.surfaceVariantText
-                                                elide: Text.ElideRight
-                                                width: parent.width
-                                                horizontalAlignment: Text.AlignLeft
-                                            }
-                                        }
-                                    }
-
-                                    Row {
-                                        id: modemActions
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: Theme.spacingS
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: Theme.spacingXS
-
-                                        DActionButton {
-                                            buttonSize: Theme.buttonHeightXXS
-                                            iconName: modemDelegate.isConnected ? "link_off" : "link"
-                                            iconColor: Theme.surfaceVariantText
-                                            stateColor: modemDelegate.isConnected ? Theme.error : Theme.primary
-                                            tooltipText: modemDelegate.isConnected ? I18n.tr("Disconnect") : I18n.tr("Connect")
-                                            onClicked: {
-                                                if (modemDelegate.isConnected)
-                                                    NetworkService.disconnectCellularDevice(modelData.name);
-                                                else
-                                                    NetworkService.connectCellular();
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: modemMouseArea
-                                        anchors.fill: parent
-                                        anchors.rightMargin: modemActions.width + Theme.spacingM
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (modemDelegate.isConnected)
-                                                NetworkService.disconnectCellularDevice(modelData.name);
-                                            else
-                                                NetworkService.connectCellular();
-                                        }
-                                    }
-                                }
-                            }
+                        DActionButton {
+                            iconName: modemRow.active ? "link_off" : "link"
+                            stateColor: modemRow.active ? Theme.error : Theme.primary
+                            tooltipText: modemRow.active ? I18n.tr("Disconnect") : I18n.tr("Connect")
+                            onClicked: modemRow.toggleConnection()
                         }
                     }
                 }
@@ -192,7 +85,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: NetworkService.cellularEnabled && (NetworkService.cellularConnections?.length ?? 0) > 0
+            when: NetworkService.cellularEnabled && (NetworkService.cellularConnections?.length ?? 0) > 0 // search: NetworkService.cellularEnabled
 
             SettingsCard {
                 title: I18n.tr("Saved configurations")
@@ -201,110 +94,40 @@ Item {
                 tags: ["cellular", "mobile", "profile", "apn", "sim"]
                 width: parent.width
 
-                SettingsRow {
-                    body: Column {
-                        width: parent.width
-                        spacing: Theme.spacingXS
+                Repeater {
+                    model: NetworkService.cellularConnections || []
 
-                        Repeater {
-                            model: NetworkService.cellularConnections || []
+                    delegate: SettingsRow {
+                        id: profileRow
+                        required property var modelData
 
-                            delegate: Rectangle {
-                                id: profileDelegate
-                                required property var modelData
+                        iconName: "sim_card"
+                        title: modelData.id || I18n.tr("Unknown")
+                        subtitle: active ? I18n.tr("Connected") : (modelData.type || I18n.tr("Available"))
+                        active: modelData.isActive || false
+                        clickable: !active
+                        onClicked: NetworkService.connectToSpecificCellularConfig(modelData.uuid)
 
-                                readonly property bool isActive: modelData.isActive || false
+                        DActionButton {
+                            iconName: "edit"
+                            Accessible.name: I18n.tr("Edit")
+                            visible: NetworkService.connectionEditorSupported
+                            onClicked: {
+                                SettingsUiState.selectConnection(profileRow.modelData.uuid, profileRow.modelData.id, "");
+                                networkCellularTab.parentModal?.navigateTo("network_connection");
+                            }
+                        }
 
-                                width: parent.width
-                                height: 56
-                                radius: Theme.cornerRadius
-                                color: isActive ? Theme.selectedContainer : profileMouseArea.containsMouse ? Theme.primaryHoverLight : SettingsMetrics.controlColor
-                                border.color: Theme.outlineMedium
-                                border.width: Theme.layerOutlineWidth
-
-                                Row {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: Theme.spacingM
-                                    anchors.right: profileConfigure.visible ? profileConfigure.left : profileAction.left
-                                    anchors.rightMargin: Theme.spacingS
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: Theme.spacingS
-
-                                    DIcon {
-                                        name: "sim_card"
-                                        size: 20
-                                        color: profileDelegate.isActive ? Theme.accentOnSelectedContainer : Theme.surfaceText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
-                                    Column {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width - 20 - Theme.spacingS
-                                        spacing: Theme.spacingXXS
-
-                                        StyledText {
-                                            text: modelData.id || I18n.tr("Unknown")
-                                            font.pixelSize: Theme.fontSizeMedium
-                                            color: profileDelegate.isActive ? Theme.onSelectedContainer : Theme.surfaceText
-                                            font.weight: Theme.fontWeightMedium
-                                            elide: Text.ElideRight
-                                            width: parent.width
-                                            horizontalAlignment: Text.AlignLeft
-                                        }
-
-                                        StyledText {
-                                            text: profileDelegate.isActive ? I18n.tr("Connected") : (modelData.type || I18n.tr("Available"))
-                                            font.pixelSize: Theme.fontSizeSmall
-                                            color: Theme.surfaceVariantText
-                                            width: parent.width
-                                            horizontalAlignment: Text.AlignLeft
-                                        }
-                                    }
+                        DActionButton {
+                            iconName: profileRow.active ? "link_off" : "link"
+                            tooltipText: profileRow.active ? I18n.tr("Disconnect") : I18n.tr("Connect")
+                            stateColor: profileRow.active ? Theme.error : Theme.primary
+                            onClicked: {
+                                if (profileRow.active) {
+                                    NetworkService.toggleNetworkConnection("cellular");
+                                    return;
                                 }
-
-                                DActionButton {
-                                    id: profileConfigure
-                                    anchors.right: profileAction.left
-                                    anchors.rightMargin: Theme.spacingXS
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    iconName: "edit"
-                                    tooltipText: I18n.tr("Edit")
-                                    iconSize: Theme.iconSizeSmall
-                                    visible: NetworkService.connectionEditorSupported
-                                    onClicked: {
-                                        SettingsUiState.selectConnection(profileDelegate.modelData.uuid, profileDelegate.modelData.id, "");
-                                        networkCellularTab.parentModal?.navigateTo("network_connection");
-                                    }
-                                }
-
-                                DActionButton {
-                                    id: profileAction
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: Theme.spacingS
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    iconName: profileDelegate.isActive ? "link_off" : "link"
-                                    tooltipText: profileDelegate.isActive ? I18n.tr("Disconnect") : I18n.tr("Connect")
-                                    iconSize: Theme.iconSizeSmall
-                                    iconColor: profileDelegate.isActive ? Theme.error : Theme.primary
-                                    onClicked: {
-                                        if (profileDelegate.isActive)
-                                            NetworkService.toggleNetworkConnection("cellular");
-                                        else
-                                            NetworkService.connectToSpecificCellularConfig(modelData.uuid);
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: profileMouseArea
-                                    anchors.fill: parent
-                                    anchors.rightMargin: profileAction.width + Theme.spacingS + (profileConfigure.visible ? profileConfigure.width + Theme.spacingXS : 0)
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (!profileDelegate.isActive)
-                                            NetworkService.connectToSpecificCellularConfig(modelData.uuid);
-                                    }
-                                }
+                                NetworkService.connectToSpecificCellularConfig(profileRow.modelData.uuid);
                             }
                         }
                     }

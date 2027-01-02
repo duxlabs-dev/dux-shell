@@ -94,6 +94,8 @@ Singleton {
     // workspace id -> pad name sent to niri but not yet reported back
     property var _niriPendingPads: ({})
     property bool _sortScheduled: false
+    property string _hyprlandActiveAddress: ""
+    property bool _hyprlandActiveRetitled: false
 
     signal toplevelsChanged
     signal workspaceStateChanged
@@ -137,13 +139,15 @@ Singleton {
     readonly property bool workspaceReorderSupported: isNiri
 
     readonly property bool isKnownCompositor: configKey !== ""
-    readonly property bool supportsWindowRules: isNiri || isHyprland || isMango
+    readonly property bool supportsWindowRules: isNiri || isHyprland || isMango || isUmbriel
     property bool niriWindowRulesIncluded: false
     readonly property string dmsFloatingRuleId: "dms-floating-windows"
     property bool dmsWindowFloatingActive: false
+    property bool dmsWindowFloatingRuleExists: false
+    property bool dmsWindowRulesIncluded: true
     readonly property string dmsOpaqueRuleId: "dms-window-opaque"
     readonly property bool supportsLayoutConfig: isNiri || isHyprland || isMango || isUmbriel
-    readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango
+    readonly property bool supportsAnimationsConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsCursorConfig: isNiri || isHyprland || isMango || isUmbriel
     readonly property bool supportsDisplayConfig: isNiri || isHyprland || isMango
     readonly property bool supportsBarAutoHideReveal: isNiri || isHyprland || isMango
@@ -164,6 +168,8 @@ Singleton {
             return !reservesDesktopInput;
         }
     }
+    readonly property bool supportsWindowCapture: isNiri || isHyprland || isMango || isUmbriel
+    readonly property bool supportsScratchpads: isNiri || isHyprland || isUmbriel
     readonly property bool supportsSmartDock: isNiri || isHyprland || isMango
     readonly property bool supportsNativeOverview: isNiri || isUmbriel
     // sway blanks the outputs between the lock request and the lock surface, so the desktop picture would flash back in.
@@ -258,9 +264,11 @@ Singleton {
         target: UmbrielService
         enabled: root.isUmbriel
         function onWorkspacesChanged() {
+            root.scheduleSort();
             root.workspaceStateChanged();
         }
         function onWindowsChanged() {
+            root.scheduleSort();
             root.workspaceStateChanged();
         }
     }
@@ -487,10 +495,25 @@ Singleton {
         enabled: isHyprland
 
         function onRawEvent(event) {
+            // After a new title of the focused window Hyprland repeats activewindow and activewindowv2, though nothing else changed
+            if (event.name === "windowtitlev2") {
+                root._hyprlandActiveRetitled = root._hyprlandActiveAddress !== "" && event.data.startsWith(root._hyprlandActiveAddress + ",");
+                return;
+            }
+            if (root._hyprlandActiveRetitled) {
+                if (event.name === "activewindow")
+                    return;
+                root._hyprlandActiveRetitled = false;
+                if (event.name === "activewindowv2" && event.data === root._hyprlandActiveAddress)
+                    return;
+            }
+            if (event.name === "activewindowv2")
+                root._hyprlandActiveAddress = event.data;
             if (event.name === "monitoraddedv2" || event.name === "monitorremoved" || event.name === "configreloaded") {
                 if (event.name === "configreloaded") {
                     HyprlandService.refreshFollowMouse();
                     HyprlandService.exemptLockCurtainFromAnimation();
+                    BlurService.reapplyMasks();
                 }
                 root.refreshHyprlandMonitorLayout();
                 return;
@@ -510,7 +533,7 @@ Singleton {
                 root.scheduleSort();
                 return;
             }
-            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindow" || event.name === "movewindowv2" || event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activewindow" || event.name === "activewindowv2" || event.name === "changefloatingmode" || event.name === "fullscreen" || event.name === "moveintogroup" || event.name === "moveoutofgroup" || event.name === "activespecial") {
+            if (event.name === "openwindow" || event.name === "closewindow" || event.name === "movewindow" || event.name === "movewindowv2" || event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activewindow" || event.name === "activewindowv2" || event.name === "changefloatingmode" || event.name === "fullscreen" || event.name === "moveintogroup" || event.name === "moveoutofgroup" || event.name === "togglegroup" || event.name === "pin" || event.name === "activespecial") {
                 try {
                     Hyprland.refreshToplevels();
                     if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial")
@@ -560,6 +583,9 @@ Singleton {
 
         if (isHyprland)
             return sortHyprlandToplevelsSafe();
+
+        if (isUmbriel)
+            return WindowModel.umbrielSortToplevels(UmbrielService.windows, UmbrielService.workspaces, ToplevelManager.toplevels.values);
 
         return Array.from(ToplevelManager.toplevels.values);
     }
@@ -729,6 +755,8 @@ Singleton {
         }).filter(w => w !== null && w !== undefined);
     }
 
+    readonly property bool canFilterWorkspaces: isNiri || isHyprland || isMango || isUmbriel
+
     function filterCurrentWorkspace(toplevels, screen) {
         if (useNiriSorting)
             return NiriService.filterCurrentWorkspace(toplevels, screen);
@@ -736,7 +764,19 @@ Singleton {
             return MangoService.filterCurrentWorkspace(toplevels, screen);
         if (isHyprland)
             return filterHyprlandCurrentWorkspaceSafe(toplevels, screen);
+        if (isUmbriel)
+            return _filterUmbrielCurrentWorkspace(toplevels, _screenName(screen));
         return toplevels;
+    }
+
+    function _filterUmbrielCurrentWorkspace(toplevels, screenName) {
+        if (!toplevels || !screenName || UmbrielService.windows.length === 0)
+            return toplevels;
+        const pairs = WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values);
+        return toplevels.filter(toplevel => {
+            const win = pairs.get(toplevel);
+            return !!win && WindowModel.umbrielOnActiveWorkspace(win, UmbrielService.workspaces, screenName);
+        });
     }
 
     readonly property string toplevelKey: {
@@ -781,18 +821,22 @@ Singleton {
         };
     }
 
-    function fullscreenToplevelOnScreen(screenOrName) {
+    function activeFullscreenToplevelOnScreen(screenOrName) {
         const screenName = _screenName(screenOrName);
         if (!screenName || !ToplevelManager.toplevels?.values)
-            return false;
+            return null;
 
         const toplevels = ToplevelManager.toplevels.values;
         for (let i = 0; i < toplevels.length; i++) {
             const toplevel = toplevels[i];
             if (toplevel?.fullscreen && toplevel.activated && _toplevelOnScreen(toplevel, screenName))
-                return true;
+                return toplevel;
         }
-        return false;
+        return null;
+    }
+
+    function fullscreenToplevelOnScreen(screenOrName) {
+        return !!activeFullscreenToplevelOnScreen(screenOrName);
     }
 
     function visibleNiriFullscreenToplevelOnScreen(screenOrName) {
@@ -878,6 +922,8 @@ Singleton {
     readonly property var specialWorkspaceNames: {
         if (isNiri)
             return _niriPadNamesKey.split("\n");
+        if (isUmbriel)
+            return UmbrielService.scratchpads.length > 0 ? UmbrielService.scratchpads : ["special"];
         if (!isHyprland)
             return [];
         const names = ["special"];
@@ -889,6 +935,11 @@ Singleton {
                 names.push(name);
         }
         return names;
+    }
+
+    function refreshSpecialWorkspaceNames() {
+        if (isUmbriel)
+            UmbrielService.refreshScratchpads();
     }
 
     function hyprlandAddressFor(window) {
@@ -904,6 +955,8 @@ Singleton {
     function toggleSpecialWorkspace(name) {
         if (isNiri)
             return _niriTogglePad(WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel)
+            return UmbrielService.toggleScratchpad(name) ? "" : "failed";
         if (!isHyprland)
             return "";
         const bare = _scratchpadName(name);
@@ -929,6 +982,8 @@ Singleton {
                 return "";
             return WorkspaceModel.niriScratchpadName(_niriShownScratchpad[win.id] || NiriService.workspaces[win.workspace_id]?.name);
         }
+        if (isUmbriel)
+            return _umbrielWindowFor(window)?.scratchpad ?? "";
         if (!isHyprland)
             return "";
         const t = _hyprlandToplevelFor(window);
@@ -942,6 +997,12 @@ Singleton {
             _niriRestore(_niriWindowFor(window));
             return;
         }
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            if (win?.scratchpad)
+                UmbrielService.restoreFromScratchpad(win);
+            return;
+        }
         const t = _hyprlandToplevelFor(window);
         if (!t?.address)
             return;
@@ -952,6 +1013,10 @@ Singleton {
     function moveWindowToSpecial(window, name) {
         if (isNiri)
             return _niriMoveToPad(_niriWindowFor(window), WorkspaceModel.niriScratchpadWorkspaceName(name));
+        if (isUmbriel) {
+            const win = _umbrielWindowFor(window);
+            return !!win && UmbrielService.moveToScratchpad(win.id, name);
+        }
         const address = hyprlandAddressFor(window);
         if (!address)
             return;
@@ -962,7 +1027,17 @@ Singleton {
     function scratchpadFocusedWindow() {
         if (isNiri)
             return NiriService.windows.find(w => w.is_focused) ?? null;
+        if (isUmbriel)
+            return UmbrielService.activeWindow();
         return ToplevelManager.activeToplevel;
+    }
+
+    function _umbrielWindowFor(window) {
+        if (!window)
+            return null;
+        if (window.app_id !== undefined)
+            return window;
+        return WindowModel.umbrielPairs(UmbrielService.windows, ToplevelManager.toplevels.values).get(window) ?? null;
     }
 
     function _niriWindowFor(window) {
@@ -1343,13 +1418,21 @@ Singleton {
         return WindowModel.niriScreenActiveWindow(NiriService.windows, NiriService.allWorkspaces, sortedToplevels || [], Array.from(ToplevelManager.toplevels?.values || []), screenName);
     }
 
+    function _windowOnOtherScreen(screenName, toplevel) {
+        if (compositor !== "niri" || !screenName || !toplevel)
+            return false;
+        return WindowModel.niriWindowOnOtherScreen(NiriService.windows, NiriService.allWorkspaces, WindowModel.sortedWindowFor(sortedToplevels || [], toplevel), screenName);
+    }
+
     function activeWindowForScreen(screenName, previous, includeLastFocused) {
         const active = ToplevelManager.activeToplevel || _fallbackActiveWindow(screenName, includeLastFocused);
+        // Toplevel activation can outrun niri's output change, so previous may belong to another screen.
+        const foreign = _windowOnOtherScreen(screenName, previous);
         if (!active)
-            return _retainedWindow(screenName, previous);
+            return foreign ? _screenActiveWindow(screenName) : _retainedWindow(screenName, previous);
         if (!screenName || filterCurrentDisplay([active], screenName)?.length > 0)
             return active;
-        if (previous !== active && _windowAlive(previous))
+        if (!foreign && previous !== active && _windowAlive(previous))
             return previous;
         return _screenActiveWindow(screenName);
     }
@@ -1381,6 +1464,8 @@ Singleton {
             } catch (e) {
                 return false;
             }
+        case "umbriel":
+            return _filterUmbrielCurrentWorkspace([toplevel], screenName).length > 0;
         default:
             return true;
         }
@@ -1550,10 +1635,12 @@ Singleton {
     // WAYLAND_DISPLAY falls back to "wayland-0", mirroring wl_display_connect.
     // /proc/net/unix: field 6 is state (01 = listening), 7 inode, 8 bound path.
     // The BSDs have no /proc/net; sockstat(1) -l -u lists listening unix
-    // sockets as USER COMMAND PID FD PROTO LOCAL-ADDRESS.
+    // sockets as USER COMMAND PID FD PROTO LOCAL-ADDRESS, COMMAND cut to 10 chars.
+    // Both also list sandboxes and jails using the same path, so prefer our own.
+    // Only FreeBSD's sockstat has -j.
     function detectCompositor() {
-        const procScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock" ;; esac; inode=$(awk -v p="$sock" \'$8 == p && $6 == 1 {print $7; exit}\' /proc/net/unix); [ -n "$inode" ] || exit 1; fd=$(find /proc/[0-9]*/fd/ -mindepth 1 -maxdepth 1 -lname "socket:\\[$inode\\]" 2>/dev/null | head -n1); [ -n "$fd" ] || exit 1; pid="${fd#/proc/}"; cat "/proc/${pid%%/*}/comm"';
-        const sockstatScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/var/run/user/$(id -u)}/$sock" ;; esac; sockstat -l -u | awk -v p="$sock" \'$6 == p {print $2; exit}\'';
+        const procScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$sock" ;; esac; owner=; for inode in $(awk -v p="$sock" \'$8 == p && $6 == 1 {print $7}\' /proc/net/unix); do fd=$(find /proc/[0-9]*/fd/ -mindepth 1 -maxdepth 1 -lname "socket:\\[$inode\\]" 2>/dev/null | head -n1); [ -n "$fd" ] || continue; pid="${fd#/proc/}"; pid="${pid%%/*}"; [ "/proc/$pid/ns/mnt" -ef /proc/self/ns/mnt ] && owner=$pid && break; owner="${owner:-$pid}"; done; [ -n "$owner" ] || exit 1; cat "/proc/$owner/comm"';
+        const sockstatScript = 'sock="${WAYLAND_DISPLAY:-wayland-0}"; case "$sock" in /*) ;; *) sock="${XDG_RUNTIME_DIR:-/var/run/user/$(id -u)}/$sock" ;; esac; pid=$({ sockstat -j 0 -l -u 2>/dev/null; sockstat -l -u; } | awk -v p="$sock" \'$6 == p {print $3; exit}\'); [ -n "$pid" ] || exit 1; ps -o comm= -p "$pid"';
         const script = Qt.platform.os === "unix" ? sockstatScript : procScript;
         Proc.runCommand("waylandSocketOwner", ["sh", "-c", script], (output, exitCode) => {
             const comm = (exitCode === 0 && output) ? output.trim().toLowerCase() : "";
@@ -1636,10 +1723,12 @@ Singleton {
                 return;
             }
             let rules;
+            let included = true;
             try {
                 const parsed = JSON.parse(output.trim());
                 rules = parsed.rules || [];
                 niriWindowRulesIncluded = isNiri && !!parsed.dmsStatus?.included;
+                included = parsed.dmsStatus?.included !== false;
             } catch (e) {
                 log.warn("failed to parse window rules", e);
                 return;
@@ -1651,7 +1740,7 @@ Singleton {
                         if (isNiri)
                             NiriService.ensureOverviewRule();
                     });
-            });
+            }, included);
         });
     }
 
@@ -1659,9 +1748,12 @@ Singleton {
         return (rule.matchCriteria?.appId || "").includes("duxlabs");
     }
 
-    function syncDmsWindowFloatingRule(rules, onDone) {
+    function syncDmsWindowFloatingRule(rules, onDone, included) {
+        if (included !== undefined)
+            dmsWindowRulesIncluded = included;
         const rule = rules.find(rule => rule.id === dmsFloatingRuleId && rule.enabled !== false && rule.actions?.openFloating === true);
-        dmsWindowFloatingActive = rule !== undefined;
+        dmsWindowFloatingRuleExists = rule !== undefined;
+        dmsWindowFloatingActive = isUmbriel ? (dmsWindowRulesIncluded && dmsWindowFloatingRuleExists) : dmsWindowFloatingRuleExists;
         if (!rule || dmsRuleMatchesCurrentAppId(rule)) {
             onDone?.();
             return;
@@ -1705,7 +1797,8 @@ Singleton {
                 "openFloating": true
             }
         } : null, () => {
-            dmsWindowFloatingActive = enabled;
+            dmsWindowFloatingRuleExists = enabled;
+            dmsWindowFloatingActive = isUmbriel ? (enabled && dmsWindowRulesIncluded) : enabled;
             onDone?.();
         });
     }
@@ -1721,7 +1814,7 @@ Singleton {
             actions = {
                 "opaque": true
             };
-        else if (isNiri)
+        else if (isNiri || isUmbriel)
             actions = {
                 "opacity": 1.0
             };
@@ -2266,7 +2359,7 @@ Singleton {
         }
     }
 
-    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "hyprland" || compositor === "mango"
+    readonly property bool canStepWindowFocus: compositor === "niri" || compositor === "umbriel" || compositor === "hyprland" || compositor === "mango"
 
     function stepWindowFocus(screenName, direction) {
         switch (compositor) {
@@ -2275,6 +2368,15 @@ Singleton {
                 NiriService.focusColumnRight(screenName);
             else
                 NiriService.focusColumnLeft(screenName);
+            return true;
+        case "umbriel":
+            if (screenName && screenName !== UmbrielService.focusedOutput) {
+                const ws = UmbrielService.workspaces.find(w => w.output === screenName && w.active);
+                if (!ws?.focused_window)
+                    return false;
+                UmbrielService.focusWindow(ws.focused_window);
+            }
+            UmbrielService.sendAction(direction > 0 ? "window-focus-right" : "window-focus-left");
             return true;
         case "hyprland":
             if (screenName && screenName !== Hyprland.focusedMonitor?.name)
@@ -2304,7 +2406,7 @@ Singleton {
             NiriService.focusWindow(windowId);
             return true;
         case "umbriel":
-            UmbrielService.action("window-focus", String(windowId));
+            UmbrielService.focusWindow(windowId);
             return true;
         default:
             return false;
@@ -2384,6 +2486,8 @@ Singleton {
                 MangoService.generateAnimationsConfig();
                 return;
             }
+            if (root.isUmbriel && typeof UmbrielService !== "undefined")
+                UmbrielService.generateAnimationsConfig();
         }
     }
 }

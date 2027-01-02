@@ -19,7 +19,6 @@ Item {
         barId: SettingsData.dotBarConfig?.id ?? ""
     }
 
-    readonly property bool highContrast: dot.setting("islandHighContrast")
     readonly property bool paletteTinted: ["bright", "dim"].includes(dot.setting("islandPalette"))
     readonly property var iconModes: ["icon", "os", "dank", "compositor", "custom"]
     readonly property string iconMode: dot.setting("islandFreeIconMode")
@@ -181,6 +180,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandFreeIdleScale"
                     tags: ["dot", "idle", "shrink", "scale"]
+                    visible: root.dot.setting("islandFreeIdleDelay") > 0
                     resetStore: dot
                     resetKeys: ["islandFreeIdleScale"]
                     text: I18n.tr("Idle size", "island settings: how far the dot shrinks while idle")
@@ -189,13 +189,13 @@ Item {
                     maximum: 100
                     step: 1
                     value: Math.round(dot.setting("islandFreeIdleScale") * 100)
-                    enabled: dot.setting("islandFreeIdleDelay") > 0
                     onSliderDragFinished: finalValue => dot.apply("islandFreeIdleScale", finalValue / 100)
                 }
 
                 SettingsSliderRow {
                     settingKey: "islandFreeIdleOpacity"
                     tags: ["dot", "idle", "opacity", "fade"]
+                    visible: root.dot.setting("islandFreeIdleDelay") > 0
                     resetStore: dot
                     resetKeys: ["islandFreeIdleOpacity"]
                     text: I18n.tr("Idle opacity", "island settings: dot opacity while idle")
@@ -204,7 +204,6 @@ Item {
                     maximum: 100
                     step: 1
                     value: Math.round(dot.setting("islandFreeIdleOpacity") * 100)
-                    enabled: dot.setting("islandFreeIdleDelay") > 0
                     onSliderDragFinished: finalValue => dot.apply("islandFreeIdleOpacity", finalValue / 100)
                 }
 
@@ -232,7 +231,7 @@ Item {
                     resetStore: dot
                     resetKeys: ["surfaceColor", "surfaceCustomColor"]
                     text: I18n.tr("Background")
-                    enabled: !root.highContrast && !root.paletteTinted
+                    disabledReason: SettingsReason.highContrast(dot.config) || (root.paletteTinted ? SettingsReason.disabledBy(I18n.tr("Palette", "island settings: surface tone choice")) : "")
                     defaultColor: Theme.hostSurface
                     currentMode: dot.config?.surfaceColor ?? "default"
                     customColor: dot.config?.surfaceCustomColor ?? SettingsData.barConfigDefault("surfaceCustomColor")
@@ -247,7 +246,7 @@ Item {
                     resetStore: dot
                     resetKeys: ["transparency"]
                     text: I18n.tr("Opacity")
-                    enabled: !root.highContrast
+                    disabledReason: SettingsReason.highContrast(dot.config)
                     minimum: 0
                     maximum: 100
                     step: 1
@@ -266,7 +265,7 @@ Item {
                     text: I18n.tr("Palette", "island settings: surface tone choice")
                     model: [I18n.tr("Default", "island settings: default surface tone"), I18n.tr("Bright", "island settings: bright surface tone"), I18n.tr("Dim", "island settings: dim surface tone")]
                     values: root.paletteValues
-                    enabled: !root.highContrast
+                    disabledReason: SettingsReason.highContrast(dot.config)
                     value: dot.setting("islandPalette")
                     fallbackValue: "default"
                     onValueSelected: value => dot.apply("islandPalette", value)
@@ -305,7 +304,7 @@ Item {
 
         SettingsDeferred {
             IslandBehaviorCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
                 docked: false
                 isDot: true
@@ -314,21 +313,22 @@ Item {
 
         SettingsDeferred {
             IslandAppearanceCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
             }
         }
 
         SettingsDeferred {
             IslandActivitiesCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
+                isDot: true
             }
         }
 
         SettingsDeferred {
             IslandNotificationsCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
                 badgeGated: false
             }
@@ -336,7 +336,7 @@ Item {
 
         SettingsDeferred {
             IslandMotionCard {
-                store: dot
+                store: root.dot
                 keyPrefix: "dot"
             }
         }

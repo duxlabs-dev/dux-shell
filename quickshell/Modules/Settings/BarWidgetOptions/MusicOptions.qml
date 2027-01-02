@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Modules.Settings.Widgets
 
 Column {
@@ -11,6 +12,10 @@ Column {
     readonly property var scrollLabels: [I18n.tr("Change Volume", "media scroll wheel option"), I18n.tr("Change Song", "media scroll wheel option"), I18n.tr("Nothing", "media scroll wheel option")]
     readonly property var styles: ["controls", "activity"]
     readonly property bool controls: root.page.value("mediaStyle") !== "activity"
+    readonly property bool textDrawn: controls && !root.page.vertical
+    readonly property string sizeReason: root.page.value("mediaSize") === 0 ? SettingsReason.disabledBy(I18n.tr("Size")) : ""
+    readonly property string lyricsReason: sizeReason || SettingsReason.lyrics
+    readonly property bool lyricRows: textDrawn && LyricsService.controller.available && root.page.value("mediaShowLyrics") && lyricsReason === ""
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -31,7 +36,7 @@ Column {
         }
 
         SettingsButtonGroupRow {
-            visible: root.controls
+            visible: root.textDrawn
             resetStore: root.page
             resetKeys: ["mediaSize"]
             text: I18n.tr("Size")
@@ -44,7 +49,8 @@ Column {
         }
 
         SettingsToggleRow {
-            visible: root.controls
+            visible: root.textDrawn
+            disabledReason: root.sizeReason
             text: I18n.tr("Adaptive width")
             description: I18n.tr("Fits the song title instead of keeping a fixed width", "media widget adaptive width toggle description")
             checked: root.page.value("mediaAdaptiveWidthEnabled")
@@ -52,7 +58,8 @@ Column {
         }
 
         SettingsToggleRow {
-            visible: root.controls
+            visible: root.textDrawn && LyricsService.controller.available
+            disabledReason: root.lyricsReason
             text: I18n.tr("Lyrics", "Media player lyrics button")
             description: I18n.tr("Shows the line being sung instead of the title and artist while synced lyrics are available", "media widget lyrics toggle description")
             checked: root.page.value("mediaShowLyrics")
@@ -60,21 +67,23 @@ Column {
         }
 
         SettingsToggleRow {
-            visible: root.controls && root.page.value("mediaShowLyrics") && root.page.value("mediaAdaptiveWidthEnabled")
+            visible: root.lyricRows && root.page.value("mediaAdaptiveWidthEnabled")
             text: I18n.tr("Adaptive lyrics width", "Media player option that resizes the pill to fit each lyric line instead of keeping the full width")
             checked: root.page.value("mediaAdaptiveLyricsWidth")
             onToggled: checked => root.page.set("mediaAdaptiveLyricsWidth", checked)
         }
 
         SettingsToggleRow {
-            visible: root.controls && root.page.value("mediaShowLyrics")
+            visible: root.lyricRows
+            disabledReason: SettingsReason.reduceMotion
             text: I18n.tr("Smooth lyrics highlight", "Media player option that fills each sung word gradually instead of highlighting it at once")
             checked: root.page.value("mediaSmoothLyrics")
             onToggled: checked => root.page.set("mediaSmoothLyrics", checked)
         }
 
         SettingsToggleRow {
-            visible: root.controls && root.page.value("mediaShowLyrics")
+            visible: root.lyricRows
+            disabledReason: SettingsReason.reduceMotion
             text: I18n.tr("Scroll lyrics", "Media player option that moves a lyric line too wide for the pill instead of clipping it")
             checked: root.page.value("mediaScrollLyrics")
             onToggled: checked => root.page.set("mediaScrollLyrics", checked)
@@ -118,7 +127,7 @@ Column {
         }
 
         SettingsButtonGroupRow {
-            visible: !root.controls
+            visible: !root.controls && !root.page.vertical
             settingKey: "barWidgetMusicTitle"
             tags: ["media", "music", "song", "title", "track", "hide", "change"]
             resetStore: root.page
@@ -133,7 +142,7 @@ Column {
         }
 
         SettingsSliderRow {
-            visible: !root.controls && root.page.value("mediaTitleMode") === "changes"
+            visible: !root.controls && !root.page.vertical && root.page.value("mediaTitleMode") === "changes"
             settingKey: "barWidgetMusicTitleDuration"
             tags: ["media", "music", "song", "title", "duration", "timeout"]
             resetStore: root.page
@@ -149,7 +158,7 @@ Column {
         }
 
         SettingsSliderRow {
-            visible: !root.controls && root.page.value("mediaTitleMode") !== "never"
+            visible: !root.controls && !root.page.vertical && root.page.value("mediaTitleMode") !== "never"
             settingKey: "barWidgetMusicTitleWidth"
             tags: ["media", "music", "song", "title", "width", "maximum", "limit", "truncate"]
             resetStore: root.page

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/duxlabs-dev/dux-go/ipc"
 	mockdbus "github.com/duxlabs-dev/dux-shell/core/internal/mocks/github.com/godbus/dbus/v5"
 	"github.com/godbus/dbus/v5"
 	"github.com/stretchr/testify/assert"
@@ -81,6 +82,43 @@ func TestManager_HandleDBusSignal_Unlock(t *testing.T) {
 			assert.Equal(t, tt.wantLockedHint, manager.state.LockedHint)
 		})
 	}
+}
+
+func TestManager_LogindRestartKeepsLock(t *testing.T) {
+	sessionObj := mockdbus.NewMockBusObject(t)
+	sessionObj.EXPECT().CallWithContext(mock.Anything, "org.freedesktop.DBus.Properties.GetAll", dbus.Flags(0), "org.freedesktop.login1.Session").Return(lockedHintCall(false)).Once()
+	manager := &Manager{
+		state:      &SessionState{Locked: true, LockedHint: true},
+		sessionObj: sessionObj,
+		dirty:      make(chan struct{}, 1),
+	}
+
+	for _, owners := range [][2]string{{":1.1", ""}, {"", ":1.2"}} {
+		manager.handleDBusSignal(&dbus.Signal{
+			Name: "org.freedesktop.DBus.NameOwnerChanged",
+			Body: []any{dbusDest, owners[0], owners[1]},
+		})
+	}
+
+	assert.True(t, manager.snapshotState().Locked)
+}
+
+func TestManager_LockMergedWithRefusalIsAChange(t *testing.T) {
+	manager := &Manager{
+		state: &SessionState{},
+		dirty: make(chan struct{}, 1),
+	}
+	lock := &dbus.Signal{Name: "org.freedesktop.login1.Session.Lock"}
+
+	manager.handleDBusSignal(lock)
+	published := manager.snapshotState()
+	HandleRequest(ipc.NewConnWriter(newMockNetConn()), ipc.Request{ID: 1, Method: "loginctl.lockRefused"}, manager)
+	assert.False(t, manager.snapshotState().Locked)
+	manager.handleDBusSignal(lock)
+	merged := manager.snapshotState()
+
+	assert.True(t, merged.Locked)
+	assert.True(t, stateChangedMeaningfully(&published, &merged))
 }
 
 func lockedHintCall(lockedHint bool) *dbus.Call {

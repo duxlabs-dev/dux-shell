@@ -219,7 +219,7 @@ Item {
 
     function loadWindowRules() {
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango") {
+        if (!CompositorService.supportsWindowRules) {
             windowRulesInclude.checking = false;
             windowRules = [];
             externalRules = [];
@@ -237,7 +237,7 @@ Item {
             try {
                 const result = JSON.parse(output.trim());
                 const allRules = result.rules || [];
-                CompositorService.syncDmsWindowFloatingRule(allRules);
+                CompositorService.syncDmsWindowFloatingRule(allRules, undefined, result.dmsStatus?.included !== false);
                 windowRules = allRules.filter(r => (r.source || "").includes("dms/windowrules") && r.id !== CompositorService.dmsOpaqueRuleId);
                 externalRules = allRules.filter(r => !(r.source || "").includes("dms/windowrules"));
                 windowRulesInclude.applyStatus(result.dmsStatus);
@@ -254,7 +254,7 @@ Item {
             return;
         }
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango")
+        if (!CompositorService.supportsWindowRules)
             return;
 
         Proc.runCommand("remove-windowrule", [Proc.dmsBin, "config", "windowrules", "remove", compositor, ruleId], (output, exitCode) => {
@@ -274,7 +274,7 @@ Item {
             return;
         }
         const compositor = CompositorService.compositor;
-        if (compositor !== "niri" && compositor !== "hyprland" && compositor !== "mango")
+        if (!CompositorService.supportsWindowRules)
             return;
         const previous = windowRules;
         const reordered = indices.map(index => previous[index]);
@@ -366,12 +366,9 @@ Item {
 
         SettingsCard {
             id: headerSection
+            description: I18n.tr("Define rules for window behavior. Saves to %1", "window rules settings description, %1 is a config file name").arg(root.dmsRulesFileName)
             width: parent.width
             iconName: "select_window"
-
-            SettingsRow {
-                subtitle: I18n.tr("Define rules for window behavior. Saves to %1", "window rules settings description, %1 is a config file name").arg(root.dmsRulesFileName)
-            }
 
             SettingsRow {
                 id: createRuleRow
@@ -423,15 +420,16 @@ Item {
                 iconName: "list"
                 title: I18n.tr("Rules (%1)", "window rules settings card title, %1 is a count").arg(root.filteredWindowRules.length)
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.windowRules.length > 0 && root.filteredWindowRules.length === 0
-                    text: I18n.tr("No matches")
+                    subtitle: I18n.tr("No matches")
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: !root.windowRules || root.windowRules.length === 0
-                    emptyIconName: "select_window"
-                    text: I18n.tr("No window rules configured")
+                    iconName: "select_window"
+                    iconColor: Theme.surfaceVariantText
+                    subtitle: I18n.tr("No window rules configured")
                 }
 
                 SettingsReorderList {
@@ -515,16 +513,7 @@ Item {
                 width: parent.width
                 iconName: "description"
                 title: I18n.tr("User window rules (%1)", "card title for read-only compositor config rules, %1 is a count").arg(root.filteredExternalRules.length)
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                    }
-                }
+                description: I18n.tr("Rules found in your compositor config. These are read-only here, use Convert to DMS to make an editable copy.")
 
                 Repeater {
                     model: ScriptModel {

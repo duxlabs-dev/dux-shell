@@ -475,6 +475,8 @@ func (f *fakePromptBroker) Resolve(token string, reply PromptReply) error { retu
 
 func (f *fakePromptBroker) Cancel(path string, setting string) error { return nil }
 
+func (f *fakePromptBroker) Close() {}
+
 func TestIWDBackend_BadCredentialsSavedNetwork_PromptsReplacement(t *testing.T) {
 	backend, _ := NewIWDBackend()
 	backend.state = &BackendState{}

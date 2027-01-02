@@ -69,12 +69,11 @@ Grid {
                 }
             }
 
-            BarPillSurface {
+            BarPillCell {
                 anchors.fill: parent
                 style: root.bar ? BarMetrics.widgetStyle(root.bar.barConfig) : "pills"
-                pressed: itemArea.pressed
+                area: itemArea
                 radiusOverride: root.bar ? -1 : Theme.fullRadius(width, height)
-                color: itemArea.pressed ? Theme.withAlpha(root.bar ? Theme.onSurface : Theme.surfaceText, Theme.stateLayerPressed) : (itemArea.containsMouse ? (root.bar ? Theme.withAlpha(Theme.onSurface, Theme.stateLayerHover) : Theme.surfaceTextHover) : "transparent")
                 border.width: popupDragHandler.dragging ? Theme.outlineWidthFocused : 0
                 border.color: Theme.primary
                 opacity: popupDragHandler.dragging ? 0.8 : 1.0

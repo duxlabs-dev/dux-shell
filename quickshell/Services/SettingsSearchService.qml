@@ -8,7 +8,6 @@ import qs.Common
 import qs.Services
 import qs.Modules.DDash
 import qs.DCommon.Common as DC
-import "../Common/CompositorAnimations.js" as CompositorAnimations
 
 Singleton {
     id: root
@@ -28,13 +27,16 @@ Singleton {
     property var _buildCache: []
     property bool _rebuildQueued: false
     property bool _building: false
-    property var _squashMemo: null
+    property var _linesMemo: null
+    property var _pageNames: ({})
+    property var _knownWords: null
     readonly property url indexUrl: Qt.resolvedUrl("../translations/settings_search_index.json")
     readonly property int buildSliceMs: 2
     property int _scrollPass: 0
     property int _stablePasses: 0
     property real _appliedY: 0
     property string _lastGeometry: ""
+    property bool _checksStarted: false
     readonly property int settleInterval: 250
     readonly property int stablePassesNeeded: 4
     readonly property int maxScrollPasses: 12
@@ -88,10 +90,81 @@ Singleton {
         }
     }
 
+    Connections {
+        target: SettingsData
+
+        function onSettingsSaved() {
+            refreshTimer.restart();
+        }
+
+        function onFingerprintReaderMissingChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: SessionData
+
+        function onSaved() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? HyprlandService : null
+
+        function onHyprOptionsReadyChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? MultimediaService : null
+
+        function onUnavailableChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    Connections {
+        target: root._checksStarted ? AudioService : null
+
+        function onSoundsUnavailableChanged() {
+            refreshTimer.restart();
+        }
+
+        function onMonoSettingUnavailableChanged() {
+            refreshTimer.restart();
+        }
+
+        function onSoundThemeSupportedChanged() {
+            refreshTimer.restart();
+        }
+    }
+
+    // A slider saves on every step, and the checks answer one by one
+    Timer {
+        id: refreshTimer
+        interval: Timing.debounceShort
+        onTriggered: root._refreshResults()
+    }
+
     // Settings creates this service, so its first open lands here rather than in onSettingsModalChanged.
     Component.onCompleted: {
         DC.Host.settingsSearch = root;
         _prepareIndex();
+    }
+
+    // Conditions read these, but only their own pages ask for them. They run programs, so the launcher's search doesn't.
+    function _startChecks() {
+        if (_checksStarted)
+            return;
+        _checksStarted = true;
+        HyprlandService.loadHyprOptionNames();
+        MultimediaService.ensureProbed();
+        AudioService.probeSounds();
+        AudioService.queryMonoSetting(() => {});
+        SettingsData.refreshAuthAvailability();
     }
 
     // The index reads as settings opens, and its cache builds in short slices between events.
@@ -102,83 +175,17 @@ Singleton {
             Qt.callLater(_buildStep);
             return;
         }
-        if (query)
-            results = _searchEntries(query, 15);
+        _refreshResults();
     }
 
-    readonly property var conditionMap: ({
-            "isNiri": () => CompositorService.isNiri,
-            "pointerCapable": () => CompositorService.supportsPointerConfig,
-            "inputCapable": () => CompositorService.supportsInputConfig,
-            "cursorCapable": () => CompositorService.supportsCursorConfig,
-            "isHyprland": () => CompositorService.isHyprland,
-            "isMango": () => CompositorService.isMango,
-            "nativeOverviewCapable": () => CompositorService.supportsNativeOverview,
-            "smartDockCapable": () => CompositorService.supportsSmartDock,
-            "workspaceFollowFocusCapable": () => CompositorService.supportsWorkspaceFollowFocus,
-            "isHyprlandOrNiri": () => CompositorService.isHyprland || CompositorService.isNiri,
-            "isNiriOrMango": () => CompositorService.isNiri || CompositorService.isMango,
-            "isUmbriel": () => CompositorService.isUmbriel,
-            "isNiriOrUmbriel": () => CompositorService.isNiri || CompositorService.isUmbriel,
-            "isHyprlandOrUmbriel": () => CompositorService.isHyprland || CompositorService.isUmbriel,
-            "isNiriOrHyprlandOrUmbriel": () => CompositorService.isNiri || CompositorService.isHyprland || CompositorService.isUmbriel,
-            "windowRulesCapable": () => CompositorService.supportsWindowRules,
-            "layoutCapable": () => CompositorService.supportsLayoutConfig,
-            "includesCapable": () => CompositorService.supportsLayoutConfig,
-            "animationsCapable": () => CompositorService.supportsAnimationsConfig,
-            "animationsPopupsCapable": () => CompositorAnimations.groups(CompositorService.compositor).includes("popups"),
-            "keybindsAvailable": () => KeybindsService.available,
-            "globalShortcutsAvailable": () => GlobalShortcutsService.available,
-            "soundsAvailable": () => !MultimediaService.unavailable,
-            "cupsAvailable": () => CupsService.cupsAvailable,
-            "networkAvailable": () => NetworkService.networkAvailable,
-            "wallpaperFoldersAdded": () => SessionData.wallpaperFolders.length > 0,
-            "dmsConnected": () => DMSService.isConnected && DMSService.apiVersion >= 23,
-            "matugenAvailable": () => Theme.matugenAvailable,
-            "greeterAvailable": () => GreeterService.available,
-            "frameEnabled": () => SettingsData.frameEnabled,
-            "islandEnabled": () => root.conditionBarFor("islandEnabled") !== null,
-            "islandFree": () => root.conditionBarFor("islandFree") !== null,
-            "islandDocked": () => root.conditionBarFor("islandDocked") !== null,
-            "dotEnabled": () => SettingsData.dotBarConfig?.enabled ?? false,
-            "cellularAvailable": () => NetworkService.cellularAvailable,
-            "connectionEditorAvailable": () => NetworkService.connectionEditorSupported,
-            "wifiDeviceAvailable": () => NetworkService.wifiDevicePresent,
-            "hotspotAvailable": () => NetworkService.hotspotAvailable,
-            "tailscaleAvailable": () => TailscaleService.available,
-            "firewallAvailable": () => FirewallService.available,
-            "fcitx5Available": () => Fcitx5Service.configurable,
-            "dockEnabled": () => (SettingsData.dockConfigs ?? []).some(dock => dock.enabled),
-            "notchDisplay": () => root.conditionBarFor("notchDisplay") !== null,
-            "islandNotchDisplay": () => root.conditionBarFor("islandNotchDisplay") !== null,
-            "islandNotchWraps": () => root.conditionBarFor("islandNotchWraps") !== null,
-            "shellMotionEnabled": () => !Theme.reduceMotion
-        })
+    // By url, or the shell would compile the conditions of every page as it starts.
+    // Loads while the cache builds, and at once when a search has to wait for that.
+    Loader {
+        id: visibility
 
-    readonly property var islandBarFilters: ({
-            "islandEnabled": cfg => true,
-            "islandFree": cfg => SettingsData.islandFreePlacement(cfg),
-            "islandDocked": cfg => !SettingsData.islandFreePlacement(cfg)
-        })
-
-    function notchBarConfigs(islands) {
-        const ids = [];
-        for (const layout of ShellLayout.layouts) {
-            if (!DMSService.notchCutout(layout.screen, layout.screen.scale))
-                continue;
-            for (const instance of layout.instances) {
-                if (instance.edge === "top" && !instance.free && (instance.kind === "island") === islands)
-                    ids.push(instance.barId);
-            }
-        }
-        return SettingsData.barConfigs.filter(cfg => ids.includes(cfg.id));
-    }
-
-    // Bar rows show only for the selected bar, so pick one that meets the condition.
-    function conditionBarFor(conditionKey, preferredId) {
-        const filter = islandBarFilters[conditionKey];
-        const bars = filter ? SettingsData.enabledIslandBarConfigs.filter(filter) : conditionKey === "notchDisplay" ? notchBarConfigs(false) : conditionKey === "islandNotchDisplay" ? notchBarConfigs(true) : conditionKey === "islandNotchWraps" ? notchBarConfigs(true).filter(cfg => SettingsData.islandSetting(cfg, "islandHardwareNotch") !== "below") : [];
-        return bars.find(cfg => cfg.id === preferredId) ?? bars[0] ?? null;
+        active: root.indexLoaded
+        asynchronous: root._building
+        source: "SettingsSearchVisibility.qml"
     }
 
     property var pluginSettingLabels: ({})
@@ -196,9 +203,12 @@ Singleton {
     }
 
     property var barWidgetOptions: ({})
+    // The Dot is a copy of a bar, but its widget lists are never drawn
     readonly property var presentBarWidgets: {
         const present = {};
         for (const config of SettingsData.barConfigs) {
+            if (SettingsData.isDotBarConfig(config))
+                continue;
             for (const sectionId of ["left", "center", "right"]) {
                 for (const entry of config[sectionId + "Widgets"] ?? [])
                     present[typeof entry === "string" ? entry : entry.id] = true;
@@ -207,7 +217,24 @@ Singleton {
         return present;
     }
 
-    onPresentBarWidgetsChanged: _refreshTranslatedCache()
+    // barConfigs is a new object on every change to a bar, but only other widgets change the cache
+    readonly property string presentBarWidgetsKey: Object.keys(presentBarWidgets).sort().join()
+
+    onPresentBarWidgetsKeyChanged: _refreshTranslatedCache()
+
+    function _barLayoutSearchEntries() {
+        return [["island", "Island", "view_in_ar"], ["frame", "Frame", "border_outer"]].map(([id, label, icon]) => ({
+                    section: "barLayout",
+                    level: 1,
+                    label: label,
+                    page: "dankbar",
+                    category: "Bar",
+                    context: ["bar", "layout", "mode"],
+                    icon: icon,
+                    runtimeType: "barLayout",
+                    runtimeId: id
+                }));
+    }
 
     function _barWidgetSearchEntries() {
         const entries = [];
@@ -218,10 +245,11 @@ Singleton {
                 label: widget.text,
                 tabIndex: 22,
                 category: present ? "Bar widgets" : "Add widget",
-                keywords: [widget.id, "widget", "bar"],
+                keywords: present ? [widget.id] : [widget.id, "Add widget"],
+                context: ["widget", "bar"],
                 icon: widget.icon,
                 description: widget.description,
-                conditionKey: "",
+                shown: !present && widget.id === "island" ? _islandAddable : null,
                 runtimeType: present ? "barWidget" : "barWidgetAdd",
                 runtimeId: widget.id
             });
@@ -234,10 +262,11 @@ Singleton {
                     label: option.label,
                     tabIndex: 22,
                     category: widget.text,
-                    keywords: [widget.id, "widget", "bar"],
+                    context: [widget.id],
                     icon: widget.icon,
                     description: "",
-                    conditionKey: option.conditionKey ?? "",
+                    conditionKey: option.conditionKey,
+                    selects: option.selects,
                     runtimeType: "barWidget",
                     runtimeId: widget.id
                 });
@@ -305,8 +334,8 @@ Singleton {
                 return false;
             });
             barWidgetOptions = options;
-            indexLoaded = true;
             _startBuild();
+            indexLoaded = true;
         } catch (e) {
             log.warn("Failed to parse index:", e);
             settingsIndex = [];
@@ -317,8 +346,9 @@ Singleton {
     function _startBuild() {
         _buildItems = settingsIndex.concat(_runtimeSearchEntries());
         _buildCache = [];
+        _pageNames = _pageNameLines(_buildItems);
         _rebuildQueued = false;
-        _squashMemo = new Map();
+        _linesMemo = Object.create(null);
         _building = true;
         Qt.callLater(_buildStep);
     }
@@ -333,8 +363,10 @@ Singleton {
         if (cache.length < items.length)
             return false;
         _building = false;
-        _squashMemo = null;
+        _linesMemo = null;
+        _pageNames = {};
         _translatedCache = cache;
+        _knownWords = null;
         _buildItems = [];
         _buildCache = [];
         if (!_rebuildQueued)
@@ -367,6 +399,58 @@ Singleton {
         var cards = Object.assign({}, registeredCards);
         delete cards[settingKey];
         registeredCards = cards;
+    }
+
+    // Selects what the result stands for and returns the page to open, or "" when there is nothing to open.
+    function openResult(result): string {
+        if (!result)
+            return "";
+        const type = result.runtimeType;
+        if (type === "barWidget" || type === "barWidgetAdd")
+            return _openBarWidget(result.runtimeId, type === "barWidgetAdd");
+        if (type === "barLayout" && result.runtimeId === "island")
+            _selectIsland();
+        const state = result.selects ? visibility.item?.matchingState(result) : null;
+        state?.select(state.modelData);
+        if (result.section)
+            navigateToSection(result.section, true);
+        return result.page;
+    }
+
+    function _selectIsland() {
+        const enabled = SettingsData.enabledIslandBarConfigs;
+        const bar = enabled.find(cfg => cfg.id === SettingsUiState.selectedBarId) ?? enabled[0] ?? SettingsData.barConfigs.find(cfg => cfg.island === true);
+        if (bar)
+            SettingsUiState.selectedBarId = bar.id;
+    }
+
+    function _openBarWidget(widgetId, addIfMissing) {
+        let where = SettingsData.locateBarWidget(widgetId, SettingsUiState.selectedBarId);
+        if (!where && addIfMissing) {
+            const barId = _barForNewWidget()?.id ?? "";
+            const section = BarWidgetCatalog.get(widgetId)?.section ?? "right";
+            const index = SettingsData.addBarWidget(barId, section, widgetId);
+            if (index >= 0)
+                where = {
+                    "barId": barId,
+                    "section": section,
+                    "index": index
+                };
+        }
+        if (!where)
+            return "";
+        SettingsUiState.selectBarWidget(widgetId, where);
+        return BarWidgetCatalog.hasOptions(widgetId) ? "bar_widget" : "dankbar_widgets";
+    }
+
+    function _islandAddable() {
+        const bar = _barForNewWidget();
+        return !SettingsData.isIslandBarConfig(bar) && !SettingsData.islandWidgetBlocked(bar);
+    }
+
+    function _barForNewWidget() {
+        const bars = SettingsData.barConfigs.filter(cfg => !SettingsData.isDotBarConfig(cfg));
+        return bars.find(cfg => cfg.id === SettingsUiState.selectedBarId) ?? bars[0] ?? null;
     }
 
     function navigateToSection(section, highlight = false) {
@@ -456,15 +540,6 @@ Singleton {
         onTriggered: root.highlightSection = ""
     }
 
-    function checkCondition(item) {
-        if (!item.conditionKey)
-            return true;
-        const condFn = conditionMap[item.conditionKey];
-        if (!condFn)
-            return true;
-        return condFn();
-    }
-
     function _itemLabel(item) {
         switch (item.runtimeType) {
         case "plugin":
@@ -472,28 +547,8 @@ Singleton {
         case "pageLabel":
             return SettingsTabs.page(SettingsTabs.pageForTabIndex(item.tabIndex))?.text ?? "";
         default:
-            return I18n.tr(item.label);
+            return I18n.tr(item.label, item.labelContext);
         }
-    }
-
-    function translateItem(item) {
-        const isRuntimePlugin = item.runtimeType === "plugin";
-        const label = _itemLabel(item);
-        const description = isRuntimePlugin ? (item.description || "") : _withArgs(I18n.tr(item.description || ""), item.descriptionArgs);
-        const category = I18n.tr(item.category);
-        return {
-            section: item.section,
-            label: label,
-            tabIndex: item.tabIndex,
-            category: item.parentLabel ? I18n.tr(item.parentLabel) + " › " + category : category,
-            keywords: item.keywords || [],
-            icon: item.icon || "settings",
-            description: description,
-            conditionKey: item.conditionKey,
-            runtimeType: item.runtimeType || "",
-            runtimeId: item.runtimeId || "",
-            page: item.page || (isRuntimePlugin ? SettingsTabs.pluginPrefix + item.runtimeId : "")
-        };
     }
 
     function _withArgs(text, args) {
@@ -517,43 +572,78 @@ Singleton {
     }
 
     function _cacheEntry(item, order) {
-        const t = translateItem(item);
-        const sourceDescription = _withArgs(item.description || "", item.descriptionArgs);
-        const labelLower = _lowerVariants([item.label, t.label]);
-        const categoryLower = _lowerVariants([item.category, item.parentLabel, t.category]);
-        const descriptionLower = item.runtimeType === "plugin" ? [] : _lowerVariants([sourceDescription, t.description]);
-        const labelSquash = _squashVariants(labelLower);
-        const categorySquash = _squashVariants(categoryLower);
-        const descriptionSquash = _squashVariants(descriptionLower);
-        const keywordsSquash = _squashVariants(t.keywords);
+        const isPlugin = item.runtimeType === "plugin";
+        const label = _itemLabel(item);
+        const source = [item.parentLabel, item.category, item.card].filter(name => name);
+        const path = source.map(name => I18n.tr(name, name === item.card ? item.cardContext : ""));
+        const names = _variants(item.label, label).map(_words);
+        const nameText = _joinLines(names);
+        const nameSquash = _joinLines(names.map(_withoutBreaks));
+        const keywordText = _wordLines(item.keywords);
+        const contextText = _wordLines(item.context);
+        const pathText = _wordLines(source) + _wordLines(path.filter((name, i) => name !== source[i]));
+        const page = _pageOf(item);
+        const pageNames = _pageNames[page] ?? "";
+        const level = item.level ?? _entryLevel(item.section);
+        let descriptionText = "";
+        if (item.description && !isPlugin)
+            descriptionText = _joinLines(_variants(item.description, I18n.tr(item.description)).map(text => _words(_withArgs(text, item.descriptionArgs))));
         return {
-            section: t.section,
-            label: t.label,
-            tabIndex: t.tabIndex,
-            category: t.category,
-            keywords: t.keywords,
-            icon: t.icon,
-            description: t.description,
-            conditionKey: t.conditionKey,
-            runtimeType: t.runtimeType,
-            runtimeId: t.runtimeId,
-            page: t.page,
-            level: _entryLevel(t.section),
+            section: item.section,
+            label: label,
+            // English, so "Docks" on the page "Dock" is the same name in every language
+            singular: _singular((item.label || label).toLowerCase()),
+            category: path.join(" › "),
+            card: item.card ? path[path.length - 1] : "",
+            icon: item.icon || "settings",
+            conditionKey: item.conditionKey,
+            selects: item.selects,
+            shown: item.shown,
+            runtimeType: item.runtimeType || "",
+            runtimeId: item.runtimeId || "",
+            page: page,
+            level: level,
+            // A page about two things ("Apps & widgets") isn't the page for either word
+            place: level > 0 && !item.label.includes(" & ") ? Object.keys(SettingsTabs.pageMap).indexOf(page) + 1 : 0,
             order: order,
-            labelSearch: labelLower,
-            categorySearch: categoryLower,
-            descriptionSearch: descriptionLower,
-            labelSquash: labelSquash,
-            categorySquash: categorySquash,
-            descriptionSquash: descriptionSquash,
-            keywordsSquash: keywordsSquash,
-            haystack: labelLower.concat(categoryLower, descriptionLower, t.keywords).join("\n"),
-            haystackSquash: labelSquash.concat(categorySquash, descriptionSquash, keywordsSquash).join("\n")
+            nameText: nameText,
+            nameSquash: nameSquash,
+            keywordText: keywordText,
+            contextText: contextText,
+            pathText: pathText,
+            pageNames: pageNames,
+            haystack: [nameText, nameSquash, keywordText, contextText, pathText, pageNames, descriptionText].join("")
         };
     }
 
+    function _pageOf(item) {
+        if (item.page)
+            return item.page;
+        return item.runtimeType === "plugin" ? SettingsTabs.pluginPrefix + item.runtimeId : SettingsTabs.pageForTabIndex(item.tabIndex);
+    }
+
+    // Phrases are joined by "_", which no query word contains, so "start" alone doesn't find "start menu".
+    function _pageNameLines(items) {
+        const names = {};
+        for (const item of items) {
+            if (_entryLevel(item.section) > 0)
+                names[_pageOf(item)] = (item.keywords ?? []).concat(item.context ?? []).map(_words);
+        }
+        const lines = {};
+        for (const page in SettingsTabs.pageMap) {
+            const all = (names[page] ?? []).concat(names[SettingsTabs.parentOf(page)] ?? []);
+            if (all.length)
+                lines[page] = all.map(name => name.includes(" ") ? _phraseLine(name.split(" ")) : "\n " + name + "\n").join("");
+        }
+        return lines;
+    }
+
+    function _phraseLine(words) {
+        return "\n_" + words.join("_") + "\n";
+    }
+
     function _runtimeSearchEntries() {
-        var entries = _barWidgetSearchEntries();
+        var entries = _barLayoutSearchEntries().concat(_barWidgetSearchEntries());
         for (const entry of DashRegistry.entries) {
             for (const spec of entry.options ?? []) {
                 entries.push({
@@ -562,7 +652,7 @@ Singleton {
                     tabIndex: 43,
                     category: entry.text,
                     parentLabel: "Dashboard",
-                    keywords: [entry.id, entry.text, "dash", "options"],
+                    context: [entry.id],
                     icon: entry.icon,
                     description: spec.description ?? ""
                 });
@@ -579,7 +669,6 @@ Singleton {
                 keywords: [plugin.id || ""],
                 icon: plugin.icon || "extension",
                 description: plugin.description || "",
-                conditionKey: "",
                 runtimeType: "plugin",
                 runtimeId: plugin.id || ""
             });
@@ -590,10 +679,9 @@ Singleton {
                     label: labels[j],
                     tabIndex: 12,
                     category: plugin.name || plugin.id,
-                    keywords: [plugin.id || "", plugin.name || ""],
+                    context: [plugin.id || ""],
                     icon: plugin.icon || "extension",
                     description: "",
-                    conditionKey: "",
                     runtimeType: "plugin",
                     runtimeId: plugin.id || ""
                 });
@@ -602,63 +690,46 @@ Singleton {
         return entries;
     }
 
-    function _lowerVariants(values) {
-        var out = [];
-        for (var i = 0; i < values.length; i++) {
-            var value = values[i];
-            if (!value)
-                continue;
-            var lower = String(value).toLowerCase();
-            if (out.indexOf(lower) === -1)
-                out.push(lower);
-        }
-        return out;
-    }
-
-    function _squash(value) {
-        return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
-    }
-
-    // Labels, categories and keywords repeat across entries, and the regex dominates the build.
-    function _squashMemoized(value) {
-        if (!_squashMemo)
-            return _squash(value);
-        let squashed = _squashMemo.get(value);
-        if (squashed === undefined) {
-            squashed = _squash(value);
-            _squashMemo.set(value, squashed);
-        }
-        return squashed;
-    }
-
-    function _squashVariants(values) {
-        var out = [];
-        for (var i = 0; i < values.length; i++) {
-            if (!values[i])
-                continue;
-            var squashed = _squashMemoized(values[i]);
-            if (squashed && out.indexOf(squashed) === -1)
-                out.push(squashed);
-        }
-        return out;
-    }
-
-    readonly property var labelScores: ({
-            "exact": 10000,
-            "plural": 9500,
-            "prefix": 5000,
-            "wordStart": 3000,
-            "includes": 1000
-        })
-    readonly property var squashScores: ({
-            "exact": 9000,
-            "plural": 8500,
-            "prefix": 4500,
-            "wordStart": 900,
-            "includes": 900
-        })
     // V4 regex has no \p{} classes, so word breaks are whitespace and punctuation ranges.
-    readonly property var wordBreak: /[\s!-\/:-@\[-`{-~\u2000-\u206f\u3000-\u303f]/
+    readonly property var wordBreaks: /[\s!-\/:-@\[-`{-~\u2000-\u206f\u3000-\u303f]+/g
+
+    // Turkish İ turns into i and a combining dot, and I into i instead of ı
+    function _words(value) {
+        return String(value || "").toLowerCase().replace(/\u0307/g, "").replace(/\u0131/g, "i").replace(wordBreaks, " ").trim();
+    }
+
+    function _withoutBreaks(words) {
+        return words.split(" ").join("");
+    }
+
+    function _variants(source, translated) {
+        return source && source !== translated ? [source, translated] : [translated];
+    }
+
+    // Every text sits on its own line after a space, so " x" finds the start of a word and "\n x\n" a whole text.
+    function _joinLines(texts) {
+        return "\n " + texts.join("\n ") + "\n";
+    }
+
+    function _wordLines(values) {
+        let lines = "";
+        for (const value of values ?? [])
+            lines += _valueLines(value);
+        return lines ? lines + "\n" : "";
+    }
+
+    // Paths and keywords repeat across entries. Qt's Map searches its keys one by one, an object doesn't.
+    function _valueLines(value) {
+        let lines = _linesMemo?.[value];
+        if (lines !== undefined)
+            return lines;
+        const words = _words(value);
+        const squashed = _withoutBreaks(words);
+        lines = !words ? "" : "\n " + words + (squashed === words ? "" : "\n " + squashed);
+        if (_linesMemo)
+            _linesMemo[value] = lines;
+        return lines;
+    }
 
     function _entryLevel(section) {
         const id = String(section);
@@ -675,70 +746,145 @@ Singleton {
         return value.slice(0, -1);
     }
 
-    function _startsWord(field, query) {
-        for (var at = field.indexOf(query, 1); at > 0; at = field.indexOf(query, at + 1)) {
-            if (wordBreak.test(field[at - 1]))
-                return true;
+    // The whole part is the rank, the fraction orders entries within it. Anything below `fallback` only counts when nothing else matches.
+    readonly property var matchScores: ({
+            "exact": 7.9,
+            "plural": 7.5,
+            "pageWord": 7.4,
+            "sameArea": 7.1,
+            "start": 6.9,
+            "wordStart": 6.6,
+            "everyWord": 6.3,
+            "pageKeyword": 6,
+            "middle": 5,
+            "keyword": 4.9,
+            "spread": 4,
+            "pageContext": 3,
+            "fallback": 3,
+            "surroundings": 2,
+            "description": 1
+        })
+
+    // Scripts without word breaks need a match inside the text. `phrases` and `joined` are the runs of two or three query words it is part of.
+    function _queryWord(word, index, words) {
+        const phrases = [];
+        const joined = [];
+        for (let length = 2; length <= Math.min(3, words.length); length++) {
+            for (let from = Math.max(0, index - length + 1); from <= index && from + length <= words.length; from++) {
+                const run = words.slice(from, from + length);
+                phrases.push(_phraseLine(run));
+                joined.push(" " + run.join(""));
+            }
         }
-        return false;
+        return {
+            text: word,
+            start: /[^\x00-\x7f]/.test(word) ? word : " " + word,
+            line: "\n " + word + "\n",
+            whole: new RegExp(" " + _singular(word) + "s?[ \n]"),
+            phrases: phrases,
+            joined: joined,
+            // "autohide" is also "auto hide". No break before a last "s", or "icons" would find "icon size".
+            spaced: new RegExp(" " + word.slice(0, -1).split("").join(" ?") + (word.endsWith("s") ? "" : " ?") + word.slice(-1))
+        };
     }
 
-    function _labelScore(labels, query, scores) {
-        var score = 0;
-        for (var i = 0; i < labels.length; i++) {
-            var label = labels[i];
-            if (label === query)
-                return scores.exact;
-            if (_singular(label) === _singular(query))
-                score = Math.max(score, scores.plural);
-            else if (label.startsWith(query))
-                score = Math.max(score, scores.prefix);
-            else if (_startsWord(label, query))
-                score = Math.max(score, scores.wordStart);
-            else if (label.includes(query))
-                score = Math.max(score, scores.includes);
-        }
-        return score;
+    function _prepareQuery(text) {
+        const words = _words(text).split(" ").filter(word => word);
+        const squashed = words.join("");
+        const singular = _singular(squashed);
+        return {
+            words: words.map(_queryWord),
+            whole: [squashed].map(_queryWord),
+            squashed: squashed,
+            singular: singular,
+            exactLine: "\n " + squashed + "\n",
+            singularLine: "\n " + singular + "\n",
+            pluralLine: "\n " + singular + "s\n",
+            startLine: "\n " + squashed,
+            // "autohide" also starts at the "auto" of "auto hide"
+            wordStart: new RegExp(" " + squashed.split("").join(" ?"))
+        };
     }
 
-    function _keywordScore(entry, query, querySquash) {
-        var score = 0;
-        for (const keyword of entry.keywords) {
-            if (keyword === query)
-                return 900;
-            if (keyword.startsWith(query))
-                score = Math.max(score, 800);
-            else if (keyword.includes(query))
-                score = Math.max(score, 400);
+    function _mayMatch(entry, query) {
+        return entry.haystack.includes(query.singular) || (query.words.length > 1 && query.words.every(word => entry.haystack.includes(word.text)));
+    }
+
+    function _matchScore(entry, query) {
+        const names = entry.nameSquash;
+        if (names.includes(query.squashed)) {
+            if (names.includes(query.exactLine))
+                return matchScores.exact;
+            if (names.includes(query.pluralLine))
+                return matchScores.plural;
+            if (names.includes(query.startLine))
+                return matchScores.start;
+            if (query.wordStart.test(entry.nameText))
+                return matchScores.wordStart;
+        } else if (names.includes(query.singularLine)) {
+            return matchScores.plural;
         }
-        if (!querySquash)
+        const isKeyword = entry.keywordText.includes(query.exactLine);
+        if (isKeyword && entry.level > 0)
+            return matchScores.pageKeyword;
+        const score = _wordScore(entry, query.words);
+        if (score >= matchScores.middle)
             return score;
-        for (const keyword of entry.keywordsSquash) {
-            if (keyword === querySquash)
-                return Math.max(score, 850);
-            if (keyword.startsWith(querySquash))
-                score = Math.max(score, 750);
-        }
-        return score;
+        if (isKeyword)
+            return matchScores.keyword;
+        return query.words.length > 1 ? Math.max(score, _wordScore(entry, query.whole)) : score;
     }
 
-    function _fieldsContainWord(fields, word) {
-        for (var i = 0; i < fields.length; i++) {
-            if (fields[i].includes(word))
-                return true;
-        }
-        return false;
+    function _inName(entry, word) {
+        return entry.nameText.includes(word.text) || (entry.nameSquash.includes(word.text) && word.spaced.test(entry.nameText));
     }
 
-    // Every score needs the query, its singular or each of its words inside one field.
-    function _mayMatch(entry, query, querySingular, querySquash, squashSingular, queryWords) {
-        if (entry.haystack.includes(query) || entry.haystack.includes(querySingular))
-            return true;
-        if (querySquash && (entry.haystackSquash.includes(querySquash) || entry.haystackSquash.includes(squashSingular)))
-            return true;
-        if (queryWords.length < 2)
+    function _namedBy(entry, query) {
+        return entry.nameSquash.includes(query.singular) || query.words.some(word => _inName(entry, word));
+    }
+
+    // Once a page is called "dock", the word no longer stands for the longer "docked".
+    function _startsWord(text, word) {
+        if (!text.includes(word.start))
             return false;
-        return queryWords.every(word => entry.haystack.includes(word));
+        if (word.whole.test(text))
+            return true;
+        word.isName = word.isName ?? _translatedCache.some(entry => entry.level > 0 && entry.nameSquash.includes(word.line) && visibility.item?.isListed(entry, {}, {}) !== false);
+        return !word.isName;
+    }
+
+    function _wordScore(entry, words) {
+        let inName = 0;
+        let inKeywords = false;
+        let inContext = false;
+        let inDescription = false;
+        for (const word of words) {
+            if (_inName(entry, word))
+                inName++;
+            else if (_startsWord(entry.keywordText, word) || word.joined.some(run => entry.keywordText.includes(run)))
+                inKeywords = true;
+            else if (_startsWord(entry.contextText, word))
+                inContext = true;
+            else if (entry.pathText.includes(word.start) || entry.pageNames.includes(word.start) || word.phrases.some(phrase => entry.pageNames.includes(phrase)))
+                continue;
+            // The haystack only adds the description to the texts above
+            else if (entry.haystack.includes(word.start))
+                inDescription = true;
+            else
+                return 0;
+        }
+        if (inDescription)
+            return matchScores.description;
+        if (inName === words.length)
+            return words.length > 1 ? matchScores.everyWord : matchScores.middle;
+        if (inName > 0 || inKeywords)
+            return matchScores.spread + 0.8 * inName / words.length;
+        return inContext && entry.level > 0 ? matchScores.pageContext : matchScores.surroundings;
+    }
+
+    function _refreshResults() {
+        if (query && PopoutService.settingsModal)
+            results = _searchEntries(query, 15);
     }
 
     function _refreshTranslatedCache() {
@@ -749,99 +895,259 @@ Singleton {
         if (!indexLoaded)
             return;
         _startBuild();
-        if (query)
-            results = _searchEntries(query, 15);
+        _refreshResults();
     }
 
-    function _searchEntries(text, maxResults) {
-        var queryLower = (text || "").toLowerCase().trim();
-        if (!queryLower)
+    function _collectWords() {
+        const known = Object.create(null);
+        const collect = (word, named) => {
+            if (word.length > 2 && known[word] === undefined)
+                known[word] = {
+                    text: word,
+                    letters: _letters(word),
+                    named: named
+                };
+        };
+        for (const word of _translatedCache.map(entry => entry.nameText).join("").split(/\s+/)) {
+            collect(word, true);
+            collect(_singular(word), true);
+        }
+        for (const word of _translatedCache.map(entry => entry.keywordText + entry.contextText).join("").split(/\s+/))
+            collect(word, false);
+        return Object.values(known);
+    }
+
+    // One bit per letter, enough to rule out most words
+    function _letters(word) {
+        let bits = 0;
+        for (let i = 0; i < word.length; i++)
+            bits |= 1 << (word.charCodeAt(i) & 31);
+        return bits;
+    }
+
+    // Whether `known` starts with `word`, given so many letters too many, missing, wrong or swapped.
+    function _startsWithMistakes(known, word, mistakes, at = 0, from = 0) {
+        while (from < word.length && word[from] === known[at]) {
+            at++;
+            from++;
+        }
+        if (from === word.length)
+            return true;
+        if (mistakes === 0)
+            return false;
+        const swapped = word[from] === known[at + 1] && word[from + 1] === known[at];
+        return (swapped && _startsWithMistakes(known, word, mistakes - 1, at + 2, from + 2)) || _startsWithMistakes(known, word, mistakes - 1, at + 1, from + 1)
+            || _startsWithMistakes(known, word, mistakes - 1, at, from + 1) || _startsWithMistakes(known, word, mistakes - 1, at + 1, from);
+    }
+
+    function _closestWord(word, shortest) {
+        // In Thai, Chinese, Japanese and Korean one character is too much of a word to guess
+        if (word.length < shortest || /[\u0e00-\u0eff\u2e80-\ud7ff]/.test(word) || _translatedCache.some(entry => entry.haystack.includes(word)))
+            return word;
+        _knownWords = _knownWords ?? _collectWords();
+        const letters = _letters(word);
+        const stem = _singular(word).length;
+        const offBy = known => Math.abs(_singular(known.text).length - stem);
+        const sameStart = known => word[0] === known[0] || (word[0] === known[1] && word[1] === known[0]);
+        // The shorter the word, the more likely it is another word than a mistake
+        const wordEnd = word.length < 6 ? "\n" : "";
+        for (let mistakes = 1; mistakes <= (word.length < 8 ? 1 : 2); mistakes++) {
+            const closeTo = end => _knownWords.filter(known => {
+                let missing = letters & ~known.letters;
+                for (let i = 0; i < mistakes; i++)
+                    missing &= missing - 1;
+                return missing === 0 && (word.length >= 8 || sameStart(known.text)) && _startsWithMistakes(known.text + end, word + end, mistakes);
+            });
+            let close = closeTo(wordEnd);
+            // "satte" is one mistake from the keyword "state", but also from the start of "satellites", and names count more.
+            // Four letters say less, so there a start only counts when no whole word is close.
+            if (word.length === 5 ? !close.some(known => known.named) : word.length === 4 && close.length === 0) {
+                let starts = closeTo("").filter(known => known.named);
+                // Of four letters the opening ones are the likeliest to be right, or "satt" reads as "status"
+                for (let length = word.length - 1; word.length === 4 && length > 0; length--) {
+                    const alike = starts.filter(known => known.text.startsWith(word.slice(0, length)));
+                    if (alike.length === 0)
+                        continue;
+                    starts = alike;
+                    break;
+                }
+                if (starts.length > 0)
+                    close = starts;
+            }
+            if (close.length > 0)
+                return close.sort((a, b) => b.named - a.named || offBy(a) - offBy(b) || _singular(b.text).length - _singular(a.text).length || a.text.length - b.text.length)[0].text;
+        }
+        return word;
+    }
+
+    function _searchEntries(text, maxResults, shortestCorrected = 4) {
+        const query = _prepareQuery(text);
+        if (!query.squashed)
             return [];
         if (_translatedCache.length === 0)
             ensureIndex();
 
-        var querySquash = _squash(queryLower);
-        var queryWords = queryLower.split(/\s+/).filter(w => w.length > 0);
-        var querySingular = _singular(queryLower);
-        var squashSingular = _singular(querySquash);
-        var scored = [];
-        var cache = _translatedCache;
-        var limit = maxResults > 0 ? maxResults : 15;
-
-        for (var i = 0; i < cache.length; i++) {
-            var entry = cache[i];
-            if (!_mayMatch(entry, queryLower, querySingular, querySquash, squashSingular, queryWords))
+        const rows = visibility.item;
+        const pages = {};
+        const conditions = {};
+        let matches = [];
+        let matched = false;
+        for (const entry of _translatedCache) {
+            if (!_mayMatch(entry, query))
                 continue;
-            if (!checkCondition(entry))
+            const score = _matchScore(entry, query);
+            if (score === 0 || (matched && score < matchScores.fallback) || rows?.isListed(entry, pages, conditions) === false)
                 continue;
-
-            var labelScore = _labelScore(entry.labelSearch, queryLower, labelScores);
-            if (querySquash)
-                labelScore = Math.max(labelScore, _labelScore(entry.labelSquash, querySquash, squashScores));
-
-            var score = Math.max(labelScore, _keywordScore(entry, queryLower, querySquash));
-            if (_fieldsContainWord(entry.categorySearch, queryLower) || (querySquash && _fieldsContainWord(entry.categorySquash, querySquash)))
-                score = Math.max(score, 500);
-            if (_fieldsContainWord(entry.descriptionSearch, queryLower) || (querySquash && _fieldsContainWord(entry.descriptionSquash, querySquash)))
-                score = Math.max(score, 250);
-
-            if (score === 0 && queryWords.length > 1) {
-                var allMatch = true;
-                for (var w = 0; w < queryWords.length; w++) {
-                    var word = queryWords[w];
-                    if (_fieldsContainWord(entry.labelSearch, word))
-                        continue;
-                    if (_fieldsContainWord(entry.descriptionSearch, word))
-                        continue;
-                    if (_fieldsContainWord(entry.categorySearch, word))
-                        continue;
-                    var inKeywords = false;
-                    for (var k = 0; k < entry.keywords.length; k++) {
-                        if (entry.keywords[k].includes(word)) {
-                            inKeywords = true;
-                            break;
-                        }
-                    }
-                    if (!inKeywords) {
-                        allMatch = false;
-                        break;
-                    }
-                }
-                if (allMatch)
-                    score = 300;
-            }
-
-            if (score > 0) {
-                scored.push({
-                    item: entry,
-                    score: score,
-                    labelTier: labelScore >= labelScores.wordStart ? 2 : labelScore > 0 ? 1 : 0
-                });
-            }
+            const adds = entry.runtimeType === "barWidgetAdd";
+            matched = matched || (!adds && score >= matchScores.fallback);
+            matches.push({
+                entry: entry,
+                score: score,
+                rank: Math.floor(score),
+                level: entry.level,
+                adds: adds
+            });
         }
+        if (matches.length === 0 && shortestCorrected < Infinity && query.words.length <= 8)
+            return _searchEntries(query.words.map(word => _closestWord(word.text, shortestCorrected)).join(" "), maxResults, Infinity);
+        if (matched)
+            matches = matches.filter(match => match.score >= matchScores.fallback);
+        _putPagesFirst(matches, query);
+        _putSwitchesFirst(matches);
 
-        scored.sort((a, b) => {
-            if (b.labelTier !== a.labelTier)
-                return b.labelTier - a.labelTier;
-            if (a.labelTier > 0 && b.item.level !== a.item.level)
-                return b.item.level - a.item.level;
-            if (b.score !== a.score)
-                return b.score - a.score;
-            if (b.item.level !== a.item.level)
-                return b.item.level - a.item.level;
-            const aRuntime = !!a.item.runtimeType;
-            const bRuntime = !!b.item.runtimeType;
-            if (aRuntime !== bRuntime)
-                return aRuntime ? 1 : -1;
-            if (a.item.label.length !== b.item.label.length)
-                return a.item.label.length - b.item.label.length;
-            return a.item.order - b.item.order;
-        });
-        return scored.slice(0, limit).map(s => s.item);
+        matches.sort((a, b) => a.adds - b.adds || b.rank - a.rank || b.level - a.level || b.score - a.score
+            || !!a.entry.runtimeType - !!b.entry.runtimeType || a.entry.label.length - b.entry.label.length || a.entry.order - b.entry.order);
+        _putOwnCardsFirst(matches);
+        const listed = _withoutRepeats(matches, query);
+        const limit = maxResults > 0 ? maxResults : 15;
+        const shown = listed.slice(0, limit);
+        // "Add widget" comes last, but the widget with exactly this name shouldn't be cut off
+        const cutWidget = listed.slice(limit).find(match => match.adds && match.score === matchScores.exact);
+        if (cutWidget)
+            shown[limit - 1] = cutWidget;
+        return shown.map(match => match.entry);
     }
 
-    function searchForLauncher(text) {
-        return _searchEntries(text, 15);
+    // "palett" lists like "palette": what is named by the word a page has further back ranks as if it were typed in full
+    function _finishWord(matches, query) {
+        const top = Math.floor(matchScores.exact);
+        const typed = query.squashed;
+        if (typed.length < 3 || query.words.length > 1 || matches.some(match => !match.adds && (match.rank === top || query.words[0].whole.test(match.entry.nameText))))
+            return query.words;
+        for (const page of matches) {
+            if (page.level === 0 || page.score !== matchScores.wordStart)
+                continue;
+            const word = _singular(page.entry.nameText.split(/\s+/).find(part => part.startsWith(typed)) ?? "");
+            const named = matches.filter(({adds, entry}) => word && !adds && (entry.nameSquash.includes("\n " + word + "\n") || entry.nameSquash.includes("\n " + word + "s\n")));
+            if (named.length === 0)
+                continue;
+            for (const match of named) {
+                match.rank = top;
+                match.score = matchScores.exact;
+            }
+            return [word].map(_queryWord);
+        }
+        return query.words;
+    }
+
+    // When several pages carry the query in their name and none is called just that, they come before the cards
+    // that are, and a card in one of their areas after the other cards.
+    function _putPagesFirst(matches, query) {
+        const top = Math.floor(matchScores.exact);
+        const words = _finishWord(matches, query);
+        const cards = matches.filter(match => match.rank === top && match.level === 0 && !match.adds);
+        if (cards.length === 0 || matches.some(match => match.level > 0 && match.rank === top))
+            return;
+        const pages = matches.filter(match => match.level > 0 && match.entry.place > 0 && words.every(word => word.whole.test(match.entry.nameText)));
+        if (pages.length < 2)
+            return;
+        const areaOf = page => SettingsTabs.parentOf(page) || page;
+        const areas = new Set();
+        for (const page of pages) {
+            page.rank = top;
+            page.level = 1;
+            page.score = matchScores.pageWord - page.entry.place / 1000;
+            areas.add(areaOf(page.entry.page));
+        }
+        for (const card of cards) {
+            if (areas.has(areaOf(card.entry.page)))
+                card.score = matchScores.sameArea;
+        }
+    }
+
+    // The switch that turns a page on comes before it
+    function _putSwitchesFirst(matches) {
+        for (const page of matches) {
+            const switchKey = page.level === 0 ? "" : SettingsTabs.page(page.entry.page)?.switchKey;
+            if (!switchKey)
+                continue;
+            const toggle = matches.find(match => match.rank === page.rank && match.entry.section === switchKey);
+            if (!toggle)
+                continue;
+            toggle.level = page.level;
+            toggle.score = page.score + 0.001;
+        }
+    }
+
+    function _needsExtraBar(entry) {
+        return /^(island|dot)/.test(entry.section);
+    }
+
+    // "Palette" of the theme comes before "Palette" in a card of the island or the Dot. Only for equal names, or those rows would sink in other searches.
+    function _putOwnCardsFirst(matches) {
+        for (let i = matches.length - 1; i >= 0; i--) {
+            const row = matches[i];
+            if (!row.entry.card || !_needsExtraBar(row.entry))
+                continue;
+            const next = matches.findIndex(({entry}) => entry.label === row.entry.label && !(entry.card && _needsExtraBar(entry)));
+            if (next < i)
+                continue;
+            const {entry, rank, score} = matches[next];
+            if (entry.card || entry.runtimeType || _needsExtraBar(entry) || rank !== row.rank || score !== row.score)
+                continue;
+            matches.splice(next + 1, 0, row);
+            matches.splice(i, 1);
+        }
+    }
+
+    function _isRow(entry) {
+        return entry.level === 0 && !!entry.section;
+    }
+
+    // Two settings can share name and path and still differ, so rows only repeat a page.
+    // Of a card and its only listed row the lower one goes, unless a query word is in its own name.
+    function _withoutRepeats(matches, query) {
+        const listedByKey = {};
+        const onlyRowOfCard = {};
+        const listed = matches.filter(({entry}) => {
+            const key = entry.singular + "\n" + entry.category + "\n" + entry.page;
+            if (listedByKey[key] && !(_isRow(listedByKey[key]) && _isRow(entry)))
+                return false;
+            // "Island widgets" is a section of the Bar widgets page, so that page alone answers "widgets"
+            if (entry.section === "islandHomeLayout" && matches.some(({entry: page}) => page.level > 0 && page.page === entry.page && query.words.every(word => _inName(page, word))))
+                return false;
+            listedByKey[key] = listedByKey[key] ?? entry;
+            if (entry.card) {
+                const card = entry.card + "\n" + entry.page;
+                onlyRowOfCard[card] = card in onlyRowOfCard ? null : entry;
+            }
+            return true;
+        });
+        const rowNamed = {};
+        const seen = new Set();
+        return listed.filter(({entry}) => {
+            const card = entry.label + "\n" + entry.page;
+            const outer = entry.card + "\n" + entry.page;
+            const repeats = _isRow(entry) && (seen.has(onlyRowOfCard[card]) || (rowNamed[outer] && onlyRowOfCard[outer] === entry));
+            seen.add(entry);
+            rowNamed[card] = rowNamed[card] || _isRow(entry);
+            return !repeats || _namedBy(entry, query);
+        });
+    }
+
+    // Short words are often the name of an app that isn't installed.
+    function searchForLauncher(text, corrects = true) {
+        return _searchEntries(text, 15, corrects ? 6 : Infinity);
     }
 
     function search(text) {
@@ -851,6 +1157,7 @@ Singleton {
             return;
         }
         results = _searchEntries(text, 15);
+        _startChecks();
     }
 
     function clear() {

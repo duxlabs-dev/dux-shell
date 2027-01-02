@@ -3,6 +3,7 @@ package freedesktop
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -69,6 +70,13 @@ func (m *Manager) initializeScreensaver() error {
 		return nil
 	}
 
+	m.stateMutex.Lock()
+	m.state.Screensaver.Inhibitors = []ScreensaverInhibitor{}
+	m.stateMutex.Unlock()
+
+	signals := make(chan *dbus.Signal, 64)
+	m.sessionConn.Signal(signals)
+
 	handler := &screensaverHandler{manager: m}
 
 	m.screensaverFreedesktopClaimed = m.claimScreensaverName(handler,
@@ -78,19 +86,17 @@ func (m *Manager) initializeScreensaver() error {
 
 	if !m.screensaverFreedesktopClaimed && !m.screensaverGnomeClaimed {
 		log.Warn("No screensaver interface could be claimed")
+		m.sessionConn.RemoveSignal(signals)
 		m.stateMutex.Lock()
 		m.state.Screensaver.Available = false
 		m.stateMutex.Unlock()
 		return nil
 	}
 
-	go m.watchPeerDisconnects()
+	go m.watchPeerDisconnects(signals)
 
 	m.stateMutex.Lock()
 	m.state.Screensaver.Available = true
-	m.state.Screensaver.Active = false
-	m.state.Screensaver.Inhibited = false
-	m.state.Screensaver.Inhibitors = []ScreensaverInhibitor{}
 	m.stateMutex.Unlock()
 
 	log.Info("Screensaver listener initialized")
@@ -166,10 +172,20 @@ func (h *screensaverHandler) Inhibit(sender dbus.Sender, appName, reason string)
 		StartTime: time.Now().Unix(),
 	}
 
+	if err := h.manager.watchPeer(inhibitor.Peer); err != nil {
+		log.Warnf("Refusing screensaver inhibitor %s: %v", inhibitor.Peer, err)
+		return 0, dbus.MakeFailedError(err)
+	}
+
 	h.manager.stateMutex.Lock()
 	h.manager.state.Screensaver.Inhibitors = append(h.manager.state.Screensaver.Inhibitors, inhibitor)
 	h.manager.state.Screensaver.Inhibited = len(h.manager.state.Screensaver.Inhibitors) > 0
 	h.manager.stateMutex.Unlock()
+
+	if h.manager.peerGone(inhibitor.Peer) {
+		h.manager.removeInhibitorsByPeer(inhibitor.Peer)
+		return cookie, nil
+	}
 
 	log.Infof("Screensaver inhibited by %s (%s): %s -> cookie %08X", appName, sender, reason, cookie)
 
@@ -189,7 +205,8 @@ func (h *screensaverHandler) UnInhibit(sender dbus.Sender, cookie uint32) *dbus.
 			continue
 		}
 		log.Infof("Screensaver uninhibited by %s (%s) cookie %08X", inh.AppName, sender, cookie)
-		h.manager.state.Screensaver.Inhibitors = append(inhibitors[:i], inhibitors[i+1:]...)
+		h.manager.state.Screensaver.Inhibitors = slices.Delete(slices.Clone(inhibitors), i, i+1)
+		go h.manager.unwatchPeer(inh.Peer)
 		found = true
 		break
 	}
@@ -206,22 +223,39 @@ func (h *screensaverHandler) UnInhibit(sender dbus.Sender, cookie uint32) *dbus.
 	return nil
 }
 
-func (m *Manager) watchPeerDisconnects() {
+func peerMatch(peer string) []dbus.MatchOption {
+	return []dbus.MatchOption{
+		dbus.WithMatchSender(dbusBusName),
+		dbus.WithMatchInterface(dbusBusName),
+		dbus.WithMatchMember("NameOwnerChanged"),
+		dbus.WithMatchArg(0, peer),
+	}
+}
+
+func (m *Manager) watchPeer(peer string) error {
+	if m.sessionConn == nil {
+		return nil
+	}
+	return m.sessionConn.AddMatchSignal(peerMatch(peer)...)
+}
+
+func (m *Manager) unwatchPeer(peer string) {
 	if m.sessionConn == nil {
 		return
 	}
+	_ = m.sessionConn.RemoveMatchSignal(peerMatch(peer)...)
+}
 
-	if err := m.sessionConn.AddMatchSignal(
-		dbus.WithMatchInterface("org.freedesktop.DBus"),
-		dbus.WithMatchMember("NameOwnerChanged"),
-	); err != nil {
-		log.Warnf("Failed to watch peer disconnects: %v", err)
-		return
+func (m *Manager) peerGone(peer string) bool {
+	if m.sessionConn == nil {
+		return false
 	}
+	var owned bool
+	err := m.sessionConn.BusObject().Call(dbusBusName+".NameHasOwner", 0, peer).Store(&owned)
+	return err == nil && !owned
+}
 
-	signals := make(chan *dbus.Signal, 64)
-	m.sessionConn.Signal(signals)
-
+func (m *Manager) watchPeerDisconnects(signals <-chan *dbus.Signal) {
 	for sig := range signals {
 		if sig.Name != "org.freedesktop.DBus.NameOwnerChanged" {
 			continue
@@ -263,6 +297,7 @@ func (m *Manager) removeInhibitorsByPeer(peer string) {
 
 	for _, inh := range removed {
 		log.Infof("Screensaver: peer %s died, removing inhibitor from %s (cookie %08X)", peer, inh.AppName, inh.Cookie)
+		go m.unwatchPeer(peer)
 	}
 
 	m.state.Screensaver.Inhibitors = remaining

@@ -13,6 +13,7 @@ function functions(source, indent, context) {
 }
 
 const settingsSource = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
+const compositorSource = readFileSync(new URL("../Services/CompositorService.qml", import.meta.url), "utf8");
 const plain = value => JSON.parse(JSON.stringify(value));
 const styled = { shadowIntensity: 40, squareCorners: true, attachToScreenEdge: true, gothCornersEnabled: true, borderEnabled: true };
 const zeroed = { shadowIntensity: 0, squareCorners: false, attachToScreenEdge: false, gothCornersEnabled: false, borderEnabled: false };
@@ -108,4 +109,26 @@ test("an empty screen list leaves bar styles and backups alone", () => {
     assert.deepEqual(style(bar(settings, "bar1")), zeroed);
     assert.deepEqual(plain(settings.connectedFrameBarStyleBackups), { bar1: styled });
     assert.equal(settings.updates, 1);
+});
+
+test("popouts open on hover unless the bar really clicks through or shows no widgets", () => {
+    const settings = frameSettings({ active: false });
+    settings.islandDefaults = { islandSatellitesEnabled: true };
+    settings.ShellLayout = { assignedScreens: cfg => settings.Quickshell.screens.filter(screen => settings.barConfigCoversScreen(cfg, screen)) };
+    settings.CompositorService = functions(compositorSource, "    ", vm.createContext({}));
+    settings.CompositorService.frameHostsSurfacesForScreen = screen => settings.connectedFrameModeActive && settings.frameScreenPreferences.includes(screen.name);
+    const opens = (updates, screens = ["A"]) => settings.barOpensPopoutsOnHover({ id: "bar", hoverPopouts: true, screenPreferences: screens, ...updates });
+    const clickThrough = true;
+
+    assert.equal(opens({}), true);
+    assert.equal(opens({ hoverPopouts: false }), false);
+    assert.equal(opens({ clickThrough }), false);
+    assert.equal(opens({ island: true, clickThrough }), true);
+    assert.equal(opens({ island: true, islandSatellitesEnabled: false }), false);
+    assert.equal(opens({ dot: true }), false);
+
+    settings.connectedFrameModeActive = true;
+    assert.equal(opens({ clickThrough }), true);
+    assert.equal(opens({ clickThrough, useOverlayLayer: true }), false);
+    assert.equal(opens({ clickThrough }, ["A", "B"]), false, "display B has no frame, so the bar passes clicks on there");
 });

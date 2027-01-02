@@ -189,6 +189,8 @@ Singleton {
                 {
                     "id": "dankbar_dot",
                     "hidden": true,
+                    "dotOnly": true,
+                    "switchKey": "dotEnabled",
                     "aliases": ["dot", "dankdot"],
                     "text": I18n.tr("Dot", "bar layout: free-floating dot that opens island activities"),
                     "icon": "blur_on",
@@ -213,6 +215,16 @@ Singleton {
                     "icon": "tune",
                     "tabIndex": 54,
                     "hint": I18n.tr("Options of one widget instance", "settings tab description")
+                },
+                {
+                    "id": "island_clock",
+                    "hidden": true,
+                    "searchable": false,
+                    "backPage": "dankbar_widgets",
+                    "text": I18n.tr("Clock", "island settings: pinned clock row in the home layout"),
+                    "icon": "schedule",
+                    "tabIndex": 98,
+                    "hint": I18n.tr("Current time and date display")
                 },
                 {
                     "id": "dank_dash",
@@ -560,6 +572,7 @@ Singleton {
                     "text": I18n.tr("Ethernet"),
                     "icon": "settings_ethernet",
                     "tabIndex": 39,
+                    "ethernetOnly": true,
                     "hint": I18n.tr("Adapters and saved configurations")
                 },
                 {
@@ -567,6 +580,7 @@ Singleton {
                     "text": I18n.tr("VPN", "virtual private network, widget and page title"),
                     "icon": "vpn_key",
                     "tabIndex": 41,
+                    "vpnOnly": true,
                     "hint": I18n.tr("Connections and autoconnect")
                 },
                 {
@@ -647,24 +661,30 @@ Singleton {
         },
         {
             "id": "user_accounts",
+            "aliases": ["users"],
             "text": I18n.tr("Users & accounts", "settings sidebar category"),
             "icon": "account_circle",
             "hubHeader": "UserAccountsTab",
             "tabIndex": 60,
+            "hint": [I18n.tr("Accounts", "settings page name for user accounts"), I18n.tr("Add user", "button and settings page title, creates a new user account")].join(", "),
             "children": [
-                {
-                    "id": "users",
-                    "text": I18n.tr("Accounts", "settings page name for user accounts"),
-                    "icon": "manage_accounts",
-                    "tabIndex": 35,
-                    "hint": I18n.tr("Users", "hint under the accounts settings sidebar entry")
-                },
                 {
                     "id": "user_create",
                     "hidden": true,
+                    "backPage": "user_accounts",
                     "text": I18n.tr("Add user", "button and settings page title, creates a new user account"),
                     "icon": "person_add",
                     "tabIndex": 61
+                },
+                {
+                    "id": "user_detail",
+                    "hidden": true,
+                    "backPage": "user_accounts",
+                    "searchable": false,
+                    "titleFrom": "selectedUserTitle",
+                    "text": I18n.tr("Accounts", "settings page name for user accounts"),
+                    "icon": "manage_accounts",
+                    "tabIndex": 99
                 }
             ]
         },
@@ -736,14 +756,13 @@ Singleton {
                     "text": I18n.tr("Running apps"),
                     "icon": "app_registration",
                     "tabIndex": 19,
-                    "hyprlandNiriOnly": true,
                     "hint": I18n.tr("App ID substitutions")
                 }
             ]
         },
         {
             "id": "date_time_region",
-            "aliases": ["datetime", "region"],
+            "aliases": ["datetime"],
             "text": I18n.tr("Date, time & region"),
             "icon": "schedule",
             "hint": I18n.tr("Clock, weather, locale", "settings sidebar hint for the date, time and region page"),
@@ -753,7 +772,15 @@ Singleton {
                     "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock format, calendar")
+                    "hint": I18n.tr("Time zone and system clock", "settings sidebar hint for the date and time page")
+                },
+                {
+                    "id": "region",
+                    "aliases": ["locale"],
+                    "text": I18n.tr("Region", "settings page name for language, formats and location"),
+                    "icon": "globe",
+                    "tabIndex": 30,
+                    "hint": I18n.tr("Language, formats and units", "settings sidebar hint for the region page")
                 },
                 {
                     "id": "weather",
@@ -763,11 +790,11 @@ Singleton {
                     "hint": I18n.tr("Forecast and conditions")
                 },
                 {
-                    "id": "locale",
-                    "text": I18n.tr("Locale", "settings page name for language and region"),
-                    "icon": "language",
-                    "tabIndex": 30,
-                    "hint": I18n.tr("Language, time and date locale")
+                    "id": "calendar",
+                    "text": I18n.tr("Calendar", "settings page name for calendar backend and tasks"),
+                    "icon": "event",
+                    "tabIndex": 97,
+                    "hint": I18n.tr("Calendar backend, default task list", "settings sidebar hint for the calendar page")
                 }
             ]
         },
@@ -984,6 +1011,11 @@ Singleton {
         return page(id)?.parentId ?? "";
     }
 
+    function activeCategoryFor(currentPage, pageHistory) {
+        const origin = (pageHistory && pageHistory.length > 0 && pageHistory[0]) || currentPage || "";
+        return parentOf(origin) || origin;
+    }
+
     function tabIndexForPage(id) {
         const entry = page(id);
         if (!entry || entry.tabIndex === undefined)
@@ -1000,15 +1032,15 @@ Singleton {
             return false;
         if (entry.dmsOnly && !NetworkService.networkAvailable)
             return false;
+        if (entry.dotOnly && !SettingsData.dotBarConfig?.enabled)
+            return false;
         if (entry.cupsOnly && !CupsService.cupsAvailable)
             return false;
         if (entry.shortcutsOnly && !KeybindsService.available)
             return false;
         if (entry.globalShortcutsOnly && !GlobalShortcutsService.available)
             return false;
-        if (entry.soundsOnly && MultimediaService.unavailable)
-            return false;
-        if (entry.hyprlandNiriOnly && !CompositorService.isNiri && !CompositorService.isHyprland && !CompositorService.isMango)
+        if (entry.soundsOnly && AudioService.soundsUnavailable)
             return false;
         if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
             return false;
@@ -1031,6 +1063,10 @@ Singleton {
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;
         if (entry.wifiOnly && !NetworkService.wifiDevicePresent)
+            return false;
+        if (entry.ethernetOnly && NetworkService.ethernetDevices.length === 0 && NetworkService.wiredConnections.length === 0)
+            return false;
+        if (entry.vpnOnly && !NetworkService.vpnAvailable)
             return false;
         if (entry.hotspotOnly && !NetworkService.hotspotAvailable)
             return false;
@@ -1072,7 +1108,8 @@ Singleton {
     }
 
     function hubHint(entry) {
-        return entry.hint || visibleLeaves(entry.id).filter(child => entry.hubHeader || !child.hidden).map(child => child.text).join(", ");
+        // A titleFrom page's text is only a fallback title, never a name of its own.
+        return entry.hint || visibleLeaves(entry.id).filter(child => (entry.hubHeader || !child.hidden) && !child.titleFrom).map(child => child.text).join(", ");
     }
 
     function hubMainRows(hubId) {

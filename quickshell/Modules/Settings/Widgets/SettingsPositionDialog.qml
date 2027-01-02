@@ -2,48 +2,19 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 
-// Parent to the page dialog host so it covers the content column; focus returns to the opener on close
-Loader {
+SettingsDialogHost {
     id: root
 
     property string title: I18n.tr("Position")
     property string supportingText: ""
     property int selected: SettingsData.Position.BottomCenter
     property bool resettable: false
-    readonly property bool opened: _opened
-
-    property bool _opened: false
-    property Item _returnFocusTo: null
 
     signal picked(int position)
     signal resetRequested
 
-    anchors.fill: parent
-    z: 1000
-    active: false
-    onLoaded: item.show()
-
     function show() {
-        if (_opened)
-            return;
-        _returnFocusTo = Window.window?.activeFocusItem ?? null;
-        _opened = true;
-        if (item)
-            item.show();
-        else
-            active = true;
-    }
-
-    function hide() {
-        if (!_opened)
-            return;
-        _opened = false;
-        if (item)
-            item.opened = false;
-        const focusItem = _returnFocusTo;
-        _returnFocusTo = null;
-        if (focusItem?.visible && focusItem.enabled)
-            focusItem.forceActiveFocus(Qt.OtherFocusReason);
+        open();
     }
 
     sourceComponent: DDialog {
@@ -57,14 +28,9 @@ Loader {
         supportingText: root.supportingText
         acceptEnabled: false
         onRejected: root.hide()
-        onActiveChanged: {
-            if (!active && !root._opened)
-                root.active = false;
-        }
-
-        function show() {
-            opened = true;
-            forceActiveFocus();
+        onOpenedChanged: {
+            if (opened)
+                forceActiveFocus();
         }
 
         actions: [

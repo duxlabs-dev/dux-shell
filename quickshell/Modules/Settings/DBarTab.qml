@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -16,20 +17,40 @@ Item {
         id: bar
     }
 
+    readonly property string appearancePage: I18n.tr("Appearance", "settings page and section title for visual options")
     readonly property bool selectedIslandEnabled: bar.selectedBarIsIsland && (bar.selectedBarConfig?.enabled ?? false)
-    readonly property string clickThroughHint: I18n.tr("Disabled by Click through", "bar hover popouts card, Click through is the Advanced toggle name")
+    readonly property bool clickThroughActive: SettingsData.barClicksThrough(bar.selectedBarConfig)
+    readonly property string clickThroughReason: clickThroughActive ? SettingsReason.disabledBy(I18n.tr("Click through")) : ""
+    readonly property string manuallyHiddenReason: bar.selectedBarIsIsland || (bar.selectedBarConfig?.visible ?? true) ? "" : SettingsReason.requires(I18n.tr("Manual show/hide"))
+    readonly property bool onOverlayLayer: SettingsData.barLayer(bar.selectedBarConfig) === WlrLayer.Overlay
+    // A bar that hides itself keeps a 1px strip at the display edge, which still takes scroll input under Click through
+    readonly property bool edgeStripKept: (bar.selectedBarConfig?.autoHide ?? false) || (CompositorService.isNiri && onOverlayLayer && (bar.selectedBarConfig?.hideOnFullscreen ?? false))
+    readonly property string layerEnvReason: {
+        const name = SettingsData.barLayerEnv(bar.selectedBarConfig);
+        return LayerShell.fromEnv(name, null) !== null ? SettingsReason.disabledBy(name) : "";
+    }
+    readonly property string launcherLayerReason: {
+        const name = "DMS_MODAL_LAYER";
+        const forced = LayerShell.fromEnv(name, null);
+        if (forced !== null)
+            return forced === WlrLayer.Overlay ? SettingsReason.disabledBy(name) : "";
+        return SettingsData.launcherUseOverlayLayer ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Launcher"), I18n.tr("Use overlay layer"))) : "";
+    }
     readonly property bool selectedIslandFree: bar.selectedBarIsIsland && SettingsData.islandFreePlacement(bar.selectedBarConfig)
     readonly property bool selectedIslandOverlay: bar.selectedBarIsIsland && bar.islandSetting("islandFloating") && !selectedIslandFree
     readonly property bool selectedIslandDocked: bar.selectedBarIsIsland && !selectedIslandFree
-    readonly property bool selectedIslandOverviewToggle: selectedIslandDocked && CompositorService.supportsNativeOverview && !bar.selectedBarFrameStyled
-    readonly property bool popupGapsFramed: SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && !(bar.selectedBarConfig?.useOverlayLayer ?? false)
-    readonly property bool popupGapsZeroed: popupGapsFramed || SettingsData.barConnectsPopouts(bar.selectedBarConfig)
+    readonly property bool satellitesOff: bar.selectedBarIsIsland && !bar.selectedSatellitesShown
+    readonly property bool freeWithoutSatellites: selectedIslandFree && satellitesOff
+    readonly property bool selectedIslandOverviewToggle: bar.selectedBarIsIsland && CompositorService.supportsNativeOverview && !freeWithoutSatellites && !bar.selectedBarFrameStyled
+    readonly property bool popoutsConnected: SettingsData.barConnectsPopouts(bar.selectedBarConfig)
+    readonly property bool popupGapsZeroed: popoutsConnected || (SettingsData.barUsesConnectedFrameStyle(bar.selectedBarConfig) && bar.selectedBarFrameStyled && !(bar.selectedBarConfig?.useOverlayLayer ?? false))
     readonly property bool selectedBarHasNotch: !bar.selectedBarIsIsland && (bar.selectedBarConfig?.position ?? SettingsData.Position.Top) === SettingsData.Position.Top && bar.selectedBarScreens.some(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null)
     readonly property var selectedIslandNotched: SettingsData.islandMeetsNotch(bar.selectedBarConfig) ? bar.selectedBarScreens.map(screen => DMSService.notchCutout(screen, CompositorService.getScreenScale(screen)) !== null) : []
     readonly property bool selectedIslandHasNotch: selectedIslandNotched.includes(true)
     // A notch decides the shape, so Style only matters while a notchless screen shares the island.
     readonly property bool selectedIslandAllNotched: selectedIslandHasNotch && !selectedIslandNotched.includes(false)
     readonly property bool selectedIslandWraps: selectedIslandAllNotched && bar.islandSetting("islandHardwareNotch") !== "below"
+    readonly property bool cameraNotchBelow: selectedIslandHasNotch && bar.islandSetting("islandHardwareNotch") === "below"
     readonly property int placementIndex: !bar.islandSetting("islandFloating") ? 0 : (bar.islandSetting("islandPlacement") === "free" ? 2 : 1)
 
     function setBarScreenPreferences(barId, prefs) {
@@ -71,14 +92,6 @@ Item {
                 iconName: "vertical_align_center"
                 title: I18n.tr("Position")
                 settingKey: "barPosition"
-
-                SettingsRow {
-                    iconName: "info"
-                    iconColor: Theme.surfaceVariantText
-                    visible: bar.islandShadowedScreenCount > 0
-                    title: I18n.tr("%1 position", "bar info row title, %1 is the bar edge name").arg(bar.positionLabel(bar.selectedBarConfig?.position ?? SettingsData.Position.Top))
-                    subtitle: I18n.tr("The Island holds this edge on a display this bar covers, so the bar stays hidden there")
-                }
 
                 SettingsButtonGroupRow {
                     settingKey: "islandFreeOrientation"
@@ -198,19 +211,14 @@ Item {
                     resetKeys: ["islandNotchBlend"]
                     text: I18n.tr("Match notch color", "island settings toggle: paint the compact island black around the camera notch")
                     description: I18n.tr("Paints the compact island black so it blends with the camera notch", "island settings: match notch color toggle description")
+                    disabledReason: SettingsReason.highContrast(bar.selectedBarConfig, dankBarTab.appearancePage) || (bar.islandSetting("islandCompactColor") ? SettingsReason.disabledBy(SettingsReason.path(dankBarTab.appearancePage, I18n.tr("Collapsed background", "island activity settings"))) : "")
                     checked: bar.islandSetting("islandNotchBlend")
                     onToggled: checked => bar.apply("islandNotchBlend", checked)
                 }
 
                 SettingsRow {
                     visible: dankBarTab.selectedIslandFree
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Drag to move, click to open activities", "island settings: free placement hint")
-                        color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.fontSizeSmall
-                        wrapMode: Text.WordWrap
-                    }
+                    subtitle: I18n.tr("Drag to move, click to open activities", "island settings: free placement hint")
                 }
 
                 SettingsSliderRow {
@@ -231,7 +239,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandOuterGap"
                     tags: ["island", "placement", "gap", "top", "margin"]
-                    visible: dankBarTab.selectedIslandDocked && !dankBarTab.selectedIslandWraps && (!bar.islandSetting("islandNotch") || dankBarTab.selectedIslandAllNotched)
+                    visible: dankBarTab.selectedIslandDocked && (dankBarTab.cameraNotchBelow || (!dankBarTab.selectedIslandWraps && !bar.islandSetting("islandNotch")))
                     resetStore: bar
                     resetKeys: ["islandOuterGap"]
                     text: I18n.tr("Outer gap", "island settings: gap between screen edge and island")
@@ -261,7 +269,7 @@ Item {
                 SettingsSliderRow {
                     settingKey: "islandReserveThickness"
                     tags: ["island", "placement", "reservation", "exclusive", "height", "width", "thickness"]
-                    visible: dankBarTab.selectedIslandDocked
+                    visible: dankBarTab.selectedIslandDocked && !dankBarTab.selectedIslandOverlay
                     resetStore: bar
                     resetKeys: ["islandReserveThickness"]
                     text: bar.selectedBarIsVertical ? I18n.tr("Reserved width", "island settings: reserved strip width slider") : I18n.tr("Reserved height", "island settings: reserved strip height slider")
@@ -270,7 +278,6 @@ Item {
                     maximum: 128
                     step: 1
                     value: bar.islandSetting("islandReserveThickness")
-                    enabled: !bar.islandSetting("islandFloating")
                     onSliderDragFinished: value => bar.apply("islandReserveThickness", value)
                 }
             }
@@ -311,19 +318,11 @@ Item {
                 collapsible: true
                 expanded: false
 
-                SettingsRow {
-                    iconName: "info"
-                    iconColor: Theme.surfaceVariantText
-                    visible: bar.islandShadowsSelectedBar
-                    title: I18n.tr("Bar visibility")
-                    subtitle: I18n.tr("The Island holds this edge on a display this bar covers, so the bar stays hidden there")
-                }
-
                 SettingsToggleSliderRow {
                     resetStore: bar
                     settingKey: "barAutoHide"
                     tags: ["autohide", "auto-hide", "reveal", "intellihide", "delay", "hide"]
-                    visible: !bar.islandShadowsSelectedBar && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
+                    visible: !bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay
                     text: I18n.tr("Auto-hide", "toggle to automatically hide the bar or dock")
                     sliderText: I18n.tr("Hide delay")
                     valueKeys: ["autoHideDelay"]
@@ -345,10 +344,11 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "barAutoHideStrict"
-                    visible: (bar.selectedBarConfig?.autoHide ?? false) && !bar.islandShadowsSelectedBar && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
+                    visible: (bar.selectedBarConfig?.autoHide ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay)
                     tags: ["autohide", "strict", "popout"]
                     text: I18n.tr("Strict auto-hide", "Dank bar setting: hide the bar when the pointer leaves even if a menu or bar popover is still open")
                     description: I18n.tr("Hides even while a bar popout or menu is open", "bar strict auto-hide toggle description")
+                    disabledReason: dankBarTab.manuallyHiddenReason
                     checked: bar.selectedBarConfig?.autoHideStrict ?? false
                     onToggled: toggled => {
                         SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -361,9 +361,10 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barHideWhenWindowsOpen"
                     tags: ["hide", "windows", "empty", "workspace"]
-                    visible: (bar.selectedBarConfig?.autoHide ?? false) && !bar.islandShadowsSelectedBar && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay) && CompositorService.supportsBarAutoHideReveal
+                    visible: (bar.selectedBarConfig?.autoHide ?? false) && (!bar.selectedBarIsIsland || dankBarTab.selectedIslandOverlay) && CompositorService.supportsBarAutoHideReveal
                     text: I18n.tr("Hide when windows open")
                     description: I18n.tr("Stays visible while the workspace has no windows", "bar hide when windows open toggle description")
+                    disabledReason: dankBarTab.manuallyHiddenReason
                     checked: bar.selectedBarConfig?.showOnWindowsOpen ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
                             showOnWindowsOpen: toggled
@@ -373,7 +374,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barOpenOnOverview"
                     tags: ["bar", "overview", "niri", "umbriel", "show"]
-                    visible: CompositorService.supportsNativeOverview && !bar.islandShadowsSelectedBar && !dankBarTab.selectedIslandFree && !bar.selectedBarFrameStyled
+                    visible: CompositorService.supportsNativeOverview && !dankBarTab.freeWithoutSatellites && !bar.selectedBarFrameStyled
                     text: I18n.tr("Show on overview")
                     checked: bar.selectedBarConfig?.openOnOverview ?? false
                     onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -384,7 +385,7 @@ Item {
                 SettingsToggleRow {
                     settingKey: "barManualVisibility"
                     tags: ["manual", "show", "hide", "ipc", "toggle"]
-                    visible: !bar.islandOwnsSelectedBarTop
+                    visible: !bar.selectedBarIsIsland
                     text: I18n.tr("Manual show/hide")
                     description: I18n.tr("Off keeps the bar hidden until turned back on or shown over IPC", "bar manual visibility toggle description")
                     checked: bar.selectedBarConfig?.visible ?? true
@@ -490,6 +491,7 @@ Item {
                     tags: ["frame", "connected", "launcher", "arc", "extender", "center"]
                     visible: SettingsData.frameMode === "connected"
                     text: I18n.tr("Arc extender")
+                    disabledReason: dankBarTab.launcherLayerReason
                     checked: SettingsData.frameLauncherArcExtender
                     onToggled: checked => SettingsData.set("frameLauncherArcExtender", checked)
                 }
@@ -515,20 +517,22 @@ Item {
             when: bar.selectedBarConfig?.enabled ?? false
 
             SettingsToggleCard {
+                id: hoverPopoutsCard
+
+                readonly property string blockedReason: dankBarTab.clickThroughReason || (dankBarTab.satellitesOff ? SettingsReason.requires(SettingsReason.path(dankBarTab.appearancePage, I18n.tr("Satellites", "island settings: satellite widgets card title"))) : "")
+
                 settingKey: "hoverPopouts"
                 tags: ["bar", "hover", "popout", "reveal", "widget", "delay"]
                 iconName: "touch_app"
                 title: I18n.tr("Hover popouts")
-                description: enabled ? "" : dankBarTab.clickThroughHint
-                enabled: !(bar.selectedBarConfig?.clickThrough ?? false)
-                opacity: (bar.selectedBarConfig?.clickThrough ?? false) ? 0.5 : 1.0
+                disabledReason: blockedReason
                 checked: bar.selectedBarConfig?.hoverPopouts ?? false
                 onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
                         hoverPopouts: checked
                     })
 
                 SettingsSliderRow {
-                    visible: bar.selectedBarConfig?.hoverPopouts ?? false
+                    visible: hoverPopoutsCard.checked && hoverPopoutsCard.blockedReason === ""
                     text: I18n.tr("Open delay")
                     resetStore: bar
                     resetKeys: ["hoverPopoutDelay"]
@@ -546,58 +550,13 @@ Item {
         }
 
         SettingsDeferred {
-            when: (bar.selectedBarConfig?.enabled ?? false) && !dankBarTab.selectedIslandFree
+            when: (bar.selectedBarConfig?.enabled ?? false) && (!dankBarTab.freeWithoutSatellites || (bar.widgetsScrollBrightness && BrightnessService.brightnessAvailable))
 
-            SettingsToggleCard {
-                id: scrollCard
-                iconName: "mouse"
-                settingKey: "barScrollWheel"
-                tags: ["scroll", "wheel", "workspace", "focus", "window", "axis", "volume", "audio", "brightness", "shift", "edge", "island", "widget"]
-                title: I18n.tr("Scroll wheel")
-                checked: bar.selectedBarConfig?.scrollEnabled ?? true
-                onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
-                        scrollEnabled: checked
-                    })
+            Column {
+                id: scrollCards
 
-                readonly property string effectiveYBehavior: bar.selectedBarConfig?.scrollYBehavior || "workspace"
-                readonly property string effectiveXBehavior: bar.selectedBarConfig?.scrollXBehavior || "focusWindow"
-                readonly property bool showBrightnessOption: BrightnessService.brightnessAvailable || effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness"
-                readonly property bool usesBrightnessScroll: showBrightnessOption && (effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness")
-                readonly property var behaviors: {
-                    const list = ["none", "workspace"];
-                    if (CompositorService.canStepWindowFocus)
-                        list.push("focusWindow");
-                    list.push("volume");
-                    if (showBrightnessOption)
-                        list.push("brightness");
-                    return list;
-                }
-                readonly property var behaviorLabels: {
-                    const list = [I18n.tr("None"), I18n.tr("Workspace")];
-                    if (CompositorService.canStepWindowFocus)
-                        list.push(I18n.tr("Focus window"));
-                    list.push(I18n.tr("Volume"));
-                    if (showBrightnessOption)
-                        list.push(I18n.tr("Brightness"));
-                    return list;
-                }
-                readonly property var scrollableWidgetSpecs: ({
-                        "workspaceSwitcher": {
-                            "visible": CompositorService.supportsWorkspaces
-                        },
-                        "runningApps": {
-                            "visible": true
-                        },
-                        "music": {
-                            "visible": true
-                        },
-                        "battery": {
-                            "visible": BrightnessService.brightnessAvailable
-                        },
-                        "controlCenterButton": {
-                            "visible": true
-                        }
-                    })
+                width: parent?.width ?? 0
+                spacing: SettingsMetrics.cardGap
 
                 function widgetScrollActionText(widgetType, entry) {
                     switch (widgetType) {
@@ -654,57 +613,26 @@ Item {
                 }
 
                 readonly property var scrollableWidgets: {
-                    SettingsData.barConfigs;
-                    const config = bar.selectedBarConfig;
-                    if (!config)
-                        return [];
-                    if (bar.selectedBarIsIsland && !bar.islandSetting("islandSatellitesEnabled"))
-                        return [];
-                    const sections = bar.selectedBarIsIsland ? ["left", "right"] : ["left", "center", "right"];
                     const catalogById = {};
                     for (let i = 0; i < BarWidgetCatalog.widgets.length; i++) {
                         const w = BarWidgetCatalog.widgets[i];
                         catalogById[w.id] = w;
                     }
-                    const rawMatches = [];
                     const countByType = {};
                     const countByTypeSection = {};
-                    for (let s = 0; s < sections.length; s++) {
-                        const sectionId = sections[s];
-                        const list = config[sectionId + "Widgets"] ?? [];
-                        for (let idx = 0; idx < list.length; idx++) {
-                            const raw = list[idx];
-                            const entry = typeof raw === "string" ? {
-                                "id": raw,
-                                "enabled": true
-                            } : raw;
-                            if (!entry || entry.enabled === false)
-                                continue;
-                            const widgetType = entry.widgetId ?? entry.id ?? "";
-                            const spec = scrollCard.scrollableWidgetSpecs[widgetType];
-                            if (!spec || !spec.visible)
-                                continue;
-                            if (widgetType === "music" && SettingsData.widgetOption("music", entry, "mediaStyle") === "activity")
-                                continue;
-                            countByType[widgetType] = (countByType[widgetType] || 0) + 1;
-                            const secKey = widgetType + ":" + sectionId;
-                            countByTypeSection[secKey] = (countByTypeSection[secKey] || 0) + 1;
-                            rawMatches.push({
-                                "widgetType": widgetType,
-                                "sectionId": sectionId,
-                                "index": idx,
-                                "entry": entry,
-                                "catalog": catalogById[widgetType] ?? null
-                            });
-                        }
+                    for (const match of bar.scrollableEntries) {
+                        countByType[match.widgetType] = (countByType[match.widgetType] || 0) + 1;
+                        const secKey = match.widgetType + ":" + match.sectionId;
+                        countByTypeSection[secKey] = (countByTypeSection[secKey] || 0) + 1;
                     }
                     const seenSectionOrdinal = {};
-                    return rawMatches.map(item => {
-                        const baseLabel = item.catalog?.text ?? item.widgetType;
+                    return bar.scrollableEntries.map(item => {
+                        const catalog = catalogById[item.widgetType];
+                        const baseLabel = catalog?.text ?? item.widgetType;
                         let label = baseLabel;
                         if (countByType[item.widgetType] > 1) {
                             const secKey = item.widgetType + ":" + item.sectionId;
-                            const secLabel = scrollCard.sectionLabelFor(item.sectionId);
+                            const secLabel = scrollCards.sectionLabelFor(item.sectionId);
                             if (countByTypeSection[secKey] > 1) {
                                 const n = (seenSectionOrdinal[secKey] || 0) + 1;
                                 seenSectionOrdinal[secKey] = n;
@@ -720,118 +648,186 @@ Item {
                             "index": item.index,
                             "entry": item.entry,
                             "label": label,
-                            "catalogDescription": item.catalog?.description ?? "",
-                            "icon": item.catalog?.icon ?? "widgets",
-                            "actionSummary": scrollCard.widgetScrollActionText(item.widgetType, item.entry),
+                            "catalogDescription": catalog?.description ?? "",
+                            "icon": catalog?.icon ?? "widgets",
+                            "actionSummary": scrollCards.widgetScrollActionText(item.widgetType, item.entry),
                             "scrollEnabled": scrollOn
                         };
                     });
                 }
 
-                function labelForBehavior(behavior, fallback = "none") {
-                    const idx = behaviors.indexOf(behavior ?? fallback);
-                    return behaviorLabels[idx >= 0 ? idx : 0];
-                }
+                readonly property bool scrollWheelShown: !dankBarTab.freeWithoutSatellites && (bar.selectedBarConfig?.scrollEnabled ?? true)
+                readonly property bool stepWithWidgets: !scrollWheelShown && bar.widgetsScrollBrightness && BrightnessService.brightnessAvailable
 
-                SettingsDropdownRow {
-                    text: I18n.tr("Vertical", "bar scroll wheel vertical axis label")
-                    resetStore: bar
-                    resetKeys: ["scrollYBehavior"]
-                    options: scrollCard.behaviorLabels
-                    dropdownWidth: Theme.smallBreakpoint / 2
-                    currentValue: scrollCard.labelForBehavior(scrollCard.effectiveYBehavior, "workspace")
-                    onValueChanged: value => {
-                        const idx = scrollCard.behaviorLabels.indexOf(value);
-                        SettingsData.updateBarConfig(bar.selectedBarId, {
-                            scrollYBehavior: idx >= 0 ? scrollCard.behaviors[idx] : "none"
-                        });
+                Component { // search: scrollCards.scrollWheelShown && scrollCard.usesBrightnessScroll || scrollCards.stepWithWidgets
+                    id: brightnessStepRow
+
+                    SettingsSliderRow {
+                        // In a Loader the row would paint over the card's background
+                        paintBackground: false
+                        settingKey: "barScrollBrightnessStep"
+                        tags: ["bar", "scroll", "wheel", "brightness", "step", "backlight"]
+                        text: I18n.tr("Brightness step", "bar scroll wheel brightness step slider")
+                        resetStore: bar
+                        resetKeys: ["scrollBrightnessStep"]
+                        value: bar.selectedBarConfig?.scrollBrightnessStep ?? 5
+                        minimum: 1
+                        maximum: 25
+                        step: 1
+                        unit: "%"
+                        onSliderDragFinished: newValue => SettingsData.updateBarConfig(bar.selectedBarId, {
+                                scrollBrightnessStep: newValue
+                            })
                     }
                 }
 
-                SettingsDropdownRow {
-                    text: I18n.tr("Horizontal", "bar scroll wheel horizontal axis label")
-                    resetStore: bar
-                    resetKeys: ["scrollXBehavior"]
-                    options: scrollCard.behaviorLabels
-                    dropdownWidth: Theme.smallBreakpoint / 2
-                    currentValue: scrollCard.labelForBehavior(scrollCard.effectiveXBehavior, "focusWindow")
-                    onValueChanged: value => {
-                        const idx = scrollCard.behaviorLabels.indexOf(value);
-                        SettingsData.updateBarConfig(bar.selectedBarId, {
-                            scrollXBehavior: idx >= 0 ? scrollCard.behaviors[idx] : "none"
-                        });
-                    }
-                }
-
-                SettingsSliderRow {
-                    visible: scrollCard.usesBrightnessScroll
-                    settingKey: "barScrollBrightnessStep"
-                    tags: ["bar", "scroll", "wheel", "brightness", "step", "backlight"]
-                    text: I18n.tr("Brightness step", "bar scroll wheel brightness step slider")
-                    resetStore: bar
-                    resetKeys: ["scrollBrightnessStep"]
-                    value: bar.selectedBarConfig?.scrollBrightnessStep ?? 5
-                    minimum: 1
-                    maximum: 25
-                    step: 1
-                    unit: "%"
-                    onSliderDragFinished: newValue => SettingsData.updateBarConfig(bar.selectedBarId, {
-                            scrollBrightnessStep: newValue
-                        })
-                }
-
-                SettingsToggleRow {
-                    visible: !bar.selectedBarIsIsland && !bar.selectedBarFrameStyled
-                    text: I18n.tr("Extend to screen edge", "bar scroll wheel toggle")
-                    description: I18n.tr("Scroll in the gap between the bar and the display edge", "bar extend scroll to screen edge toggle description")
-                    settingKey: "barScrollExtendToEdge"
-                    tags: ["bar", "scroll", "wheel", "edge", "gap", "top", "margin", "fitts"]
-                    checked: bar.selectedBarConfig?.scrollExtendToEdge ?? true
+                SettingsToggleCard {
+                    id: scrollCard
+                    visible: !dankBarTab.freeWithoutSatellites
+                    iconName: "mouse"
+                    settingKey: "barScrollWheel"
+                    tags: ["scroll", "wheel", "workspace", "focus", "window", "axis", "volume", "audio", "brightness", "shift", "edge", "island", "widget"]
+                    title: I18n.tr("Scroll wheel")
+                    checked: bar.selectedBarConfig?.scrollEnabled ?? true
                     onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
-                            scrollExtendToEdge: checked
+                            scrollEnabled: checked
                         })
+
+                    readonly property string effectiveYBehavior: bar.selectedBarConfig?.scrollYBehavior || "workspace"
+                    readonly property string effectiveXBehavior: bar.selectedBarConfig?.scrollXBehavior || "focusWindow"
+                    readonly property bool showBrightnessOption: BrightnessService.brightnessAvailable || effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness"
+                    readonly property bool usesBrightnessScroll: BrightnessService.brightnessAvailable && (effectiveYBehavior === "brightness" || effectiveXBehavior === "brightness" || bar.widgetsScrollBrightness)
+                    readonly property var behaviors: {
+                        const list = ["none"];
+                        if (CompositorService.hasWorkspaceIpc)
+                            list.push("workspace");
+                        if (CompositorService.canStepWindowFocus)
+                            list.push("focusWindow");
+                        list.push("volume");
+                        if (showBrightnessOption)
+                            list.push("brightness");
+                        return list;
+                    }
+                    readonly property var behaviorLabels: {
+                        const list = [I18n.tr("None")];
+                        if (CompositorService.hasWorkspaceIpc)
+                            list.push(I18n.tr("Workspace"));
+                        if (CompositorService.canStepWindowFocus)
+                            list.push(I18n.tr("Focus window"));
+                        list.push(I18n.tr("Volume"));
+                        if (showBrightnessOption)
+                            list.push(I18n.tr("Brightness"));
+                        return list;
+                    }
+
+                    function labelForBehavior(behavior, fallback = "none") {
+                        const idx = behaviors.indexOf(behavior ?? fallback);
+                        return behaviorLabels[idx >= 0 ? idx : 0];
+                    }
+
+                    SettingsDropdownRow {
+                        text: I18n.tr("Vertical", "bar scroll wheel vertical axis label")
+                        resetStore: bar
+                        resetKeys: ["scrollYBehavior"]
+                        options: scrollCard.behaviorLabels
+                        dropdownWidth: Theme.smallBreakpoint / 2
+                        currentValue: scrollCard.labelForBehavior(scrollCard.effectiveYBehavior, "workspace")
+                        onValueChanged: value => {
+                            const idx = scrollCard.behaviorLabels.indexOf(value);
+                            SettingsData.updateBarConfig(bar.selectedBarId, {
+                                scrollYBehavior: idx >= 0 ? scrollCard.behaviors[idx] : "none"
+                            });
+                        }
+                    }
+
+                    SettingsDropdownRow {
+                        text: I18n.tr("Horizontal", "bar scroll wheel horizontal axis label")
+                        resetStore: bar
+                        resetKeys: ["scrollXBehavior"]
+                        options: scrollCard.behaviorLabels
+                        dropdownWidth: Theme.smallBreakpoint / 2
+                        currentValue: scrollCard.labelForBehavior(scrollCard.effectiveXBehavior, "focusWindow")
+                        onValueChanged: value => {
+                            const idx = scrollCard.behaviorLabels.indexOf(value);
+                            SettingsData.updateBarConfig(bar.selectedBarId, {
+                                scrollXBehavior: idx >= 0 ? scrollCard.behaviors[idx] : "none"
+                            });
+                        }
+                    }
+
+                    Loader {
+                        readonly property bool isSettingsRow: true
+
+                        width: parent.width
+                        // Stays loaded while hidden, so a search result can still find its card
+                        active: !scrollCards.stepWithWidgets
+                        visible: scrollCards.scrollWheelShown && scrollCard.usesBrightnessScroll
+                        sourceComponent: brightnessStepRow
+                    }
+
+                    SettingsToggleRow {
+                        visible: !bar.selectedBarIsIsland && !bar.selectedBarFrameStyled && !(bar.selectedBarConfig?.attachToScreenEdge ?? false) && (bar.selectedBarConfig?.spacing ?? 4) > 0
+                        text: I18n.tr("Extend to screen edge", "bar scroll wheel toggle")
+                        description: I18n.tr("Scroll in the gap between the bar and the display edge", "bar extend scroll to screen edge toggle description")
+                        disabledReason: dankBarTab.edgeStripKept ? "" : dankBarTab.clickThroughReason
+                        settingKey: "barScrollExtendToEdge"
+                        tags: ["bar", "scroll", "wheel", "edge", "gap", "top", "margin", "fitts"]
+                        checked: bar.selectedBarConfig?.scrollExtendToEdge ?? true
+                        onToggled: checked => SettingsData.updateBarConfig(bar.selectedBarId, {
+                                scrollExtendToEdge: checked
+                            })
+                    }
+
+                    SettingsToggleRow {
+                        // An auto-hiding island keeps a 1px strip at the display edge, which still scrolls in Overlay
+                        visible: dankBarTab.selectedIslandDocked && (!dankBarTab.selectedIslandOverlay || (bar.selectedBarConfig?.autoHide ?? false))
+                        text: I18n.tr("Scroll on empty strip", "island scroll wheel toggle")
+                        description: I18n.tr("Scroll in the empty space next to the island and satellite widgets", "island scroll empty strip toggle description")
+                        settingKey: "islandScrollEmptyStrip"
+                        tags: ["island", "bar", "scroll", "wheel", "empty", "strip", "gap"]
+                        checked: bar.islandSetting("islandScrollEmptyStrip")
+                        onToggled: checked => bar.apply("islandScrollEmptyStrip", checked)
+                    }
                 }
 
-                SettingsToggleRow {
-                    visible: dankBarTab.selectedIslandDocked
-                    enabled: !dankBarTab.selectedIslandOverlay
-                    text: I18n.tr("Scroll on empty strip", "island scroll wheel toggle")
-                    description: dankBarTab.selectedIslandOverlay ? I18n.tr("Overlay placement passes empty strip input through to windows", "island scroll empty strip disabled hint") : I18n.tr("Scroll in the empty space next to the island and satellite widgets", "island scroll empty strip toggle description")
-                    settingKey: "islandScrollEmptyStrip"
-                    tags: ["island", "bar", "scroll", "wheel", "empty", "strip", "gap"]
-                    checked: !dankBarTab.selectedIslandOverlay && bar.islandSetting("islandScrollEmptyStrip")
-                    onToggled: checked => bar.apply("islandScrollEmptyStrip", checked)
-                }
-
-                SettingsRow {
-                    visible: scrollCard.scrollableWidgets.length > 0
+                SettingsCard {
+                    iconName: "widgets"
                     settingKey: "barScrollableWidgets"
                     tags: ["bar", "scroll", "wheel", "widget", "override", "workspace", "media", "volume", "brightness"]
                     title: I18n.tr("Widget scroll", "bar scroll wheel section header for per-widget scroll toggles")
-                    subtitle: I18n.tr("Turn off a widget to use the bar scroll action over it", "bar widget scroll section subtitle")
-                }
+                    description: scrollCards.scrollWheelShown ? I18n.tr("Turn off a widget to use the bar scroll action over it", "bar widget scroll section subtitle") : ""
+                    visible: bar.scrollableEntries.length > 0 || scrollCards.stepWithWidgets
 
-                Repeater {
-                    model: scrollCard.scrollableWidgets
+                    Repeater {
+                        model: scrollCards.scrollableWidgets
 
-                    delegate: SettingsSplitRow {
-                        required property var modelData
+                        delegate: SettingsSplitRow {
+                            required property var modelData
 
-                        iconName: modelData.icon
-                        iconColor: modelData.scrollEnabled ? Theme.primary : Theme.onSurfaceVariant
-                        title: modelData.label
-                        subtitle: modelData.actionSummary
-                        navigable: true
-                        checked: modelData.scrollEnabled
-                        onNavigated: keyboard => scrollCard.openWidgetSettings(modelData, keyboard)
-                        onToggled: checked => {
-                            const patch = modelData.widgetType === "music" ? {
-                                "audioScrollMode": checked ? "volume" : "nothing"
-                            } : {
-                                "scrollEnabled": checked
-                            };
-                            SettingsData.updateBarWidget(bar.selectedBarConfig?.id ?? bar.selectedBarId, modelData.sectionId, modelData.index, patch);
+                            iconName: modelData.icon
+                            iconColor: modelData.scrollEnabled ? Theme.primary : Theme.onSurfaceVariant
+                            title: modelData.label
+                            subtitle: modelData.actionSummary
+                            navigable: true
+                            checked: modelData.scrollEnabled
+                            onNavigated: keyboard => scrollCards.openWidgetSettings(modelData, keyboard)
+                            onToggled: checked => {
+                                const patch = modelData.widgetType === "music" ? {
+                                    "audioScrollMode": checked ? "volume" : "nothing"
+                                } : {
+                                    "scrollEnabled": checked
+                                };
+                                SettingsData.updateBarWidget(bar.selectedBarConfig?.id ?? bar.selectedBarId, modelData.sectionId, modelData.index, patch);
+                            }
                         }
+                    }
+
+                    Loader {
+                        readonly property bool isSettingsRow: true
+
+                        active: scrollCards.stepWithWidgets
+                        visible: active
+                        sourceComponent: brightnessStepRow
                     }
                 }
             }
@@ -924,10 +920,10 @@ Item {
                     SettingsToggleRow {
                         settingKey: "barClickThrough"
                         tags: ["clickthrough", "click", "through", "mouse", "input", "mask", "passthrough"]
-                        visible: !bar.islandOwnsSelectedBarTop
+                        visible: SettingsData.barCanClickThrough(bar.selectedBarConfig)
                         text: I18n.tr("Click through")
                         description: I18n.tr("Clicks on empty bar space reach the windows below", "bar click through toggle description")
-                        checked: bar.selectedBarConfig?.clickThrough ?? false
+                        checked: dankBarTab.clickThroughActive
                         onToggled: toggled => SettingsData.updateBarConfig(bar.selectedBarId, {
                                 clickThrough: toggled
                             })
@@ -936,8 +932,10 @@ Item {
                     SettingsToggleRow {
                         settingKey: "barUseOverlayLayer"
                         tags: ["bar", "fullscreen", "overlay", "layer"]
-                        visible: !bar.islandOwnsSelectedBarTop && !(bar.selectedBarFrameStyled && !SettingsData.connectedFrameModeActive)
+                        visible: !bar.selectedBarIsIsland && (!bar.selectedBarFrameStyled || SettingsData.connectedFrameModeActive)
                         text: I18n.tr("Use overlay layer")
+                        // The switch also takes the bar out of a connected frame, which the variable doesn't change
+                        disabledReason: SettingsData.connectedFrameModeActive && bar.frameStyledScreenCount > 0 ? "" : dankBarTab.layerEnvReason
                         checked: bar.selectedBarConfig?.useOverlayLayer ?? false
                         onToggled: toggled => {
                             SettingsData.updateBarConfig(bar.selectedBarId, {
@@ -952,7 +950,7 @@ Item {
                         resetStore: bar
                         resetKeys: ["hideOnFullscreen"]
                         tags: ["bar", "fullscreen", "hide", "visibility"]
-                        visible: CompositorService.isNiri && !bar.islandOwnsSelectedBarTop && (bar.selectedBarConfig?.useOverlayLayer ?? false)
+                        visible: CompositorService.isNiri && dankBarTab.onOverlayLayer && !bar.selectedBarIsIsland && !bar.selectedBarFrameStyled && !(bar.selectedBarConfig?.autoHide ?? false)
                         text: I18n.tr("Hide bar on fullscreen", "bar visibility toggle")
                         description: I18n.tr("Slide the bar away over fullscreen applications. Move the pointer to the screen edge to reveal it.", "bar fullscreen auto-hide description")
                         checked: bar.selectedBarConfig?.hideOnFullscreen ?? false
@@ -964,24 +962,17 @@ Item {
                     SettingsToggleRow {
                         settingKey: "islandUseOverlayLayer"
                         tags: ["island", "fullscreen", "overlay", "layer"]
-                        visible: bar.selectedBarIsIsland && !bar.selectedBarFrameStyled
+                        visible: bar.selectedBarIsIsland
                         text: I18n.tr("Use overlay layer")
+                        disabledReason: dankBarTab.layerEnvReason
                         checked: bar.islandSetting("islandUseOverlayLayer")
                         onToggled: checked => bar.apply("islandUseOverlayLayer", checked)
-                    }
-
-                    SettingsControlledBy {
-                        visible: bar.selectedBarFrameStyled && (bar.selectedBarIsIsland || (!bar.islandOwnsSelectedBarTop && !SettingsData.connectedFrameModeActive))
-                        parentModal: dankBarTab.parentModal
-                        section: "frameBorder"
-                        settingLabel: I18n.tr("Use overlay layer")
-                        reason: I18n.tr("Disabled by Frame Mode")
                     }
 
                     SettingsToggleRow {
                         settingKey: "barMaximizeDetection"
                         tags: ["maximize", "gaps", "border", "fullscreen"]
-                        visible: CompositorService.supportsBarAutoHideReveal && !bar.selectedBarFrameStyled
+                        visible: CompositorService.supportsBarAutoHideReveal && !bar.selectedBarIsIsland && (!SettingsData.frameEnabled || (!bar.selectedBarFrameStyled && (bar.selectedBarConfig?.gothCornersEnabled ?? false)))
                         text: I18n.tr("Maximize detection")
                         description: I18n.tr("Drops bar gaps and rounding while a window is maximized", "bar maximize detection toggle description")
                         checked: bar.selectedBarConfig?.maximizeDetection ?? true
@@ -990,18 +981,10 @@ Item {
                             })
                     }
 
-                    SettingsControlledBy {
-                        visible: CompositorService.supportsBarAutoHideReveal && bar.selectedBarFrameStyled
-                        parentModal: dankBarTab.parentModal
-                        section: "frameBorder"
-                        settingLabel: I18n.tr("Maximize detection")
-                        reason: I18n.tr("Disabled by Frame Mode")
-                    }
-
                     SettingsSliderRow {
                         settingKey: "barExclusiveZone"
                         tags: ["exclusive", "zone", "reserved", "offset"]
-                        visible: !bar.islandOwnsSelectedBarTop && !bar.selectedBarFrameStyled
+                        visible: !bar.selectedBarIsIsland && !bar.selectedBarFrameStyled
                         text: I18n.tr("Exclusive zone offset")
                         description: I18n.tr("Grows or shrinks the space windows keep clear", "bar and dock exclusive zone offset slider description")
                         resetStore: bar
@@ -1042,12 +1025,12 @@ Item {
                     }
 
                     SettingsControlledBy {
-                        visible: dankBarTab.popupGapsZeroed
-                        target: dankBarTab.popupGapsFramed ? "" : "appearance"
+                        visible: dankBarTab.popoutsConnected
+                        target: "appearance"
                         parentModal: dankBarTab.parentModal
-                        section: dankBarTab.popupGapsFramed ? "frameBorder" : (bar.selectedBarIsIsland ? "islandSatellites" : "barCorners")
+                        section: bar.selectedBarIsIsland ? "islandSatellites" : "barCorners"
                         settingLabel: I18n.tr("Auto popup gaps")
-                        reason: dankBarTab.popupGapsFramed ? I18n.tr("Disabled by Frame Mode") : I18n.tr("Disabled by Connected popouts", "bar popouts card, Connected popouts is the Appearance toggle name")
+                        reason: SettingsReason.disabledBy(I18n.tr("Connected popouts", "bar settings: popouts join the bar or satellite background"))
                     }
                 }
             }

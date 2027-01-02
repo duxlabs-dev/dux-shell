@@ -152,6 +152,22 @@ function outlinePath(shape) {
     return found ? found[1] : "";
 }
 
+// A centered rounded rect that stays inside each outline, for blur regions that take only a rect and a radius:
+// side and corner radius as fractions of the tile; the hexagon, cookie and clover get their inscribed circle.
+const INNER_RECTS = {
+    circle: [62 / 64, 0.5],
+    squircle: [1, 0.27],
+    rounded: [1, 14 / 64],
+    square: [1, 0],
+    hexagon: [0.887, 0.5],
+    cookie: [0.9, 0.5],
+    clover: [0.79, 0.5]
+};
+
+function innerRect(shape) {
+    return INNER_RECTS[shape] || null;
+}
+
 // Fraction of the tile from its center to each outline's farthest point.
 const REACH = {
     circle: 0.5,
@@ -219,6 +235,15 @@ const DEFAULT_FINISH_STRENGTH = 50;
 // An integer tone in [low, high], or -1 for the pack's own default.
 function tone(value, low, high) {
     return Number.isInteger(value) && value >= low && value <= high ? value : -1;
+}
+
+// The lowest opacity dux-icons gives a Glass tile at this finish strength; every other style's tiles are opaque.
+function tileAlpha(picked, appStyle, strength) {
+    if (!isSelf(picked) || appStyle !== "glass")
+        return 1;
+    const value = tone(strength, 0, 100);
+    const scale = (value < 0 ? DEFAULT_FINISH_STRENGTH : value) / DEFAULT_FINISH_STRENGTH;
+    return scale <= 1 ? 0.12 + 0.18 * scale : 0.3 + 0.5 * (scale - 1);
 }
 
 // Whether app icons keep their own colors.

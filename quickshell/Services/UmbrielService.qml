@@ -8,7 +8,9 @@ import Quickshell.Io
 import qs.Common
 import qs.Services
 import qs.DCommon.Common as DCommon
+import "../Common/CompositorAnimations.js" as CompositorAnimations
 import "../Common/UmbrielConfig.js" as UmbrielConfig
+import "../Common/WindowModel.js" as WindowModel
 
 Singleton {
     id: root
@@ -21,6 +23,7 @@ Singleton {
     readonly property string dmsDir: configDir + "/dms"
     readonly property string layoutPath: dmsDir + "/layout.toml"
     readonly property string cursorPath: dmsDir + "/cursor.toml"
+    readonly property string animationsPath: dmsDir + "/animations.toml"
     readonly property string writeFragmentScript: [
         "dir=$1",
         "path=$2",
@@ -58,8 +61,17 @@ Singleton {
     property bool active: false
     property var layoutShadowed: []
     property var cursorShadowed: []
+    property var animationsShadowed: []
     property bool layoutWriteFailed: false
     property bool cursorWriteFailed: false
+    property bool animationsWriteFailed: false
+    property bool layoutIncluded: true
+    property bool optionsWanted: false
+    property bool animationsWanted: false
+    property var optionSchema: null
+    property var _optionSchemaWaiters: []
+    property var activeOptions: ({})
+    property var lockedOptions: []
     property int _shadowRevision: 0
     property int _lastGapValue: -1
     property var _fragmentWriting: ({})
@@ -70,6 +82,7 @@ Singleton {
     property var workspaces: []
     property var windows: []
     property var outputs: []
+    property var scratchpads: []
     property bool focusedOutputHorizontal: false
     property int _axisRequestId: 0
     property bool _overviewAxisReady: false
@@ -112,8 +125,10 @@ Singleton {
         _shadowRevision++;
         layoutWriteFailed = false;
         cursorWriteFailed = false;
+        animationsWriteFailed = false;
         layoutShadowed = [];
         cursorShadowed = [];
+        animationsShadowed = [];
         _fragmentLastContent = ({});
     }
 
@@ -122,7 +137,82 @@ Singleton {
         interval: 250
         repeat: false
         running: false
-        onTriggered: root.refreshShadowState()
+        onTriggered: {
+            root.refreshShadowState();
+            root.refreshScratchpads();
+        }
+    }
+
+    onOptionsWantedChanged: {
+        if (optionsWanted)
+            _withOptionSchema(() => refreshActiveOptions(true));
+        else
+            optionsConfirmTimer.stop();
+    }
+
+    onAnimationsWantedChanged: {
+        if (animationsWanted)
+            _checkAnimationsShadow(_shadowRevision, true);
+    }
+
+    // Reset store for the option rows; keys are Umbriel config paths.
+    readonly property QtObject options: QtObject {
+        function defaultFor(path) {
+            return root.optionSchema?.[path]?.def ?? null;
+        }
+
+        function supports(path) {
+            return root.activeOptions[path] !== undefined;
+        }
+
+        function isLocked(path) {
+            return root.lockedOptions.includes(path);
+        }
+
+        function setting(path) {
+            const active = root.activeOptions[path] ?? defaultFor(path);
+            return isLocked(path) ? active : (SettingsData.umbrielOptions?.[path] ?? active);
+        }
+
+        function apply(path, value) {
+            applyAll({
+                [path]: value
+            });
+        }
+
+        function applyAll(values) {
+            const next = Object.assign({}, SettingsData.umbrielOptions);
+            const active = Object.assign({}, root.activeOptions);
+            for (const path in values) {
+                if (values[path] !== defaultFor(path)) {
+                    next[path] = values[path];
+                    continue;
+                }
+                delete next[path];
+                // Show the default now; the check after the write corrects it if config.toml sets something else.
+                if (!isLocked(path))
+                    active[path] = defaultFor(path);
+            }
+            root.activeOptions = active;
+            SettingsData.set("umbrielOptions", next);
+        }
+
+        function isDefault(paths) {
+            return paths.every(path => (SettingsData.umbrielOptions?.[path] ?? defaultFor(path)) === defaultFor(path));
+        }
+
+        function resetToDefault(paths) {
+            const values = {};
+            for (const path of paths)
+                values[path] = defaultFor(path);
+            applyAll(values);
+        }
+    }
+
+    Timer {
+        id: optionsConfirmTimer
+        interval: 400
+        onTriggered: root.refreshActiveOptions(true)
     }
 
     // Umbriel reloads watched fragments asynchronously, so a mismatch is confirmed before warning.
@@ -399,6 +489,89 @@ Singleton {
         });
     }
 
+    // Umbriel does not announce config reloads, so callers also refresh when they need the names.
+    function refreshScratchpads() {
+        Proc.runCommand("umbriel-scratchpads", ["umbriel", "config", "get", "scratchpad"], (output, exitCode) => {
+            // The key does not exist until a scratchpad is declared.
+            let names = [];
+            try {
+                if (exitCode === 0)
+                    names = JSON.parse(output).map(pad => pad.name);
+            } catch (e) {
+                log.warn("Could not read the Umbriel scratchpads:", e);
+            }
+            if (JSON.stringify(names) !== JSON.stringify(scratchpads))
+                scratchpads = names;
+        }, 0);
+    }
+
+    function activeWindow() {
+        const focusedId = workspaces.find(ws => ws.focused)?.focused_window;
+        return windows.find(win => win.active) ?? windows.find(win => win.id === focusedId) ?? null;
+    }
+
+    function toggleScratchpad(name) {
+        return _sendScratchpadAction("scratchpad-toggle", _scratchpadTarget(name), "", "");
+    }
+
+    function moveToScratchpad(windowId, name) {
+        const workspace = workspaces.find(ws => ws.focused);
+        const focusedId = activeWindow()?.id ?? "";
+        if (!_sendScratchpadAction("window-move-to-scratchpad", _scratchpadTarget(name), windowId, focusedId))
+            return false;
+        if (windowId === focusedId)
+            return true;
+        if (focusedId) {
+            socket.send({
+                "cmd": "action",
+                "action": "window-focus",
+                "window": focusedId
+            });
+            return true;
+        }
+        // Switching to the workspace already shown would trigger back_and_forth.
+        const win = windows.find(w => w.id === windowId);
+        if (workspace && win?.output === workspace.output && win.workspace !== workspace.id)
+            switchWorkspace(workspace.index, workspace.output);
+        return true;
+    }
+
+    function restoreFromScratchpad(win) {
+        _sendScratchpadAction("window-restore-from-scratchpad", win.scratchpad, win.id, activeWindow()?.id ?? "");
+    }
+
+    function _scratchpadTarget(name) {
+        const target = WindowModel.umbrielScratchpadTarget(scratchpads, name);
+        if (target === null)
+            refreshScratchpads();
+        return target;
+    }
+
+    function _sendScratchpadAction(action, target, windowId, focusedId) {
+        if (!socket.linkUp || target === null)
+            return false;
+        for (const message of WindowModel.umbrielScratchpadActions(action, target, windowId, focusedId))
+            socket.send(Object.assign({
+                "cmd": "action"
+            }, message));
+        return true;
+    }
+
+    function focusWindow(windowId) {
+        const id = String(windowId ?? "");
+        if (!id)
+            return;
+        if (!socket.linkUp) {
+            action("window-focus", id);
+            return;
+        }
+        socket.send({
+            "cmd": "action",
+            "action": "window-focus",
+            "window": id
+        });
+    }
+
     function closeOverview() {
         if (!overviewOpen || _overviewClosing)
             return;
@@ -431,8 +604,12 @@ Singleton {
     function generateLayoutConfig() {
         if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
             return;
+        if (!optionSchema && Object.keys(SettingsData.umbrielOptions ?? {}).length > 0) {
+            _withOptionSchema(generateLayoutConfig);
+            return;
+        }
         const spacing = Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4));
-        const config = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing);
+        const config = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing, optionSchema);
         writeFragment("layout", layoutPath, config.content);
     }
 
@@ -443,9 +620,21 @@ Singleton {
         writeFragment("cursor", cursorPath, config.content);
     }
 
+    function generateAnimationsConfig() {
+        if (!CompositorService.isUmbriel || !SettingsData._hasLoaded)
+            return;
+        delete _fragmentLastContent.animations;
+        writeFragment("animations", animationsPath, CompositorAnimations.generate("umbriel", SettingsData));
+    }
+
     function writeFragment(kind, path, content) {
         if (_fragmentLastContent[kind] === content)
             return;
+        // A check still in flight would compare the new settings with values Umbriel loaded before this write.
+        _shadowRevision++;
+        shadowRefreshTimer.stop();
+        shadowConfirmTimer.stop();
+        optionsConfirmTimer.stop();
         _fragmentLastContent[kind] = content;
         if (_fragmentWriting[kind]) {
             _fragmentPending[kind] = {
@@ -478,22 +667,13 @@ Singleton {
         if (failed) {
             delete _fragmentLastContent[kind];
             const detail = String(output || "").trim() || I18n.tr("Check that Umbriel accepts the generated config", "warning toast when a generated Umbriel config could not be written");
-            ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind === "layout" ? I18n.tr("Layout") : I18n.tr("Cursor")), detail, "", "umbriel-config");
-            if (kind === "layout") {
-                layoutWriteFailed = true;
-                layoutShadowed = [];
-            } else {
-                cursorWriteFailed = true;
-                cursorShadowed = [];
-            }
+            ToastService.showWarning(I18n.tr("Could not update the generated %1 config", "warning toast when a generated Umbriel config could not be written, %1 is layout or cursor").arg(kind === "layout" ? I18n.tr("Layout") : kind === "cursor" ? I18n.tr("Cursor") : I18n.tr("Animations")), detail, "", "umbriel-config");
+            root[kind + "WriteFailed"] = true;
+            root[kind + "Shadowed"] = [];
             _shadowRevision++;
             shadowConfirmTimer.stop();
         } else {
-            if (kind === "layout")
-                layoutWriteFailed = false;
-            else
-                cursorWriteFailed = false;
-            shadowRefreshTimer.restart();
+            root[kind + "WriteFailed"] = false;
         }
         const pending = _fragmentPending[kind];
         if (pending) {
@@ -503,6 +683,8 @@ Singleton {
             return;
         }
         delete _fragmentWriting[kind];
+        if (Object.keys(_fragmentWriting).length === 0)
+            shadowRefreshTimer.restart();
     }
 
     function refreshShadowState(confirmed) {
@@ -517,12 +699,79 @@ Singleton {
             shadowConfirmTimer.stop();
         const revision = ++_shadowRevision;
         const spacing = Math.max(4, (SettingsData.getPrimaryBarConfig()?.spacing ?? 4));
-        const layout = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing);
+        const layout = UmbrielConfig.layoutConfig(SettingsData, Theme.windowRadius, spacing, optionSchema);
         if (!layoutWriteFailed)
             _checkShadowGroup("layout", "layout.toml", layout.expected, revision, confirmed === true);
         const cursor = UmbrielConfig.cursorConfig(SettingsData);
         if (!cursorWriteFailed)
             _checkShadowGroup("cursor", "cursor.toml", cursor.expected, revision, confirmed === true);
+        _checkAnimationsShadow(revision, confirmed === true);
+    }
+
+    function _withOptionSchema(callback) {
+        if (optionSchema) {
+            callback();
+            return;
+        }
+        if (!_optionSchemaWaiters.includes(callback))
+            _optionSchemaWaiters.push(callback);
+        Proc.runCommand("umbriel-option-schema", ["umbriel", "config", "schema", "--json"], (output, exitCode) => {
+            const waiters = _optionSchemaWaiters;
+            _optionSchemaWaiters = [];
+            // Left null on failure: the next caller retries, and layout.toml keeps the saved options until then.
+            try {
+                if (exitCode !== 0)
+                    throw new Error("exit code " + exitCode);
+                optionSchema = UmbrielConfig.parseOptionSchema(output);
+            } catch (e) {
+                log.warn("Could not read the Umbriel config schema:", e);
+                return;
+            }
+            waiters.forEach(waiter => waiter());
+        }, 0);
+    }
+
+    function refreshActiveOptions(confirmed) {
+        if (!optionsWanted || !optionSchema || !CompositorService.isUmbriel)
+            return;
+        const revision = _shadowRevision;
+        Proc.runCommand("umbriel-active-options", ["sh", "-c", "for table; do umbriel config get \"$table\" || echo null; done", "sh", ...UmbrielConfig.OPTION_TABLES], (output, exitCode) => {
+            if (exitCode !== 0 || revision !== _shadowRevision)
+                return;
+            try {
+                activeOptions = UmbrielConfig.parseActiveOptions(output, optionSchema);
+            } catch (e) {
+                log.warn("Could not read the active Umbriel options:", e);
+                return;
+            }
+            const locked = UmbrielConfig.lockedOptions(activeOptions, SettingsData.umbrielOptions, layoutIncluded, optionSchema);
+            if (locked.length > 0 && !confirmed) {
+                optionsConfirmTimer.restart();
+                return;
+            }
+            lockedOptions = locked;
+        }, 0);
+    }
+
+    function _checkAnimationsShadow(revision, confirmed) {
+        if (!animationsWanted || animationsWriteFailed || !CompositorService.isUmbriel)
+            return;
+        Proc.runCommand("umbriel-active-animations", ["umbriel", "config", "get", "animation"], (output, exitCode) => {
+            if (exitCode !== 0 || revision !== _shadowRevision)
+                return;
+            let entries = [];
+            try {
+                entries = CompositorAnimations.umbrielShadowed(JSON.parse(output), SettingsData);
+            } catch (e) {
+                log.warn("Could not read the active Umbriel animations:", e);
+                return;
+            }
+            if (entries.length > 0 && !confirmed) {
+                shadowConfirmTimer.restart();
+                return;
+            }
+            animationsShadowed = entries;
+        }, 0);
     }
 
     function _checkShadowGroup(group, fragment, expected, revision, confirmed) {
@@ -533,10 +782,12 @@ Singleton {
                 shadowConfirmTimer.restart();
                 return;
             }
-            if (group === "layout")
+            if (group === "layout") {
                 layoutShadowed = entries;
-            else
+                refreshActiveOptions(confirmed);
+            } else {
                 cursorShadowed = entries;
+            }
         };
         Proc.runCommand(null, [Proc.dmsBin, "config", "resolve-include", "umbriel", fragment], (output, exitCode) => {
             if (revision !== _shadowRevision)
@@ -547,6 +798,8 @@ Singleton {
                     included = JSON.parse(String(output).trim()).included === true;
                 } catch (e) {}
             }
+            if (group === "layout")
+                layoutIncluded = included;
             if (!included) {
                 apply([]);
                 return;
@@ -571,7 +824,7 @@ Singleton {
                         return;
                     if (code === 0) {
                         const effective = String(text).trim();
-                        if (effective !== UmbrielConfig.expectedText(expected[key]))
+                        if (!UmbrielConfig.matchesExpected(effective, expected[key]))
                             shadowed.push(key + " = " + effective);
                     }
                     next();

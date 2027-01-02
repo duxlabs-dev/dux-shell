@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/geolocation"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/loginctl"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wayland"
@@ -18,6 +19,8 @@ const (
 	defaultEndMinute         = 0
 	defaultElevationTwilight = -6.0
 	defaultElevationDaylight = 3.0
+
+	noLocationRecheck = 10 * time.Minute
 )
 
 type Manager struct {
@@ -32,6 +35,8 @@ type Manager struct {
 	locationMutex sync.RWMutex
 	cachedIPLat   *float64
 	cachedIPLon   *float64
+	// consecutive failed lookups, guarded by locationMutex
+	locationFailures int
 
 	geoClient geolocation.Client
 
@@ -56,7 +61,7 @@ func NewManager() *Manager {
 		updateTrigger: make(chan struct{}, 1),
 	}
 
-	m.updateState(time.Now())
+	m.updateState(localtime.Now())
 
 	m.wg.Add(1)
 	go m.schedulerLoop()
@@ -187,16 +192,30 @@ func (m *Manager) WatchLoginctl(lm *loginctl.Manager) {
 	ch := lm.Subscribe("thememode")
 	m.wg.Go(func() {
 		defer lm.Unsubscribe("thememode", ch)
+		slept := false
+		refresh := time.NewTimer(0)
+		refresh.Stop()
+		defer refresh.Stop()
 		for {
 			select {
 			case <-m.stopChan:
 				return
+			case <-refresh.C:
+				if retry := m.refreshLocation(); retry > 0 {
+					refresh.Reset(retry)
+				}
 			case state, ok := <-ch:
 				if !ok {
 					return
 				}
 				if state.PreparingForSleep {
+					slept = true
 					continue
+				}
+				if slept {
+					slept = false
+					m.forgetLocation()
+					refresh.Reset(0)
 				}
 				m.TriggerUpdate()
 			}
@@ -210,7 +229,7 @@ func (m *Manager) schedulerLoop() {
 	var timer *time.Timer
 	for {
 		config := m.getConfig()
-		now := time.Now()
+		now := localtime.Now()
 		var isLight bool
 		var next time.Time
 		if config.Enabled {
@@ -274,6 +293,7 @@ func (m *Manager) updateStateWithValues(config Config, isLight bool, next time.T
 		Config:         config,
 		IsLight:        isLight,
 		NextTransition: next,
+		Pending:        m.isPending(config),
 	}
 
 	m.stateMutex.Lock()
@@ -287,6 +307,19 @@ func (m *Manager) updateStateWithValues(config Config, isLight bool, next time.T
 	m.notifySubscribers()
 }
 
+// isPending reports that IsLight is a placeholder, not a computed mode.
+func (m *Manager) isPending(config Config) bool {
+	if !config.Enabled {
+		return true
+	}
+	if config.Mode != "location" || !config.UseIPLocation {
+		return false
+	}
+	m.locationMutex.RLock()
+	defer m.locationMutex.RUnlock()
+	return m.cachedIPLat == nil
+}
+
 func (m *Manager) notifySubscribers() {
 	m.subscribers.Publish(m.GetState())
 }
@@ -298,7 +331,10 @@ func (m *Manager) getConfig() Config {
 }
 
 func (m *Manager) SetGeoClient(client geolocation.Client) {
+	m.locationMutex.Lock()
 	m.geoClient = client
+	m.locationMutex.Unlock()
+	m.TriggerUpdate()
 }
 
 func (m *Manager) getLocation(config Config) (*float64, *float64) {
@@ -308,11 +344,9 @@ func (m *Manager) getLocation(config Config) (*float64, *float64) {
 	if !config.UseIPLocation {
 		return nil, nil
 	}
-	if m.geoClient == nil {
-		return nil, nil
-	}
 
 	m.locationMutex.RLock()
+	client := m.geoClient
 	if m.cachedIPLat != nil && m.cachedIPLon != nil {
 		lat, lon := m.cachedIPLat, m.cachedIPLon
 		m.locationMutex.RUnlock()
@@ -320,24 +354,82 @@ func (m *Manager) getLocation(config Config) (*float64, *float64) {
 	}
 	m.locationMutex.RUnlock()
 
-	location, err := m.geoClient.GetLocation()
-	if err != nil {
+	if client == nil {
 		return nil, nil
 	}
+	location, err := client.GetLocation()
 
 	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if err != nil {
+		m.locationFailures++
+		return nil, nil
+	}
+	m.locationFailures = 0
 	m.cachedIPLat = &location.Latitude
 	m.cachedIPLon = &location.Longitude
-	m.locationMutex.Unlock()
+	return &location.Latitude, &location.Longitude
+}
 
-	return m.cachedIPLat, m.cachedIPLon
+func (m *Manager) locationRetryDelay(config Config) time.Duration {
+	m.locationMutex.RLock()
+	defer m.locationMutex.RUnlock()
+	if !config.UseIPLocation || m.locationFailures == 0 {
+		return noLocationRecheck
+	}
+	return geolocation.RetryDelay(m.locationFailures)
+}
+
+// refreshLocation looks the IP location up again and returns when to retry, or 0 when done.
+// The schedule keeps the cached location until the lookup succeeds.
+func (m *Manager) refreshLocation() time.Duration {
+	m.locationMutex.RLock()
+	client := m.geoClient
+	m.locationMutex.RUnlock()
+	if client == nil {
+		return 0
+	}
+	config := m.getConfig()
+	if !config.Enabled || config.Mode != "location" || !config.UseIPLocation {
+		m.locationMutex.Lock()
+		m.cachedIPLat = nil
+		m.cachedIPLon = nil
+		m.locationMutex.Unlock()
+		return 0
+	}
+
+	location, err := client.GetLocation()
+
+	m.locationMutex.Lock()
+	defer m.locationMutex.Unlock()
+	if err != nil {
+		m.locationFailures++
+		return geolocation.RetryDelay(m.locationFailures)
+	}
+	m.locationFailures = 0
+	m.cachedIPLat = &location.Latitude
+	m.cachedIPLon = &location.Longitude
+	m.TriggerUpdate()
+	return 0
+}
+
+// forgetLocation runs once per resume. Repeating it on a retry would discard the lookup being waited for.
+func (m *Manager) forgetLocation() {
+	m.locationMutex.Lock()
+	m.locationFailures = 0
+	client := m.geoClient
+	m.locationMutex.Unlock()
+	if client == nil {
+		return
+	}
+	client.ForgetIPLocation()
 }
 
 func statesEqual(a, b *State) bool {
 	if a == nil || b == nil {
 		return a == b
 	}
-	if a.IsLight != b.IsLight || !a.NextTransition.Equal(b.NextTransition) {
+	if a.IsLight != b.IsLight || a.Pending != b.Pending || !a.NextTransition.Equal(b.NextTransition) {
 		return false
 	}
 	return a.Config == b.Config
@@ -396,7 +488,7 @@ func (m *Manager) computeLocationSchedule(now time.Time, config Config) (bool, t
 			currentIsLight = m.state.IsLight
 		}
 		m.stateMutex.RUnlock()
-		return currentIsLight, now.Add(10 * time.Minute)
+		return currentIsLight, now.Add(m.locationRetryDelay(config))
 	}
 
 	times, cond := wayland.CalculateSunTimesWithTwilight(*lat, *lon, now, config.ElevationTwilight, config.ElevationDaylight)

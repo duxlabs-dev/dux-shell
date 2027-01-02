@@ -4,6 +4,8 @@ import { loadScript } from "./qml-script.mjs";
 
 const store = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
 
+const defaults = loadScript(new URL("../Common/settings/BarWidgetDefaults.js", import.meta.url));
+
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const migrate = (settings) => plain(store.migrateToVersion(Object.assign({ configVersion: 49 }, settings), 50));
 const bar = (position, widgets, extra = {}) => Object.assign({ id: "default", position, leftWidgets: [], centerWidgets: [], rightWidgets: widgets }, extra);
@@ -47,4 +49,18 @@ test("dock widgets follow the dock position", () => {
 test("partial or foreign shapes do not throw", () => {
     for (const settings of [{}, { barConfigs: {} }, { barConfigs: [null, 3, { rightWidgets: "x" }, { rightWidgets: [null, 1] }] }, { dockConfigs: [null, { widgets: 5 }] }])
         assert.doesNotThrow(() => migrate(settings));
+});
+
+test("theme colored bars end up on theme again, from 2.1 and from 2.2", () => {
+    const upgrade = (configVersion, batteryColorMode) => plain(store.migrateToVersion({ configVersion, barConfigs: [bar(0, [], { batteryColorMode })] }, 55)).barConfigs[0].batteryColorMode;
+    assert.equal(upgrade(49, "theme"), "theme");
+    assert.equal(upgrade(54, "lowcharging"), "theme");
+    assert.equal(upgrade(54, "primary"), "primary");
+    assert.equal(upgrade(54, "level"), "level");
+});
+
+test("the icon stands upright on any bar, a meter follows the bar", () => {
+    assert.equal(defaults.batteryDirection(defaults.option("battery", null, "batteryStyle"), false), "vertical");
+    assert.equal(defaults.batteryDirection("solid", false), "horizontal");
+    assert.equal(defaults.batteryDirection("solid", true), "vertical");
 });

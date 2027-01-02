@@ -45,6 +45,7 @@ DPopout {
 
     popupWidth: NotificationMetrics.popupWidth + Theme.spacingL
     popupHeight: stablePopupHeight
+    minimumSurfaceHeight: maxBodyHeight
     positioning: ""
     suspendShadowWhileResizing: false
 
@@ -171,7 +172,7 @@ DPopout {
                     x: PopoutMetrics.contentPadding
                     y: PopoutMetrics.contentPadding
                     width: parent.width - PopoutMetrics.contentPadding * 2
-                    height: Math.max(parent.height, root.alignedHeight) - PopoutMetrics.contentPadding * 2
+                    height: Math.max(parent.height, root.renderedAlignedHeight) - PopoutMetrics.contentPadding * 2
                     live: root.shouldBeVisible
                     sizeToContent: true
                     settingsAction: true

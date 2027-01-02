@@ -9,8 +9,16 @@ SettingsCard {
 
     required property var store
     property string keyPrefix: "island"
+    property bool hosted: false
 
     readonly property string iconMotion: root.store.setting("islandActivityIconMotion")
+    readonly property string highContrastReason: SettingsReason.highContrast(root.store.config)
+    // A hosted island expands in the bar's color and opacity unless a theme color or an activity's color fills it.
+    readonly property bool expandsInBarColor: root.hosted && IslandActivities.surfaceRole(root.store.setting("islandExpandedColor")) === "" && !root.store.setting("islandActivityColors")
+    readonly property bool activitiesOff: !root.store.setting("islandActivitiesEnabled")
+    // The Dot and a hosted island have the Plugin activities switch on the same page, an island bar doesn't.
+    readonly property bool motionRowsShown: !root.activitiesOff || !(root.hosted || SettingsData.isDotBarConfig(root.store.config))
+    readonly property string motionReason: root.activitiesOff ? SettingsReason.requires(SettingsReason.path(I18n.tr("General", "adjective, settings page and section title for general options"), I18n.tr("Plugin activities", "island activity settings"))) : SettingsReason.reduceMotion
     // "" keeps the island's own surface; the dropdown needs a non-empty key for it.
     readonly property var surfaceRoleValues: IslandActivities.SURFACE_ROLES.map(role => role || "default")
     readonly property var surfaceRoleLabels: ({
@@ -55,6 +63,7 @@ SettingsCard {
         tags: ["island", "color", "colour", "background", "collapsed", "compact"]
         resetStore: root.store
         resetKeys: ["islandCompactColor"]
+        disabledReason: root.highContrastReason
         text: I18n.tr("Collapsed background", "island activity settings")
         description: I18n.tr("Theme color behind the collapsed island", "island activity settings")
         optionValues: root.surfaceRoleValues
@@ -69,6 +78,7 @@ SettingsCard {
         tags: ["island", "color", "colour", "background", "expanded"]
         resetStore: root.store
         resetKeys: ["islandExpandedColor"]
+        disabledReason: root.highContrastReason
         text: I18n.tr("Expanded background", "island activity settings")
         description: I18n.tr("Theme color behind the expanded island", "island activity settings")
         optionValues: root.surfaceRoleValues
@@ -84,6 +94,7 @@ SettingsCard {
         resetStore: root.store
         accessoryKeys: ["islandExpandedOpacity"]
         valueKeys: ["islandExpandedOpacity"]
+        disabledReason: root.expandsInBarColor ? SettingsReason.requires(I18n.tr("Expanded background", "island activity settings")) : root.highContrastReason
         text: I18n.tr("Expanded opacity", "island activity settings: custom opacity for the expanded island")
         sliderText: I18n.tr("Opacity")
         description: I18n.tr("Off matches the bar's opacity", "island activity settings: expanded opacity toggle description")
@@ -102,6 +113,7 @@ SettingsCard {
         tags: ["island", "activities", "color", "colour", "error", "warning"]
         resetStore: root.store
         resetKeys: ["islandActivityColors"]
+        disabledReason: root.highContrastReason
         text: I18n.tr("Activity colors", "island activity settings")
         description: I18n.tr("Let activities tint their slot and highlight warnings and errors", "island activity settings")
         checked: root.store.setting("islandActivityColors")
@@ -111,6 +123,8 @@ SettingsCard {
     SettingsDropdownRow {
         settingKey: root.keyPrefix + "ActivityIconMotion"
         tags: ["island", "activities", "icon", "animation", "motion", "wiggle", "pulse", "spin"]
+        visible: root.motionRowsShown
+        disabledReason: root.motionReason
         resetStore: root.store
         resetKeys: ["islandActivityIconMotion", "islandActivityIconMotionDuration", "islandActivityIconMotionIntensity"]
         text: I18n.tr("Activity icon animation", "island activity settings")
@@ -124,7 +138,8 @@ SettingsCard {
     SettingsSliderRow {
         settingKey: root.keyPrefix + "ActivityIconMotionDuration"
         tags: ["island", "activities", "icon", "animation", "speed"]
-        visible: root.iconMotion !== "none"
+        visible: root.motionRowsShown && root.iconMotion !== "none"
+        disabledReason: root.motionReason
         resetStore: root.store
         resetKeys: ["islandActivityIconMotionDuration"]
         text: I18n.tr("Icon animation speed", "island activity settings")
@@ -141,7 +156,8 @@ SettingsCard {
     SettingsSliderRow {
         settingKey: root.keyPrefix + "ActivityIconMotionIntensity"
         tags: ["island", "activities", "icon", "animation", "intensity"]
-        visible: root.iconMotion !== "none" && root.iconMotion !== "spin"
+        visible: root.motionRowsShown && root.iconMotion !== "none" && root.iconMotion !== "spin"
+        disabledReason: root.motionReason
         resetStore: root.store
         resetKeys: ["islandActivityIconMotionIntensity"]
         text: I18n.tr("Icon animation intensity", "island activity settings")

@@ -28,8 +28,10 @@ TestCase {
         SettingsData.maxFprintTries = 2;
         AdminPolicy.disableCustomLockPam = false;
         MockFiles.missing = [];
+        MockFiles.texts = {};
         Log.warnings = [];
         SessionService.preparingForSleep = false;
+        SessionService.sleepRequested = false;
         IdleService.monitorsOff = false;
     }
 
@@ -467,5 +469,401 @@ TestCase {
         compare(pam.fprint.errorTries, pam.fprint.maxErrorTries);
         compare(pam.fprint.status, "stopped");
         verify(!pam.fprint.retrying);
+    }
+
+
+    function securedPam() {
+        const pam = createTemporaryObject(factory, tests);
+        verify(pam !== null);
+        pam.lockSecured = true;
+        return pam;
+    }
+
+    function makeActivityEligible(pam) {
+        const now = Date.now();
+        pam.lockSecuredAt = now - 10000;
+        pam.lastActivityAt = 0;
+    }
+
+    function test_faceServiceSuppression_data() {
+        return [
+            {
+                tag: "available",
+                expected: true
+            },
+            {
+                tag: "missingService",
+                missing: ["/etc/pam.d/dankshell-face"],
+                expected: false
+            },
+            {
+                tag: "externallyManaged",
+                externallyManaged: true,
+                expected: false
+            },
+            {
+                tag: "externallyManagedPolicy",
+                policy: true,
+                externallyManaged: true,
+                expected: true
+            },
+            {
+                tag: "customPam",
+                lockPamPath: "/test/custom",
+                expected: false
+            },
+            {
+                tag: "customPamPolicy",
+                policy: true,
+                lockPamPath: "/test/custom",
+                expected: true
+            }
+        ];
+    }
+
+    function test_faceServiceSuppression(data) {
+        AdminPolicy.disableCustomLockPam = data.policy === true;
+        SettingsData.lockPamExternallyManaged = data.externallyManaged === true;
+        SettingsData.lockPamPath = data.lockPamPath || "";
+        MockFiles.missing = data.missing || [];
+        if (data.lockPamPath)
+            MockFiles.texts = {"/test/custom": "auth required pam_unix.so\n"};
+        const pam = createTemporaryObject(factory, tests);
+        compare(pam.faceServiceAvailable, data.expected);
+    }
+
+    function test_faceAuthDetectedFromCustomPamIncludeFallback() {
+        SettingsData.lockPamPath = "/test/custom";
+        MockFiles.missing = ["/test/system-auth"];
+        MockFiles.texts = {
+            "/test/custom": "auth include system-auth\n",
+            "/etc/pam.d/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = createTemporaryObject(factory, tests);
+        tryCompare(pam, "customPamActive", true);
+        tryCompare(pam, "faceAuthDetected", true);
+        verify(!pam.faceServiceAvailable);
+    }
+
+    function test_faceAuthDetectedFromVendorDirFallback() {
+        MockFiles.missing = ["/etc/pam.d/system-local-login", "/etc/pam.d/system-auth"];
+        MockFiles.texts = {
+            "/etc/pam.d/dankshell": "auth include system-local-login\n",
+            "/usr/lib/pam.d/system-local-login": "auth include system-auth\n",
+            "/usr/lib/pam.d/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = createTemporaryObject(factory, tests);
+        tryCompare(pam, "faceAuthDetected", true);
+        verify(!pam.faceServiceAvailable);
+    }
+
+    function test_userPamIncludesResolveFromSystemDirsNotStateDir() {
+        MockFiles.missing = ["/etc/pam.d/dankshell", "/test/pam/system-auth"];
+        MockFiles.texts = {
+            "/test/pam/dankshell": "auth include system-auth\n",
+            "/etc/pam.d/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = createTemporaryObject(factory, tests);
+        verify(!pam.pamIncludeDirs.includes("/test/pam"));
+        tryCompare(pam, "faceAuthDetected", true);
+    }
+
+    function test_userPamStateDirIncludeIsIgnored() {
+        MockFiles.missing = [
+            "/etc/pam.d/dankshell",
+            "/etc/pam.d/system-auth",
+            "/usr/lib/pam.d/system-auth",
+            "/usr/share/pam.d/system-auth",
+            "/usr/local/etc/pam.d/system-auth"
+        ];
+        MockFiles.texts = {
+            "/test/pam/dankshell": "auth include system-auth\n",
+            "/test/pam/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = createTemporaryObject(factory, tests);
+        wait(50);
+        compare(pam.faceAuthDetected, false);
+    }
+
+    function test_tryActivityAuthStartsDedicatedFaceScan() {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        makeActivityEligible(pam);
+        pam.tryActivityAuth();
+        compare(pam.activityAttempts, 1);
+        verify(pam.face.active);
+        compare(pam.face.starts, 1);
+        verify(!pam.passwd.active);
+    }
+
+    function test_tryActivityAuthFallsBackToPrimaryStack() {
+        SettingsData.enableFprint = false;
+        MockFiles.texts = {
+            "/etc/pam.d/dankshell": "auth include system-auth\n",
+            "/etc/pam.d/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = securedPam();
+        tryCompare(pam, "faceAuthDetected", true);
+        makeActivityEligible(pam);
+        pam.tryActivityAuth();
+        compare(pam.activityAttempts, 1);
+        verify(!pam.face.active);
+        compare(pam.face.starts, 0);
+        verify(pam.passwd.active);
+        compare(pam.passwd.starts, 1);
+        verify(!pam.responseSubmitted);
+        verify(!pam.authAnswered);
+    }
+
+    function test_tryActivityAuthRestartsUnansweredPrimaryPrompt() {
+        SettingsData.enableFprint = false;
+        MockFiles.texts = {
+            "/etc/pam.d/dankshell": "auth include system-auth\n",
+            "/etc/pam.d/system-auth": "auth sufficient pam_howdy.so\n"
+        };
+        const pam = securedPam();
+        tryCompare(pam, "faceAuthDetected", true);
+        pam.passwd.start();
+        pam.passwd.responseRequired = true;
+        pam.passwd.message = "Password:";
+        pam.passwd.deliverMessage();
+        verify(pam.passwd.active);
+        compare(pam.passwd.starts, 1);
+        makeActivityEligible(pam);
+        pam.tryActivityAuth();
+        compare(pam.passwd.starts, 2);
+        verify(pam.passwd.active);
+        verify(!pam.authAnswered);
+        verify(!pam.responseSubmitted);
+        verify(!pam.awaitingUserInput);
+        compare(pam.activityAttempts, 1);
+    }
+
+    function test_tryActivityAuthNoOpsWithoutProvider() {
+        SettingsData.enableFprint = false;
+        MockFiles.missing = ["/etc/pam.d/dankshell-face"];
+        const pam = securedPam();
+        makeActivityEligible(pam);
+        pam.tryActivityAuth();
+        compare(pam.activityAttempts, 0);
+        compare(pam.face.starts, 0);
+        compare(pam.passwd.starts, 0);
+    }
+
+    function test_faceWinsAndHandsOffToSecondFactor_data() {
+        return [
+            {
+                tag: "passwordOnly",
+                secondFactor: false
+            },
+            {
+                tag: "u2fAnd",
+                secondFactor: true
+            }
+        ];
+    }
+
+    function test_faceWinsAndHandsOffToSecondFactor(data) {
+        SettingsData.enableU2f = data.secondFactor;
+        SettingsData.u2fMode = "and";
+        const pam = lockedPam();
+        compare(pam.fprint.starts, 1);
+        pam.face.startAttempt();
+        verify(pam.face.active);
+        pam.passwd.start();
+        verify(pam.passwd.active);
+        pam.face.finish(PamResult.Success);
+        verify(!pam.face.active);
+        verify(!pam.fprint.active);
+        verify(!pam.passwd.active);
+        if (data.secondFactor) {
+            verify(pam.u2fPending);
+            compare(pam.u2fPendingMode, "and");
+            verify(pam.u2f.active);
+            verify(!pam.unlockInProgress);
+        } else {
+            verify(!pam.u2fPending);
+            verify(pam.unlockInProgress);
+        }
+    }
+
+    function test_faceFailureLeavesPasswordAndFingerprintRunning() {
+        SettingsData.enableFprint = true;
+        const pam = lockedPam();
+        pam.face.startAttempt();
+        verify(pam.face.active);
+        pam.passwd.start();
+        pam.face.finish(PamResult.Failed);
+        verify(!pam.face.active);
+        verify(pam.fprint.active);
+        verify(pam.passwd.active);
+        verify(!pam.unlockInProgress);
+        verify(!pam.u2fPending);
+    }
+
+    function test_faceStopsOnSleepOrMonitorsOff_data() {
+        return [
+            {
+                tag: "preparingForSleep",
+                property: "preparingForSleep"
+            },
+            {
+                tag: "sleepRequested",
+                property: "sleepRequested"
+            },
+            {
+                tag: "monitorsOff",
+                singleton: "idle",
+                property: "monitorsOff"
+            }
+        ];
+    }
+
+    function test_faceStopsOnSleepOrMonitorsOff(data) {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        pam.face.startAttempt();
+        verify(pam.face.active);
+        if (data.singleton === "idle")
+            IdleService[data.property] = true;
+        else
+            SessionService[data.property] = true;
+        verify(!pam.face.allowed);
+        verify(!pam.face.active);
+        pam.face.finish(PamResult.Success);
+        verify(!pam.unlockInProgress);
+        verify(!pam.u2fPending);
+    }
+
+    function test_tryActivityAuthIgnoredDuringSleep_data() {
+        return [
+            {
+                tag: "preparingForSleep",
+                property: "preparingForSleep"
+            },
+            {
+                tag: "sleepRequested",
+                property: "sleepRequested"
+            }
+        ];
+    }
+
+    function test_tryActivityAuthIgnoredDuringSleep(data) {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        makeActivityEligible(pam);
+        SessionService[data.property] = true;
+        pam.tryActivityAuth();
+        compare(pam.activityAttempts, 0);
+        compare(pam.face.starts, 0);
+        compare(pam.passwd.starts, 0);
+        compare(pam.lastActivityAt, 0);
+    }
+
+    function test_sleepCancelsUnansweredPrimaryScan_data() {
+        return [
+            {
+                tag: "preparingForSleep",
+                property: "preparingForSleep"
+            },
+            {
+                tag: "sleepRequested",
+                property: "sleepRequested"
+            }
+        ];
+    }
+
+    function test_sleepCancelsUnansweredPrimaryScan(data) {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        pam.passwd.start();
+        verify(pam.passwd.active);
+        SessionService[data.property] = true;
+        verify(!pam.passwd.active);
+    }
+
+    function test_sleepKeepsSubmittedOrAnsweredPrimaryScan_data() {
+        return [
+            {
+                tag: "submitted",
+                answered: false
+            },
+            {
+                tag: "answered",
+                answered: true
+            }
+        ];
+    }
+
+    function test_sleepKeepsSubmittedOrAnsweredPrimaryScan(data) {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        pam.passwd.start();
+        if (data.answered) {
+            pam.passwd.responseRequired = true;
+            pam.passwd.message = "Password:";
+            pam.passwd.deliverMessage();
+        }
+        pam.submitPassword();
+        if (data.answered)
+            verify(pam.authAnswered);
+        else
+            verify(pam.responseSubmitted);
+        SessionService.preparingForSleep = true;
+        verify(pam.passwd.active);
+    }
+
+    function test_authBusyVsInputBusy() {
+        SettingsData.enableFprint = false;
+        const pam = securedPam();
+        verify(!pam.authBusy);
+        verify(!pam.inputBusy);
+
+        pam.passwd.start();
+        verify(pam.authBusy);
+        verify(!pam.inputBusy);
+
+        pam.passwd.responseRequired = true;
+        pam.passwd.message = "Password:";
+        pam.passwd.deliverMessage();
+        verify(pam.awaitingUserInput);
+        verify(!pam.authBusy);
+        verify(!pam.inputBusy);
+
+        pam.submitPassword();
+        verify(pam.authAnswered);
+        verify(!pam.awaitingUserInput);
+        verify(pam.authBusy);
+        verify(pam.inputBusy);
+
+        const scan = securedPam();
+        scan.passwd.start();
+        scan.submitPassword();
+        verify(scan.responseSubmitted);
+        verify(scan.authBusy);
+        verify(scan.inputBusy);
+    }
+
+    function test_securityKeyBlockedWhileVerifyingAndClearedAfterAbort() {
+        SettingsData.enableU2f = true;
+        SettingsData.u2fMode = "or";
+        SettingsData.enableFprint = false;
+        const blocked = securedPam();
+        blocked.passwd.start();
+        blocked.submitPassword();
+        blocked.u2f.startForAlternativeAuth();
+        verify(blocked.passwd.active);
+        verify(!blocked.u2f.active);
+        verify(!blocked.u2fPending);
+        compare(blocked.u2f.starts, 0);
+
+        const aborted = securedPam();
+        aborted.passwd.start();
+        aborted.u2f.startForAlternativeAuth();
+        verify(!aborted.passwd.active);
+        verify(!aborted.responseSubmitted);
+        verify(aborted.u2fPending);
+        compare(aborted.u2fPendingMode, "or");
+        verify(aborted.u2f.active);
     }
 }

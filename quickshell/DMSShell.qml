@@ -18,6 +18,7 @@ Item {
     id: root
     readonly property var log: Log.scoped("DMSShell")
     readonly property var _nightModeServiceRef: NightModeService
+    readonly property var _timeDateServiceRef: TimeDateService
     readonly property var _brightnessServiceRef: BrightnessService
     readonly property var _refreshRateServiceRef: RefreshRateService
 
@@ -571,6 +572,33 @@ Item {
     }
 
     LazyLoader {
+        id: crashReportModalLoader
+
+        active: false
+        source: "Modals/CrashReportModal.qml"
+    }
+
+    Connections {
+        target: CrashService
+
+        function onCurrentChanged() {
+            if (CrashService.current)
+                crashReportModalLoader.active = true;
+        }
+    }
+
+    Connections {
+        target: crashReportModalLoader.item
+
+        function onDialogClosed() {
+            Qt.callLater(() => {
+                if (!CrashService.current)
+                    crashReportModalLoader.active = false;
+            });
+        }
+    }
+
+    LazyLoader {
         id: networkInfoModalLoader
 
         active: false
@@ -1051,6 +1079,7 @@ Item {
             expandedWidthValue: 960
             edgeGap: SettingsData.notepadEffectiveEdgeGap
             frameSurfaceEnabled: true
+            preferOverlayLayer: SettingsData.notepadUseOverlayLayer
             slideEdge: SettingsData.notepadSlideoutSide
             customTransparency: Theme.notepadTransparency
 

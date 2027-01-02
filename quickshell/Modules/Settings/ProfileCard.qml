@@ -85,6 +85,7 @@ DCard {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onTapped: eventPoint => card.menuRequested(eventPoint.position.x, eventPoint.position.y, false)
     }
 
@@ -141,7 +142,7 @@ DCard {
             visible: !card.compact
             iconName: "edit"
             variant: "tonal"
-            tooltipText: I18n.tr("Edit")
+            Accessible.name: I18n.tr("Edit")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: card.editRequested(card.profile.id)
         }

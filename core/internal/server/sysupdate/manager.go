@@ -24,6 +24,7 @@ const (
 	checkTimeout           = 5 * time.Minute
 	retryIntervalSeconds   = 5 * 60
 	upgradeTimeout         = 30 * time.Minute
+	publishInterval        = 150 * time.Millisecond
 )
 
 // A var so tests can skip the linger.
@@ -73,7 +74,7 @@ func NewManager(runningVersion string) (*Manager, error) {
 		IntervalSeconds: defaultIntervalSeconds,
 		Backends:        []BackendInfo{},
 		Packages:        persisted.Packages,
-		Count:           len(persisted.Packages),
+		Count:           CountUpdates(persisted.Packages),
 		LastCheckUnix:   persisted.LastCheckUnix,
 		LastSuccessUnix: persisted.LastSuccessUnix,
 		Shell:           unprobedShell(runningVersion),
@@ -423,7 +424,7 @@ func (m *Manager) runRefresh(parent context.Context, manual bool) {
 	}
 	markRebootPackages(next)
 	m.state.Packages = next
-	m.state.Count = len(next)
+	m.state.Count = CountUpdates(next)
 	m.state.NextCheckUnix = now + int64(m.state.IntervalSeconds)
 	m.state.Shell.UpdatePackage = findShellPackage(next, m.state.Shell.PackageName)
 	// An upgrade outside DMS changes the installed version only the probe knows.
@@ -473,15 +474,15 @@ func (m *Manager) runUpgrade(ctx context.Context, opts UpgradeOptions) {
 		opts.Targets = append([]Package(nil), m.state.Packages...)
 		m.mu.RUnlock()
 	}
-	if isPacmanFamily(m.selection.System) {
-		opts.Ignored = dropPacmanRepoIgnores(opts.Ignored, opts.Targets)
+	if repoUpgradesTogether(m.selection.System) {
+		opts.Ignored = dropRepoIgnores(opts.Ignored, opts.Targets)
 	}
 	opts.Targets = dropIgnoredTargets(opts.Targets, opts.Ignored)
 
 	if opts.Interactive {
-		exe, err := os.Executable()
-		if err != nil {
-			m.setError(ErrCodeBackendFailed, err.Error())
+		exe := dmsBinaryPath()
+		if exe == "" {
+			m.setError(ErrCodeBackendFailed, "dms binary not found")
 			return
 		}
 		m.runCustomUpgrade(ctx, interactiveUpgradeCommand(exe, opts), "DMS — System Update", opts)
@@ -740,8 +741,26 @@ func (m *Manager) notifier() {
 		case <-m.stopChan:
 			return
 		case <-m.notifyDirty:
-			m.subscribers.Publish(m.GetState())
+			state := m.GetState()
+			m.subscribers.PublishLatest(state)
+			if state.Phase != PhaseUpgrading {
+				continue
+			}
 		}
+		select {
+		case <-m.stopChan:
+			m.publishPending()
+			return
+		case <-time.After(publishInterval):
+		}
+	}
+}
+
+func (m *Manager) publishPending() {
+	select {
+	case <-m.notifyDirty:
+		m.subscribers.PublishLatest(m.GetState())
+	default:
 	}
 }
 

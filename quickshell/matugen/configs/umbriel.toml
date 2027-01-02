@@ -1,0 +1,3 @@
+[templates.dmsumbriel]
+input_path = 'SHELL_DIR/matugen/templates/umbriel-colors.toml'
+output_path = 'CONFIG_DIR/umbriel/dms/colors.toml'

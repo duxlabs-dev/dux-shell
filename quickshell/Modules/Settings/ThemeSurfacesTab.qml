@@ -36,7 +36,6 @@ Column {
     SettingsNoteRow {
         width: parent?.width ?? 0
         visible: CompositorService.isUmbriel && UmbrielService.layoutShadowed.length > 0
-        noteIconName: "warning"
         text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
     }
 
@@ -234,9 +233,7 @@ Column {
 
             SettingsNoteRow {
                 visible: BlurService.probed && !BlurService.available
-                noteIconName: "info"
-                tint: Theme.surfaceVariantText
-                tintBackground: Theme.surfaceVariantAlpha
+                severity: "info"
                 text: I18n.tr("Your compositor does not support ext-background blur")
             }
 
@@ -534,11 +531,11 @@ Column {
 
             SettingsToggleRow {
                 tab: "theme"
-                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango"]
+                tags: ["floating", "window", "tile", "tiling", "compositor", "rule", "niri", "hyprland", "mango", "umbriel"]
                 settingKey: "dmsWindowsFloating"
                 text: I18n.tr("Open floating")
                 description: I18n.tr("Adds a compositor window rule so DMS windows such as Settings open floating", "theme floating windows section, open floating toggle description")
-                visible: windowRulesInclude.compositorSupported
+                visible: CompositorService.supportsWindowRules
                 checked: CompositorService.dmsWindowFloatingActive
                 modified: !checked
                 resetByKeys: false
@@ -552,7 +549,7 @@ Column {
 
             IncludeSetupBanner {
                 include: windowRulesInclude
-                visibleCondition: windowRulesInclude.compositorSupported && CompositorService.dmsWindowFloatingActive
+                visibleCondition: windowRulesInclude.compositorSupported && (CompositorService.isUmbriel ? CompositorService.dmsWindowFloatingRuleExists : CompositorService.dmsWindowFloatingActive)
             }
         }
     }

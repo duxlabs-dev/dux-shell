@@ -2,11 +2,27 @@ package network
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
+
+var iwdMatchRules = [][]dbus.MatchOption{
+	{dbus.WithMatchInterface(dbusPropertiesInterface), dbus.WithMatchMember("PropertiesChanged"), dbus.WithMatchArg(0, iwdKnownNetworkInterface)},
+	{dbus.WithMatchInterface(dbusObjectManager), dbus.WithMatchMember("InterfacesAdded")},
+	{dbus.WithMatchInterface(dbusObjectManager), dbus.WithMatchMember("InterfacesRemoved")},
+}
+
+func iwdPropertiesRule(path dbus.ObjectPath) []dbus.MatchOption {
+	return []dbus.MatchOption{
+		dbus.WithMatchObjectPath(path),
+		dbus.WithMatchInterface(dbusPropertiesInterface),
+		dbus.WithMatchMember("PropertiesChanged"),
+	}
+}
 
 func (b *IWDBackend) StartMonitoring(onStateChange func()) error {
 	b.onStateChange = onStateChange
@@ -22,43 +38,17 @@ func (b *IWDBackend) StartMonitoring(onStateChange func()) error {
 		b.iwdAgent = agent
 	}
 
-	sigChan := make(chan *dbus.Signal, 100)
-	b.conn.Signal(sigChan)
-
-	if b.devicePath != "" {
-		if err := b.addDeviceSignalMatch(b.devicePath); err != nil {
-			return fmt.Errorf("failed to add device signal match: %w", err)
+	rules := slices.Clone(iwdMatchRules)
+	for _, path := range []dbus.ObjectPath{b.devicePath, b.stationPath} {
+		if path != "" {
+			rules = append(rules, iwdPropertiesRule(path))
 		}
 	}
-
-	if b.stationPath != "" {
-		if err := b.addStationSignalMatch(b.stationPath); err != nil {
-			return fmt.Errorf("failed to add station signal match: %w", err)
-		}
+	sigChan, err := systembus.Subscribe(b.conn, rules)
+	if err != nil {
+		return fmt.Errorf("failed to add iwd signal matches: %w", err)
 	}
-
-	if err := b.conn.AddMatchSignal(
-		dbus.WithMatchInterface(dbusPropertiesInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-		dbus.WithMatchArg(0, iwdKnownNetworkInterface),
-	); err != nil {
-		return fmt.Errorf("failed to add known network signal match: %w", err)
-	}
-
-	if err := b.conn.AddMatchSignal(
-		dbus.WithMatchInterface(dbusObjectManager),
-		dbus.WithMatchMember("InterfacesAdded"),
-	); err != nil {
-		return fmt.Errorf("failed to add iwd interfaces-added signal match: %w", err)
-	}
-
-	if err := b.conn.AddMatchSignal(
-		dbus.WithMatchInterface(dbusObjectManager),
-		dbus.WithMatchMember("InterfacesRemoved"),
-	); err != nil {
-		return fmt.Errorf("failed to add iwd interfaces-removed signal match: %w", err)
-	}
-
+	b.subscribed = true
 	b.sigWG.Add(1)
 	go b.signalHandler(sigChan)
 
@@ -74,27 +64,24 @@ func (b *IWDBackend) refreshWiFiNetworkState() bool {
 }
 
 func (b *IWDBackend) addStationSignalMatch(path dbus.ObjectPath) error {
-	return b.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(path),
-		dbus.WithMatchInterface(dbusPropertiesInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
+	return b.conn.AddMatchSignal(iwdPropertiesRule(path)...)
 }
 
 func (b *IWDBackend) addDeviceSignalMatch(path dbus.ObjectPath) error {
-	return b.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(path),
-		dbus.WithMatchInterface(dbusPropertiesInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
+	return b.conn.AddMatchSignal(iwdPropertiesRule(path)...)
+}
+
+func (b *IWDBackend) removeSignalMatches() {
+	systembus.RemoveMatches(b.conn, iwdMatchRules)
+	for _, path := range []dbus.ObjectPath{b.devicePath, b.stationPath} {
+		if path != "" {
+			b.removeDeviceSignalMatch(path)
+		}
+	}
 }
 
 func (b *IWDBackend) removeDeviceSignalMatch(path dbus.ObjectPath) {
-	err := b.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(path),
-		dbus.WithMatchInterface(dbusPropertiesInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
+	err := b.conn.RemoveMatchSignal(iwdPropertiesRule(path)...)
 	if err != nil {
 		log.Debugf("Failed to remove iwd device signal match for %s: %v", path, err)
 	}
@@ -164,7 +151,6 @@ func (b *IWDBackend) signalHandler(sigChan chan *dbus.Signal) {
 		select {
 		case <-b.stopChan:
 			b.conn.RemoveSignal(sigChan)
-			close(sigChan)
 			return
 
 		case sig := <-sigChan:

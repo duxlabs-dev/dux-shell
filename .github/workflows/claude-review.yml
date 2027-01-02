@@ -101,8 +101,9 @@ jobs:
           names() { sed -n '1,8p' | paste -sd, - | sed 's/,/, /g'; }
           files=
           out=$(git merge-tree --write-tree --name-only --no-messages "$base" HEAD) && rc=0 || rc=$?
+          clean=false
           case $rc in
-            0) line="**Conflicts:** none with \`$BASE\` ($behind behind)." ;;
+            0) clean=true; line="**Conflicts:** none with \`$BASE\` ($behind behind)." ;;
             1)
               files=$(printf '%s\n' "$out" | tail -n +2 | sort)
               line="**Conflicts:** with \`$BASE\` ($behind behind) in $(printf '%s\n' "$files" | wc -l) files: $(printf '%s\n' "$files" | names). Rebase before merging."
@@ -114,6 +115,7 @@ jobs:
             line="$line Also changed on \`$BASE\` since the branch point, $(printf '%s\n' "$both" | wc -l) files: $(printf '%s\n' "$both" | names)."
           fi
           echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "clean=$clean" >> "$GITHUB_OUTPUT"
           echo "mergebase=$mb" >> "$GITHUB_OUTPUT"
 
       - uses: anthropics/claude-code-action@42fe31ceb91c00e91831f65c280aa1daebd1b29f
@@ -152,11 +154,11 @@ jobs:
 
                ## Claude review
                "<N> issues found." or "No issues found."
-               - <finding, file:line> per inline comment posted this run
+               - <finding, file:line> per inline comment posted this run or still open from an earlier one
                Docs pending: <items>, only when the PR adds or changes an IPC function, CLI flag or setting and links no dux-docs PR
                Checked: <one line>. Model: claude-opus-5-6.
 
-               The first line may add one sentence on what changed since an earlier review. Report issues only: no verdict, and never say whether the PR is good, ready, safe or should be merged.
+               The first line may add one sentence on what changed since an earlier review. N counts earlier findings that still apply; list them without posting them again. Report issues only: no verdict, and never say whether the PR is good, ready, safe or should be merged.
                You read code and ran nothing, so never say the PR was run or tested.
 
             Flag only issues introduced by this PR:
@@ -199,10 +201,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINE: ${{ steps.merge.outputs.line }}
+          CLEAN: ${{ steps.merge.outputs.clean }}
           COMMENT: repos/${{ github.repository }}/issues/comments/${{ steps.start.outputs.comment }}
         run: |
-          gh api "$COMMENT" --jq .body > "$RUNNER_TEMP/body.md"
-          { head -n 1 "$RUNNER_TEMP/body.md"; printf '\n%s\n\n' "$LINE"; tail -n +2 "$RUNNER_TEMP/body.md"; } > "$RUNNER_TEMP/summary.md"
+          gh api "$COMMENT" --jq .body | tr -d '\r' > "$RUNNER_TEMP/body.md"
+          LINE="$LINE" CLEAN="$CLEAN" awk '
+            NR > 1 && NF && !done {
+              rest = ""
+              if (match($0, /^[^.]*issues? found\./)) {
+                rest = substr($0, RLENGTH + 1); sub(/^ +/, "", rest); $0 = substr($0, 1, RLENGTH)
+              }
+              good = ENVIRON["CLEAN"] == "true" && $0 == "No issues found."
+              print "### " (good ? "✅ " $0 " Good to merge." : "❌ " $0) "\n" ENVIRON["LINE"] "\n"
+              if (rest != "") print rest "\n"
+              done = 1; next
+            }
+            { print }
+          ' "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/summary.md"
           gh api -X PATCH "$COMMENT" -F "body=@$RUNNER_TEMP/summary.md"
 
       - name: Drop the comment of a superseded run

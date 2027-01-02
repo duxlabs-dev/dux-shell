@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Common
+import qs.Services
 import qs.DCommon.Widgets
 
 Item {
@@ -21,6 +22,7 @@ Item {
 
     SystemClock {
         id: systemClock
+        enabled: !TimeDateService.clockResetting
         precision: SystemClock.Minutes
     }
 
@@ -29,9 +31,16 @@ Item {
         anchors.centerIn: parent
         scale: root.fitScale
         text: {
-            if (SettingsData.lockDateFormat && SettingsData.lockDateFormat.length > 0)
-                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.lockDateFormat);
-            return systemClock.date.toLocaleDateString(I18n.locale(), (root.cfg.format ?? "long") === "short" ? "ddd, d MMM" : Locale.LongFormat);
+            switch (root.cfg.format ?? "region") {
+            case "custom":
+                return systemClock.date.toLocaleDateString(I18n.locale(), root.cfg.customFormat || Locale.LongFormat);
+            case "region":
+                return systemClock.date.toLocaleDateString(I18n.locale(), SettingsData.effectiveRegionDateFormat);
+            case "short":
+                return systemClock.date.toLocaleDateString(I18n.locale(), "ddd, d MMM");
+            default:
+                return systemClock.date.toLocaleDateString(I18n.locale(), Locale.LongFormat);
+            }
         }
         font.pixelSize: Theme.fontSizeXLarge
         font.family: root.fontFamily !== "" ? root.fontFamily : resolvedFontFamily

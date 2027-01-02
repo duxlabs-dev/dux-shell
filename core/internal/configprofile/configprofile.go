@@ -73,8 +73,9 @@ var shellRules = []shellRule{
 	{[]string{"settings", "iconThemeLight"}, shellQuoted + "'/"},
 }
 
-// The dock's trash command runs through sh -c, and a custom logo's path names a local file and user.
-var blankedKeys = []string{"trashCustomCommand", "launcherLogoCustomPath"}
+// The dock's trash command and the clock's click command run through sh -c, and a custom logo's path names a local
+// file and user. The dock-prefixed names are old settings keys that the shell's migration moves into a dock.
+var blankedKeys = []string{"trashCustomCommand", "dockTrashCustomCommand", "clockClickCommand", "launcherLogoCustomPath", "dockLauncherLogoCustomPath"}
 
 var unbundledPaths = [][]string{
 	{"session", "wallpaperCyclingFolderPath"},
@@ -435,9 +436,7 @@ func removeStaleStaging(dir string) {
 // What never leaves or enters through an archive, on both ends so hand-made archives are covered too.
 func stripUnshared(p map[string]any) {
 	stripPlugins(p)
-	for _, key := range blankedKeys {
-		blankKey(p["settings"], key)
-	}
+	blankKeys(p["settings"])
 	stripModeWallpapers(p)
 }
 
@@ -472,19 +471,23 @@ func stripPlugins(p map[string]any) {
 	}
 }
 
-func blankKey(v any, key string) {
+func blankKeys(v any) {
 	switch v := v.(type) {
 	case map[string]any:
 		for k, mv := range v {
-			if k == key {
+			switch {
+			case slices.Contains(blankedKeys, k):
 				v[k] = ""
-				continue
+			// Without its command a clock click would do nothing, so the clock gets the default action.
+			case k == "clockClickAction" && mv == "command":
+				delete(v, k)
+			default:
+				blankKeys(mv)
 			}
-			blankKey(mv, key)
 		}
 	case []any:
 		for _, e := range v {
-			blankKey(e, key)
+			blankKeys(e)
 		}
 	}
 }
@@ -654,6 +657,10 @@ func parseProfile(data []byte) (map[string]any, error) {
 	if !ok {
 		return nil, errors.New("profile.json is not an object")
 	}
+	// The shell copies profiles with Object.assign, which treats this key as the prototype.
+	if hasProtoKey(p) {
+		return nil, errors.New("profile.json has a __proto__ key")
+	}
 	if raw, ok := p["version"]; ok {
 		n, isNum := raw.(json.Number)
 		f, err := n.Float64()
@@ -718,6 +725,20 @@ func checkShellSafe(p map[string]any) error {
 		})
 	}
 	return err
+}
+
+func hasProtoKey(v any) bool {
+	switch v := v.(type) {
+	case map[string]any:
+		for k, mv := range v {
+			if k == "__proto__" || hasProtoKey(mv) {
+				return true
+			}
+		}
+	case []any:
+		return slices.ContainsFunc(v, hasProtoKey)
+	}
+	return false
 }
 
 func positive(n json.Number) bool {

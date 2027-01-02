@@ -4,26 +4,23 @@ import (
 	"fmt"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
-var networkdMatchRules = []string{
-	"type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path_namespace='/org/freedesktop/network1'",
-	"type='signal',interface='org.freedesktop.network1.Manager'",
+var networkdMatchRules = [][]dbus.MatchOption{
+	{dbus.WithMatchInterface("org.freedesktop.DBus.Properties"), dbus.WithMatchMember("PropertiesChanged"), dbus.WithMatchPathNamespace("/org/freedesktop/network1")},
+	{dbus.WithMatchInterface("org.freedesktop.network1.Manager")},
 }
 
 func (b *SystemdNetworkdBackend) StartMonitoring(onStateChange func()) error {
 	b.onStateChange = onStateChange
 
-	b.signals = make(chan *dbus.Signal, 64)
-	b.conn.Signal(b.signals)
-
-	for _, rule := range networkdMatchRules {
-		if err := b.conn.BusObject().Call("org.freedesktop.DBus.AddMatch", 0, rule).Err; err != nil {
-			return fmt.Errorf("add match %q: %w", rule, err)
-		}
+	signals, err := systembus.Subscribe(b.conn, networkdMatchRules)
+	if err != nil {
+		return fmt.Errorf("add match rules: %w", err)
 	}
-
+	b.signals = signals
 	b.sigWG.Add(1)
 	go b.signalLoop()
 
@@ -41,9 +38,9 @@ func (b *SystemdNetworkdBackend) signalLoop() {
 		select {
 		case <-b.stopChan:
 			return
-		case sig := <-b.signals:
-			if sig == nil {
-				continue
+		case sig, ok := <-b.signals:
+			if !ok {
+				return
 			}
 
 			if sig.Name == "org.freedesktop.DBus.Properties.PropertiesChanged" {

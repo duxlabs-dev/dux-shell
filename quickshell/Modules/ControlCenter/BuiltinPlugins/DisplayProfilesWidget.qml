@@ -39,7 +39,7 @@ PluginComponent {
     ccWidgetIcon: "monitor"
     ccWidgetPrimaryText: I18n.tr("Display")
     ccWidgetSecondaryText: displayProfileLabel
-    ccWidgetIsActive: autoMode || activeProfileId.length > 0
+    ccWidgetIsActive: autoMode || activeProfileName.length > 0
 
     onCcWidgetToggled: cycleNext()
 

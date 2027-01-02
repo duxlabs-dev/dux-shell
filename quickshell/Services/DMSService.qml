@@ -81,7 +81,10 @@ Singleton {
     signal sysupdateStateUpdate(var data)
     signal tailscaleStateUpdate(var data)
     signal firewallStateUpdate(var data)
+    signal timedateStateUpdate(var data)
+    signal localeStateUpdate(var data)
     signal wellbeingStateUpdate(var data)
+    signal coredumpStateUpdate(var data)
     signal globalShortcutsStateUpdate(var data)
     signal filesEvent(var data)
 
@@ -94,7 +97,7 @@ Singleton {
     property bool screensaverInhibited: false
     property var screensaverInhibitors: []
 
-    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "rfkill", "browser", "dbus", "globalshortcuts"]
+    property var activeSubscriptions: ["network", "network.credentials", "loginctl", "freedesktop", "freedesktop.screensaver", "gamma", "wallpaper", "bluetooth", "bluetooth.pairing", "brightness", "wlroutput", "evdev", "rfkill", "browser", "dbus", "globalshortcuts", "coredump"]
     property var connectionCapabilities: null
 
     Component.onCompleted: {
@@ -224,7 +227,13 @@ Singleton {
         return activeSubscriptions.includes("all") || activeSubscriptions.includes(capability);
     }
 
-    // Only a capability that was missing when this connection was made can be worth re-dialing for.
+    function _markServed(service) {
+        if (!connectionCapabilities || connectionCapabilities.includes(service))
+            return;
+        connectionCapabilities = [...connectionCapabilities, service];
+    }
+
+    // Only a capability this connection neither started with nor has received state for is worth re-dialing for.
     function _hasNewNeededCapability(newCapabilities) {
         if (!connectionCapabilities)
             return false;
@@ -248,7 +257,7 @@ Singleton {
     }
 
     // The server leaves these out of "all", so they must be named.
-    readonly property var explicitSubscriptions: ["mpris.command", "firewall"]
+    readonly property var explicitSubscriptions: ["mpris.command", "firewall", "timedate", "locale"]
 
     function addSubscription(service) {
         if (activeSubscriptions.includes(service))
@@ -291,6 +300,7 @@ Singleton {
 
         const service = response.result.service;
         const data = response.result.data;
+        _markServed(service);
 
         if (service === "server") {
             apiVersion = data.apiVersion || 0;
@@ -392,8 +402,14 @@ Singleton {
             tailscaleStateUpdate(data);
         } else if (service === "firewall") {
             firewallStateUpdate(data);
+        } else if (service === "timedate") {
+            timedateStateUpdate(data);
+        } else if (service === "locale") {
+            localeStateUpdate(data);
         } else if (service === "wellbeing") {
             wellbeingStateUpdate(data);
+        } else if (service === "coredump") {
+            coredumpStateUpdate(data);
         } else if (service === "globalshortcuts") {
             globalShortcutsStateUpdate(data);
         } else if (service === "files") {
@@ -643,8 +659,10 @@ Singleton {
         });
     }
 
-    function listThemes(callback) {
-        sendRequest("themes.list", null, response => {
+    function listThemes(callback, refresh = false) {
+        sendRequest("themes.list", refresh ? {
+            "refresh": true
+        } : null, response => {
             if (response.result) {
                 availableThemes = response.result;
                 themesListReceived(response.result);
@@ -700,6 +718,10 @@ Singleton {
 
     function unlockSession(callback) {
         sendRequest("loginctl.unlock", null, callback);
+    }
+
+    function lockRefused(callback) {
+        sendRequest("loginctl.lockRefused", null, callback);
     }
 
     function setLockedHint(locked, callback) {

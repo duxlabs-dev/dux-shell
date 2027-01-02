@@ -116,6 +116,9 @@ func (sm *SubscriptionManager) notificationLoop() {
 		gotAny, err := sm.fetchNotificationsWithWait()
 		if err != nil {
 			log.Warnf("[CUPS] Error fetching notifications: %v", err)
+			if isSubscriptionGone(err) {
+				sm.recreateSubscription()
+			}
 			jitter := time.Duration(50+(time.Now().UnixNano()%200)) * time.Millisecond
 			sleepTime := min(backoff+jitter, 30*time.Second)
 			select {
@@ -141,6 +144,17 @@ func (sm *SubscriptionManager) notificationLoop() {
 		case <-time.After(2 * time.Second):
 		}
 	}
+}
+
+func (sm *SubscriptionManager) recreateSubscription() {
+	subID, err := sm.createSubscription()
+	if err != nil {
+		log.Warnf("[CUPS] Failed to recreate subscription %d: %v", sm.subscriptionID, err)
+		return
+	}
+	sm.subscriptionID = subID
+	sm.sequenceNumber = 0
+	requestRefresh(sm.eventChan)
 }
 
 func (sm *SubscriptionManager) fetchNotificationsWithWait() (bool, error) {

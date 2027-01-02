@@ -782,6 +782,16 @@ func TestGeneratePaletteLightColor5ReadsAsText(t *testing.T) {
 	}
 }
 
+func TestGeneratePalettePureBlackBackgroundKeepsContrast(t *testing.T) {
+	palette := GeneratePalette("#5a2a2a", PaletteOptions{Background: "#000000", UseDPS: true})
+
+	for i, c := range []ColorInfo{palette.Color1, palette.Color2, palette.Color3, palette.Color4} {
+		if ratio := ContrastRatio(c.Hex, "#000000"); ratio < 4.5 {
+			t.Errorf("Color%d %s on black ratio %.2f, expected >= 4.5", i+1, c.Hex, ratio)
+		}
+	}
+}
+
 func TestGeneratePaletteFallsBackToDerivedContainer(t *testing.T) {
 	const primary = "#cdbdff"
 

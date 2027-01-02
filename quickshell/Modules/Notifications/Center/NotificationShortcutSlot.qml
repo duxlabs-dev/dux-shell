@@ -38,7 +38,8 @@ DIconButton {
     containerColor: checked ? Theme.primary : restColor
     contentColor: checked ? Theme.onPrimary : Theme.onSurfaceVariant
     iconName: Shortcuts.icon(shortcut)
-    tooltipText: {
+    tooltipText: shortcut === "settings" ? null : Accessible.name
+    Accessible.name: {
         switch (shortcut) {
         case "dnd":
             return I18n.tr("Do not disturb");
@@ -58,6 +59,7 @@ DIconButton {
 
     TapHandler {
         acceptedButtons: Qt.RightButton
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onTapped: root.editRequested()
     }
 

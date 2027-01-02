@@ -1,10 +1,16 @@
 package plugins
 
 import (
+	"io"
+	"net"
+	"path/filepath"
 	"testing"
 
+	"github.com/duxlabs-dev/dux-go/ipc"
 	coreplugins "github.com/duxlabs-dev/dux-shell/core/internal/plugins"
+	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSortPluginInfoByFirstParty(t *testing.T) {
@@ -69,4 +75,31 @@ func TestPluginInfoFromPluginIncludesScreenshot(t *testing.T) {
 
 	assert.Equal(t, "https://raw.githubusercontent.com/duxlabs-dev/dux-plugins/master/DankNotepadModule/screenshot.png", info.Screenshot)
 	assert.True(t, info.FirstParty)
+}
+
+func TestHandleListInstalledEmptySkipsRegistry(t *testing.T) {
+	configDir := t.TempDir()
+	cacheDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configDir)
+	t.Setenv("XDG_CACHE_HOME", cacheDir)
+
+	fs := afero.NewMemMapFs()
+	server, client := net.Pipe()
+	defer client.Close()
+	go func() {
+		defer server.Close()
+		handleListInstalled(ipc.NewConnWriter(server), ipc.Request{ID: 7}, fs)
+	}()
+
+	body, err := io.ReadAll(client)
+	require.NoError(t, err)
+	require.JSONEq(t, `{"id":7,"result":[]}`, string(body))
+
+	exists, err := afero.DirExists(fs, filepath.Join(cacheDir, "dms", "registries"))
+	require.NoError(t, err)
+	assert.False(t, exists, "empty installed list must not touch registry cache")
+
+	exists, err = afero.Exists(fs, filepath.Join(configDir, "dms", "plugins.lock.json"))
+	require.NoError(t, err)
+	assert.True(t, exists, "empty installed list must still ensure lockfile exists")
 }

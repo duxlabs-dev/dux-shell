@@ -14,7 +14,8 @@ FocusScope {
 
     required property var controller
     required property string activityId
-    required property Component tabComponent
+    // Without one the tab loads from tabSource.
+    property Component tabComponent: null
     property string entryId: activityId
     property QtObject resizeGeometry: null
     readonly property DashEditSession editSession: root.controller.dashEditSession
@@ -310,6 +311,7 @@ FocusScope {
                 active: root.contentStaged
                 asynchronous: !DashRegistry.builtSources[root.tabSource]
                 visible: status === Loader.Ready
+                source: root.tabComponent ? "" : root.tabSource
                 sourceComponent: root.tabComponent
                 onActiveFocusChanged: {
                     if (activeFocus)

@@ -188,6 +188,7 @@ Scope {
                 readonly property QtObject fakeParentModal: QtObject {
                     readonly property var effectiveScreen: overlayWindow.screen
                     readonly property bool spotlightOpen: overlayWindow.spotlightShown
+                    readonly property bool contentVisible: overlayWindow.shouldShowSpotlight
                     readonly property bool searchAlwaysEnabled: true
                     readonly property bool isClosing: overviewScope.isClosing
                     readonly property real alignedX: spotlightContainer.x
@@ -361,12 +362,13 @@ Scope {
                             Qt.callLater(overviewScope.resetState);
                     }
 
+                    readonly property bool scaleAnimated: !Theme.isConnectedEffect && !overlayWindow.useSpotlightStyle
                     readonly property var scaleSpringParams: Theme.springPreset("fastSpatial")
                     readonly property var slideSpringParams: Theme.springPreset("defaultSpatial")
 
                     SpringMotion {
                         id: scaleMorph
-                        enabled: !Theme.isConnectedEffect
+                        enabled: spotlightContainer.scaleAnimated
                         positionEpsilon: 0.001
                         velocityEpsilon: 0.001
                         stiffness: spotlightContainer.scaleSpringParams.stiffness
@@ -388,7 +390,7 @@ Scope {
                         Component.onCompleted: snapTo(overlayWindow.shouldShowSpotlight ? 1 : 0)
                     }
 
-                    scale: Theme.isConnectedEffect ? 1.0 : (0.96 + 0.04 * scaleMorph.value)
+                    scale: scaleAnimated ? 0.96 + 0.04 * scaleMorph.value : 1
                     opacity: overlayWindow.spotlightShown && (Theme.isConnectedEffect || overlayWindow.shouldShowSpotlight) ? 1 : 0
 
                     layer.enabled: overlayWindow.spotlightShown

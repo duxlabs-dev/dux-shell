@@ -9,6 +9,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/errdefs"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -68,28 +69,24 @@ type BluezAgent struct {
 	broker PromptBroker
 }
 
-func NewBluezAgent(broker PromptBroker) (*BluezAgent, error) {
-	conn, err := dbus.SystemBus()
-	if err != nil {
-		return nil, fmt.Errorf("system bus connection failed: %w", err)
-	}
-
+func NewBluezAgent(conn *dbus.Conn, broker PromptBroker) (*BluezAgent, error) {
 	agent := &BluezAgent{
 		conn:   conn,
 		broker: broker,
 	}
 
-	if err := conn.Export(agent, dbus.ObjectPath(agentPath), agent1Iface); err != nil {
+	if err := systembus.Export(conn, agent, dbus.ObjectPath(agentPath), agent1Iface); err != nil {
 		return nil, fmt.Errorf("agent export failed: %w", err)
 	}
 
-	if err := conn.Export(agent, dbus.ObjectPath(agentPath), "org.freedesktop.DBus.Introspectable"); err != nil {
+	if err := systembus.Export(conn, agent, dbus.ObjectPath(agentPath), "org.freedesktop.DBus.Introspectable"); err != nil {
 		agent.unexport()
 		return nil, fmt.Errorf("introspection export failed: %w", err)
 	}
 
 	mgr := conn.Object(bluezService, dbus.ObjectPath(agentManagerPath))
-	if err := mgr.Call(agentManagerIface+".RegisterAgent", 0, dbus.ObjectPath(agentPath), agentCapability).Err; err != nil {
+	// Reconnecting must not start a bluetoothd the user stopped.
+	if err := mgr.Call(agentManagerIface+".RegisterAgent", dbus.FlagNoAutoStart, dbus.ObjectPath(agentPath), agentCapability).Err; err != nil {
 		agent.unexport()
 		return nil, fmt.Errorf("agent registration failed: %w", err)
 	}
@@ -112,8 +109,8 @@ func (a *BluezAgent) Close() {
 }
 
 func (a *BluezAgent) unexport() {
-	_ = a.conn.Export(nil, dbus.ObjectPath(agentPath), agent1Iface)
-	_ = a.conn.Export(nil, dbus.ObjectPath(agentPath), "org.freedesktop.DBus.Introspectable")
+	_ = systembus.Export(a.conn, nil, dbus.ObjectPath(agentPath), agent1Iface)
+	_ = systembus.Export(a.conn, nil, dbus.ObjectPath(agentPath), "org.freedesktop.DBus.Introspectable")
 }
 
 func (a *BluezAgent) Release() *dbus.Error {

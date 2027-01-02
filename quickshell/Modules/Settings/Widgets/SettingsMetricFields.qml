@@ -180,6 +180,7 @@ Column {
 
     SettingsRow {
         title: I18n.tr("Show", "system monitor: values shown for a metric")
+        subtitle: root.vals.length === 1 ? I18n.tr("At least one option must remain enabled", "settings row reason, the last remaining switch of a group can't be turned off") : ""
 
         body: DFilterChips {
             id: chipFlow
@@ -220,7 +221,7 @@ Column {
     }
 
     SettingsToggleRow {
-        visible: root.allowDeviceOptions && (root.type === "memory" || (root.type === "gpu" && root.vals.indexOf("vram") >= 0))
+        visible: root.allowDeviceOptions && ((root.type === "memory" && root.vals.indexOf("used") >= 0) || (root.type === "gpu" && root.vals.indexOf("vram") >= 0))
         text: I18n.tr("Show percentage", "system monitor memory option, off shows the used amount instead")
         checked: root.metric?.percent !== false
         onToggled: checked => root.edit({

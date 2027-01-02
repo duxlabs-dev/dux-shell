@@ -15,7 +15,6 @@ import (
 	"github.com/duxlabs-dev/dux-shell/core/internal/icc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/wlcontext"
-	"github.com/godbus/dbus/v5"
 )
 
 // outputBrightnessFloor is the ramp scale at 0%, so a software-dimmed output
@@ -146,16 +145,17 @@ type Manager struct {
 	scheduleMutex sync.RWMutex
 	gammaState    GammaState
 
-	cachedIPLat   *float64
-	cachedIPLon   *float64
-	locationMutex sync.RWMutex
+	cachedIPLat      *float64
+	cachedIPLon      *float64
+	locating         bool
+	locationStale    bool
+	locationFailures int
+	locationRetryAt  time.Time
+	locationMutex    sync.RWMutex
 
 	subscribers pubsub.Broker[State]
 	dirty       chan struct{}
 	notifierWg  sync.WaitGroup
-
-	dbusConn   *dbus.Conn
-	dbusSignal chan *dbus.Signal
 
 	geoClient geolocation.Client
 }

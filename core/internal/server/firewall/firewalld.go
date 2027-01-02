@@ -12,6 +12,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/network"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -70,13 +71,16 @@ type firewalldBus interface {
 	SetNMZone(iface, zone string) (bool, error)
 }
 
-type systemBus struct {
-	conn *dbus.Conn
-}
+// SystemBus redials a lost connection, so it is looked up per call.
+type systemBus struct{}
 
 func (b *systemBus) Running() bool {
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return false
+	}
 	var owned bool
-	obj := b.conn.Object(dbusDaemonIface, "/org/freedesktop/DBus")
+	obj := conn.Object(dbusDaemonIface, "/org/freedesktop/DBus")
 	if err := obj.Call(dbusDaemonIface+".NameHasOwner", 0, firewalldName).Store(&owned); err != nil {
 		return false
 	}
@@ -93,7 +97,11 @@ type polkitSubject struct {
 // Authorized asks polkit directly. firewalld's own check always allows interaction and
 // blocks its main loop while a prompt is open, so nothing gated may reach firewalld first.
 func (b *systemBus) Authorized(ctx context.Context, action string, interactive bool) (bool, error) {
-	names := b.conn.Names()
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return false, err
+	}
+	names := conn.Names()
 	if len(names) == 0 {
 		return false, errors.New("no bus name")
 	}
@@ -110,7 +118,7 @@ func (b *systemBus) Authorized(ctx context.Context, action string, interactive b
 	defer cancel()
 	if interactive {
 		// Dropping the call alone leaves the password dialog open.
-		stop := context.AfterFunc(ctx, func() { b.cancelPrompt(cancelID) })
+		stop := context.AfterFunc(ctx, func() { b.cancelPrompt(conn, cancelID) })
 		defer stop()
 	}
 
@@ -119,7 +127,7 @@ func (b *systemBus) Authorized(ctx context.Context, action string, interactive b
 		Challenge  bool
 		Details    map[string]string
 	}
-	call := b.conn.Object(polkitName, polkitPath).CallWithContext(ctx, polkitCheckAuth, 0,
+	call := conn.Object(polkitName, polkitPath).CallWithContext(ctx, polkitCheckAuth, 0,
 		subject, action, map[string]string{}, flags, cancelID)
 	if interactive && ctx.Err() != nil {
 		return false, ErrAuthDismissed
@@ -142,19 +150,23 @@ func (b *systemBus) Authorized(ctx context.Context, action string, interactive b
 	return false, errors.New("authorization failed, is a polkit agent running?")
 }
 
-func (b *systemBus) cancelPrompt(cancelID string) {
+func (b *systemBus) cancelPrompt(conn *dbus.Conn, cancelID string) {
 	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
 	defer cancel()
-	call := b.conn.Object(polkitName, polkitPath).CallWithContext(ctx, polkitCancelAuth, 0, cancelID)
+	call := conn.Object(polkitName, polkitPath).CallWithContext(ctx, polkitCancelAuth, 0, cancelID)
 	if call.Err != nil {
 		log.Warnf("[Firewall] polkit cancel failed: %v", call.Err)
 	}
 }
 
 func (b *systemBus) Call(path, method string, args []any, ret ...any) error {
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), callTimeout)
 	defer cancel()
-	call := b.conn.Object(firewalldName, dbus.ObjectPath(path)).CallWithContext(ctx, method, 0, args...)
+	call := conn.Object(firewalldName, dbus.ObjectPath(path)).CallWithContext(ctx, method, 0, args...)
 	if call.Err != nil {
 		return call.Err
 	}
@@ -165,7 +177,11 @@ func (b *systemBus) Call(path, method string, args []any, ret ...any) error {
 }
 
 func (b *systemBus) SetNMZone(iface, zone string) (bool, error) {
-	return network.SetInterfaceZone(b.conn, iface, zone)
+	conn, err := dbus.SystemBus()
+	if err != nil {
+		return false, err
+	}
+	return network.SetInterfaceZone(conn, iface, zone)
 }
 
 type firewalldBackend struct {
@@ -180,9 +196,8 @@ type firewalldBackend struct {
 	services    []Service
 	servicesGen uint64
 
-	signals chan *dbus.Signal
-	stop    chan struct{}
-	wg      sync.WaitGroup
+	stop chan struct{}
+	wg   sync.WaitGroup
 }
 
 func newFirewalldBackend() (*firewalldBackend, error) {
@@ -190,7 +205,7 @@ func newFirewalldBackend() (*firewalldBackend, error) {
 	if err != nil {
 		return nil, fmt.Errorf("system bus connection failed: %w", err)
 	}
-	return &firewalldBackend{bus: &systemBus{conn: conn}, conn: conn}, nil
+	return &firewalldBackend{bus: &systemBus{}, conn: conn}, nil
 }
 
 func (b *firewalldBackend) Name() string  { return BackendFirewalld }
@@ -827,32 +842,40 @@ func (b *firewalldBackend) Start(notify func()) error {
 	b.mu.Lock()
 	b.notify = notify
 	b.mu.Unlock()
-	for _, rule := range firewalldMatchRules() {
-		if err := b.conn.AddMatchSignal(rule...); err != nil {
-			return err
-		}
-	}
-	b.signals = make(chan *dbus.Signal, 64)
 	b.stop = make(chan struct{})
-	b.conn.Signal(b.signals)
-
+	if err := b.watch(b.conn, notify); err != nil && !systembus.Lost(b.conn, err) {
+		return err
+	}
 	b.wg.Go(func() {
-		for {
-			select {
-			case <-b.stop:
-				return
-			case sig, ok := <-b.signals:
-				if !ok {
-					return
-				}
-				if isFirewalldSignal(sig) {
-					if sig.Name == firewalldName+".Reloaded" || sig.Name == dbusDaemonIface+".NameOwnerChanged" {
-						b.dropServiceCache()
-					}
-					notify()
-				}
+		systembus.Follow("firewalld", b.conn, b.stop, func(conn *dbus.Conn) error {
+			if err := b.watch(conn, notify); err != nil {
+				return err
 			}
-		}
+			b.dropServiceCache()
+			notify()
+			return nil
+		})
+	})
+	return nil
+}
+
+func (b *firewalldBackend) watch(conn *dbus.Conn, notify func()) error {
+	rules := firewalldMatchRules()
+	signals, err := systembus.Subscribe(conn, rules)
+	if err != nil {
+		return err
+	}
+	b.wg.Go(func() {
+		defer systembus.RemoveMatches(conn, rules)
+		systembus.Pump(conn, signals, b.stop, func(sig *dbus.Signal) {
+			if !isFirewalldSignal(sig) {
+				return
+			}
+			if sig.Name == firewalldName+".Reloaded" || sig.Name == dbusDaemonIface+".NameOwnerChanged" {
+				b.dropServiceCache()
+			}
+			notify()
+		})
 	})
 	return nil
 }
@@ -883,10 +906,6 @@ func (b *firewalldBackend) Close() {
 		return
 	}
 	close(b.stop)
-	b.conn.RemoveSignal(b.signals)
 	b.wg.Wait()
-	for _, rule := range firewalldMatchRules() {
-		_ = b.conn.RemoveMatchSignal(rule...)
-	}
 	b.stop = nil
 }

@@ -24,6 +24,13 @@ Column {
             }
         })
 
+    readonly property string defaultDirection: SettingsData.defaultBatteryDirection(page?.value("batteryStyle") ?? "", page?.vertical ?? false)
+    readonly property string direction: page?.value("batteryDirection") ?? defaultDirection
+    readonly property var directionStore: ({
+            "isDefault": () => root.direction === root.defaultDirection,
+            "resetToDefault": () => root.page.set("batteryDirection", root.defaultDirection)
+        })
+
     width: parent?.width ?? 0
     spacing: Theme.spacingL
 
@@ -51,7 +58,7 @@ Column {
             visible: (BatteryService.batteryAvailable || BatteryService.hasPeripherals) && !(root.page?.dockHosted ?? false)
             resetStore: root.barStore
             resetKeys: ["batteryColorMode"]
-            model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: plain widget colors, like other bar widgets"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
+            model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: theme accent indicator colors"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
             values: Spec.BATTERY_COLORS
             value: root.barConfig?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
             fallbackValue: SettingsData.barConfigDefault("batteryColorMode")
@@ -71,6 +78,7 @@ Column {
             resetStore: root.page
             resetKeys: ["batterySeparator"]
             text: I18n.tr("Separator", "battery bar widget: what sits between its entries")
+            description: root.page.value("batterySeparator") === "separate" && !root.page.pillShown && !root.page.dockHosted ? SettingsReason.requires(I18n.tr("Background")) : ""
             model: [I18n.tr("Gap", "battery bar widget separator: plain space"), I18n.tr("Line", "battery bar widget separator: thin line"), I18n.tr("Dot", "battery bar widget separator: small dot"), I18n.tr("Separate", "battery bar widget separator: each entry gets its own background")]
             values: ["gap", "line", "dot", "separate"]
             value: root.page.value("batterySeparator")
@@ -109,7 +117,7 @@ Column {
 
                     BarToggle {
                         key: "showBatteryPercentOnlyOnBattery"
-                        enabled: root.page.value("showBatteryPercent")
+                        visible: root.page.value("showBatteryPercent")
                         text: I18n.tr("Only on battery")
                     }
 
@@ -120,7 +128,7 @@ Column {
 
                     BarToggle {
                         key: "showBatteryTimeOnlyOnBattery"
-                        enabled: root.page.value("showBatteryTime")
+                        visible: root.page.value("showBatteryTime")
                         text: I18n.tr("Only on battery")
                     }
 
@@ -151,13 +159,13 @@ Column {
                         width: parent.width
                         visible: root.page.value("batteryStyle") !== "duo"
                         paintBackground: false
-                        resetStore: root.page
+                        resetStore: root.directionStore
                         resetKeys: ["batteryDirection"]
                         text: I18n.tr("Direction", "battery bar widget: orientation of the battery glyph")
                         model: [I18n.tr("Horizontal", "battery bar widget direction"), I18n.tr("Vertical", "battery bar widget direction")]
                         values: ["horizontal", "vertical"]
-                        value: root.page.value("batteryDirection")
-                        fallbackValue: SettingsData.widgetDefaults("battery").batteryDirection
+                        value: root.direction
+                        fallbackValue: root.defaultDirection
                         onValueSelected: selected => root.page.set("batteryDirection", selected)
                     }
                 }

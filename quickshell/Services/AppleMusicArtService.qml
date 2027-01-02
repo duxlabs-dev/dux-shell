@@ -101,9 +101,11 @@ Singleton {
     }
 
     // US storefront only (search default and the catalog paths below); albums absent there become misses.
-    function _search(key, serial) {
+    function _search(key, serial, fallback = false) {
         const term = encodeURIComponent(_artist + " " + _album);
-        Proc.runCommand(null, _fetchCmd.concat(["https://itunes.apple.com/search?media=music&entity=album&limit=1&term=" + term]), (output, exitCode) => {
+        const entity = fallback ? "" : "&entity=album";
+        const url = "https://itunes.apple.com/search?media=music" + entity + "&limit=1&term=" + term;
+        Proc.runCommand(null, _fetchCmd.concat([url]), (output, exitCode) => {
             if (serial !== _serial)
                 return;
             if (exitCode !== 0) {
@@ -119,6 +121,10 @@ Singleton {
             }
             // A fuzzy first hit for a different record would cache the wrong video under this key.
             if (!result || !result.collectionId || !_looseMatch(result.artistName || "", _artist) || !_looseMatch(result.collectionName || "", _album)) {
+                if (!fallback) {
+                    _search(key, serial, true);
+                    return;
+                }
                 _store(key, serial, "");
                 return;
             }

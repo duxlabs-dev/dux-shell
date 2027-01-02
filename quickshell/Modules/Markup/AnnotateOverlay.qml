@@ -62,14 +62,17 @@ Scope {
         Shortcut {
             sequences: ["Escape"]
             enabled: !layer.editingText
+            autoRepeat: false
             onActivated: root.dismissed()
         }
         Shortcut {
             sequences: [StandardKey.Undo]
+            enabled: !layer.editingText
             onActivated: layer.undo()
         }
         Shortcut {
             sequences: [StandardKey.Redo, "Ctrl+Y"]
+            enabled: !layer.editingText
             onActivated: layer.redo()
         }
 
@@ -116,7 +119,7 @@ Scope {
                     iconSize: Theme.chipIconSize
                     iconColor: Theme.surfaceText
                     enabled: layer.shapes.length > 0
-                    tooltipText: I18n.tr("Clear All")
+                    Accessible.name: I18n.tr("Clear All")
                     onClicked: {
                         layer.commitText();
                         layer.commit([], null);
@@ -142,7 +145,7 @@ Scope {
                     iconName: "close"
                     iconSize: Theme.chipIconSize
                     iconColor: Theme.error
-                    tooltipText: I18n.tr("Close")
+                    Accessible.name: I18n.tr("Close")
                     onClicked: root.dismissed()
                 }
             }

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Modules.Settings.Widgets
 import qs.DCommon.Widgets
 
@@ -15,6 +16,8 @@ Column {
                 "raw": raw,
                 "label": overrides[raw]
             }))
+    // Vertical bars draw a short code, which only Hyprland's compact name changes.
+    readonly property bool compactApplies: !root.page.vertical || CompositorService.isHyprland
 
     width: parent?.width ?? 0
     spacing: Theme.spacingL
@@ -41,6 +44,7 @@ Column {
         settingKey: "barWidgetKeyboardLayout"
 
         SettingsToggleRow {
+            visible: root.compactApplies
             text: I18n.tr("Compact mode")
             checked: root.page.value("keyboardLayoutNameCompactMode")
             onToggled: checked => root.page.set("keyboardLayoutNameCompactMode", checked)
@@ -58,38 +62,25 @@ Column {
         tags: ["keyboard", "layout", "label", "override", "rename"]
         iconName: "translate"
         title: I18n.tr("Label overrides", "card title, keyboard layout label override list")
+        description: I18n.tr("Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"", "explains the keyboard layout label override list")
 
-        SettingsRow {
-            subtitle: I18n.tr("Replace a displayed layout label with custom text, e.g. \"am-phonetic-alt\" → \"am\"", "explains the keyboard layout label override list")
-        }
+        SettingsFieldRow {
+            SettingsField {
+                id: rawField
+                labelText: I18n.tr("Displayed label", "keyboard layout override, the label currently shown")
+                text: root.newOverrideRaw
+                onTextChanged: root.newOverrideRaw = text
+                onAccepted: root.addOverride()
+            }
 
-        SettingsRow {
-            body: Row {
-                width: parent.width
-                spacing: Theme.spacingS
+            SettingsField {
+                id: customField
+                labelText: I18n.tr("Custom label", "keyboard layout override, the replacement label")
+                text: root.newOverrideLabel
+                onTextChanged: root.newOverrideLabel = text
+                onAccepted: root.addOverride()
 
-                DTextField {
-                    id: rawField
-                    outlined: true
-                    labelText: I18n.tr("Displayed label", "keyboard layout override, the label currently shown")
-                    width: (parent.width - addOverrideBtn.width - parent.spacing * 2) / 2
-                    text: root.newOverrideRaw
-                    onTextChanged: root.newOverrideRaw = text
-                    onAccepted: root.addOverride()
-                }
-
-                DTextField {
-                    id: customField
-                    outlined: true
-                    labelText: I18n.tr("Custom label", "keyboard layout override, the replacement label")
-                    width: rawField.width
-                    text: root.newOverrideLabel
-                    onTextChanged: root.newOverrideLabel = text
-                    onAccepted: root.addOverride()
-                }
-
-                DButton {
-                    id: addOverrideBtn
+                actions: DButton {
                     iconName: "add"
                     text: I18n.tr("Add")
                     enabled: root.newOverrideRaw.trim().length > 0 && root.newOverrideLabel.trim().length > 0
@@ -98,62 +89,27 @@ Column {
             }
         }
 
-        SettingsRow {
-            body: Column {
-                id: overridesList
-                width: parent.width
-                spacing: Theme.spacingS
+        Repeater {
+            model: root.overridesModel
 
-                Repeater {
-                    model: root.overridesModel
+            delegate: SettingsRow {
+                id: overrideRow
+                required property var modelData
 
-                    delegate: Rectangle {
-                        id: overrideItem
-                        required property var modelData
+                title: modelData.raw + "  →  " + modelData.label
 
-                        width: overridesList.width
-                        height: 48
-                        radius: Theme.cornerRadius
-                        color: SettingsMetrics.controlColor
-                        border.width: 0
-
-                        StyledText {
-                            anchors.left: parent.left
-                            anchors.right: removeOverrideBtn.left
-                            anchors.leftMargin: Theme.spacingM
-                            anchors.rightMargin: Theme.spacingM
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: overrideItem.modelData.raw + "  →  " + overrideItem.modelData.label
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.surfaceText
-                            elide: Text.ElideRight
-                        }
-
-                        DActionButton {
-                            id: removeOverrideBtn
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.spacingS
-                            anchors.verticalCenter: parent.verticalCenter
-                            iconName: "close"
-                            Accessible.name: I18n.tr("Remove")
-                            iconSize: 16
-                            buttonSize: 32
-                            circular: true
-                            iconColor: Theme.error
-                            onClicked: root.removeOverride(overrideItem.modelData.raw)
-                        }
-                    }
-                }
-
-                StyledText {
-                    width: parent.width
-                    text: I18n.tr("No label overrides", "empty state, keyboard layout label override list")
-                    font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.surfaceVariantText
-                    horizontalAlignment: Text.AlignHCenter
-                    visible: root.overridesModel.length === 0
+                DActionButton {
+                    iconName: "delete"
+                    Accessible.name: I18n.tr("Remove")
+                    iconColor: Theme.error
+                    onClicked: root.removeOverride(overrideRow.modelData.raw)
                 }
             }
+        }
+
+        SettingsRow {
+            visible: root.overridesModel.length === 0
+            subtitle: I18n.tr("No label overrides", "empty state, keyboard layout label override list")
         }
     }
 }

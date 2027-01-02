@@ -7,6 +7,7 @@ SurfaceWidgetHost {
     widgetId: widgetData.widgetId
     revealDisabled: sectionContext.editing
     editingBar: sectionContext.editing
+    animatesHidden: true
     spacerSize: widgetData.size || 20
     components: sectionContext.components
     isInColumn: sectionContext.isVertical

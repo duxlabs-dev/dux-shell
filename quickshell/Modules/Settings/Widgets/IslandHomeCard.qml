@@ -12,12 +12,12 @@ SettingsCard {
     property bool hosted: false
     property var parentModal: null
 
-    readonly property var clockDisplayValues: ["time", "date", "both"]
     readonly property var systemLevelDisplayValues: ["icon", "percentage", "both"]
     readonly property bool batteryShown: SettingsData.islandHomeGroupEnabled(root.store.config, "status") && BatteryService.batteryAvailable && SettingsData.islandHomeStatusContent(root.store.config) === "battery"
 
     iconName: "home"
     title: I18n.tr("Home compact", "island settings: home face card title")
+    description: root.hosted ? I18n.tr("Drag groups above the clock to sit left of it, below to sit right. Click the eye to hide a group.", "island settings: home layout editor hint") : ""
     settingKey: root.keyPrefix + "Activities"
     tags: ["island", "home", "compact", "clock", "volume", "brightness", "battery", "pill", "layout", "groups", "order"]
 
@@ -48,17 +48,11 @@ SettingsCard {
         }
     }
 
-    SettingsButtonGroupRow {
-        settingKey: root.keyPrefix + "HomeClockDisplay"
-        tags: ["island", "home", "compact", "clock", "time", "date"]
-        resetStore: root.store
-        resetKeys: ["islandHomeClockDisplay"]
-        text: I18n.tr("Clock style", "island settings: clock display mode row")
-        model: [I18n.tr("Time", "island settings: clock shows time only"), I18n.tr("Date", "island settings: clock shows date only"), I18n.tr("Both", "island settings: clock shows time and date")]
-        values: root.clockDisplayValues
-        value: root.store.setting("islandHomeClockDisplay")
-        fallbackValue: "both"
-        onValueSelected: value => root.store.apply("islandHomeClockDisplay", value)
+    SettingsNavRow {
+        iconName: "schedule"
+        title: I18n.tr("Clock", "island settings: pinned clock row in the home layout")
+        hint: I18n.tr("Current time and date display")
+        onClicked: keyboard => root.parentModal?.navigateTo("island_clock", keyboard)
     }
 
     SettingsButtonGroupRow {
@@ -81,7 +75,7 @@ SettingsCard {
         resetStore: root.store
         resetKeys: ["islandHomeBrightnessDisplay"]
         text: I18n.tr("Brightness style", "island settings: brightness display mode row")
-        visible: SettingsData.islandHomeGroupEnabled(root.store.config, "brightness")
+        visible: SettingsData.islandHomeGroupEnabled(root.store.config, "brightness") && BrightnessService.brightnessAvailable
         model: [I18n.tr("Icon", "island settings: level shown as icon only"), I18n.tr("Percentage", "island settings: level shown as percentage only"), I18n.tr("Both", "island settings: level shown as icon and percentage")]
         values: root.systemLevelDisplayValues
         value: root.store.setting("islandHomeBrightnessDisplay")
@@ -99,32 +93,29 @@ SettingsCard {
 
         body: SettingsLayoutPicker {
             statusStyle: true
-            choices: [
-                {
-                    key: "solid",
-                    label: I18n.tr("Solid", "island settings: filled battery meter style"),
-                    enabled: BatteryService.batteryAvailable
-                },
-                {
-                    key: "outline",
-                    label: I18n.tr("Outline", "island settings: outlined battery meter style"),
-                    enabled: BatteryService.batteryAvailable
-                },
-                {
-                    key: "ring",
-                    label: I18n.tr("Circle", "island settings: circular battery meter style"),
-                    enabled: BatteryService.batteryAvailable
-                },
-                {
-                    key: "duo",
-                    label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph"),
-                    enabled: BatteryService.batteryAvailable
-                },
+            choices: (BatteryService.batteryAvailable ? [
+                    {
+                        key: "solid",
+                        label: I18n.tr("Solid", "island settings: filled battery meter style")
+                    },
+                    {
+                        key: "outline",
+                        label: I18n.tr("Outline", "island settings: outlined battery meter style")
+                    },
+                    {
+                        key: "ring",
+                        label: I18n.tr("Circle", "island settings: circular battery meter style")
+                    },
+                    {
+                        key: "duo",
+                        label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
+                    }
+                ] : []).concat([
                 {
                     key: "connectivity",
                     label: I18n.tr("Wi-Fi & Bluetooth", "island settings: status group connectivity content")
                 }
-            ]
+            ])
             selectedKey: SettingsData.islandHomeStatusContent(root.store.config) === "connectivity" ? "connectivity" : root.store.setting("islandBatteryStyle")
             onSelected: key => {
                 if (key === "connectivity") {
@@ -145,7 +136,7 @@ SettingsCard {
         resetKeys: ["batteryColorMode"]
         text: I18n.tr("Color")
         visible: root.batteryShown && !root.hosted
-        model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: plain widget colors, like other bar widgets"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
+        model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: theme accent indicator colors"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
         values: Spec.BATTERY_COLORS
         value: root.store.config?.batteryColorMode ?? SettingsData.barConfigDefault("batteryColorMode")
         fallbackValue: SettingsData.barConfigDefault("batteryColorMode")
@@ -173,6 +164,7 @@ SettingsCard {
         visible: root.hosted
         text: I18n.tr("Background")
         description: I18n.tr("Bar widget background behind the compact face", "island widget settings: background toggle")
+        disabledReason: root.store.config?.noBackground ? SettingsReason.requires(SettingsReason.path(I18n.tr("Widgets"), I18n.tr("Background"))) : ""
         checked: root.store.setting("islandWidgetBackground") === true
         onToggled: checked => root.store.apply("islandWidgetBackground", checked)
     }

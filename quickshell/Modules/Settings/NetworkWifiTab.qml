@@ -295,7 +295,7 @@ Item {
                         onClicked: availableWifiCard.openEapFileBrowser()
                     },
                     DRefreshButton {
-                        tooltipText: I18n.tr("Scan")
+                        Accessible.name: I18n.tr("Scan")
                         buttonSize: Theme.buttonHeightXS
                         busy: NetworkService.isScanning
                         onClicked: NetworkService.scanWifi()
@@ -404,7 +404,7 @@ Item {
 
                             DActionButton {
                                 iconName: "edit"
-                                tooltipText: I18n.tr("Edit")
+                                Accessible.name: I18n.tr("Edit")
                                 visible: NetworkService.connectionEditorSupported && wifiNetworkDelegate.modelData.saved
                                 onClicked: networkWifiTab.configureWifiProfile(wifiNetworkDelegate.modelData.ssid)
                             }
@@ -429,7 +429,7 @@ Item {
 
                             DActionButton {
                                 iconName: "delete"
-                                tooltipText: I18n.tr("Forget", "verb, remove a saved wifi network, button")
+                                Accessible.name: I18n.tr("Forget", "verb, remove a saved wifi network, button")
                                 iconColor: Theme.error
                                 visible: wifiNetworkDelegate.modelData.saved || wifiNetworkDelegate.isConnected
                                 onClicked: {
@@ -499,7 +499,7 @@ Item {
             tags: ["wifi", "wi-fi", "wireless", "network", "saved", "known", "ssid", "autoconnect", "forget"]
             collapsible: true
             expanded: false
-            visible: savedNetworks.length > 0
+            visible: savedNetworks.length > 0 // search: true
 
             headerActions: [
                 StyledText {
@@ -597,7 +597,7 @@ Item {
 
                         DActionButton {
                             iconName: "edit"
-                            tooltipText: I18n.tr("Edit")
+                            Accessible.name: I18n.tr("Edit")
                             visible: NetworkService.connectionEditorSupported
                             onClicked: networkWifiTab.configureWifiProfile(savedWifiDelegate.modelData.ssid)
                         }
@@ -622,7 +622,7 @@ Item {
 
                         DActionButton {
                             iconName: "delete"
-                            tooltipText: I18n.tr("Forget", "verb, remove a saved wifi network, button")
+                            Accessible.name: I18n.tr("Forget", "verb, remove a saved wifi network, button")
                             iconColor: Theme.error
                             onClicked: root.showForgetNetworkConfirm(savedWifiDelegate.modelData.ssid)
                         }

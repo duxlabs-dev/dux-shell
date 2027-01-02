@@ -6,7 +6,7 @@ import qs.Services
 Item {
     id: root
 
-    readonly property string selectedBarId: SettingsUiState.selectedBarId
+    property string selectedBarId: SettingsUiState.selectedBarId
 
     function select(id) {
         SettingsUiState.selectedBarId = id;
@@ -37,15 +37,75 @@ Item {
         selectedBarId;
         return SettingsData.isIslandBarConfig(selectedBarConfig);
     }
-    readonly property int islandShadowedScreenCount: {
+    readonly property bool selectedSatellitesShown: {
         SettingsData.barConfigs;
-        if (!selectedBarConfig || root.selectedBarIsIsland)
-            return 0;
-        const edge = SettingsData.positionToSide(selectedBarConfig.position ?? SettingsData.Position.Top);
-        return root.selectedBarScreens.filter(screen => SettingsData.dankIslandOwnsEdge(screen, edge)).length;
+        return root.selectedBarIsIsland && !SettingsData.isDotBarConfig(root.selectedBarConfig) && root.islandSetting("islandSatellitesEnabled");
     }
-    readonly property bool islandShadowsSelectedBar: root.islandShadowedScreenCount > 0 && root.islandShadowedScreenCount === root.selectedBarScreens.length
-    readonly property bool islandOwnsSelectedBarTop: root.selectedBarIsIsland || root.islandShadowsSelectedBar
+    readonly property bool showsBarWidgets: {
+        SettingsData.barConfigs;
+        if (!root.selectedBarIsIsland || root.selectedSatellitesShown)
+            return true;
+        return SettingsData.islandWidgetEntries(root.selectedBarConfig).some(entry => entry.enabled && !SettingsData.isIslandHomeGroup(entry.id));
+    }
+    // Widgets inside the island draw a pill only through their own Background option.
+    readonly property bool widgetPillsShown: {
+        SettingsData.barConfigs;
+        const drawsSections = !root.selectedBarIsIsland || root.selectedSatellitesShown;
+        if (drawsSections && !(root.selectedBarConfig?.noBackground ?? false))
+            return true;
+        const sections = (drawsSections ? ["left", "right"] : []).concat(root.selectedBarIsIsland ? "island" : "center");
+        return sections.some(section => SettingsData.barSectionWidgets(root.selectedBarConfig, section).some(entry => entry?.enabled !== false && entry?.background === true));
+    }
+    readonly property var scrollableWidgetTypes: ["workspaceSwitcher", "runningApps", "music", "controlCenterButton"].concat(BrightnessService.brightnessAvailable ? "battery" : [])
+    readonly property var scrollableEntries: {
+        SettingsData.barConfigs;
+        const config = root.selectedBarConfig;
+        if (!config)
+            return [];
+        if (root.selectedBarIsIsland && !root.selectedSatellitesShown)
+            return [];
+        const sections = root.selectedBarIsIsland ? ["left", "right"] : ["left", "center", "right"];
+        const matches = [];
+        for (let s = 0; s < sections.length; s++) {
+            const sectionId = sections[s];
+            const list = config[sectionId + "Widgets"] ?? [];
+            for (let idx = 0; idx < list.length; idx++) {
+                const raw = list[idx];
+                const entry = typeof raw === "string" ? {
+                    "id": raw,
+                    "enabled": true
+                } : raw;
+                if (!entry || entry.enabled === false)
+                    continue;
+                const widgetType = entry.widgetId ?? entry.id ?? "";
+                if (!root.scrollableWidgetTypes.includes(widgetType))
+                    continue;
+                if (widgetType === "music" && SettingsData.widgetOption("music", entry, "mediaStyle") === "activity")
+                    continue;
+                matches.push({
+                    "widgetType": widgetType,
+                    "sectionId": sectionId,
+                    "index": idx,
+                    "entry": entry
+                });
+            }
+        }
+        return matches;
+    }
+
+    function scrollsBrightness(widgetType, entry) {
+        if (widgetType !== "battery" && widgetType !== "controlCenterButton")
+            return false;
+        if (!SettingsData.widgetOption(widgetType, entry, "scrollEnabled"))
+            return false;
+        return widgetType === "battery" || Boolean(SettingsData.widgetOption(widgetType, entry, "showBrightnessIcon"));
+    }
+
+    readonly property bool widgetsScrollBrightness: {
+        SettingsData.barConfigs;
+        return scrollableEntries.some(item => scrollsBrightness(item.widgetType, item.entry)) || SettingsData.islandWidgetEntries(root.selectedBarConfig).some(entry => entry.enabled && scrollsBrightness(entry.id, entry));
+    }
+
     readonly property int frameStyledScreenCount: {
         SettingsData.frameScreenPreferences;
         if (!SettingsData.frameEnabled)

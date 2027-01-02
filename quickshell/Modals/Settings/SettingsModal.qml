@@ -18,12 +18,15 @@ DFloatingWindow {
     property var profileBrowser: profileBrowserLoader.item
     property var wallpaperBrowser: wallpaperBrowserLoader.item
 
-    function openProfileBrowser(allowStacking) {
+    property var profilePickCallback: null
+
+    function openProfileBrowser(allowStacking, onPicked) {
         profileBrowserLoader.active = true;
         if (!profileBrowserLoader.item)
             return;
         if (allowStacking !== undefined)
             profileBrowserLoader.item.allowStacking = allowStacking;
+        profilePickCallback = typeof onPicked === "function" ? onPicked : null;
         profileBrowserLoader.item.open();
     }
 
@@ -44,7 +47,7 @@ DFloatingWindow {
     property var forwardHistory: []
     readonly property int currentTabIndex: SettingsTabs.tabIndexForPage(currentPage)
     readonly property string currentParentId: SettingsTabs.parentOf(currentPage)
-    readonly property string activeCategoryId: currentParentId || currentPage
+    readonly property string activeCategoryId: SettingsTabs.activeCategoryFor(currentPage, pageHistory)
     readonly property bool isPluginPage: SettingsTabs.isPluginPage(currentPage)
     readonly property bool canGoUp: currentParentId !== "" && (isPluginPage || SettingsTabs.visibleLeaves(currentParentId).length > 1 || !!SettingsTabs.page(currentParentId)?.hubHeader)
     // Tab history is for the mouse Back button only; the header arrow means there is a page above this one
@@ -281,6 +284,7 @@ DFloatingWindow {
             pageHistory = [];
             tabHistory = [];
             forwardHistory = [];
+            UsersService.forgetPasswords();
             closingModal();
         } else {
             const revision = contentFocusScope.focusRevision;
@@ -324,8 +328,14 @@ DFloatingWindow {
             bucket: "profile"
             showHiddenFiles: true
             filters: ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp", "*.jxl", "*.avif", "*.heif", "*.exr", "*.svg"]
-            onAccepted: paths => PortalService.setProfileImage(paths[0])
+            onAccepted: paths => {
+                if (settingsModal.profilePickCallback)
+                    settingsModal.profilePickCallback(paths[0]);
+                else
+                    PortalService.setProfileImage(paths[0]);
+            }
             onDialogClosed: () => {
+                settingsModal.profilePickCallback = null;
                 allowStacking = true;
                 Qt.callLater(() => profileBrowserLoader.active = false);
             }

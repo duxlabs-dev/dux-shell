@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"image"
 	"image/jpeg"
@@ -103,18 +104,11 @@ func ImageToBuffer(img image.Image) (*ShmBuffer, error) {
 	data := buf.Data()
 	switch src := img.(type) {
 	case *image.NRGBA:
-		for y := range h {
-			srcOff := y * src.Stride
-			dstOff := y * buf.Stride
-			for x := range w {
-				si, di := srcOff+x*4, dstOff+x*4
-				a := uint32(src.Pix[si+3])
-				data[di+0] = uint8(uint32(src.Pix[si+2]) * a / 255)
-				data[di+1] = uint8(uint32(src.Pix[si+1]) * a / 255)
-				data[di+2] = uint8(uint32(src.Pix[si+0]) * a / 255)
-				data[di+3] = uint8(a)
+		parallelRows(h, func(y1, y2 int) {
+			for y := y1; y < y2; y++ {
+				premultiplyRowToBGRA(data[y*buf.Stride:][:w*4], src.Pix[y*src.Stride:][:w*4])
 			}
-		}
+		})
 	case *image.RGBA:
 		for y := range h {
 			srcOff := y * src.Stride
@@ -144,28 +138,79 @@ func ImageToBuffer(img image.Image) (*ShmBuffer, error) {
 	return buf, nil
 }
 
+func premultiplyRowToBGRA(dst, src []byte) {
+	for i := 0; i+3 < len(src) && i+3 < len(dst); i += 4 {
+		d, p := dst[i:i+4:i+4], src[i:i+4:i+4]
+		if p[3] == 0xFF {
+			d[0], d[1], d[2], d[3] = p[2], p[1], p[0], 0xFF
+			continue
+		}
+		a := uint32(p[3])
+		d[0] = uint8(uint32(p[2]) * a / 255)
+		d[1] = uint8(uint32(p[1]) * a / 255)
+		d[2] = uint8(uint32(p[0]) * a / 255)
+		d[3] = p[3]
+	}
+}
+
 func EncodeJPEG(w io.Writer, img image.Image, quality int) error {
 	return jpeg.Encode(w, img, &jpeg.Options{Quality: quality})
 }
 
-func EncodePPM(w io.Writer, img *image.RGBA) error {
-	bw := bufio.NewWriter(w)
-	bounds := img.Bounds()
-	if _, err := fmt.Fprintf(bw, "P6\n%d %d\n255\n", bounds.Dx(), bounds.Dy()); err != nil {
+func packPPM2101010(swapRB bool) func(dst, src []byte) {
+	return func(dst, src []byte) {
+		for x := range len(dst) / 3 {
+			v := binary.LittleEndian.Uint32(src[x*4:])
+			c0, c1, c2 := uint8(v>>2), uint8(v>>12), uint8(v>>22)
+			if swapRB {
+				c0, c2 = c2, c0
+			}
+			d := dst[x*3 : x*3+3]
+			d[0], d[1], d[2] = c0, c1, c2
+		}
+	}
+}
+
+// EncodeBufferPPM writes an 8-bit binary P6 PPM directly from the capture buffer without allocating an intermediate RGBA image.
+func EncodeBufferPPM(w io.Writer, buf *ShmBuffer, format uint32) error {
+	width, height := buf.Width, buf.Height
+	if width <= 0 || height <= 0 {
+		return errors.New("ppm: empty image")
+	}
+
+	var pack func(dst, src []byte)
+	switch {
+	case PixelFormat(format).Is10Bit():
+		pack = packPPM2101010(tenBitSwapRB(format))
+	case format == uint32(FormatABGR8888) || format == uint32(FormatXBGR8888):
+		pack = packRGBX
+	default:
+		pack = packBGRX
+	}
+
+	header := fmt.Sprintf("P6\n%d %d\n255\n", width, height)
+	rowBytes := width * 3
+	bw := bufio.NewWriterSize(w, min(256*1024, max(4096, len(header)+height*rowBytes)))
+	if _, err := bw.WriteString(header); err != nil {
 		return err
 	}
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			off := (y-bounds.Min.Y)*img.Stride + (x-bounds.Min.X)*4
-			if err := bw.WriteByte(img.Pix[off+0]); err != nil {
-				return err
-			}
-			if err := bw.WriteByte(img.Pix[off+1]); err != nil {
-				return err
-			}
-			if err := bw.WriteByte(img.Pix[off+2]); err != nil {
-				return err
-			}
+
+	data := buf.Data()
+	row := make([]byte, rowBytes)
+	for y := range height {
+		srcOff := y * buf.Stride
+		avail := 0
+		if srcOff < len(data) {
+			avail = min(width, (len(data)-srcOff)/4)
+		}
+		if avail > 0 {
+			pack(row[:avail*3], data[srcOff:srcOff+avail*4])
+		}
+		if avail < width {
+			clear(row[avail*3:])
+		}
+		if _, err := bw.Write(row); err != nil {
+			return err
 		}
 	}
 	return bw.Flush()
@@ -258,7 +303,7 @@ func WriteToFileWithFormat(buf *ShmBuffer, path string, format Format, quality i
 	case FormatJPEG:
 		return EncodeBufferJPEG(f, buf, pixelFormat, quality)
 	case FormatPPM:
-		return EncodePPM(f, BufferToImageWithFormat(buf, pixelFormat))
+		return EncodeBufferPPM(f, buf, pixelFormat)
 	default:
 		return EncodeBufferPNG(f, buf, pixelFormat, cicp)
 	}

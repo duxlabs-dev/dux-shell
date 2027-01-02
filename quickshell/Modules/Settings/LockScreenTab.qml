@@ -18,10 +18,20 @@ Item {
 
     readonly property bool lockFprintToggleAvailable: SettingsData.lockFingerprintCanEnable || SettingsData.enableFprint
     readonly property bool lockU2fToggleAvailable: SettingsData.lockU2fCanEnable || SettingsData.enableU2f
-    readonly property bool primaryPamHasFprint: SettingsData.lockPamPath !== "" && SettingsData.lockPamInlineFprint
-    readonly property bool primaryPamHasU2f: SettingsData.lockPamPath !== "" && SettingsData.lockPamInlineU2f
-    readonly property bool lockFprintControlledByPrimary: SettingsData.lockPamExternallyManaged || primaryPamHasFprint
-    readonly property bool lockU2fControlledByPrimary: SettingsData.lockPamExternallyManaged || primaryPamHasU2f
+    // Under the policy the lock screen ignores every PAM source chosen here
+    readonly property bool primaryPamHasFprint: !AdminPolicy.disableCustomLockPam && SettingsData.lockPamPath !== "" && SettingsData.lockPamInlineFprint
+    readonly property bool primaryPamHasU2f: !AdminPolicy.disableCustomLockPam && SettingsData.lockPamPath !== "" && SettingsData.lockPamInlineU2f
+    readonly property string pamPolicyReason: AdminPolicy.disableCustomLockPam ? managedNote : ""
+    readonly property string systemPamReason: SettingsData.lockPamExternallyManaged && !AdminPolicy.disableCustomLockPam ? SettingsReason.disabledBy(I18n.tr("Use system PAM authentication", "system PAM policy toggle")) : ""
+    readonly property string pamSourceReason: SettingsReason.disabledBy(I18n.tr("Authentication source", "lock screen PAM source setting"))
+    readonly property string lockFprintPamReason: systemPamReason || (primaryPamHasFprint ? pamSourceReason : "")
+    readonly property string lockU2fPamReason: systemPamReason || (primaryPamHasU2f ? pamSourceReason : "")
+    readonly property bool lockFprintControlledByPrimary: lockFprintPamReason !== ""
+    readonly property bool lockU2fControlledByPrimary: lockU2fPamReason !== ""
+    // The command replaces the built-in lock screen, but a greeter still uses its look
+    readonly property bool customLocker: SettingsData.customPowerActionLock !== ""
+    readonly property var lockDisplays: SettingsData.screenPreferences?.lockScreen
+    readonly property bool hasInactiveDisplays: Array.isArray(lockDisplays) && !lockDisplays.includes("all") && lockDisplays.length > 0
 
     property var authServices: []
     property bool authValidateRunning: false
@@ -40,6 +50,12 @@ Item {
     readonly property string managedNote: I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value")
     readonly property string authAutoLabel: I18n.tr("Auto", "automatic PAM authentication source option")
     readonly property string authCustomLabel: I18n.tr("Custom", "custom PAM authentication source option") + "…"
+
+    function validationSeverity(ok, warn) {
+        if (!ok)
+            return "error";
+        return warn ? "warning" : "info";
+    }
 
     function authServiceLabel(service) {
         const label = service.name.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
@@ -341,6 +357,25 @@ Item {
         id: mainColumn
 
         SettingsDeferred {
+            when: root.customLocker
+
+            SettingsCard {
+                width: parent.width
+
+                SettingsNavRow {
+                    iconName: "info"
+                    iconColor: Theme.surfaceVariantText
+                    title: I18n.tr("Lock screen")
+                    hint: SettingsData.isManaged("customPowerActionLock") ? root.managedNote : SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Power & sleep"), I18n.tr("Custom commands")))
+                    onClicked: keyboard => {
+                        SettingsSearchService.navigateToSection("customPowerActions");
+                        root.parentModal?.navigateTo("power_sleep", keyboard);
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
             SettingsCard {
                 width: parent.width
                 iconName: "palette"
@@ -356,17 +391,33 @@ Item {
                         id: lockThumb
 
                         readonly property var previewScreen: Quickshell.screens[0] ?? null
+                        readonly property bool hasCustomLockWallpaper: SettingsData.lockScreenWallpaperPath !== ""
 
                         width: Math.min(parent.width, SettingsMetrics.lockPreviewMaxWidth)
                         height: previewScreen ? width * previewScreen.height / previewScreen.width : width * SettingsMetrics.wallpaperThumbRatio
                         anchors.horizontalCenter: parent.horizontalCenter
                         placeholderIcon: "lock"
                         allowColor: false
-                        showMaterial: SettingsData.lockScreenWallpaperPath === ""
+                        showMaterial: !hasCustomLockWallpaper
                         materialComposition: SessionData.getMonitorMaterialWallpaper(previewScreen?.name ?? "")
                         path: SettingsData.lockScreenWallpaperPath || SessionData.getMonitorWallpaperImage(previewScreen?.name ?? "") || ""
-                        clearable: SettingsData.lockScreenWallpaperPath !== ""
-                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (SettingsData.lockScreenWallpaperPath !== "" ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        clearable: hasCustomLockWallpaper
+                        readonly property var wallpaperPos: {
+                            if (hasCustomLockWallpaper)
+                                return {
+                                    x: 50,
+                                    y: 50,
+                                    scale: 1
+                                };
+                            SessionData.wallpaperPositions;
+                            SettingsUiState.liveWallpaperPosition;
+                            SessionData.perMonitorWallpaper;
+                            return SettingsUiState.getLiveWallpaperPosition(previewScreen?.name ?? "", path);
+                        }
+                        fillModeName: SettingsData.lockScreenWallpaperFillMode || (hasCustomLockWallpaper ? "Fill" : SessionData.getMonitorWallpaperFillMode(previewScreen?.name ?? ""))
+                        posX: wallpaperPos.x
+                        posY: wallpaperPos.y
+                        zoomScale: wallpaperPos.scale
                         blur: blurRow.currentValue / 100
                         blurMax: previewScreen ? Theme.lockScreenBlurMax * width / previewScreen.width : 0
                         activateIcon: "edit"
@@ -499,6 +550,8 @@ Item {
                     settingKey: "lockScreenAnimations"
                     tags: ["lock", "unlock", "screen", "animation", "transition", "fade", "motion"]
                     text: I18n.tr("Animations")
+                    visible: !root.customLocker && (CompositorService.supportsLockEntrance || CompositorService.supportsUnlockCurtain)
+                    disabledReason: SettingsReason.reduceMotion
                     checked: SettingsData.lockScreenAnimations
                     onToggled: checked => SettingsData.set("lockScreenAnimations", checked)
                 }
@@ -507,6 +560,7 @@ Item {
                     settingKey: "lockScreenPowerOffMonitorsOnLock"
                     tags: ["lock", "screen", "monitor", "display", "dpms", "power"]
                     text: I18n.tr("Power off displays on lock")
+                    visible: !root.customLocker
                     checked: SettingsData.lockScreenPowerOffMonitorsOnLock
                     onToggled: checked => SettingsData.set("lockScreenPowerOffMonitorsOnLock", checked)
                 }
@@ -528,35 +582,27 @@ Item {
                     description: SettingsData.isManaged("lockBeforeSuspend") ? root.managedNote : ""
                     enabled: !SettingsData.isManaged("lockBeforeSuspend")
                     checked: SettingsData.lockBeforeSuspend
-                    visible: SessionService.loginctlAvailable && SettingsData.loginctlLockIntegration
                     onToggled: checked => SettingsData.set("lockBeforeSuspend", checked)
                 }
             }
         }
 
         SettingsDeferred {
+            when: !root.customLocker
+
             SettingsCard {
                 width: parent.width
                 iconName: "movie"
                 title: I18n.tr("Video screensaver")
                 settingKey: "videoScreensaver"
 
-                SettingsRow {
-                    visible: !MultimediaService.available
-                    body: StyledText {
-                        text: I18n.tr("QtMultimedia is not available - video screensaver requires qt multimedia services")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.warning
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                    }
-                }
-
                 SettingsToggleRow {
                     settingKey: "lockScreenVideoEnabled"
                     tags: ["lock", "screen", "video", "screensaver", "animation", "movie"]
                     text: I18n.tr("Play video on lock")
-                    enabled: MultimediaService.available
+                    description: MultimediaService.available ? "" : SettingsReason.requires("QtMultimedia")
+                    // Stays usable while on, so it can be turned off
+                    enabled: MultimediaService.available || SettingsData.lockScreenVideoEnabled
                     checked: SettingsData.lockScreenVideoEnabled
                     onToggled: checked => SettingsData.set("lockScreenVideoEnabled", checked)
                 }
@@ -583,7 +629,7 @@ Item {
                     settingKey: "lockScreenVideoCycling"
                     tags: ["lock", "screen", "video", "screensaver", "cycling", "random", "shuffle"]
                     text: I18n.tr("Automatic cycling")
-                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available
+                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available // search: SettingsData.lockScreenVideoEnabled && !MultimediaService.unavailable
                     enabled: MultimediaService.available
                     checked: SettingsData.lockScreenVideoCycling
                     onToggled: checked => SettingsData.set("lockScreenVideoCycling", checked)
@@ -592,6 +638,8 @@ Item {
         }
 
         SettingsDeferred {
+            when: !root.customLocker
+
             SettingsCard {
                 width: parent.width
                 iconName: "key"
@@ -601,7 +649,8 @@ Item {
                     settingKey: "lockPamExternallyManaged"
                     tags: ["lock", "screen", "pam", "managed", "external", "authentication", "policy"]
                     text: I18n.tr("Use system PAM authentication", "system PAM policy toggle")
-                    checked: SettingsData.lockPamExternallyManaged
+                    disabledReason: root.pamPolicyReason
+                    checked: SettingsData.lockPamExternallyManaged && !AdminPolicy.disableCustomLockPam
                     onToggled: checked => SettingsData.set("lockPamExternallyManaged", checked)
                 }
 
@@ -609,7 +658,8 @@ Item {
                     settingKey: "enableFprint"
                     tags: ["lock", "screen", "fingerprint", "authentication", "biometric", "fprint"]
                     text: I18n.tr("Fingerprint", "lock screen fingerprint authentication toggle")
-                    description: SettingsData.isManaged("enableFprint") ? root.managedNote : root.lockFprintControlledByPrimary ? I18n.tr("Managed by the primary PAM source", "factor managed by PAM source status") : root.lockFingerprintDescription()
+                    visible: SettingsData.enableFprint || !SettingsData.fingerprintReaderMissing
+                    description: SettingsData.isManaged("enableFprint") ? root.managedNote : (root.lockFprintPamReason || root.lockFingerprintDescription())
                     descriptionColor: SettingsData.isManaged("enableFprint") || root.lockFprintControlledByPrimary || SettingsData.lockFingerprintReason === "ready" ? Theme.surfaceVariantText : Theme.warning
                     checked: SettingsData.enableFprint || root.primaryPamHasFprint
                     enabled: root.lockFprintToggleAvailable && !root.lockFprintControlledByPrimary && !SettingsData.isManaged("enableFprint")
@@ -620,7 +670,7 @@ Item {
                     settingKey: "enableU2f"
                     tags: ["lock", "screen", "u2f", "yubikey", "security", "key", "fido", "authentication", "hardware"]
                     text: I18n.tr("Security key")
-                    description: SettingsData.isManaged("enableU2f") ? root.managedNote : root.lockU2fControlledByPrimary ? I18n.tr("Managed by the primary PAM source", "factor managed by PAM source status") : root.lockU2fDescription()
+                    description: SettingsData.isManaged("enableU2f") ? root.managedNote : (root.lockU2fPamReason || root.lockU2fDescription())
                     descriptionColor: SettingsData.isManaged("enableU2f") || root.lockU2fControlledByPrimary || SettingsData.lockU2fReason === "ready" ? Theme.surfaceVariantText : Theme.warning
                     checked: SettingsData.enableU2f || root.primaryPamHasU2f
                     enabled: root.lockU2fToggleAvailable && !root.lockU2fControlledByPrimary && !SettingsData.isManaged("enableU2f")
@@ -678,21 +728,18 @@ Item {
         }
 
         SettingsDeferred {
+            when: !root.customLocker
+
             SettingsCard {
                 width: parent.width
                 iconName: "monitor"
                 title: I18n.tr("Displays")
-                settingKey: "lockDisplay"
-                SettingsRow {
-                    body: StyledText {
-                        text: SettingsData.lockScreenBlurInactiveBackground ? I18n.tr("Other displays show blurred wallpaper with a solid color fallback", "lock screen inactive display background description") : I18n.tr("Other displays show a solid color for OLED burn-in protection")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                    }
+                description: {
+                    if (!root.hasInactiveDisplays)
+                        return "";
+                    return SettingsData.lockScreenBlurInactiveBackground ? I18n.tr("Other displays show blurred wallpaper with a solid color fallback", "lock screen inactive display background description") : I18n.tr("Other displays show a solid color for OLED burn-in protection");
                 }
-
+                settingKey: "lockDisplay"
                 SettingsDisplayPicker {
                     width: parent.width
                     displayPreferences: SettingsData.screenPreferences?.lockScreen || ["all"]
@@ -710,10 +757,7 @@ Item {
                     text: I18n.tr("Blur wallpaper on inactive monitors", "lock screen inactive display wallpaper toggle")
                     description: I18n.tr("Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.", "lock screen inactive display wallpaper toggle description")
                     checked: SettingsData.lockScreenBlurInactiveBackground
-                    visible: {
-                        const prefs = SettingsData.screenPreferences?.lockScreen;
-                        return Array.isArray(prefs) && !prefs.includes("all") && prefs.length > 0;
-                    }
+                    visible: root.hasInactiveDisplays
                     onToggled: checked => SettingsData.set("lockScreenBlurInactiveBackground", checked)
                 }
 
@@ -721,10 +765,7 @@ Item {
                     title: I18n.tr("Inactive display color")
                     tags: ["lock", "screen", "inactive", "display", "color", "oled"]
                     resetKeys: ["lockScreenInactiveColor"]
-                    visible: {
-                        const prefs = SettingsData.screenPreferences?.lockScreen;
-                        return Array.isArray(prefs) && !prefs.includes("all") && prefs.length > 0;
-                    }
+                    visible: root.hasInactiveDisplays
                     clickable: true
                     onClicked: {
                         if (!PopoutService.colorPickerModal)
@@ -753,18 +794,9 @@ Item {
                     width: parent.width
                     iconName: "tune"
                     title: I18n.tr("Advanced")
+                    description: root.customLocker ? "" : I18n.tr("Authentication changes apply automatically")
                     settingKey: "lockScreenAdvanced"
                     tags: ["pam", "authentication", "source", "loginctl", "u2f"]
-
-                    SettingsRow {
-                        body: StyledText {
-                            text: I18n.tr("Authentication changes apply automatically")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                        }
-                    }
 
                     SettingsDropdownRow {
                         settingKey: "lockPamPath"
@@ -772,6 +804,8 @@ Item {
                         tags: ["lock", "screen", "pam", "authentication", "source", "service"]
                         text: I18n.tr("Authentication source", "lock screen PAM source setting")
                         description: SettingsData.lockPamPath !== "" ? SettingsData.lockPamPath : I18n.tr("Which PAM service the lock screen uses to authenticate", "lock screen PAM source setting")
+                        visible: !root.customLocker
+                        disabledReason: root.pamPolicyReason
                         options: root.authOptions
                         currentValue: root.authCurrentValue
                         onValueChanged: value => {
@@ -791,24 +825,17 @@ Item {
                         }
                     }
 
-                    SettingsRow {
-                        visible: root.authShowCustom || root.authCurrentValue === root.authCustomLabel
-                        body: Row {
-                            width: parent.width
-                            spacing: Theme.spacingS
+                    SettingsFieldRow {
+                        visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && (root.authShowCustom || root.authCurrentValue === root.authCustomLabel)
 
-                            DTextField {
-                                id: customPamField
-                                outlined: true
-                                leftIconName: "lock"
-                                labelText: I18n.tr("Path")
-                                width: parent.width - validatePamButton.width - Theme.spacingS
-                                placeholderText: "/etc/pam.d/my-service"
-                                text: SettingsData.lockPamPath
-                            }
+                        SettingsField {
+                            id: customPamField
+                            leftIconName: "lock"
+                            labelText: I18n.tr("Path")
+                            placeholderText: "/etc/pam.d/my-service"
+                            text: SettingsData.lockPamPath
 
-                            DButton {
-                                id: validatePamButton
+                            actions: DButton {
                                 text: I18n.tr("Apply changes")
                                 enabled: !root.authValidateRunning && customPamField.text.trim() !== ""
                                 onClicked: root.validateAndApplyAuthSource(customPamField.text.trim())
@@ -817,13 +844,12 @@ Item {
                     }
 
                     SettingsNoteRow {
-                        visible: root.authValidateMessage !== ""
+                        visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && root.authValidateMessage !== ""
                         noteIconName: ""
                         monospace: true
                         maxHeight: SettingsMetrics.noteMaxHeight
                         text: root.authValidateMessage
-                        tint: !root.authValidateOk ? Theme.error : (root.authValidateWarn ? Theme.warning : Theme.surfaceVariantText)
-                        tintBackground: SettingsMetrics.controlColor
+                        severity: root.validationSeverity(root.authValidateOk, root.authValidateWarn)
                     }
 
                     SettingsDropdownRow {
@@ -832,7 +858,8 @@ Item {
                         tags: ["lock", "screen", "pam", "u2f", "security", "key", "source", "service"]
                         text: I18n.tr("Security key PAM source", "lock screen dedicated U2F PAM source setting")
                         description: SettingsData.lockU2fPamPath !== "" ? SettingsData.lockU2fPamPath : I18n.tr("Auto uses an installed or bundled key-only service.", "lock screen dedicated U2F PAM source setting")
-                        visible: !root.lockU2fControlledByPrimary
+                        visible: !root.customLocker && !root.lockU2fControlledByPrimary
+                        disabledReason: root.pamPolicyReason
                         options: [root.authAutoLabel, root.authCustomLabel]
                         currentValue: root.u2fAuthCurrentValue
                         onValueChanged: value => {
@@ -845,24 +872,17 @@ Item {
                         }
                     }
 
-                    SettingsRow {
-                        visible: !root.lockU2fControlledByPrimary && (root.u2fShowCustom || root.u2fAuthCurrentValue === root.authCustomLabel)
-                        body: Row {
-                            width: parent.width
-                            spacing: Theme.spacingS
+                    SettingsFieldRow {
+                        visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && !root.lockU2fControlledByPrimary && (root.u2fShowCustom || root.u2fAuthCurrentValue === root.authCustomLabel)
 
-                            DTextField {
-                                id: customU2fPamField
-                                outlined: true
-                                leftIconName: "key"
-                                labelText: I18n.tr("Path")
-                                width: parent.width - validateU2fPamButton.width - Theme.spacingS
-                                placeholderText: "/etc/pam.d/dankshell-u2f"
-                                text: SettingsData.lockU2fPamPath
-                            }
+                        SettingsField {
+                            id: customU2fPamField
+                            leftIconName: "key"
+                            labelText: I18n.tr("Path")
+                            placeholderText: "/etc/pam.d/dankshell-u2f"
+                            text: SettingsData.lockU2fPamPath
 
-                            DButton {
-                                id: validateU2fPamButton
+                            actions: DButton {
                                 text: I18n.tr("Apply changes")
                                 enabled: !root.u2fValidateRunning && customU2fPamField.text.trim() !== ""
                                 onClicked: root.validateAndApplyU2fSource(customU2fPamField.text.trim())
@@ -871,33 +891,25 @@ Item {
                     }
 
                     SettingsNoteRow {
-                        visible: !root.lockU2fControlledByPrimary && root.u2fValidateMessage !== ""
+                        visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && !root.lockU2fControlledByPrimary && root.u2fValidateMessage !== ""
                         noteIconName: ""
                         monospace: true
                         maxHeight: SettingsMetrics.noteMaxHeight
                         text: root.u2fValidateMessage
-                        tint: !root.u2fValidateOk ? Theme.error : (root.u2fValidateWarn ? Theme.warning : Theme.surfaceVariantText)
-                        tintBackground: SettingsMetrics.controlColor
-                    }
-
-                    SettingsRow {
-                        visible: !SessionService.loginctlAvailable
-                        body: StyledText {
-                            text: I18n.tr("%1 not available - lock integration requires the DMS socket connection", "lock screen warning, %1 is the loginctl binary").arg("loginctl")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.warning
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                        }
+                        severity: root.validationSeverity(root.u2fValidateOk, root.u2fValidateWarn)
                     }
 
                     SettingsToggleRow {
                         settingKey: "loginctlLockIntegration"
                         tags: ["lock", "screen", "loginctl", "dbus", "integration", "external"]
                         text: I18n.tr("loginctl integration")
-                        description: SettingsData.isManaged("loginctlLockIntegration") ? root.managedNote : I18n.tr("Disable when using an external lock screen")
+                        description: I18n.tr("Disable when using an external lock screen")
+                        disabledReason: {
+                            if (SettingsData.isManaged("loginctlLockIntegration"))
+                                return root.managedNote;
+                            return SessionService.loginctlAvailable ? "" : I18n.tr("%1 not available - lock integration requires the DMS socket connection", "lock screen warning, %1 is the loginctl binary").arg("loginctl");
+                        }
                         checked: SessionService.loginctlAvailable && SettingsData.loginctlLockIntegration
-                        enabled: SessionService.loginctlAvailable && !SettingsData.isManaged("loginctlLockIntegration")
                         onToggled: checked => {
                             if (!SessionService.loginctlAvailable)
                                 return;
@@ -910,6 +922,7 @@ Item {
 
         SettingsFabBar {
             DFab {
+                visible: !AdminPolicy.disableUserPlugins
                 text: I18n.tr("Browse plugins")
                 iconName: "store"
                 colorRole: "secondaryContainer"

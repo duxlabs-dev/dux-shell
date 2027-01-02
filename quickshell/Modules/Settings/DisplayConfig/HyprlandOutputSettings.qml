@@ -65,30 +65,23 @@ SettingsCard {
         text: I18n.tr("10-bit color")
         enabled: !root.isDisabled
         checked: root.is10Bit
-        onToggled: checked => {
-            if (checked) {
-                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", 10);
-                return;
-            }
-            DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", null);
-            if (root.isHdrMode)
-                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "colorManagement", "auto");
-        }
+        onToggled: checked => DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "bitdepth", checked ? 10 : null)
     }
 
+    // Hyprland applies cm at any bit depth.
     SettingsDropdownRow {
+        readonly property string autoLabel: root.is10Bit ? I18n.tr("Auto (Wide)") : I18n.tr("Auto")
         readonly property var cmValues: ["auto", "wide", "dcip3", "dp3", "adobe", "edid", "hdr", "hdredid"]
         readonly property var supportedCmValues: cmValues.filter(cm => cm === root.colorManagement || DisplayConfigState.hyprlandCmAllowed(cm, root.caps))
 
-        visible: root.is10Bit
         text: I18n.tr("Color gamut")
         enabled: !root.isDisabled
         description: supportedCmValues.length < cmValues.length ? I18n.tr("Modes this display does not report support for are hidden") : ""
-        currentValue: cmLabelMap[root.colorManagement] || I18n.tr("Auto (Wide)")
+        currentValue: cmLabelMap[root.colorManagement] || autoLabel
         options: supportedCmValues.map(cm => cmLabelMap[cm])
 
         property var cmValueMap: ({
-                [I18n.tr("Auto (Wide)")]: "auto",
+                [autoLabel]: "auto",
                 [I18n.tr("Wide (BT2020)")]: "wide",
                 "DCI-P3": "dcip3",
                 "Apple P3": "dp3",
@@ -99,7 +92,7 @@ SettingsCard {
             })
 
         property var cmLabelMap: ({
-                "auto": I18n.tr("Auto (Wide)"),
+                "auto": autoLabel,
                 "wide": I18n.tr("Wide (BT2020)"),
                 "dcip3": "DCI-P3",
                 "dp3": "Apple P3",
@@ -138,7 +131,7 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.is10Bit && root.isHdrMode
+        visible: root.isHdrMode
         iconName: "warning"
         iconColor: Theme.warning
         title: I18n.tr("Experimental feature")
@@ -147,60 +140,56 @@ SettingsCard {
     }
 
     SettingsRow {
-        visible: root.is10Bit && root.isHdrMode
+        visible: root.isHdrMode
         title: I18n.tr("HDR tone mapping")
         enabled: !root.isDisabled && root.hdrCapable
+    }
 
-        body: Row {
-            width: parent.width
-            spacing: Theme.spacingM
+    SettingsFieldRow {
+        visible: root.isHdrMode
+        enabled: !root.isDisabled && root.hdrCapable
 
-            DTextField {
-                outlined: true
-                leftIconName: "brightness_6"
-                labelText: I18n.tr("SDR brightness")
-                width: (parent.width - parent.spacing) / 2
-                placeholderText: "1.0 - 2.0"
-                text: {
-                    void (DisplayConfigState.pendingHyprlandChanges);
-                    const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
-                    return val !== null ? val.toString() : "";
-                }
-                onEditingFinished: {
-                    const trimmed = text.trim();
-                    if (!trimmed) {
-                        DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
-                        return;
-                    }
-                    const val = parseFloat(trimmed);
-                    if (isNaN(val) || val < 0.1 || val > 5.0)
-                        return;
-                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", parseFloat(val.toFixed(2)));
-                }
+        SettingsField {
+            leftIconName: "brightness_6"
+            labelText: I18n.tr("SDR brightness")
+            placeholderText: "1.0 - 2.0"
+            text: {
+                void (DisplayConfigState.pendingHyprlandChanges);
+                const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
+                return val !== null ? val.toString() : "";
             }
+            onEditingFinished: {
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
+                    return;
+                }
+                const val = parseFloat(trimmed);
+                if (isNaN(val) || val < 0.1 || val > 5.0)
+                    return;
+                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", parseFloat(val.toFixed(2)));
+            }
+        }
 
-            DTextField {
-                outlined: true
-                leftIconName: "palette"
-                labelText: I18n.tr("SDR saturation")
-                width: (parent.width - parent.spacing) / 2
-                placeholderText: "0.5 - 1.5"
-                text: {
-                    void (DisplayConfigState.pendingHyprlandChanges);
-                    const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
-                    return val !== null ? val.toString() : "";
+        SettingsField {
+            leftIconName: "palette"
+            labelText: I18n.tr("SDR saturation")
+            placeholderText: "0.5 - 1.5"
+            text: {
+                void (DisplayConfigState.pendingHyprlandChanges);
+                const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
+                return val !== null ? val.toString() : "";
+            }
+            onEditingFinished: {
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
+                    return;
                 }
-                onEditingFinished: {
-                    const trimmed = text.trim();
-                    if (!trimmed) {
-                        DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
-                        return;
-                    }
-                    const val = parseFloat(trimmed);
-                    if (isNaN(val) || val < 0.0 || val > 3.0)
-                        return;
-                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", parseFloat(val.toFixed(2)));
-                }
+                const val = parseFloat(trimmed);
+                if (isNaN(val) || val < 0.0 || val > 3.0)
+                    return;
+                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", parseFloat(val.toFixed(2)));
             }
         }
     }

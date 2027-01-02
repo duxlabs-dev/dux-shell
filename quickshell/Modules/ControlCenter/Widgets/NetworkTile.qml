@@ -11,26 +11,7 @@ CcTile {
     readonly property bool wifiConnecting: NetworkService.isConnecting && !NetworkService.ethernetConnected
 
     iconBlinking: NetworkService.isWifiConnecting
-    iconName: {
-        if (NetworkService.wifiToggling)
-            return "sync";
-        if (wifiConnecting)
-            return NetworkService.wifiSignalIcon;
-        switch (status) {
-        case "ethernet":
-            return "settings_ethernet";
-        case "cellular":
-            return "network_cell";
-        case "vpn":
-            if (NetworkService.ethernetConnected)
-                return "settings_ethernet";
-            return NetworkService.cellularConnected ? "network_cell" : NetworkService.wifiSignalIcon;
-        case "wifi":
-            return NetworkService.wifiSignalIcon;
-        default:
-            return "wifi";
-        }
-    }
+    iconName: wifiConnecting ? NetworkService.wifiSignalIcon : NetworkService.networkIcon
     title: {
         if (NetworkService.wifiToggling)
             return NetworkService.wifiEnabled ? I18n.tr("Disabling Wi-Fi...", "network status") : I18n.tr("Enabling Wi-Fi...", "network status");
@@ -54,7 +35,13 @@ CcTile {
                 return NetworkService.currentWifiSSID;
             break;
         }
-        return NetworkService.wifiEnabled ? I18n.tr("Not connected", "network status") : I18n.tr("Wi-Fi is off", "network status");
+        if (NetworkService.wifiOn || !NetworkService.networkAvailable)
+            return I18n.tr("Not connected", "network status");
+        if (!NetworkService.wifiEnabled)
+            return I18n.tr("Wi-Fi is off", "network status");
+        if (NetworkService.ethernetInterface || NetworkService.cellularInterface)
+            return I18n.tr("Not connected", "network status");
+        return I18n.tr("No adapters");
     }
     subtitle: {
         if (NetworkService.wifiToggling)
@@ -76,22 +63,21 @@ CcTile {
                 return signal;
             break;
         case "wifi":
-            return signal;
+            if (NetworkService.wifiConnected)
+                return signal;
+            break;
         }
-        return NetworkService.wifiEnabled ? I18n.tr("Select network", "network status") : "";
+        return NetworkService.wifiOn ? I18n.tr("Select network", "network status") : "";
     }
     active: {
-        if (NetworkService.wifiToggling)
-            return false;
         switch (status) {
         case "ethernet":
         case "cellular":
-        case "wifi":
             return true;
         case "vpn":
-            return NetworkService.ethernetConnected || NetworkService.wifiConnected || NetworkService.cellularConnected;
+            return NetworkService.ethernetConnected || NetworkService.cellularConnected || NetworkService.wifiOn;
         default:
-            return NetworkService.wifiEnabled;
+            return NetworkService.wifiOn;
         }
     }
     showExpand: true
@@ -99,6 +85,8 @@ CcTile {
 
     onClicked: {
         if (status === "ethernet" || status === "cellular" || NetworkService.wifiToggling)
+            return;
+        if (status === "vpn" && (NetworkService.ethernetConnected || NetworkService.cellularConnected))
             return;
         NetworkService.toggleWifiRadio();
     }

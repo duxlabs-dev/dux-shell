@@ -10,6 +10,7 @@ import (
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/mangoconf"
+	"github.com/duxlabs-dev/dux-shell/core/internal/umbrielconf"
 	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules"
 	"github.com/duxlabs-dev/dux-shell/core/internal/windowrules/providers"
@@ -28,7 +29,7 @@ var windowrulesListCmd = &cobra.Command{
 	Args:  cobra.MaximumNArgs(1),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) == 0 {
-			return []string{"hyprland", "niri", "mango"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mango", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -42,7 +43,7 @@ var windowrulesAddCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) == 0 {
-			return []string{"hyprland", "niri", "mango"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mango", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -56,7 +57,7 @@ var windowrulesUpdateCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(3),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) == 0 {
-			return []string{"hyprland", "niri", "mango"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mango", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -70,7 +71,7 @@ var windowrulesRemoveCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) == 0 {
-			return []string{"hyprland", "niri", "mango"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mango", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -84,7 +85,7 @@ var windowrulesReorderCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(2),
 	ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		if len(args) == 0 {
-			return []string{"hyprland", "niri", "mango"}, cobra.ShellCompDirectiveNoFileComp
+			return []string{"hyprland", "niri", "mango", "umbriel"}, cobra.ShellCompDirectiveNoFileComp
 		}
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	},
@@ -125,6 +126,9 @@ func getCompositor(args []string) string {
 	if os.Getenv("MANGO_INSTANCE_SIGNATURE") != "" {
 		return "mango"
 	}
+	if os.Getenv("UMBRIEL_SOCKET") != "" {
+		return "umbriel"
+	}
 	return ""
 }
 
@@ -144,7 +148,7 @@ func writeRuleSuccess(id, path string) {
 func runWindowrulesList(cmd *cobra.Command, args []string) {
 	compositor := getCompositor(args)
 	if compositor == "" {
-		log.Fatalf("Could not detect compositor. Please specify: hyprland, niri, or mango")
+		log.Fatalf("Could not detect compositor. Please specify: hyprland, niri, mango, or umbriel")
 	}
 
 	var result WindowRulesListResult
@@ -237,6 +241,37 @@ func runWindowrulesList(cmd *cobra.Command, args []string) {
 		dmsIdx := 0
 		for i, r := range allRules {
 			if r.Source == "dms/windowrules.conf" {
+				if dmr, ok := dmsRuleMap[dmsIdx]; ok {
+					allRules[i].ID = dmr.ID
+					allRules[i].Name = dmr.Name
+				}
+				dmsIdx++
+			}
+		}
+
+		result.Rules = allRules
+		result.DMSStatus = parseResult.DMSStatus
+
+	case "umbriel":
+		configDir := umbrielconf.Dir()
+
+		parseResult, err := providers.ParseUmbrielWindowRules(configDir)
+		if err != nil {
+			log.Fatalf("Failed to parse umbriel window rules: %v", err)
+		}
+
+		allRules := providers.ConvertUmbrielRulesToWindowRules(parseResult.Rules)
+
+		provider := providers.NewUmbrielWritableProvider(configDir)
+		dmsRules, _ := provider.LoadDMSRules()
+		dmsRuleMap := make(map[int]windowrules.WindowRule)
+		for i, dr := range dmsRules {
+			dmsRuleMap[i] = dr
+		}
+
+		dmsIdx := 0
+		for i, r := range allRules {
+			if r.Source == "dms/windowrules.toml" {
 				if dmr, ok := dmsRuleMap[dmsIdx]; ok {
 					allRules[i].ID = dmr.ID
 					allRules[i].Name = dmr.Name
@@ -354,6 +389,8 @@ func getWindowRulesProvider(compositor string) windowrules.WritableProvider {
 	case "mango", "mangowc":
 		configDir := mangoconf.Dir()
 		return providers.NewMangoWritableProvider(configDir)
+	case "umbriel":
+		return providers.NewUmbrielWritableProvider(umbrielconf.Dir())
 	default:
 		return nil
 	}

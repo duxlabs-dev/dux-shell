@@ -210,8 +210,16 @@ Item {
         const modal = ModalManager.currentModalsByScreen[root.screenName] ?? null;
         return modal?.keepPopoutsOpen ? null : modal;
     }
+    readonly property QtObject screenDockLauncher: {
+        for (const host of PopoutService.dockLauncherHosts) {
+            if (host?.launcherOpen && (!root.screenName || host.modelData?.name === root.screenName))
+                return host;
+        }
+        return null;
+    }
     onScreenPopoutChanged: root.collapseForSurface(root.screenPopout)
     onScreenModalChanged: root.collapseForSurface(root.screenModal)
+    onScreenDockLauncherChanged: root.collapseForSurface(root.screenDockLauncher)
 
     function collapseForSurface(surfaceObject) {
         if (root.embedded || !surfaceObject)
@@ -442,6 +450,7 @@ Item {
         homeCompactTight: root.setting("islandHomeCompactTight")
         homeStatusContent: SettingsData.islandHomeStatusContent(root.barConfig)
         homeClockDisplay: SettingsData.islandClockDisplay(root.barConfig)
+        homeClockDateFormat: SettingsData.islandClockDateFormat(root.barConfig)
         homeVolumeDisplay: SettingsData.islandLevelDisplay(root.barConfig, "islandHomeVolumeDisplay")
         homeBrightnessDisplay: SettingsData.islandLevelDisplay(root.barConfig, "islandHomeBrightnessDisplay")
         batteryStyle: root.setting("islandBatteryStyle")
@@ -467,7 +476,7 @@ Item {
         hoverOpenDelay: Math.max(0, Math.min(root.maxHoverDelay, root.setting("islandHoverOpenDelay")))
         hoverCloseDelay: Math.max(0, Math.min(root.maxHoverDelay, root.setting("islandHoverCloseDelay")))
         // With hover popouts on, hover doesn't open the island over a popout opened with a click, like bar widgets.
-        hoverExpandBlocked: hoverExpandEnabled && (root.barConfig?.hoverPopouts ?? false) && (root.popoutRevision, PopoutManager.isActivePopoutPinned(root.screen))
+        hoverExpandBlocked: hoverExpandEnabled && SettingsData.barOpensPopoutsOnHover(root.barConfig) && (root.popoutRevision, PopoutManager.isActivePopoutPinned(root.screen))
         onBlockingPopoutDismissRequested: PopoutManager.closePopoutForScreen(root.screen)
     }
 
@@ -506,8 +515,9 @@ Item {
         systemsEnabled: SettingsData.islandSystemOsdHost(root.screen)?.id === root.barId
         notificationsEnabled: SettingsData.islandNotificationHost(root.screen)?.id === root.barId
         excludedSources: root.setting("islandExcludedSources")
-        sourceOverrides: root.setting("islandActivitySourceOverrides")
-        slotLimit: root.setting("islandActivitySlotLimit")
+        // The dot draws no slots, so values copied from its base bar must not decide which activity "live" opens.
+        sourceOverrides: root.dotMode ? SettingsData.islandDefaults.islandActivitySourceOverrides : root.setting("islandActivitySourceOverrides")
+        slotLimit: root.dotMode ? SettingsData.islandDefaults.islandActivitySlotLimit : root.setting("islandActivitySlotLimit")
         defaultDuration: root.setting("islandActivityDuration")
         // Built-in notifications, OSDs and open sheets keep the island; a preview waits, and an interrupted one resumes.
         blocked: controller.inputSuspended || controller.systemActivityActive || controller.notificationActive || (controller.expanded && !controller.liveActive)

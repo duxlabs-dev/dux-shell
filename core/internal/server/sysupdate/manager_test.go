@@ -2,9 +2,14 @@ package sysupdate
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
 )
 
 type customUpgradeTestBackend struct {
@@ -171,4 +176,41 @@ func TestExcludedOverlaysAreNotChecked(t *testing.T) {
 	if got := names(); !slices.Equal(got, []string{"bash"}) {
 		t.Fatalf("packages after excluding mid-check = %v, want [bash]", got)
 	}
+}
+
+type chattyTestBackend struct{ stopTestBackend }
+
+func (b *chattyTestBackend) Upgrade(_ context.Context, _ UpgradeOptions, onLine func(string)) error {
+	for range 50 {
+		onLine("line")
+		synctest.Wait()
+	}
+	return errors.New("boom")
+}
+
+func TestChattyUpgradeDeliversItsFailure(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := &Manager{
+			selection:   Selection{System: &chattyTestBackend{stopTestBackend{id: "dnf"}}},
+			subscribers: pubsub.Broker[State]{BufSize: 16},
+			notifyDirty: make(chan struct{}, 1),
+			stopChan:    make(chan struct{}),
+			wakeSched:   make(chan struct{}, 1),
+		}
+		states := m.Subscribe("slow")
+		m.notifierWG.Add(1)
+		go m.notifier()
+
+		m.runUpgrade(t.Context(), UpgradeOptions{Targets: []Package{{Name: "bash", Repo: RepoSystem, Backend: "dnf"}}})
+		time.Sleep(time.Second)
+		m.Close()
+
+		var phases []Phase
+		for state := range states {
+			phases = append(phases, state.Phase)
+		}
+		if want := []Phase{PhaseUpgrading, PhaseError}; !slices.Equal(phases, want) {
+			t.Errorf("phases = %v, want %v", phases, want)
+		}
+	})
 }

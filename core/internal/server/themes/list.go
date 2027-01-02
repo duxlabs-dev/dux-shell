@@ -15,6 +15,9 @@ func HandleList(conn *ipc.ConnWriter, req ipc.Request) {
 		return
 	}
 
+	if req.GetOr[bool]("refresh", false) {
+		_ = registry.Refresh()
+	}
 	themeList, err := registry.List()
 	if err != nil {
 		conn.RespondError(req.ID, fmt.Sprintf("failed to list themes: %v", err))

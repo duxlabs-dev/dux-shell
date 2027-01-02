@@ -30,6 +30,7 @@ Item {
     // category -> bare desktop id of the current default; category -> [{name, value, icon}]
     property var currentIds: ({})
     property var categoryModels: ({})
+    property var emptyCategories: ({})
 
     // First MIME type of each category is read; all of them are written on pick.
     readonly property var mimeMapping: ({
@@ -109,6 +110,9 @@ Item {
         const known = new Set(existing.map(opt => opt.value));
         const extra = entries.filter(e => !known.has(e.value));
         if (extra.length === 0 && existing.length === 0) {
+            root.emptyCategories = Object.assign({}, root.emptyCategories, {
+                [category]: true
+            });
             return;
         }
         setModel(category, existing.concat(extra));
@@ -201,7 +205,11 @@ Item {
         optionValues: entries.map(opt => opt.value)
         optionImages: entries.map(opt => opt.icon || "")
         enabled: options.length > 0
-        emptyText: options.length > 0 ? I18n.tr("Unset", "Unset") : ""
+        emptyText: {
+            if (options.length > 0)
+                return I18n.tr("Unset", "Unset");
+            return root.categoryModels[category] || root.emptyCategories[category] ? I18n.tr("No apps found") : "";
+        }
         currentValue: root.currentIds[category] || ""
         onValueChanged: id => {
             if (!id) {

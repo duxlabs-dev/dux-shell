@@ -101,6 +101,7 @@ Column {
 
             headerActions: DButton {
                 text: I18n.tr("Preview")
+                variant: "tonal"
                 buttonHeight: Theme.buttonHeightXS
                 onClicked: NotificationService.sendTestNotifications()
             }
@@ -313,7 +314,7 @@ Column {
                     DActionButton {
                         iconName: "delete"
                         iconColor: Theme.error
-                        tooltipText: I18n.tr("Remove")
+                        Accessible.name: I18n.tr("Remove")
                         onClicked: SettingsData.removeNotificationRule(modelData.index)
                     }
                 }
@@ -440,6 +441,111 @@ Column {
                 text: I18n.tr("Critical")
                 checked: SettingsData.notificationHistorySaveCritical
                 onToggled: checked => SettingsData.set("notificationHistorySaveCritical", checked)
+            }
+        }
+    }
+
+    SettingsDeferred {
+        when: CrashService.available
+
+        SettingsCard {
+            iconName: "bug_report"
+            title: I18n.tr("Crashed apps", "notification settings card title, dialogs about programs that crashed")
+            settingKey: "crashNotifications"
+            tags: ["notification", "crash", "coredump", "bug", "report"]
+
+            SettingsToggleRow {
+                settingKey: "crashNotificationsEnabled"
+                tags: ["notification", "crash", "coredump", "bug", "report"]
+                text: I18n.tr("Show notification")
+                checked: SettingsData.crashNotificationsEnabled
+                onToggled: checked => SettingsData.set("crashNotificationsEnabled", checked)
+            }
+
+            SettingsToggleRow {
+                settingKey: "crashDebuginfodEnabled"
+                tags: ["crash", "coredump", "debug", "symbols", "debuginfod", "trace"]
+                visible: CrashService.debuginfodAvailable
+                text: I18n.tr("Download debug symbols", "crash dialog button and settings toggle")
+                description: CrashService.debuginfodNotice
+                checked: SettingsData.crashDebuginfodEnabled
+                onToggled: checked => SettingsData.set("crashDebuginfodEnabled", checked)
+            }
+
+            Repeater {
+                model: SettingsData.crashMutedPrograms
+
+                delegate: SettingsRow {
+                    required property string modelData
+
+                    title: modelData
+                    subtitle: I18n.tr("Crashes are not shown", "notification settings, subtitle of a program whose crash dialogs are muted")
+                    iconName: "notifications_off"
+                    singleLineTitle: true
+
+                    DActionButton {
+                        iconName: "delete"
+                        iconColor: Theme.error
+                        Accessible.name: I18n.tr("Remove", "verb, button that removes an item from a list")
+                        onClicked: CrashService.setMuted(modelData, false)
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsDeferred {
+        when: CrashService.available
+
+        SettingsCard {
+            id: crashHistoryCard
+
+            property var crashes: null
+
+            function refresh() {
+                CrashService.fetchHistory(history => {
+                    if (crashHistoryCard)
+                        crashHistoryCard.crashes = history;
+                });
+            }
+
+            iconName: "history"
+            title: I18n.tr("Recent crashes", "notification settings card title, list of programs that crashed")
+            settingKey: "crashHistory"
+            tags: ["notification", "crash", "coredump", "bug", "report", "history"]
+            collapsible: true
+            expanded: false
+            onContentWantedChanged: if (contentWanted)
+                refresh()
+
+            Connections {
+                target: DMSService
+
+                function onCoredumpStateUpdate() {
+                    if (crashHistoryCard.contentWanted)
+                        crashHistoryCard.refresh();
+                }
+            }
+
+            SettingsRow {
+                visible: crashHistoryCard.crashes?.length === 0
+                subtitle: I18n.tr("No crashes", "notification settings, shown when the list of crashed programs is empty")
+            }
+
+            Repeater {
+                model: crashHistoryCard.contentWanted ? crashHistoryCard.crashes : []
+
+                delegate: SettingsRow {
+                    required property var modelData
+
+                    title: CrashService.appName(modelData)
+                    subtitle: CrashService.summary(modelData)
+                    singleLineTitle: true
+                    trailingBadge: modelData.count > 1 ? "×" + modelData.count : ""
+                    clickable: true
+                    showChevron: true
+                    onClicked: CrashService.view(modelData)
+                }
             }
         }
     }

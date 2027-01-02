@@ -282,6 +282,9 @@ DModal {
             Rectangle {
                 width: parent.width
                 height: 56
+                Accessible.role: Accessible.Button
+                Accessible.name: I18n.tr("New Session")
+                Accessible.onPressAction: muxModal.createNewSession()
                 radius: Theme.cornerRadius
                 color: muxModal.selectedIndex === -1 ? Theme.selectedContainer : (newMouse.containsMouse ? Theme.foregroundColor(Theme.chipSurface, true) : Theme.floatingWindowNestedSurface)
                 border.width: Theme.layerOutlineWidth
@@ -363,6 +366,9 @@ DModal {
 
                                 width: parent.width
                                 height: 64
+                                Accessible.role: Accessible.Button
+                                Accessible.name: modelData.name
+                                Accessible.onPressAction: muxModal.attachToSession(modelData.name)
                                 radius: Theme.cornerRadius
                                 color: muxModal.selectedIndex === index ? Theme.selectedContainer : (sessionMouse.containsMouse ? Theme.cardSurface : Theme.withAlpha(Theme.cardSurface, 0))
                                 border.width: muxModal.selectedIndex === index || sessionMouse.containsMouse ? Theme.layerOutlineWidth : 0

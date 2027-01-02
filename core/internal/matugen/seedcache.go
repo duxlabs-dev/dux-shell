@@ -1,7 +1,9 @@
 package matugen
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -9,7 +11,11 @@ import (
 
 const (
 	seedCacheFile    = "matugen-seeds.json"
-	seedCacheEntries = 8
+	seedCacheEntries = 256
+	smartVariantKey  = "smart-variant"
+	smartModeKey     = "smart-mode"
+	// Change when colorseed.Score picks differently, so cached seeds are recomputed.
+	colorfulKey = "colorful-2"
 )
 
 type seedEntry struct {
@@ -20,8 +26,9 @@ type seedEntry struct {
 }
 
 type seedCache struct {
-	path    string
-	Entries map[string]seedEntry `json:"entries"`
+	path       string
+	userConfig string
+	Entries    map[string]seedEntry `json:"entries"`
 }
 
 func loadSeedCache(stateDir string) *seedCache {
@@ -39,15 +46,22 @@ func loadSeedCache(stateDir string) *seedCache {
 	return cache
 }
 
-func seedCacheKey(imagePath, sourceMode, matugenVersion string) string {
-	if sourceMode != SourceModeColorful && !matugenPreferValues[sourceMode] {
+func (c *seedCache) key(imagePath, sourceMode, matugenVersion string) string {
+	if sourceMode != SourceModeColorful && sourceMode != smartVariantKey && sourceMode != smartModeKey && !matugenPreferValues[sourceMode] {
 		sourceMode = SourceModeDominant
 	}
-	return imagePath + "|" + sourceMode + "|" + matugenVersion
+	if sourceMode == SourceModeColorful {
+		sourceMode = colorfulKey
+	}
+	key := imagePath + "|" + sourceMode + "|" + matugenVersion
+	if c.userConfig == "" {
+		return key
+	}
+	return fmt.Sprintf("%s|%x", key, sha256.Sum256([]byte(c.userConfig)))
 }
 
 func (c *seedCache) lookup(imagePath, sourceMode, matugenVersion string) (string, bool) {
-	entry, ok := c.Entries[seedCacheKey(imagePath, sourceMode, matugenVersion)]
+	entry, ok := c.Entries[c.key(imagePath, sourceMode, matugenVersion)]
 	if !ok {
 		return "", false
 	}
@@ -75,7 +89,7 @@ func (c *seedCache) store(imagePath, sourceMode, matugenVersion, seed string) {
 	if err != nil {
 		return
 	}
-	c.Entries[seedCacheKey(imagePath, sourceMode, matugenVersion)] = seedEntry{
+	c.Entries[c.key(imagePath, sourceMode, matugenVersion)] = seedEntry{
 		Size:    info.Size(),
 		ModTime: info.ModTime().UnixNano(),
 		Seed:    seed,

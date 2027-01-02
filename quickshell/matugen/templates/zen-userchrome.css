@@ -1,56 +1,92 @@
 /* DMS Matugen Zen Browser Theme */
 :root {
-  --zen-primary-color: {{colors.primary_container.default.hex}} !important;
-  --toolbarbutton-icon-fill: {{colors.primary.default.hex}} !important;
-  --toolbar-field-color: {{colors.on_background.default.hex}} !important;
-  --tab-selected-textcolor: {{colors.primary.default.hex}} !important;
-  --toolbar-color: {{colors.on_background.default.hex}} !important;
-  --arrowpanel-color: {{colors.on_background.default.hex}} !important;
-  --arrowpanel-background: {{colors.surface_container.default.hex}} !important;
-  --sidebar-text-color: {{colors.on_background.default.hex}} !important;
-  --zen-main-browser-background: {{colors.background.default.hex}} !important;
-  --zen-main-browser-background-toolbar: {{colors.background.default.hex}} !important;
+  --dms-primary: {{colors.primary.light.hex}};
+  --dms-on-primary: {{colors.on_primary.light.hex}};
+  --dms-primary-container: {{colors.primary_container.light.hex}};
+  --dms-background: {{colors.background.light.hex}};
+  --dms-on-background: {{colors.on_background.light.hex}};
+  --dms-surface-container: {{colors.surface_container.light.hex}};
+  --dms-on-surface-variant: {{colors.on_surface_variant.light.hex}};
+  --dms-color3: {{dank16.color3.light.hex}};
+  --dms-color5: {{dank16.color5.light.hex}};
+  --dms-color6: {{dank16.color6.light.hex}};
+  --dms-color9: {{dank16.color9.light.hex}};
+  --dms-color10: {{dank16.color10.light.hex}};
+  --dms-color11: {{dank16.color11.light.hex}};
+  --dms-color12: {{dank16.color12.light.hex}};
+  --dms-color13: {{dank16.color13.light.hex}};
+
+  --zen-primary-color: var(--dms-primary-container) !important;
+  --toolbarbutton-icon-fill: var(--dms-primary) !important;
+  --toolbar-field-color: var(--dms-on-background) !important;
+  --tab-selected-textcolor: var(--dms-primary) !important;
+  --toolbar-color: var(--dms-on-background) !important;
+  --arrowpanel-color: var(--dms-on-background) !important;
+  --arrowpanel-background: var(--dms-surface-container) !important;
+  --sidebar-text-color: var(--dms-on-background) !important;
+  --zen-main-browser-background: var(--dms-background) !important;
+  --zen-main-browser-background-toolbar: var(--dms-background) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dms-primary: {{colors.primary.dark.hex}};
+    --dms-on-primary: {{colors.on_primary.dark.hex}};
+    --dms-primary-container: {{colors.primary_container.dark.hex}};
+    --dms-background: {{colors.background.dark.hex}};
+    --dms-on-background: {{colors.on_background.dark.hex}};
+    --dms-surface-container: {{colors.surface_container.dark.hex}};
+    --dms-on-surface-variant: {{colors.on_surface_variant.dark.hex}};
+    --dms-color3: {{dank16.color3.dark.hex}};
+    --dms-color5: {{dank16.color5.dark.hex}};
+    --dms-color6: {{dank16.color6.dark.hex}};
+    --dms-color9: {{dank16.color9.dark.hex}};
+    --dms-color10: {{dank16.color10.dark.hex}};
+    --dms-color11: {{dank16.color11.dark.hex}};
+    --dms-color12: {{dank16.color12.dark.hex}};
+    --dms-color13: {{dank16.color13.dark.hex}};
+  }
 }
 
 /* Zen popups use --arrowpanel-background, but text comes from --panel-text-color (MenuText). */
 menupopup,
 panel {
-  --panel-text-color: {{colors.on_background.default.hex}} !important;
+  --panel-text-color: var(--dms-on-background) !important;
 }
 
 #zen-browser-background {
-  --zen-main-browser-background: {{colors.background.default.hex}} !important;
+  --zen-main-browser-background: var(--dms-background) !important;
   --zen-background-opacity: 1 !important;
 }
 
 #zen-toolbar-background {
-  --zen-main-browser-background-toolbar: {{colors.background.default.hex}} !important;
+  --zen-main-browser-background-toolbar: var(--dms-background) !important;
   --zen-background-opacity: 1 !important;
 }
 
 .sidebar-placesTree {
-  background-color: {{colors.surface_container.default.hex}} !important;
+  background-color: var(--dms-surface-container) !important;
 }
 
 #zen-workspaces-button {
-  background-color: {{colors.surface_container.default.hex}} !important;
+  background-color: var(--dms-surface-container) !important;
 }
 
 #TabsToolbar {
-  background-color: {{colors.background.default.hex}} !important;
+  background-color: var(--dms-background) !important;
 }
 
 .urlbar-background {
-  background-color: {{colors.surface_container.default.hex}} !important;
+  background-color: var(--dms-surface-container) !important;
 }
 
 .urlbar-input::selection {
-  color: {{colors.on_primary.default.hex}} !important;
-  background-color: {{colors.primary.default.hex}} !important;
+  color: var(--dms-on-primary) !important;
+  background-color: var(--dms-primary) !important;
 }
 
 .urlbarView-url {
-  color: {{colors.on_surface_variant.default.hex}} !important;
+  color: var(--dms-on-surface-variant) !important;
 }
 
 toolbar .toolbarbutton-1 {
@@ -61,69 +97,69 @@ toolbar .toolbarbutton-1 {
         .toolbarbutton-text,
         .toolbarbutton-badge-stack
       ) {
-      fill: {{colors.primary.default.hex}}
+      fill: var(--dms-primary)
     }
   }
 }
 
 .identity-color-blue {
-  --identity-tab-color: {{dank16.color12.default.hex}} !important;
-  --identity-icon-color: {{dank16.color12.default.hex}} !important;
+  --identity-tab-color: var(--dms-color12) !important;
+  --identity-icon-color: var(--dms-color12) !important;
 }
 
 .identity-color-turquoise {
-  --identity-tab-color: {{dank16.color6.default.hex}} !important;
-  --identity-icon-color: {{dank16.color6.default.hex}} !important;
+  --identity-tab-color: var(--dms-color6) !important;
+  --identity-icon-color: var(--dms-color6) !important;
 }
 
 .identity-color-green {
-  --identity-tab-color: {{dank16.color10.default.hex}} !important;
-  --identity-icon-color: {{dank16.color10.default.hex}} !important;
+  --identity-tab-color: var(--dms-color10) !important;
+  --identity-icon-color: var(--dms-color10) !important;
 }
 
 .identity-color-yellow {
-  --identity-tab-color: {{dank16.color11.default.hex}} !important;
-  --identity-icon-color: {{dank16.color11.default.hex}} !important;
+  --identity-tab-color: var(--dms-color11) !important;
+  --identity-icon-color: var(--dms-color11) !important;
 }
 
 .identity-color-orange {
-  --identity-tab-color: {{dank16.color3.default.hex}} !important;
-  --identity-icon-color: {{dank16.color3.default.hex}} !important;
+  --identity-tab-color: var(--dms-color3) !important;
+  --identity-icon-color: var(--dms-color3) !important;
 }
 
 .identity-color-red {
-  --identity-tab-color: {{dank16.color9.default.hex}} !important;
-  --identity-icon-color: {{dank16.color9.default.hex}} !important;
+  --identity-tab-color: var(--dms-color9) !important;
+  --identity-icon-color: var(--dms-color9) !important;
 }
 
 .identity-color-pink {
-  --identity-tab-color: {{dank16.color13.default.hex}} !important;
-  --identity-icon-color: {{dank16.color13.default.hex}} !important;
+  --identity-tab-color: var(--dms-color13) !important;
+  --identity-icon-color: var(--dms-color13) !important;
 }
 
 .identity-color-purple {
-  --identity-tab-color: {{dank16.color5.default.hex}} !important;
-  --identity-icon-color: {{dank16.color5.default.hex}} !important;
+  --identity-tab-color: var(--dms-color5) !important;
+  --identity-icon-color: var(--dms-color5) !important;
 }
 
 #zen-appcontent-navbar-container {
-  background-color: {{colors.background.default.hex}} !important;
+  background-color: var(--dms-background) !important;
 }
 
 #PanelUI-menu-button .toolbarbutton-icon,
 #downloads-button .toolbarbutton-icon,
 #unified-extensions-button .toolbarbutton-icon {
-  fill: {{colors.primary.default.hex}} !important;
-  color: {{colors.primary.default.hex}} !important;
+  fill: var(--dms-primary) !important;
+  color: var(--dms-primary) !important;
 }
 
 #PanelUI-menu-button .toolbarbutton-badge-stack,
 #downloads-button .toolbarbutton-badge-stack,
 #unified-extensions-button .toolbarbutton-badge-stack {
-  fill: {{colors.primary.default.hex}} !important;
-  color: {{colors.primary.default.hex}} !important;
+  fill: var(--dms-primary) !important;
+  color: var(--dms-primary) !important;
 }
 
 toolbar .toolbarbutton-1 > .toolbarbutton-icon {
-  fill: {{colors.primary.default.hex}} !important;
+  fill: var(--dms-primary) !important;
 }

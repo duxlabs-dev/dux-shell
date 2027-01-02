@@ -10,6 +10,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/dbusutil"
 	"github.com/duxlabs-dev/dux-go/ipc"
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -25,19 +26,55 @@ func NewManager() (*Manager, error) {
 	}
 
 	m := &Manager{
-		systemConn:     systemConn,
-		sessionConn:    sessionConn,
-		systemSignals:  make(chan *dbus.Signal, 256),
-		sessionSignals: make(chan *dbus.Signal, 256),
+		systemConn:  systemConn,
+		sessionConn: sessionConn,
+		stopChan:    make(chan struct{}),
 	}
 
-	go m.processSystemSignals()
-	go m.processSessionSignals()
+	m.forwardSignals("system", systemConn)
+	m.forwardSignals("session", sessionConn)
+	m.wg.Go(func() {
+		systembus.Follow("dbus", systemConn, m.stopChan, m.rebindSystem)
+	})
 
 	return m, nil
 }
 
+func (m *Manager) rebindSystem(conn *dbus.Conn) error {
+	m.systemMu.Lock()
+	defer m.systemMu.Unlock()
+
+	var rules [][]dbus.MatchOption
+	m.subscriptions.Range(func(_ string, sub *signalSubscription) bool {
+		if sub.Bus == "system" {
+			rules = append(rules, sub.matchOptions())
+		}
+		return true
+	})
+	signals, err := systembus.Subscribe(conn, rules)
+	if err != nil {
+		return fmt.Errorf("failed to restore match rules: %w", err)
+	}
+	m.systemConn = conn
+	m.pumpSignals("system", conn, signals)
+	return nil
+}
+
 func (m *Manager) getConn(bus string) (*dbus.Conn, error) {
+	defer m.holdBus(bus)()
+	return m.connLocked(bus)
+}
+
+// holdBus keeps the system bus from being rebound. The session bus never is.
+func (m *Manager) holdBus(bus string) (release func()) {
+	if bus != "system" {
+		return func() {}
+	}
+	m.systemMu.RLock()
+	return m.systemMu.RUnlock
+}
+
+func (m *Manager) connLocked(bus string) (*dbus.Conn, error) {
 	switch bus {
 	case "system":
 		if m.systemConn == nil {
@@ -190,34 +227,32 @@ func (m *Manager) ListNames(bus string) (*ListNamesResult, error) {
 	return &ListNamesResult{Names: names}, nil
 }
 
+func (s *signalSubscription) matchOptions() []dbus.MatchOption {
+	var options []dbus.MatchOption
+	if s.Sender != "" {
+		options = append(options, dbus.WithMatchSender(s.Sender))
+	}
+	if s.Path != "" {
+		options = append(options, dbus.WithMatchObjectPath(dbus.ObjectPath(s.Path)))
+	}
+	if s.Interface != "" {
+		options = append(options, dbus.WithMatchInterface(s.Interface))
+	}
+	if s.Member != "" {
+		options = append(options, dbus.WithMatchMember(s.Member))
+	}
+	return options
+}
+
 func (m *Manager) Subscribe(owner *ipc.ConnWriter, clientID, bus, sender, path, iface, member string) (*SubscribeResult, error) {
-	conn, err := m.getConn(bus)
+	defer m.holdBus(bus)()
+
+	conn, err := m.connLocked(bus)
 	if err != nil {
 		return nil, err
 	}
 
 	subID := generateSubscriptionID()
-
-	parts := []string{"type='signal'"}
-	if sender != "" {
-		parts = append(parts, fmt.Sprintf("sender='%s'", sender))
-	}
-	if path != "" {
-		parts = append(parts, fmt.Sprintf("path='%s'", path))
-	}
-	if iface != "" {
-		parts = append(parts, fmt.Sprintf("interface='%s'", iface))
-	}
-	if member != "" {
-		parts = append(parts, fmt.Sprintf("member='%s'", member))
-	}
-	matchRule := strings.Join(parts, ",")
-
-	call := conn.BusObject().Call("org.freedesktop.DBus.AddMatch", 0, matchRule)
-	if call.Err != nil {
-		return nil, fmt.Errorf("failed to add match rule: %w", call.Err)
-	}
-
 	sub := &signalSubscription{
 		Bus:       bus,
 		Sender:    sender,
@@ -227,42 +262,34 @@ func (m *Manager) Subscribe(owner *ipc.ConnWriter, clientID, bus, sender, path, 
 		ClientID:  clientID,
 		Owner:     owner,
 	}
+
+	if err := conn.AddMatchSignal(sub.matchOptions()...); err != nil {
+		return nil, fmt.Errorf("failed to add match rule: %w", err)
+	}
 	m.subscriptions.Store(subID, sub)
 
-	log.Debugf("dbus: subscribed %s to %s", subID, matchRule)
+	log.Debugf("dbus: subscribed %s to %s %s %s %s", subID, sender, path, iface, member)
 
 	return &SubscribeResult{SubscriptionID: subID}, nil
 }
 
 func (m *Manager) Unsubscribe(subID string) error {
-	sub, ok := m.subscriptions.LoadAndDelete(subID)
+	sub, ok := m.subscriptions.Load(subID)
 	if !ok {
 		return fmt.Errorf("subscription not found: %s", subID)
 	}
+	defer m.holdBus(sub.Bus)()
+	if _, ok := m.subscriptions.LoadAndDelete(subID); !ok {
+		return fmt.Errorf("subscription not found: %s", subID)
+	}
 
-	conn, err := m.getConn(sub.Bus)
+	conn, err := m.connLocked(sub.Bus)
 	if err != nil {
 		return err
 	}
 
-	parts := []string{"type='signal'"}
-	if sub.Sender != "" {
-		parts = append(parts, fmt.Sprintf("sender='%s'", sub.Sender))
-	}
-	if sub.Path != "" {
-		parts = append(parts, fmt.Sprintf("path='%s'", sub.Path))
-	}
-	if sub.Interface != "" {
-		parts = append(parts, fmt.Sprintf("interface='%s'", sub.Interface))
-	}
-	if sub.Member != "" {
-		parts = append(parts, fmt.Sprintf("member='%s'", sub.Member))
-	}
-	matchRule := strings.Join(parts, ",")
-
-	call := conn.BusObject().Call("org.freedesktop.DBus.RemoveMatch", 0, matchRule)
-	if call.Err != nil {
-		log.Warnf("dbus: failed to remove match rule: %v", call.Err)
+	if err := conn.RemoveMatchSignal(sub.matchOptions()...); err != nil {
+		log.Warnf("dbus: failed to remove match rule: %v", err)
 	}
 
 	log.Debugf("dbus: unsubscribed %s", subID)
@@ -316,26 +343,16 @@ func (m *Manager) UnsubscribeSignals(clientID string, ch chan SignalEvent) {
 	}
 }
 
-func (m *Manager) processSystemSignals() {
-	if m.systemConn == nil {
-		return
-	}
-	m.systemConn.Signal(m.systemSignals)
-
-	for sig := range m.systemSignals {
-		m.dispatchSignal("system", sig)
-	}
+func (m *Manager) forwardSignals(bus string, conn *dbus.Conn) {
+	signals := make(chan *dbus.Signal, 256)
+	conn.Signal(signals)
+	m.pumpSignals(bus, conn, signals)
 }
 
-func (m *Manager) processSessionSignals() {
-	if m.sessionConn == nil {
-		return
-	}
-	m.sessionConn.Signal(m.sessionSignals)
-
-	for sig := range m.sessionSignals {
-		m.dispatchSignal("session", sig)
-	}
+func (m *Manager) pumpSignals(bus string, conn *dbus.Conn, signals chan *dbus.Signal) {
+	m.wg.Go(func() {
+		systembus.Pump(conn, signals, m.stopChan, func(sig *dbus.Signal) { m.dispatchSignal(bus, sig) })
+	})
 }
 
 func (m *Manager) dispatchSignal(bus string, sig *dbus.Signal) {
@@ -387,20 +404,14 @@ func (m *Manager) dispatchSignal(bus string, sig *dbus.Signal) {
 }
 
 func (m *Manager) Close() {
+	close(m.stopChan)
+	m.wg.Wait()
+
 	m.signalSubscribers.Range(func(clientID string, ch chan SignalEvent) bool {
 		close(ch)
 		m.signalSubscribers.Delete(clientID)
 		return true
 	})
-
-	if m.systemConn != nil {
-		m.systemConn.RemoveSignal(m.systemSignals)
-		close(m.systemSignals)
-	}
-	if m.sessionConn != nil {
-		m.sessionConn.RemoveSignal(m.sessionSignals)
-		close(m.sessionSignals)
-	}
 }
 
 func generateSubscriptionID() string {

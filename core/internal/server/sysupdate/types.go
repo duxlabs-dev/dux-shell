@@ -39,6 +39,7 @@ type Package struct {
 	SizeBytes    int64    `json:"sizeBytes,omitempty"`
 	ChangelogURL string   `json:"changelogUrl,omitempty"`
 	NeedsReboot  bool     `json:"needsReboot,omitempty"`
+	Uninstall    bool     `json:"uninstall,omitempty"`
 	Ref          string   `json:"-"`
 }
 
@@ -63,6 +64,7 @@ const (
 	InstallRPM     InstallMethod = "rpm"
 	InstallDpkg    InstallMethod = "dpkg"
 	InstallXbps    InstallMethod = "xbps"
+	InstallMoss    InstallMethod = "moss"
 	InstallNix     InstallMethod = "nix"
 	InstallUnknown InstallMethod = "unknown"
 )

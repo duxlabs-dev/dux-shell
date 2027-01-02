@@ -19,6 +19,7 @@ Scope {
     readonly property string image: options?.image ?? ""
     readonly property bool imageScreenLost: image !== "" && !Quickshell.screens.some(s => s.name === imageScreen)
     property var owner: null
+    readonly property bool editingText: owner?.layer?.editingText ?? false
     property bool exporting: false
     // Only the grab itself crops the view, so the frozen frame stays whole while dms writes the result.
     property bool grabbing: false
@@ -179,18 +180,26 @@ Scope {
 
             Shortcut {
                 sequences: ["Return", "Enter"]
-                enabled: !layer.editingText
+                enabled: !root.editingText
+                autoRepeat: false
+                onActivated: root.finish("confirm")
+            }
+            Shortcut {
+                sequences: ["Space"]
+                enabled: !root.editingText && !(cropBox.Window.activeFocusItem?.visualFocus ?? false)
+                autoRepeat: false
                 onActivated: root.finish("confirm")
             }
             Shortcut {
                 sequences: ["Escape"]
                 // Live during export too: a dms that fails to start never reports back.
-                enabled: !layer.editingText
+                enabled: !root.editingText
+                autoRepeat: false
                 onActivated: root.dismiss()
             }
             Shortcut {
                 sequences: [StandardKey.Copy]
-                enabled: !layer.editingText
+                enabled: !root.editingText
                 onActivated: root.finish("copy")
             }
             Shortcut {
@@ -199,10 +208,12 @@ Scope {
             }
             Shortcut {
                 sequences: [StandardKey.Undo]
+                enabled: !root.editingText
                 onActivated: root.owner?.layer.undo()
             }
             Shortcut {
                 sequences: [StandardKey.Redo, "Ctrl+Y"]
+                enabled: !root.editingText
                 onActivated: root.owner?.layer.redo()
             }
 
@@ -377,6 +388,7 @@ Scope {
                         onPressed: mouse => {
                             mouse.accepted = true;
                             layer.commitText();
+                            layer.forceActiveFocus(Qt.MouseFocusReason);
                             startSelection = layer.crop;
                         }
 
@@ -470,6 +482,7 @@ Scope {
 
                     onPressed: mouse => {
                         layer.commitText();
+                        layer.forceActiveFocus(Qt.MouseFocusReason);
                         start = mapToItem(content, mouse.x, mouse.y);
                         startSelection = layer.crop;
                     }
@@ -551,7 +564,7 @@ Scope {
                         iconName: "content_copy"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.surfaceText
-                        tooltipText: I18n.tr("Copy", "screenshot markup, copies the annotated image to the clipboard")
+                        Accessible.name: I18n.tr("Copy", "screenshot markup, copies the annotated image to the clipboard")
                         onClicked: root.finish("copy")
                     }
 
@@ -559,7 +572,7 @@ Scope {
                         iconName: "save"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.surfaceText
-                        tooltipText: I18n.tr("Save", "screenshot markup, saves the annotated image to a file")
+                        Accessible.name: I18n.tr("Save", "screenshot markup, saves the annotated image to a file")
                         onClicked: root.finish("save")
                     }
 
@@ -567,7 +580,7 @@ Scope {
                         iconName: "check"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.primary
-                        tooltipText: I18n.tr("Finish", "screenshot draw, captures the selection")
+                        Accessible.name: I18n.tr("Finish", "screenshot draw, captures the selection")
                         onClicked: root.finish("confirm")
                     }
                 }
@@ -597,7 +610,7 @@ Scope {
                     iconName: "close"
                     iconSize: Theme.chipIconSize
                     iconColor: Theme.error
-                    tooltipText: I18n.tr("Cancel", "screenshot draw, closes without capturing")
+                    Accessible.name: I18n.tr("Cancel", "screenshot draw, closes without capturing")
                     onClicked: root.dismiss()
                 }
             }

@@ -1597,10 +1597,10 @@ Optional properties on the launcher component:
 - `sectionPriority`: position among sections (default `1.5`, between Pinned `1` and Applications `2`); ties follow the user's order, then the plugin id
 - `sectionWhen`: `"empty"` only on an empty query, `"always"` also while typing at its priority; by default it shows on an empty query and below the ranked results while typing. Under the plugin's own trigger it always shows
 - `sectionMaxCards`: at most this many cards, then a "+N" card that switches to the plugin's trigger, or shows every card if there is none
-- `sectionCard`: a `Component` for each card instead of the default row. It gets `launcherItem`, `selected`, `expanded` and `controller` (`selectIndex()`, `executeItem()`, `collapseExpanded()`...) if it declares them, and an optional `handleKey(event)` gets keys while the card is expanded and selected (return `true` to consume). The shell draws the surface and selection highlight, sizes the row to the tallest `implicitHeight` and animates it, and widens the expanded card, so cards draw only their content and do not animate their height
+- `sectionCard`: a `Component` for each card instead of the default row. It gets `launcherItem`, `selected`, `expanded`, `controller` (`selectIndex()`, `executeItem()`, `collapseExpanded()`...), `visibleX` and `visibleWidth` (the part of the card in view, less than its width at an end of a scrolled row) if it declares them, and an optional `handleKey(event)` gets keys while the card is expanded and selected (return `true` to consume), and Space on a selected card that is not `expandable`, while the search field is empty. The shell draws the surface and selection highlight, sizes the row to the tallest `implicitHeight` and animates it, and widens the expanded card, so cards draw only their content and do not animate their height
 
 Extra item keys:
-- `expandable`: Enter toggles the card's expanded state instead of executing; Escape collapses it first. While a card is expanded, selecting another expandable card of the row with Left/Right, a click, the wheel or a drag (one card per gesture) expands that one instead; at the first or last card the wheel goes on to the result list. Leaving the row collapses it
+- `expandable`: Enter toggles the card's expanded state instead of executing, and so does Space while the search field is empty; Escape collapses it first. While a card is expanded, selecting another expandable card of the row with Left/Right, a click, the wheel or a drag (one card per gesture) expands that one instead; at the first or last card the wheel goes on to the result list. Leaving the row collapses it
 - `keepOpen`: `executeItem()` is called but the launcher stays open and no history is recorded
 - `preferSelect`: the card takes the initial selection on an empty query (otherwise the first result outside live sections does)
 
@@ -1855,7 +1855,7 @@ The dash popout (`dms ipc call dash open`) is a set of entries. Each entry can h
 
 Only enabled plugins show up. A disabled plugin has no tab, no card, no row under Settings → Dashboard and no entry in the Add widget menu. Its saved placement is kept, so re-enabling it puts the card back where it was.
 
-A plugin tab is enabled in the tab bar as soon as the plugin loads. Users hide it under Settings → Dashboard → Tabs. Cards are never placed automatically: users add them from the dash (hover the selected page icon → click the pencil → Add widget). A plugin with both surfaces gets one interaction for free: clicking its card opens its tab, and a tab hidden from the bar opens as a detail page. It has a back button when enabled destinations exist; otherwise it opens standalone.
+A plugin tab is enabled in the tab bar as soon as the plugin loads, also in an island with Dashboard tabs on. Users hide it under Settings → Dashboard → Tabs. Cards are never placed automatically: users add them from the dash (hover the selected page icon → click the pencil → Add widget). A plugin with both surfaces gets one interaction for free: clicking its card opens its tab, and a tab hidden from the bar opens as a detail page. It has a back button when enabled destinations exist; otherwise it opens standalone.
 
 Both surfaces load lazily. A tab is created when it becomes current and destroyed when the user switches away. Cards are created with the overview grid. The dash content stays alive after the popout closes, so gate timers, animations and service refs on `live`.
 
@@ -1930,7 +1930,7 @@ Injected by the host:
 
 - `pluginId`, `pluginService`, `popoutService`
 - `entryId`: the registry id (`plugin_<pluginId>`)
-- `dashHost`: the popout, with `dashVisible`, `requestTab(id)` and `editMode`
+- `dashHost`: the popout or the island, with `dashVisible`, `requestTab(id)`, `close()` and `editMode`
 - `editMode`: bound to the dash edit mode
 - `live`: bound to "this tab is current and the dash is visible"
 - `targetScreen`, `active` and `rowBudget` (the number of 96 px rows that fit on the screen), when the tab declares those properties

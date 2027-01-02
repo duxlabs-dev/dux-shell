@@ -67,7 +67,7 @@ Modes:
   full        - Capture the focused output
   all         - Capture all outputs combined
   output      - Capture a specific output by name
-  window      - Capture the focused window (Hyprland/Mango/niri)
+  window      - Capture the focused window (Hyprland/Mango/niri/Umbriel)
   last        - Capture the last selected region
   scroll      - Select a region, then scroll to capture a stitched tall image
 
@@ -135,7 +135,7 @@ If no previous region exists, falls back to interactive selection.`,
 var ssWindowCmd = &cobra.Command{
 	Use:   "window",
 	Short: "Capture the focused window",
-	Long:  `Capture the currently focused window. Supported on Hyprland, Mango, and niri.`,
+	Long:  `Capture the currently focused window. Supported on Hyprland, Mango, niri, and Umbriel.`,
 	Run:   runScreenshotWindow,
 }
 
@@ -166,7 +166,7 @@ var ssDrawCmd = &cobra.Command{
 	Use:   "draw",
 	Short: "Select a region and draw on it on screen",
 	Long: `Freeze the screen, select a region, then annotate it in place. Resize the
-region with its handles or move it with the grip on its edge. Enter finishes
+region with its handles or move it with the grip on its edge. Enter or Space finishes
 using the usual clipboard/file/notify flags, Ctrl+C copies only, Ctrl+S saves
 only, Esc cancels. Requires a running DMS shell; falls back to the plain
 region selector otherwise.`,
@@ -680,7 +680,7 @@ func writeImageToStdout(buf *screenshot.ShmBuffer, format screenshot.Format, qua
 	case screenshot.FormatJPEG:
 		return screenshot.EncodeBufferJPEG(os.Stdout, buf, pixelFormat, quality)
 	case screenshot.FormatPPM:
-		return screenshot.EncodePPM(os.Stdout, screenshot.BufferToImageWithFormat(buf, pixelFormat))
+		return screenshot.EncodeBufferPPM(os.Stdout, buf, pixelFormat)
 	default:
 		return screenshot.EncodeBufferPNG(os.Stdout, buf, pixelFormat, cicp)
 	}

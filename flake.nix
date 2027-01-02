@@ -126,7 +126,7 @@
               inherit version;
               pname = "dms-shell";
               src = ./core;
-              vendorHash = "sha256-bFnwOVWKeZcnEOwIRHQzCJI1R6ids0nUuT5pT3qDfRY=";
+              vendorHash = "sha256-Ahe0vf4WI2EcZz+ZrYaYwvhwsCziap01E68cen6vuJg=";
 
               subPackages = [ "cmd/dms" ];
 
@@ -277,6 +277,8 @@
                 lua
                 python3
                 matugen
+                ninja
+                cmake
 
                 prek
                 uv # for prek

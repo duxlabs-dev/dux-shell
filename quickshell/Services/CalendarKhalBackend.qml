@@ -42,10 +42,10 @@ Item {
     function loadEvents(startDate, endDate) {
         if (!installed)
             return;
-        if (eventsProcess.running)
-            return;
         root.lastStartDate = startDate;
         root.lastEndDate = endDate;
+        if (eventsProcess.running)
+            return;
         root.isLoading = true;
         let startDateStr = Qt.formatDate(startDate, root.dateFormat);
         let endDateStr = Qt.formatDate(endDate, root.dateFormat);
@@ -53,6 +53,10 @@ Item {
         eventsProcess.requestEndDate = endDate;
         eventsProcess.command = ["khal", "list", "--json", "title", "--json", "description", "--json", "start-date", "--json", "start-time", "--json", "end-date", "--json", "end-time", "--json", "all-day", "--json", "location", "--json", "url", startDateStr, endDateStr];
         eventsProcess.running = true;
+    }
+
+    function _requestOutdated() {
+        return eventsProcess.requestStartDate.getTime() !== lastStartDate.getTime() || eventsProcess.requestEndDate.getTime() !== lastEndDate.getTime();
     }
 
     function _parseDateFormat(formatExample) {
@@ -93,7 +97,7 @@ Item {
         running: false
         onExited: exitCode => {
             root.installed = (exitCode === 0);
-            if (root.installed)
+            if (root.installed && !eventsProcess.running)
                 root.loadCurrentMonth();
         }
     }
@@ -107,14 +111,21 @@ Item {
 
         running: false
         onExited: exitCode => {
+            const output = eventsProcess.rawOutput;
+            eventsProcess.rawOutput = "";
             root.isLoading = false;
+            if (root._requestOutdated()) {
+                if (root.enabled)
+                    root.loadEvents(root.lastStartDate, root.lastEndDate);
+                return;
+            }
             if (exitCode !== 0) {
                 root.lastError = "Failed to load events (exit code: " + exitCode + ")";
                 return;
             }
             try {
                 let newEventsByDate = {};
-                let lines = eventsProcess.rawOutput.split('\n');
+                let lines = output.split('\n');
                 for (let line of lines) {
                     line = line.trim();
                     if (!line || line === "[]")
@@ -230,7 +241,6 @@ Item {
                 root.lastError = "Failed to parse events JSON: " + error.toString();
                 root.eventsByDate = {};
             }
-            eventsProcess.rawOutput = "";
         }
 
         stdout: SplitParser {

@@ -2,6 +2,7 @@ package freedesktop
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"image"
 	_ "image/jpeg"
@@ -17,8 +18,9 @@ import (
 const iconSize = 256
 
 func (m *Manager) SetIconFile(iconPath string) error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
 	stagedPath, cleanup, err := stageIconFile(iconPath)
@@ -27,7 +29,7 @@ func (m *Manager) SetIconFile(iconPath string) error {
 	}
 	defer cleanup()
 
-	err = m.accountsObj.Call(dbusAccountsUserInterface+".SetIconFile", 0, stagedPath).Err
+	err = user.Call(dbusAccountsUserInterface+".SetIconFile", 0, stagedPath).Err
 	if err != nil {
 		return fmt.Errorf("failed to set icon file: %w", err)
 	}
@@ -95,11 +97,12 @@ func writeIcon(dst io.Writer, src io.Reader) error {
 }
 
 func (m *Manager) SetRealName(name string) error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
-	err := m.accountsObj.Call(dbusAccountsUserInterface+".SetRealName", 0, name).Err
+	err = user.Call(dbusAccountsUserInterface+".SetRealName", 0, name).Err
 	if err != nil {
 		return fmt.Errorf("failed to set real name: %w", err)
 	}
@@ -109,11 +112,12 @@ func (m *Manager) SetRealName(name string) error {
 }
 
 func (m *Manager) SetEmail(email string) error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
-	err := m.accountsObj.Call(dbusAccountsUserInterface+".SetEmail", 0, email).Err
+	err = user.Call(dbusAccountsUserInterface+".SetEmail", 0, email).Err
 	if err != nil {
 		return fmt.Errorf("failed to set email: %w", err)
 	}
@@ -123,11 +127,12 @@ func (m *Manager) SetEmail(email string) error {
 }
 
 func (m *Manager) SetLanguage(language string) error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
-	err := m.accountsObj.Call(dbusAccountsUserInterface+".SetLanguage", 0, language).Err
+	err = user.Call(dbusAccountsUserInterface+".SetLanguage", 0, language).Err
 	if err != nil {
 		return fmt.Errorf("failed to set language: %w", err)
 	}
@@ -137,11 +142,12 @@ func (m *Manager) SetLanguage(language string) error {
 }
 
 func (m *Manager) SetLocation(location string) error {
-	if !m.state.Accounts.Available || m.accountsObj == nil {
-		return fmt.Errorf("accounts service not available")
+	user, err := m.accountsUser()
+	if err != nil {
+		return err
 	}
 
-	err := m.accountsObj.Call(dbusAccountsUserInterface+".SetLocation", 0, location).Err
+	err = user.Call(dbusAccountsUserInterface+".SetLocation", 0, location).Err
 	if err != nil {
 		return fmt.Errorf("failed to set location: %w", err)
 	}
@@ -150,20 +156,28 @@ func (m *Manager) SetLocation(location string) error {
 	return nil
 }
 
-func (m *Manager) GetUserIconFile(username string) (string, error) {
-	if m.systemConn == nil {
-		return "", fmt.Errorf("accounts service not available")
+// accountsUserByName looks a user up by name; flags go to FindUserByName.
+func (m *Manager) accountsUserByName(username string, flags dbus.Flags) (dbus.BusObject, error) {
+	accountsManager, err := m.accountsObject(dbusAccountsPath)
+	if err != nil {
+		return nil, err
 	}
-
-	accountsManager := m.systemConn.Object(dbusAccountsDest, dbus.ObjectPath(dbusAccountsPath))
 
 	var userPath dbus.ObjectPath
-	err := accountsManager.Call(dbusAccountsInterface+".FindUserByName", 0, username).Store(&userPath)
+	err = accountsManager.Call(dbusAccountsInterface+".FindUserByName", flags, username).Store(&userPath)
 	if err != nil {
-		return "", fmt.Errorf("user not found: %w", err)
+		return nil, fmt.Errorf("user not found: %w", err)
 	}
 
-	userObj := m.systemConn.Object(dbusAccountsDest, userPath)
+	return m.accountsObject(userPath)
+}
+
+func (m *Manager) GetUserIconFile(username string) (string, error) {
+	userObj, err := m.accountsUserByName(username, 0)
+	if err != nil {
+		return "", err
+	}
+
 	variant, err := userObj.GetProperty(dbusAccountsUserInterface + ".IconFile")
 	if err != nil {
 		return "", err
@@ -175,4 +189,39 @@ func (m *Manager) GetUserIconFile(username string) (string, error) {
 	}
 
 	return iconFile, nil
+}
+
+// GetUser reads another account's avatar and lock state. An icon file that is
+// only the icons directory means no avatar and is returned as "".
+func (m *Manager) GetUser(username string) (UserInfo, error) {
+	userObj, err := m.accountsUserByName(username, dbus.FlagNoAutoStart)
+	if err != nil {
+		var dbusErr dbus.Error
+		if errors.As(err, &dbusErr) && (dbusErr.Name == "org.freedesktop.DBus.Error.ServiceUnknown" || dbusErr.Name == "org.freedesktop.DBus.Error.NameHasNoOwner") {
+			return UserInfo{}, fmt.Errorf("accounts service not available")
+		}
+		return UserInfo{}, err
+	}
+
+	var props map[string]dbus.Variant
+	err = userObj.Call("org.freedesktop.DBus.Properties.GetAll", dbus.FlagNoAutoStart, dbusAccountsUserInterface).Store(&props)
+	if err != nil {
+		return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+	}
+
+	var info UserInfo
+	if v, ok := props["IconFile"]; ok {
+		if err := v.Store(&info.IconFile); err != nil {
+			return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+		}
+	}
+	if v, ok := props["Locked"]; ok {
+		if err := v.Store(&info.Locked); err != nil {
+			return UserInfo{}, fmt.Errorf("failed to read user: %w", err)
+		}
+	}
+	if info.IconFile == accountsIconsDir {
+		info.IconFile = ""
+	}
+	return info, nil
 }

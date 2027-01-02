@@ -3,8 +3,10 @@ package screenshot
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
+	"slices"
 	"sync"
 
 	"github.com/duxlabs-dev/dux-go/wayland/client"
@@ -81,8 +83,10 @@ func GetActiveWindow() (*WindowGeometry, error) {
 		return getHyprlandActiveWindow()
 	case CompositorMango:
 		return getMangoActiveWindow()
+	case CompositorUmbriel:
+		return getUmbrielActiveWindow()
 	default:
-		return nil, fmt.Errorf("window capture requires Hyprland, Mango, or niri")
+		return nil, fmt.Errorf("window capture requires Hyprland, Mango, niri, or Umbriel")
 	}
 }
 
@@ -367,28 +371,53 @@ func getMangoActiveWindow() (*WindowGeometry, error) {
 	return nil, fmt.Errorf("no focused window")
 }
 
-type niriWorkspace struct {
-	Output    string `json:"output"`
-	IsFocused bool   `json:"is_focused"`
-}
-
 func getNiriFocusedMonitor() string {
-	output, err := exec.Command("niri", "msg", "-j", "workspaces").Output()
+	workspace, err := niriFocusedWorkspace()
 	if err != nil {
 		return ""
 	}
+	return workspace.Output
+}
 
-	var workspaces []niriWorkspace
-	if err := json.Unmarshal(output, &workspaces); err != nil {
-		return ""
+type umbrielWindow struct {
+	Active  bool   `json:"active"`
+	Focused bool   `json:"focused"`
+	Visible bool   `json:"visible"`
+	Output  string `json:"output"`
+	X       int32  `json:"x"`
+	Y       int32  `json:"y"`
+	W       int32  `json:"w"`
+	H       int32  `json:"h"`
+}
+
+func getUmbrielActiveWindow() (*WindowGeometry, error) {
+	output, err := exec.Command("umbriel", "windows", "--json").Output()
+	if err != nil {
+		return nil, fmt.Errorf("umbriel windows: %w", err)
+	}
+	return umbrielActiveWindow(output, getUmbrielFocusedMonitor)
+}
+
+// "focused" is per workspace. No window is "active" while a layer surface holds the keyboard.
+func umbrielActiveWindow(windowsJSON []byte, focusedOutput func() string) (*WindowGeometry, error) {
+	var windows []umbrielWindow
+	if err := json.Unmarshal(windowsJSON, &windows); err != nil {
+		return nil, fmt.Errorf("parse umbriel windows: %w", err)
 	}
 
-	for _, ws := range workspaces {
-		if ws.IsFocused {
-			return ws.Output
-		}
+	i := slices.IndexFunc(windows, func(w umbrielWindow) bool { return w.Active })
+	if i < 0 {
+		name := focusedOutput()
+		i = slices.IndexFunc(windows, func(w umbrielWindow) bool {
+			return w.Focused && w.Visible && w.Output == name
+		})
 	}
-	return ""
+	if i < 0 || windows[i].W <= 0 || windows[i].H <= 0 {
+		return nil, fmt.Errorf("no active window")
+	}
+
+	w := windows[i]
+	return &WindowGeometry{X: w.X, Y: w.Y, Width: w.W, Height: w.H, Output: w.Output}, nil
 }
 
 type umbrielWorkspace struct {
@@ -443,7 +472,8 @@ type outputInfo struct {
 
 // wlroots sends 0,0 in wl_output.geometry, so positions come from the output manager heads.
 func applyOutputLayout(outputs map[uint32]*WaylandOutput) {
-	if len(outputs) < 2 || DetectCompositor() == CompositorHyprland {
+	niri := DetectCompositor() == CompositorNiri
+	if DetectCompositor() == CompositorHyprland || (len(outputs) < 2 && !niri) {
 		return
 	}
 	infos := getAllOutputInfos()
@@ -453,7 +483,18 @@ func applyOutputLayout(outputs map[uint32]*WaylandOutput) {
 			continue
 		}
 		o.x, o.y = info.x, info.y
+		if niri && info.scale > 0 {
+			o.fractionalScale = info.scale
+		}
 	}
+}
+
+// wl_fixed truncates to 1/256 steps, niri scales are multiples of 1/120.
+func headScale(scale float64) float64 {
+	if DetectCompositor() != CompositorNiri {
+		return scale
+	}
+	return math.Round(scale*120) / 120
 }
 
 func getAllOutputInfos() map[string]*outputInfo {
@@ -509,7 +550,7 @@ func getAllOutputInfos() map[string]*outputInfo {
 			state.y = pe.Y
 		})
 		e.Head.SetScaleHandler(func(se wlr_output_management.ZwlrOutputHeadV1ScaleEvent) {
-			state.scale = se.Scale
+			state.scale = headScale(se.Scale)
 		})
 		e.Head.SetTransformHandler(func(te wlr_output_management.ZwlrOutputHeadV1TransformEvent) {
 			state.transform = te.Transform

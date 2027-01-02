@@ -8,8 +8,19 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-go/dbusutil"
+	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
+	"github.com/duxlabs-dev/dux-shell/core/internal/systembus"
+	"github.com/duxlabs-dev/dux-shell/core/internal/utils"
 	"github.com/godbus/dbus/v5"
+)
+
+const (
+	// Below logind's default sleep inhibitor delay of 5s.
+	maxReconnectDelay = time.Second
+
+	// Above the jitter of reading two clocks.
+	missedSuspendThreshold = 100 * time.Millisecond
 )
 
 func NewManager(keepLockOnUnlock bool, lockPolicy LockPolicy) (*Manager, error) {
@@ -23,14 +34,14 @@ func NewManager(keepLockOnUnlock bool, lockPolicy LockPolicy) (*Manager, error) 
 		stateMutex: sync.RWMutex{},
 
 		stopChan: make(chan struct{}),
-		conn:     conn,
 		dirty:    make(chan struct{}, 1),
-		signals:  make(chan *dbus.Signal, 256),
 
 		keepLockOnUnlock: keepLockOnUnlock,
 		lockPolicy:       lockPolicy,
 	}
+	m.handledSuspend.Store(int64(utils.TimeSuspended()))
 	m.applyLockPolicy()
+	m.setConn(conn)
 
 	if err := m.initialize(); err != nil {
 		return nil, err
@@ -43,17 +54,147 @@ func NewManager(keepLockOnUnlock bool, lockPolicy LockPolicy) (*Manager, error) 
 	m.notifierWg.Add(1)
 	go m.notifier()
 
-	if err := m.startSignalPump(); err != nil {
+	if err := m.startSignalPump(conn, nil); err != nil {
 		m.Close()
 		return nil, err
 	}
+	follower := systembus.Follower{
+		Name:     "loginctl",
+		MaxDelay: maxReconnectDelay,
+		Rebind:   m.rebind,
+	}
+	m.followWG.Go(func() { follower.Run(conn, m.stopChan) })
 
 	return m, nil
 }
 
-func (m *Manager) initialize() error {
-	m.managerObj = m.conn.Object(dbusDest, dbus.ObjectPath(dbusPath))
+func (m *Manager) setConn(conn *dbus.Conn) {
+	m.connMu.Lock()
+	defer m.connMu.Unlock()
+	m.conn = conn
+	m.managerObj = conn.Object(dbusDest, dbus.ObjectPath(dbusPath))
+}
 
+func (m *Manager) object(path dbus.ObjectPath) dbus.BusObject {
+	m.connMu.RLock()
+	defer m.connMu.RUnlock()
+	return m.conn.Object(dbusDest, path)
+}
+
+func (m *Manager) logind() dbus.BusObject {
+	m.connMu.RLock()
+	defer m.connMu.RUnlock()
+	return m.managerObj
+}
+
+func (m *Manager) session() dbus.BusObject {
+	m.connMu.RLock()
+	defer m.connMu.RUnlock()
+	return m.sessionObj
+}
+
+func (m *Manager) setSessionPath(path dbus.ObjectPath) {
+	m.stateMutex.Lock()
+	m.state.SessionPath = string(path)
+	m.sessionPath = path
+	m.stateMutex.Unlock()
+
+	m.connMu.Lock()
+	m.sessionObj = m.conn.Object(dbusDest, path)
+	m.connMu.Unlock()
+}
+
+// The sleep inhibitor is an open fd, so it outlives the connection that took it.
+func (m *Manager) rebind(conn *dbus.Conn) error {
+	// The old pump may still be handling queued signals, and may need bindMu.
+	m.sigWG.Wait()
+	m.bindMu.Lock()
+	defer m.bindMu.Unlock()
+
+	path, err := getSession(conn.Object(dbusDest, dbusPath), m.state.SessionID)
+	if err != nil {
+		return fmt.Errorf("failed to get session path: %w", err)
+	}
+	// Before subscribing, or its signal could undo a lock that came after it.
+	if err := m.replayLockedHint(conn.Object(dbusDest, path)); err != nil {
+		log.Warnf("loginctl: failed to restore locked hint: %v", err)
+	}
+	m.setConn(conn)
+	m.setSessionPath(path)
+	return m.startSignalPump(conn, m.catchUp)
+}
+
+func (m *Manager) replayLockedHint(session dbus.BusObject) error {
+	for hint := m.missedLockedHint.Load(); hint != nil; hint = m.missedLockedHint.Load() {
+		if err := session.Call(dbusSessionInterface+".SetLockedHint", 0, *hint).Err; err != nil {
+			return err
+		}
+		m.missedLockedHint.CompareAndSwap(hint, nil)
+	}
+	return nil
+}
+
+// missedSuspend reports a suspend that no handler has accounted for, once.
+func (m *Manager) missedSuspend() bool {
+	now := int64(utils.TimeSuspended())
+	return time.Duration(now-m.handledSuspend.Swap(now)) > missedSuspendThreshold
+}
+
+// lockAfterMissedSuspend never waits for logind, which may not be answering.
+func (m *Manager) lockAfterMissedSuspend() {
+	if m.missedSuspend() && m.lockBeforeSuspend.Load() && !m.snapshotState().Locked {
+		m.lockRequested()
+	}
+}
+
+// guardOutage stands in for the signal pump until the next one runs.
+func (m *Manager) guardOutage(restored <-chan struct{}) {
+	ticker := time.NewTicker(maxReconnectDelay)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-m.stopChan:
+			return
+		case <-restored:
+			return
+		case <-ticker.C:
+			m.lockAfterMissedSuspend()
+		}
+	}
+}
+
+// catchUp replays what logind may have signalled while the bus was gone.
+func (m *Manager) catchUp() {
+	select {
+	case <-m.stopChan:
+		return
+	default:
+	}
+	m.lockAfterMissedSuspend()
+	if err := m.updateSessionState(true); err != nil {
+		log.Warnf("loginctl: failed to refresh session state: %v", err)
+	}
+
+	var preparing bool
+	err := m.logind().Call(dbusPropsInterface+".Get", 0, dbusManagerInterface, "PreparingForSleep").Store(&preparing)
+	switch {
+	case err != nil:
+		log.Warnf("loginctl: failed to read sleep state: %v", err)
+	case preparing != m.inSleepCycle.Load():
+		m.handlePrepareForSleep(preparing)
+	case preparing && m.lockBeforeSuspend.Load() && !m.snapshotState().Locked:
+		m.lockOrRequest()
+	}
+
+	if !m.inSleepCycle.Load() {
+		if err := m.acquireSleepInhibitor(); err != nil {
+			log.Warnf("loginctl: sleep inhibitor unavailable: %v", err)
+		}
+	}
+	m.notifySubscribers()
+}
+
+func (m *Manager) initialize() error {
 	m.initializeFallbackDelay()
 
 	sessionID, sessionPath, err := m.discoverSession()
@@ -63,13 +204,10 @@ func (m *Manager) initialize() error {
 
 	m.stateMutex.Lock()
 	m.state.SessionID = sessionID
-	m.state.SessionPath = string(sessionPath)
-	m.sessionPath = sessionPath
 	m.stateMutex.Unlock()
+	m.setSessionPath(sessionPath)
 
-	m.sessionObj = m.conn.Object(dbusDest, sessionPath)
-
-	if err := m.updateSessionState(); err != nil {
+	if err := m.updateSessionState(false); err != nil {
 		return err
 	}
 
@@ -112,8 +250,12 @@ func (m *Manager) discoverSession() (string, dbus.ObjectPath, error) {
 }
 
 func (m *Manager) getSession(id string) (dbus.ObjectPath, error) {
+	return getSession(m.logind(), id)
+}
+
+func getSession(logind dbus.BusObject, id string) (dbus.ObjectPath, error) {
 	var out dbus.ObjectPath
-	err := m.managerObj.Call(dbusManagerInterface+".GetSession", 0, id).Store(&out)
+	err := logind.Call(dbusManagerInterface+".GetSession", 0, id).Store(&out)
 	if err != nil {
 		return "", err
 	}
@@ -122,11 +264,11 @@ func (m *Manager) getSession(id string) (dbus.ObjectPath, error) {
 
 func (m *Manager) getSessionByPID(pid uint32) (string, dbus.ObjectPath, error) {
 	var path dbus.ObjectPath
-	if err := m.managerObj.Call(dbusManagerInterface+".GetSessionByPID", 0, pid).Store(&path); err != nil {
+	if err := m.logind().Call(dbusManagerInterface+".GetSessionByPID", 0, pid).Store(&path); err != nil {
 		return "", "", err
 	}
 
-	sessionObj := m.conn.Object(dbusDest, path)
+	sessionObj := m.object(path)
 	var id dbus.Variant
 	if err := sessionObj.Call(dbusPropsInterface+".Get", 0, dbusSessionInterface, "Id").Store(&id); err != nil {
 		return "", "", err
@@ -138,11 +280,11 @@ func (m *Manager) getUserDisplaySession() (string, dbus.ObjectPath, error) {
 	uid := uint32(os.Getuid())
 
 	var userPath dbus.ObjectPath
-	if err := m.managerObj.Call(dbusManagerInterface+".GetUser", 0, uid).Store(&userPath); err != nil {
+	if err := m.logind().Call(dbusManagerInterface+".GetUser", 0, uid).Store(&userPath); err != nil {
 		return "", "", err
 	}
 
-	userObj := m.conn.Object(dbusDest, userPath)
+	userObj := m.object(userPath)
 	var display dbus.Variant
 	if err := userObj.Call(dbusPropsInterface+".Get", 0, dbusUserInterface, "Display").Store(&display); err != nil {
 		return "", "", err
@@ -170,7 +312,7 @@ type sessionCandidate struct {
 func (m *Manager) findBestSession() (string, dbus.ObjectPath, error) {
 	// ListSessions returns a(susso): [][]any where each entry is [id, uid, name, seat, path]
 	var raw [][]any
-	if err := m.managerObj.Call(dbusManagerInterface+".ListSessions", 0).Store(&raw); err != nil {
+	if err := m.logind().Call(dbusManagerInterface+".ListSessions", 0).Store(&raw); err != nil {
 		return "", "", err
 	}
 
@@ -210,7 +352,7 @@ func (m *Manager) findBestSession() (string, dbus.ObjectPath, error) {
 }
 
 func (m *Manager) scoreSession(path dbus.ObjectPath) int {
-	obj := m.conn.Object(dbusDest, path)
+	obj := m.object(path)
 	var props map[string]dbus.Variant
 	if err := obj.Call(dbusPropsInterface+".GetAll", 0, dbusSessionInterface).Store(&props); err != nil {
 		return -1
@@ -281,7 +423,13 @@ func (m *Manager) scoreSession(path dbus.ObjectPath) int {
 }
 
 func (m *Manager) refreshSessionBinding() error {
-	if m.managerObj == nil || m.conn == nil {
+	m.bindMu.Lock()
+	defer m.bindMu.Unlock()
+
+	m.connMu.RLock()
+	conn := m.conn
+	m.connMu.RUnlock()
+	if conn == nil {
 		return fmt.Errorf("manager not fully initialized")
 	}
 
@@ -290,32 +438,29 @@ func (m *Manager) refreshSessionBinding() error {
 		return fmt.Errorf("failed to get session path: %w", err)
 	}
 
-	m.stateMutex.RLock()
-	currentPath := m.sessionPath
-	m.stateMutex.RUnlock()
-
+	currentPath := m.currentSessionPath()
 	if sessionPath == currentPath {
 		return nil
 	}
 
-	m.stopSignalPump()
-
-	m.stateMutex.Lock()
-	m.state.SessionPath = string(sessionPath)
-	m.sessionPath = sessionPath
-	m.stateMutex.Unlock()
-
-	m.sessionObj = m.conn.Object(dbusDest, sessionPath)
-
-	if err := m.updateSessionState(); err != nil {
+	// Only the rules move. The pump may be the caller, so it cannot be restarted here.
+	if err := systembus.AddMatches(conn, sessionMatchRules(sessionPath)); err != nil {
 		return err
 	}
+	systembus.RemoveMatches(conn, sessionMatchRules(currentPath))
+	m.setSessionPath(sessionPath)
 
-	m.signals = make(chan *dbus.Signal, 256)
-	return m.startSignalPump()
+	return m.updateSessionState(true)
 }
 
-func (m *Manager) updateSessionState() error {
+func (m *Manager) currentSessionPath() dbus.ObjectPath {
+	m.stateMutex.RLock()
+	defer m.stateMutex.RUnlock()
+	return m.sessionPath
+}
+
+// keepLocked ignores a clear LockedHint, which also means the locker has not set it yet.
+func (m *Manager) updateSessionState(keepLocked bool) error {
 	ctx := context.Background()
 	props, err := m.getSessionProperties(ctx)
 	if err != nil {
@@ -330,7 +475,7 @@ func (m *Manager) updateSessionState() error {
 	m.state.IdleSinceHint = dbusutil.GetOr(props, "IdleSinceHint", m.state.IdleSinceHint)
 	if lockedHint, ok := dbusutil.Get[bool](props, "LockedHint"); ok {
 		m.state.LockedHint = lockedHint
-		m.state.Locked = lockedHint
+		m.state.Locked = lockedHint || (keepLocked && m.state.Locked)
 	}
 	m.state.SessionType = dbusutil.GetOr(props, "Type", m.state.SessionType)
 	m.state.SessionClass = dbusutil.GetOr(props, "Class", m.state.SessionClass)
@@ -361,7 +506,7 @@ func (m *Manager) updateSessionState() error {
 
 func (m *Manager) getSessionProperties(ctx context.Context) (map[string]dbus.Variant, error) {
 	var props map[string]dbus.Variant
-	err := m.sessionObj.CallWithContext(ctx, dbusPropsInterface+".GetAll", 0, dbusSessionInterface).Store(&props)
+	err := m.session().CallWithContext(ctx, dbusPropsInterface+".GetAll", 0, dbusSessionInterface).Store(&props)
 	if err != nil {
 		return nil, err
 	}
@@ -380,7 +525,7 @@ func (m *Manager) acquireSleepInhibitor() error {
 		return nil
 	}
 
-	if m.managerObj == nil {
+	if m.logind() == nil {
 		return fmt.Errorf("manager object not available")
 	}
 
@@ -395,7 +540,7 @@ func (m *Manager) acquireSleepInhibitor() error {
 
 func (m *Manager) inhibit(what, who, why, mode string) (*os.File, error) {
 	var fd dbus.UnixFD
-	err := m.managerObj.Call(dbusManagerInterface+".Inhibit", 0, what, who, why, mode).Store(&fd)
+	err := m.logind().Call(dbusManagerInterface+".Inhibit", 0, what, who, why, mode).Store(&fd)
 	if err != nil {
 		return nil, err
 	}
@@ -421,7 +566,7 @@ func (m *Manager) releaseForCycle(id uint64) {
 
 func (m *Manager) initializeFallbackDelay() {
 	var maxDelayUSec uint64
-	err := m.managerObj.Call(
+	err := m.logind().Call(
 		dbusPropsInterface+".Get",
 		0,
 		dbusManagerInterface,
@@ -448,6 +593,9 @@ func (m *Manager) initializeFallbackDelay() {
 func (m *Manager) newLockerReadyCh() chan struct{} {
 	m.lockerReadyChMu.Lock()
 	defer m.lockerReadyChMu.Unlock()
+	if m.lockerReadyCh != nil {
+		close(m.lockerReadyCh)
+	}
 	m.lockerReadyCh = make(chan struct{})
 	return m.lockerReadyCh
 }
@@ -470,6 +618,9 @@ func (m *Manager) snapshotState() SessionState {
 
 func stateChangedMeaningfully(old, new *SessionState) bool {
 	if old.Locked != new.Locked {
+		return true
+	}
+	if old.LockRequests != new.LockRequests {
 		return true
 	}
 	if old.LockedHint != new.LockedHint {
@@ -518,161 +669,56 @@ func (m *Manager) notifySubscribers() {
 	}
 }
 
-func (m *Manager) startSignalPump() error {
-	m.conn.Signal(m.signals)
-
-	if err := m.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	); err != nil {
-		m.conn.RemoveSignal(m.signals)
-		return err
+func sessionMatchRules(path dbus.ObjectPath) [][]dbus.MatchOption {
+	return [][]dbus.MatchOption{
+		{dbus.WithMatchObjectPath(path), dbus.WithMatchInterface(dbusPropsInterface), dbus.WithMatchMember("PropertiesChanged")},
+		{dbus.WithMatchObjectPath(path), dbus.WithMatchInterface(dbusSessionInterface), dbus.WithMatchMember("Lock")},
+		{dbus.WithMatchObjectPath(path), dbus.WithMatchInterface(dbusSessionInterface), dbus.WithMatchMember("Unlock")},
 	}
-	if err := m.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusSessionInterface),
-		dbus.WithMatchMember("Lock"),
-	); err != nil {
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		m.conn.RemoveSignal(m.signals)
-		return err
-	}
-	if err := m.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusSessionInterface),
-		dbus.WithMatchMember("Unlock"),
-	); err != nil {
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusSessionInterface),
-			dbus.WithMatchMember("Lock"),
-		)
-		m.conn.RemoveSignal(m.signals)
-		return err
-	}
-	if err := m.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
-		dbus.WithMatchInterface(dbusManagerInterface),
-		dbus.WithMatchMember("PrepareForSleep"),
-	); err != nil {
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusSessionInterface),
-			dbus.WithMatchMember("Lock"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusSessionInterface),
-			dbus.WithMatchMember("Unlock"),
-		)
-		m.conn.RemoveSignal(m.signals)
-		return err
-	}
-
-	if err := m.conn.AddMatchSignal(
-		dbus.WithMatchObjectPath("/org/freedesktop/DBus"),
-		dbus.WithMatchInterface("org.freedesktop.DBus"),
-		dbus.WithMatchMember("NameOwnerChanged"),
-	); err != nil {
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusPropsInterface),
-			dbus.WithMatchMember("PropertiesChanged"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusSessionInterface),
-			dbus.WithMatchMember("Lock"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(m.sessionPath),
-			dbus.WithMatchInterface(dbusSessionInterface),
-			dbus.WithMatchMember("Unlock"),
-		)
-		m.conn.RemoveMatchSignal(
-			dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
-			dbus.WithMatchInterface(dbusManagerInterface),
-			dbus.WithMatchMember("PrepareForSleep"),
-		)
-		m.conn.RemoveSignal(m.signals)
-		return err
-	}
-
-	m.sigWG.Go(func() {
-		for {
-			select {
-			case <-m.stopChan:
-				return
-			case sig, ok := <-m.signals:
-				if !ok {
-					return
-				}
-				if sig == nil {
-					continue
-				}
-				m.handleDBusSignal(sig)
-			}
-		}
-	})
-	return nil
 }
 
-func (m *Manager) stopSignalPump() {
-	if m.conn == nil {
-		return
+func matchRules(sessionPath dbus.ObjectPath) [][]dbus.MatchOption {
+	return append(sessionMatchRules(sessionPath),
+		[]dbus.MatchOption{dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)), dbus.WithMatchInterface(dbusManagerInterface), dbus.WithMatchMember("PrepareForSleep")},
+		[]dbus.MatchOption{dbus.WithMatchObjectPath("/org/freedesktop/DBus"), dbus.WithMatchInterface("org.freedesktop.DBus"), dbus.WithMatchMember("NameOwnerChanged"), dbus.WithMatchArg(0, dbusDest)},
+	)
+}
+
+// before runs on the pump goroutine ahead of the first signal.
+func (m *Manager) startSignalPump(conn *dbus.Conn, before func()) error {
+	signals, err := systembus.Subscribe(conn, matchRules(m.currentSessionPath()))
+	if err != nil {
+		return err
 	}
-	m.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusPropsInterface),
-		dbus.WithMatchMember("PropertiesChanged"),
-	)
-	m.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusSessionInterface),
-		dbus.WithMatchMember("Lock"),
-	)
-	m.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(m.sessionPath),
-		dbus.WithMatchInterface(dbusSessionInterface),
-		dbus.WithMatchMember("Unlock"),
-	)
-	m.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath(dbus.ObjectPath(dbusPath)),
-		dbus.WithMatchInterface(dbusManagerInterface),
-		dbus.WithMatchMember("PrepareForSleep"),
-	)
-	m.conn.RemoveMatchSignal(
-		dbus.WithMatchObjectPath("/org/freedesktop/DBus"),
-		dbus.WithMatchInterface("org.freedesktop.DBus"),
-		dbus.WithMatchMember("NameOwnerChanged"),
-	)
+	if m.restored != nil {
+		close(m.restored)
+	}
+	m.sigWG.Go(func() {
+		if before != nil {
+			before()
+		}
+		systembus.Pump(conn, signals, m.stopChan, m.handleDBusSignal)
 
-	m.conn.RemoveSignal(m.signals)
-	close(m.signals)
-
-	m.sigWG.Wait()
+		restored := make(chan struct{})
+		m.restored = restored
+		m.outageWG.Go(func() { m.guardOutage(restored) })
+	})
+	return nil
 }
 
 func (m *Manager) Close() {
 	close(m.stopChan)
 	m.notifierWg.Wait()
-
-	m.stopSignalPump()
+	m.followWG.Wait()
+	m.sigWG.Wait()
+	m.outageWG.Wait()
+	m.signalLockerReady()
+	m.connMu.RLock()
+	conn := m.conn
+	m.connMu.RUnlock()
+	if conn != nil {
+		systembus.RemoveMatches(conn, matchRules(m.currentSessionPath()))
+	}
 
 	m.releaseSleepInhibitor()
 	m.releaseKeepAwake()

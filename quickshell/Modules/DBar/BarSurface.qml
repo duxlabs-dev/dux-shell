@@ -109,6 +109,7 @@ Item {
     }
     readonly property real shadowBlurPx: hasPerBarOverride ? overrideBlurPx : (elevLevel.blurPx ?? 0)
     readonly property color shadowColor: hasPerBarOverride ? Theme.withAlpha(overrideBaseColor, overrideOpacity) : Theme.elevationShadowColor(elevLevel)
+    readonly property real shadowAlpha: shadowEnabled ? Theme.elevationShadowAlpha(hasPerBarOverride ? null : elevLevel, shadowColor.a) : 0
     readonly property real shadowOffsetMagnitude: hasPerBarOverride ? (overrideBlurPx * overrideOffsetRatio) : Theme.elevationOffsetMagnitude(elevLevel, Theme.spacingXS, effectiveShadowDirection)
     readonly property real shadowOffsetX: Theme.elevationOffsetXFor(hasPerBarOverride ? null : elevLevel, effectiveShadowDirection, shadowOffsetMagnitude)
     readonly property real shadowOffsetY: Theme.elevationOffsetYFor(hasPerBarOverride ? null : elevLevel, effectiveShadowDirection, shadowOffsetMagnitude)
@@ -155,7 +156,8 @@ Item {
     }
 
     function applyTarget() {
-        if (width <= 0 || height <= 0 || !visible) {
+        // The window is sized by the compositor after it maps: its first real size has nothing to grow from.
+        if (width <= 0 || height <= 0 || !visible || motion.currentWidth <= 0 || motion.currentHeight <= 0) {
             motion.snapTo(shapeTarget);
             return;
         }
@@ -226,6 +228,8 @@ Item {
     MorphSurface {
         id: body
         motion: motion
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         x: Math.max(0, root.axis.isVertical ? motion.currentOffsetCross : (root.alongWings ? motion.currentOffsetAlong : 0))
         y: Math.max(0, root.axis.isVertical ? (root.alongWings ? motion.currentOffsetAlong : 0) : motion.currentOffsetCross)
         color: root.barWindow._bgColor
@@ -234,6 +238,8 @@ Item {
 
     GothCorner {
         id: leadingWing
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         radius: root.wingAlong
         radiusX: root.axis.isVertical ? root.wingCross : radius
         radiusY: root.axis.isVertical ? radius : root.wingCross
@@ -247,6 +253,8 @@ Item {
 
     GothCorner {
         id: trailingWing
+        maskSafe: !(root.barConfig?.borderEnabled ?? false)
+        shadowAlpha: root.shadowAlpha
         radius: root.wingAlong
         radiusX: root.axis.isVertical ? root.wingCross : radius
         radiusY: root.axis.isVertical ? radius : root.wingCross

@@ -19,6 +19,10 @@ Item {
         if (playerWanted)
             loadPlayer();
     }
+
+    readonly property bool monitorsOff: IdleService.monitorsOff
+    onMonitorsOffChanged: syncPlayback()
+
     property string videoSource: ""
     property bool inputEnabled: false
     property point lastMousePos: Qt.point(-1, -1)
@@ -49,7 +53,7 @@ Item {
                 });
                 if (root.videoSource) {
                     item.source = root.videoSource;
-                    item.play();
+                    root.syncPlayback();
                 }
             }
         }
@@ -66,7 +70,7 @@ Item {
         property string result: ""
         property string folder: ""
 
-        command: ["sh", "-c", "find \"$1\" -maxdepth 1 -type f \\( " + "-iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' -o " + "-iname '*.mov' -o -iname '*.avi' -o -iname '*.m4v' " + "\\) 2>/dev/null | shuf -n1", "sh", folder]
+        command: ["sh", "-c", "case \"$1\" in -*) exit 1 ;; esac; find \"$1\" -maxdepth 1 -type f \\( " + "-iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' -o " + "-iname '*.mov' -o -iname '*.avi' -o -iname '*.m4v' " + "\\) 2>/dev/null | shuf -n1", "sh", folder]
 
         stdout: SplitParser {
             onRead: data => {
@@ -152,8 +156,14 @@ Item {
     onVideoSourceChanged: {
         if (videoSource && active && videoPlayer) {
             videoPlayer.source = videoSource;
-            videoPlayer.play();
+            syncPlayback();
         }
+    }
+
+    function syncPlayback() {
+        if (!active || !videoSource || !videoPlayer)
+            return;
+        monitorsOff ? videoPlayer.pause() : videoPlayer.play();
     }
 
     MouseArea {

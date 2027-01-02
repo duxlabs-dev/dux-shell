@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Hyprland
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -47,7 +48,7 @@ BasePill {
 
     function prepareNotepadInstance(instance) {
         if (instance)
-            instance.triggerUsesOverlayLayer = root.barUsesOverlayLayer;
+            instance.triggerUsesOverlayLayer = LayerShell.envUsesOverlay("DMS_DANKBAR_LAYER", root.barConfig?.useOverlayLayer ?? false);
         return instance;
     }
 
@@ -103,15 +104,9 @@ BasePill {
         }
     }
 
-    MouseArea {
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
+    BarPillMouseArea {
+        pill: root
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: mouse => {
-            root.triggerRipple(this, mouse.x, mouse.y);
-        }
         onClicked: function (mouse) {
             if (mouse.button === Qt.RightButton) {
                 openContextMenu();

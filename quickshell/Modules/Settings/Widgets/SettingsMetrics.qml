@@ -14,13 +14,14 @@ DSettings.SettingsTokens {
     readonly property real windowMinWidth: 500
     readonly property real windowMinHeight: 400
     readonly property real formDialogWidth: 640
+    readonly property real searchSheetHeightRatio: 0.85
     readonly property real pagePaddingH: Theme.spacingXL + Theme.spacingL
     readonly property real panePadding: Theme.spacingXL
     readonly property real paneRadius: Theme.cornerRadiusL
     // Centers the page title on the sidebar search field
     readonly property real pageHeaderHeight: Theme.fieldHeightLarge + paneMargin * 2
     readonly property real heroPadding: rowPaddingV
-    readonly property real avatarSize: 64
+    readonly property real headerAvatarSize: 128
     readonly property real splitDividerHeight: Theme.iconSize
     readonly property real choiceCardPreviewRatio: 10 / 16
     readonly property real positionPickerMaxWidth: 360
@@ -36,7 +37,6 @@ DSettings.SettingsTokens {
     readonly property real fontMenuExtraWidth: 100
     readonly property real swatchTileMinWidth: 96
     readonly property real previewTileMinWidth: 140
-    readonly property real emptyStateHeight: 100
     readonly property real noteMaxHeight: 160
     // On light surfaces the rows are the white cards, so the pane stays at the host tone, the sidebar recesses under it and controls step down to chips
     readonly property color sidebarColor: Theme.lightSurfaces ? Theme.foregroundColor(Theme.hostRecessSurface, true) : "transparent"
