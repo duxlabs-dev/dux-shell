@@ -283,7 +283,7 @@ Item {
 
                 SettingsToggleRow {
                     settingKey: "batteryRestoreChargeLimit"
-                    visible: root.thresholds.canPersist || root.thresholds.saved > 0
+                    visible: root.thresholds.canPersist || root.thresholds.saved > 0 // search: BatteryService.batteryAvailable
                     text: I18n.tr("Restore charge limit at startup", "Battery settings, switch to reapply the charge limit on boot")
                     description: I18n.tr("Apply to hardware saves or removes a system-wide udev rule for all laptop batteries. UPower reads the new target at startup.", "Battery settings, Apply to hardware is the button label")
                     checked: root.persistLimit
