@@ -416,7 +416,7 @@ DIdleSurface {
 
     // Whether a connected stack joins the popout's side instead of keeping a gap.
     function _seamsBesidePopout(r, y, height) {
-        if (!notificationConnectedMode || !popoutFrameOwned || !SettingsData.frameCloseGaps)
+        if (notifBarSide === "top" || !notificationConnectedMode || !popoutFrameOwned || !SettingsData.frameCloseGaps)
             return false;
         const margin = Theme.px(Theme.connectedCornerRadius, dpr) + Theme.connectedSurfaceRadius;
         return r.y <= y + 1 && y + height + margin <= r.y + r.height;
