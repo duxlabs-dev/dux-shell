@@ -21,12 +21,6 @@ Item {
                 iconName: "auto_awesome_motion"
 
                 SettingsRow {
-                    visible: SettingsData.reduceMotion
-                    title: I18n.tr("Spring and ripple effects are disabled while Reduce motion is enabled.", "motion settings note when reduce motion is active")
-                    titleColor: Theme.surfaceVariantText
-                }
-
-                SettingsRow {
                     visible: !Theme.reduceMotion
                     body: Item {
                         id: motionPreview
@@ -121,7 +115,7 @@ Item {
                     tab: "motion"
                     tags: ["animation", "spring", "physics", "bounce", "motion", "overshoot"]
                     settingKey: "springBounce"
-                    visible: !Theme.reduceMotion
+                    disabledReason: SettingsReason.reduceMotion
                     text: I18n.tr("Spring", "animation setting label, spring physics bounciness, not the season")
                     model: [I18n.tr("Smooth", "adjective, spring animation option with no bounce"), I18n.tr("Balanced"), I18n.tr("Playful", "adjective, spring animation option with the most bounce")]
                     currentIndex: SettingsData.springBounce
@@ -136,7 +130,7 @@ Item {
                     tab: "motion"
                     tags: ["animation", "motion", "fluid", "effect", "slide", "directional", "depth", "spring", "physics", "panels"]
                     settingKey: "motionEffect"
-                    visible: !Theme.reduceMotion
+                    disabledReason: SettingsReason.reduceMotion
                     text: I18n.tr("Panel motion")
                     model: [I18n.tr("Standard", "adjective, panel motion option and bar layout mode option"), I18n.tr("Directional", "adjective, panel motion effect option"), I18n.tr("Depth", "noun, panel motion effect option"), I18n.tr("Fluid", "adjective, panel motion effect option")]
                     currentIndex: SettingsData.motionEffect
@@ -151,7 +145,7 @@ Item {
                     tab: "motion"
                     tags: ["animation", "ripple", "effect", "material", "click"]
                     settingKey: "enableRippleEffects"
-                    visible: !Theme.reduceMotion
+                    disabledReason: SettingsReason.reduceMotion
                     text: I18n.tr("Ripple effects")
                     checked: SettingsData.enableRippleEffects ?? true
                     onToggled: newValue => SettingsData.set("enableRippleEffects", newValue)

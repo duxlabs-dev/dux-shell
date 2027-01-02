@@ -3442,6 +3442,10 @@ Singleton {
         return LayoutResolver.screenMatches(ShellLayout.screenIdentity(screen), prefs, ShellLayout.screens, displayNameMode);
     }
 
+    function frameCoversEveryScreen() {
+        return frameEnabled && ShellLayout.realScreens.length > 0 && ShellLayout.realScreens.every(screen => isScreenInPreferences(screen, frameScreenPreferences));
+    }
+
     function getFilteredScreens(componentId) {
         var prefs = screenPreferences && screenPreferences[componentId] || ["all"];
         if (componentId === "wallpaper" && Array.isArray(prefs) && prefs.length === 0) {

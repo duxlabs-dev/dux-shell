@@ -17,6 +17,17 @@ SettingsCard {
         void (DisplayConfigState.pendingNiriChanges);
         return DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "drmLease", false);
     }
+    readonly property bool isLeased: {
+        void (DisplayConfigState.pendingNiriChanges);
+        return DisplayConfigState.isNiriOutputLeased(root.outputData, root.outputName);
+    }
+    // A disabled or leased output shows no desktop
+    readonly property bool active: !isDisabled && !isLeased
+    readonly property string lastOutputReason: {
+        if (DisplayConfigState.canDisableOutput())
+            return "";
+        return Object.keys(DisplayConfigState.outputs).length <= 1 ? I18n.tr("Cannot disable the only output") : I18n.tr("At least one output must remain enabled");
+    }
     readonly property var hotCornersData: {
         void (DisplayConfigState.pendingNiriChanges);
         return DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "hotCorners", null);
@@ -29,8 +40,13 @@ SettingsCard {
     SettingsToggleRow {
         settingKey: "displayNiriDisabled"
         text: I18n.tr("Disable output")
-        enabled: checked || (!root.leaseRequested && DisplayConfigState.canDisableOutput())
-        description: (!checked && !DisplayConfigState.canDisableOutput()) ? (Object.keys(DisplayConfigState.outputs).length <= 1 ? I18n.tr("Cannot disable the only output") : I18n.tr("At least one output must remain enabled")) : ""
+        disabledReason: {
+            if (checked)
+                return "";
+            if (root.isLeased)
+                return SettingsReason.disabledBy(I18n.tr("VR headset (DRM lease)", "niri output toggle, offer the connector for DRM leasing"));
+            return root.lastOutputReason;
+        }
         checked: root.isDisabled
         onToggled: checked => DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "disabled", checked)
     }
@@ -38,14 +54,14 @@ SettingsCard {
     SettingsToggleRow {
         settingKey: "displayNiriFocusAtStartup"
         text: I18n.tr("Focus at startup")
-        enabled: !root.isDisabled
+        visible: root.active
         checked: DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "focusAtStartup", false)
         onToggled: checked => DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "focusAtStartup", checked)
     }
 
     SettingsToggleRow {
-        visible: NiriService.supports("output-drm-lease") || checked
-        enabled: checked || (!root.isDisabled && DisplayConfigState.canDisableOutput())
+        visible: NiriService.supports("output-drm-lease") && (checked || !root.isDisabled)
+        disabledReason: checked ? "" : root.lastOutputReason
         text: I18n.tr("VR headset (DRM lease)", "niri output toggle, offer the connector for DRM leasing")
         description: I18n.tr("Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.")
         checked: root.leaseRequested
@@ -55,8 +71,7 @@ SettingsCard {
     SettingsDropdownRow {
         readonly property var depths: [6, 8, 10, 12, 14, 16]
 
-        visible: "max_bpc" in (NiriService.outputs[root.outputName] ?? {})
-        enabled: !root.isDisabled
+        visible: root.active && "max_bpc" in (NiriService.outputs[root.outputName] ?? {})
         text: I18n.tr("Max bits per channel", "niri output dropdown, max-bpc sent to the display")
         description: I18n.tr("Lower only if a mode fails for lack of bandwidth")
         currentValue: {
@@ -73,7 +88,7 @@ SettingsCard {
     SettingsDropdownRow {
         settingKey: "displayNiriHotCorners"
         text: I18n.tr("Hot corners")
-        enabled: !root.isDisabled
+        visible: root.active
         currentValue: {
             const data = root.hotCornersData;
             if (!data)
@@ -118,8 +133,7 @@ SettingsCard {
 
         readonly property var cornerKeys: ["top-left", "top-right", "bottom-left", "bottom-right"]
 
-        visible: !!root.hotCornersData && !root.hotCornersData.off && root.hotCornersData.corners !== undefined
-        enabled: !root.isDisabled
+        visible: root.active && !!root.hotCornersData && !root.hotCornersData.off && root.hotCornersData.corners !== undefined
         selectionMode: "multi"
         checkEnabled: false
         model: [I18n.tr("Top Left"), I18n.tr("Top Right"), I18n.tr("Bottom Left"), I18n.tr("Bottom Right")]
@@ -137,11 +151,11 @@ SettingsCard {
 
         settingKey: "displayNiriLayout"
         title: I18n.tr("Layout overrides")
-        enabled: !root.isDisabled
+        visible: root.active
     }
 
     SettingsFieldRow {
-        enabled: !root.isDisabled
+        visible: root.active
         highlighted: layoutRow.highlighted
 
         SettingsField {
@@ -204,7 +218,7 @@ SettingsCard {
     }
 
     SettingsFieldRow {
-        enabled: !root.isDisabled
+        visible: root.active
         highlighted: layoutRow.highlighted
 
         SettingsField {
@@ -252,7 +266,7 @@ SettingsCard {
     SettingsToggleRow {
         settingKey: "displayNiriCenterColumn"
         text: I18n.tr("Center single column")
-        enabled: !root.isDisabled
+        visible: root.active
         property var layoutData: DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null)
         checked: layoutData?.alwaysCenterSingleColumn ?? false
         onToggled: checked => {

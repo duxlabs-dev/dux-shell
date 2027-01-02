@@ -231,6 +231,14 @@ Column {
                 onSliderValueChanged: newValue => SettingsData.set("blurStrength", newValue)
             }
 
+            SettingsControlledBy {
+                visible: BlurService.enabled && SettingsData.connectedFrameModeActive && !SettingsData.frameBlurEnabled
+                parentModal: root.parentModal
+                section: "frameBlurEnabled"
+                settingLabel: I18n.tr("Background blur")
+                reason: I18n.tr("Managed by Frame in Connected Mode")
+            }
+
             SettingsNoteRow {
                 visible: BlurService.probed && !BlurService.available
                 severity: "info"
@@ -345,6 +353,7 @@ Column {
                     tab: "theme"
                     tags: ["corner", "screen", "fullscreen", "overlay"]
                     settingKey: "screenCornersOverFullscreen"
+                    visible: !SettingsData.frameCoversEveryScreen()
                     text: I18n.tr("Over fullscreen")
                     checked: SettingsData.screenCornersOverFullscreen
                     onToggled: checked => SettingsData.set("screenCornersOverFullscreen", checked)

@@ -60,6 +60,7 @@ Singleton {
     readonly property string rawWallpaperPath: SessionData.getMonitorWallpaper(wallpaperSourceScreen)
     // A video themes from its extracted frame, which can arrive after the wallpaper is set.
     readonly property string wallpaperImagePath: VideoWallpaperService.imageFor(rawWallpaperPath)
+    readonly property bool wallpaperIsImage: wallpaperImagePath !== "" && !wallpaperImagePath.startsWith("#")
     readonly property bool wallpaperFramePending: VideoWallpaperService.framePending(rawWallpaperPath)
     property bool _themeAwaitsFrame: false
     readonly property string materialWallpaperSeed: SessionData.getMonitorMaterialWallpaper(wallpaperSourceScreen).seed
@@ -1044,7 +1045,7 @@ Singleton {
     readonly property int standardEasing: Easing.OutCubic
     readonly property int emphasizedEasing: Easing.OutQuart
 
-    readonly property bool _smoothMotion: typeof SettingsData !== "undefined" && SettingsData.springBounce === 0
+    readonly property bool _smoothMotion: typeof SettingsData !== "undefined" && (SettingsData.springBounce === 0 || SettingsData.reduceMotion)
     readonly property var expressiveCurves: {
         const fastEffects = [0.31, 0.94, 0.34, 1, 1, 1];
         const effects = [0.34, 0.8, 0.34, 1, 1, 1];

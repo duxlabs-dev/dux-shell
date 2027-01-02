@@ -55,6 +55,17 @@ Item {
                     readonly property int inheritedMode: CompositorService.isHyprland ? HyprlandService.followMouseMode : CompositorService.isMango ? 1 : 0
                     visible: CompositorService.supportsInputConfig && (!CompositorService.isHyprland || HyprlandService.hyprSupports("input:follow_mouse"))
                     enabled: inputInclude.included && (!CompositorService.isHyprland || (HyprlandService.luaConfigActive && HyprlandService.followMouseMode >= 0))
+                    disabledReason: {
+                        if (inputInclude.checking)
+                            return "";
+                        if (inputInclude.readOnly)
+                            return I18n.tr("%1 not found").arg("hyprland.lua");
+                        if (!inputInclude.included)
+                            return SettingsReason.requires(I18n.tr("First Time Setup"));
+                        if (CompositorService.isHyprland && HyprlandService.followMouseMode < 0)
+                            return I18n.tr("Unavailable");
+                        return "";
+                    }
                     tags: ["mouse", "focus", "follow", "pointer", "window", "sloppy"]
                     settingKey: "focusFollowsMouse"
                     resetKeys: ["focusFollowsMouse"]
@@ -64,7 +75,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && SettingsData.focusFollowsMouse === 1 && (NiriService.supports("focus-follows-mouse-outputs-only") || SettingsData.niriFocusFollowsMouseOutputsOnly)
+                    visible: CompositorService.isNiri && SettingsData.focusFollowsMouse === 1 && NiriService.supports("focus-follows-mouse-outputs-only")
                     tags: ["mouse", "focus", "follow", "pointer", "monitor", "output", "display"]
                     settingKey: "niriFocusFollowsMouseOutputsOnly"
                     text: I18n.tr("Monitors only", "niri toggle under focus follows mouse, the pointer only moves focus between monitors")
@@ -217,6 +228,9 @@ Item {
                 SettingsSliderRow {
                     tags: ["touchpad", "scroll", "speed", "factor"]
                     settingKey: "touchpadScrollFactor"
+                    // Hyprland only sets the method on the touchpads it recognizes, others keep scrolling
+                    readonly property bool scrollOff: SettingsData.touchpadScrollMethod === "no-scroll" && (!CompositorService.isHyprland || (HyprlandService.hyprTouchpadNames.length > 0 && HyprlandService.hyprSupports("input:scroll_method")))
+                    disabledReason: scrollOff ? SettingsReason.disabledBy(SettingsReason.path(I18n.tr("Touchpad", "touchpad input settings card title"), I18n.tr("Scroll method"))) : ""
                     text: I18n.tr("Scroll speed")
                     value: Math.round(SettingsData.touchpadScrollFactor * 10)
                     unit: "×"
@@ -242,6 +256,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    visible: SettingsData.touchpadTapToClick
                     tags: ["touchpad", "tap", "drag"]
                     settingKey: "touchpadTapAndDrag"
                     text: I18n.tr("Tap and drag")
@@ -250,6 +265,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    visible: SettingsData.touchpadTapToClick && SettingsData.touchpadTapAndDrag
                     tags: ["touchpad", "drag", "lock"]
                     settingKey: "touchpadDragLock"
                     text: I18n.tr("Drag lock")
@@ -412,7 +428,7 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: CompositorService.isNiri && (NiriService.supports("tablet-map-to-focused-window") || SettingsData.niriTabletMapToFocusedWindow)
+                    visible: CompositorService.isNiri && NiriService.supports("tablet-map-to-focused-window")
                     tags: ["tablet", "pen", "stylus", "drawing", "map", "window", "focus"]
                     settingKey: "niriTabletMapToFocusedWindow"
                     text: I18n.tr("Map to focused window", "niri tablet toggle, the tablet area covers the focused window")

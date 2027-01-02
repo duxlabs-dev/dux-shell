@@ -188,6 +188,7 @@ Item {
                     tags: ["cycling", "automatic", "rotate", "slideshow"]
                     settingKey: "wallpaperCyclingEnabled"
                     text: I18n.tr("Automatic cycling")
+                    disabledReason: SettingsReason.wallpaperCycling(root.selectedScreen)
                     checked: root.enabled
                     onToggled: toggled => root.setEnabled(toggled)
                 }
@@ -235,6 +236,7 @@ Item {
                     tab: "wallpaper"
                     tags: ["cycling", "video", "live", "end"]
                     settingKey: "wallpaperCyclingVideoEnd"
+                    visible: root.enabled
                     text: I18n.tr("Advance when a video ends", "wallpaper cycling toggle")
                     description: I18n.tr("Video wallpapers play once, then the next wallpaper is shown", "wallpaper cycling toggle description")
                     checked: root.videoEnd
@@ -245,6 +247,7 @@ Item {
                     tab: "wallpaper"
                     tags: ["cycling", "mode", "interval", "time", "daily"]
                     settingKey: "wallpaperCyclingMode"
+                    visible: root.enabled
                     text: I18n.tr("Mode", "noun, setting label, e.g. wallpaper cycling mode, wifi mode, display mode")
                     model: [I18n.tr("Interval", "wallpaper cycling mode tab"), I18n.tr("Time", "wallpaper cycling mode tab")]
                     currentIndex: root.mode === "time" ? 1 : 0
@@ -259,7 +262,7 @@ Item {
                     tab: "wallpaper"
                     tags: ["interval", "cycling", "time", "frequency"]
                     settingKey: "wallpaperCyclingInterval"
-                    visible: root.mode !== "time"
+                    visible: root.enabled && root.mode !== "time"
                     text: I18n.tr("Interval")
                     options: root.intervalOptions
                     currentValue: {
@@ -275,7 +278,7 @@ Item {
 
                 SettingsTimeRow {
                     dialogHost: root.parentModal?.dialogHostFor(root) ?? null
-                    visible: root.mode === "time"
+                    visible: root.enabled && root.mode === "time"
                     showEnd: false
                     is24Hour: SettingsData.use24HourClock
                     startTitle: I18n.tr("Daily", "adverb, wallpaper changes every day at a set time", true)

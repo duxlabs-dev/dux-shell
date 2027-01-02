@@ -20,6 +20,11 @@ Item {
 
     BarSelectionState {
         id: bar
+        // Islands have no shadow override, so the card edits the first bar while one is selected
+        selectedBarId: {
+            const bars = SettingsData.getBarKindConfigs();
+            return (bars.find(config => config.id === SettingsUiState.selectedBarId) ?? bars[0])?.id ?? "";
+        } // search: SettingsUiState.selectedBarId
     }
 
     SettingsPage {
@@ -160,6 +165,8 @@ Item {
         }
 
         SettingsDeferred {
+            when: SettingsData.m3ElevationEnabled
+
             SettingsCard {
                 tab: "theme"
                 tags: ["elevation", "shadow", "modal", "dialog", "popout", "popup", "osd", "bar", "panel", "m3"]
@@ -171,7 +178,6 @@ Item {
                     tags: ["elevation", "shadow", "modal", "dialog", "m3"]
                     settingKey: "modalElevationEnabled"
                     text: I18n.tr("Modals")
-                    enabled: SettingsData.m3ElevationEnabled ?? true
                     checked: SettingsData.modalElevationEnabled ?? true
                     onToggled: checked => SettingsData.set("modalElevationEnabled", checked)
                 }
@@ -181,7 +187,6 @@ Item {
                     tags: ["elevation", "shadow", "popout", "popup", "osd", "dropdown", "m3"]
                     settingKey: "popoutElevationEnabled"
                     text: I18n.tr("Popouts")
-                    enabled: SettingsData.m3ElevationEnabled ?? true
                     checked: SettingsData.popoutElevationEnabled ?? true
                     onToggled: checked => SettingsData.set("popoutElevationEnabled", checked)
                 }
@@ -190,8 +195,8 @@ Item {
                     tab: "theme"
                     tags: ["elevation", "shadow", "notification", "popup", "m3"]
                     settingKey: "notificationPopupShadowEnabled"
+                    visible: !SettingsData.connectedFrameModeActive || !SettingsData.frameCoversEveryScreen()
                     text: I18n.tr("Notifications")
-                    enabled: SettingsData.m3ElevationEnabled ?? true
                     checked: SettingsData.notificationPopupShadowEnabled
                     onToggled: checked => SettingsData.set("notificationPopupShadowEnabled", checked)
                 }
@@ -200,8 +205,8 @@ Item {
                     tab: "theme"
                     tags: ["elevation", "shadow", "bar", "panel", "navigation", "m3"]
                     settingKey: "barElevationEnabled"
+                    visible: SettingsData.connectedFrameModeActive || SettingsData.dankIslandEnabled || !SettingsData.frameCoversEveryScreen()
                     text: I18n.tr("Bars")
-                    enabled: SettingsData.m3ElevationEnabled ?? true
                     checked: SettingsData.barElevationEnabled ?? true
                     onToggled: checked => SettingsData.set("barElevationEnabled", checked)
                 }
@@ -240,8 +245,15 @@ Item {
             SettingsToggleCard {
                 tags: ["shadow", "override", "custom"]
                 title: I18n.tr("Override")
-                enabled: !bar.selectedBarFrameSanitized
-                checked: shadowCard.shadowActive
+                enabled: !bar.selectedBarFrameSanitized && disabledReason === ""
+                disabledReason: {
+                    if (bar.selectedBarFrameSanitized)
+                        return "";
+                    if (!SettingsData.m3ElevationEnabled)
+                        return SettingsReason.requires(I18n.tr("Shadows", "noun, settings page name and toggle for surface shadows"));
+                    return SettingsData.barElevationEnabled ? "" : SettingsReason.requires(I18n.tr("Bars"));
+                }
+                checked: shadowCard.shadowActive // search: !bar.selectedBarIsIsland && shadowCard.shadowActive
                 onToggled: checked => {
                     if (checked) {
                         SettingsData.updateBarConfig(bar.selectedBarId, {
