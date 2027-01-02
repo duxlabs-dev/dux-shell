@@ -34,6 +34,20 @@ FocusScope {
     property real _heldHeight: 0
     readonly property string canonicalSection: Sections.normalizedSection(shownSection, SettingsData.controlCenterWidgets || [])
     readonly property var pageItem: pageLoader.item
+    readonly property Item headerActions: pageItem?.headerActions ?? null
+    property Item _attachedHeaderActions: null
+    onHeaderActionsChanged: attachHeaderActions()
+
+    function attachHeaderActions() {
+        const next = headerActions;
+        if (_attachedHeaderActions === next)
+            return;
+        if (_attachedHeaderActions && _attachedHeaderActions.parent === headerSlot)
+            _attachedHeaderActions.parent = null;
+        _attachedHeaderActions = next;
+        if (next)
+            next.parent = headerSlot;
+    }
     readonly property bool pluginPage: shownSection.startsWith("plugin_") || shownSection.startsWith("builtin_")
     // A page measures itself a tick after it loads; waiting for that keeps the first target the final one.
     readonly property real pageHeight: {
@@ -242,11 +256,6 @@ FocusScope {
                     id: pageLoader
                     anchors.fill: parent
                     active: root.shownSection !== ""
-                    onLoaded: {
-                        const actions = item.headerActions ?? null;
-                        if (actions)
-                            actions.parent = headerSlot;
-                    }
                 }
             }
         }
