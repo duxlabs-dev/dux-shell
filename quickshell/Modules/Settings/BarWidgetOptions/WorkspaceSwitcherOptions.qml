@@ -123,10 +123,10 @@ Column {
             SettingsSliderRow {
                 resetStore: root.page
                 resetKeys: ["workspaceAppIconSizeOffset"]
-                text: I18n.tr("Icon size")
+                text: I18n.tr("Size offset")
                 value: root.page.value("workspaceAppIconSizeOffset")
-                minimum: 0
-                maximum: 10
+                minimum: -12
+                maximum: 12
                 unit: "px"
                 onSliderValueChanged: newValue => root.page.set("workspaceAppIconSizeOffset", newValue)
             }
