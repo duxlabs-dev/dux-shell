@@ -40,6 +40,16 @@ func (c *lazyClient) GetLocation() (Location, error) {
 	return client.GetLocation()
 }
 
+func (c *lazyClient) ForgetIPLocation() {
+	c.mu.Lock()
+	client := c.client
+	c.mu.Unlock()
+	if client == nil {
+		return
+	}
+	client.ForgetIPLocation()
+}
+
 func (c *lazyClient) Subscribe(id string) chan Location {
 	client, err := c.start()
 	if err != nil {

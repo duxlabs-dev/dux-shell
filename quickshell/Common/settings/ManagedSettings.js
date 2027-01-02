@@ -1,5 +1,6 @@
 .pragma library
 .import "SettingsSpec.js" as SpecModule
+.import "../../DCommon/Common/settings/SharedSettingsSpec.js" as Shared
 
 function parse(text, warn) {
     const settings = {};
@@ -8,6 +9,7 @@ function parse(text, warn) {
     let policy;
     try {
         policy = JSON.parse(text);
+        Shared.adoptTemperatureUnit(policy);
     } catch (e) {
         warn("Ignoring unreadable managed settings:", e.message);
         return settings;

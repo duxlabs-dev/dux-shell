@@ -136,51 +136,35 @@ Item {
                     }
                 }
 
-                SettingsToggleRow {
-                    tab: "theme"
-                    tags: ["gamma", "night", "share", "schedule"]
-                    settingKey: "themeModeShareGammaSettings"
-                    visible: root.scheduled && NightModeService.gammaControlAvailable
-                    text: I18n.tr("Share gamma control settings")
-                    description: SessionData.themeModeShareGammaSettings ? I18n.tr("Using shared settings from Gamma Control") : ""
-                    checked: SessionData.themeModeShareGammaSettings
-                    onToggled: checked => SessionData.setThemeModeShareGammaSettings(checked)
-                }
-
                 SettingsTimeRow {
-                    readonly property bool shared: SessionData.themeModeShareGammaSettings
-
                     dialogHost: root.parentModal?.dialogHostFor(root) ?? null
                     visible: root.mode === "time"
                     is24Hour: SettingsData.use24HourClock
                     startTitle: I18n.tr("Dark mode starts")
-                    startHour: shared ? SessionData.nightModeStartHour : SessionData.themeModeStartHour
-                    startMinute: shared ? SessionData.nightModeStartMinute : SessionData.themeModeStartMinute
+                    startHour: SessionData.themeModeStartHour
+                    startMinute: SessionData.themeModeStartMinute
                     endTitle: I18n.tr("Light mode starts")
-                    endHour: shared ? SessionData.nightModeEndHour : SessionData.themeModeEndHour
-                    endMinute: shared ? SessionData.nightModeEndMinute : SessionData.themeModeEndMinute
+                    endHour: SessionData.themeModeEndHour
+                    endMinute: SessionData.themeModeEndMinute
                     onStartChanged: (hour, minute) => {
-                        if (shared) {
-                            SessionData.setNightModeStartHour(hour);
-                            SessionData.setNightModeStartMinute(minute);
-                            return;
-                        }
                         SessionData.setThemeModeStartHour(hour);
                         SessionData.setThemeModeStartMinute(minute);
                     }
                     onEndChanged: (hour, minute) => {
-                        if (shared) {
-                            SessionData.setNightModeEndHour(hour);
-                            SessionData.setNightModeEndMinute(minute);
-                            return;
-                        }
                         SessionData.setThemeModeEndHour(hour);
                         SessionData.setThemeModeEndMinute(minute);
                     }
                 }
 
-                SettingsLocationSection {
+                SettingsLocationPicker {
                     visible: root.mode === "location"
+                    overridable: true
+                    overridden: SessionData.themeModeLocationOverride
+                    autoDetect: SessionData.themeModeUseIPLocation
+                    location: SessionData.themeModeLocation
+                    onOverrideToggled: checked => SessionData.set("themeModeLocationOverride", checked)
+                    onAutoToggled: checked => SessionData.set("themeModeUseIPLocation", checked)
+                    onPicked: location => SessionData.set("themeModeLocation", location)
                 }
 
                 SettingsRow {

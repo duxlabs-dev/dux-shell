@@ -75,6 +75,15 @@ Singleton {
         });
     }
 
+    function dateFormat(key, text) {
+        return {
+            "key": key,
+            "text": text,
+            "type": "dateFormat",
+            "def": ""
+        };
+    }
+
     function toneOption(def = "") {
         return choice("tone", I18n.tr("Tone", "noun, dashboard widget color tone option label"), def, toneChoices);
     }
@@ -278,7 +287,7 @@ Singleton {
                         "value": "analog",
                         "text": I18n.tr("Analog", "clock style option")
                     }
-                ]), slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default")), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), toggle("numbers", I18n.tr("Show hour numbers"), false), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
+                ]), slider("weight", I18n.tr("Weight"), 0, 0, Font.Black, 100, I18n.tr("Default", "clock weight slider reset label")), toggle("seconds", I18n.tr("Show seconds"), false), toggle("date", I18n.tr("Show date"), false), dateFormat("dateFormat", I18n.tr("Date format")), toggle("numbers", I18n.tr("Show hour numbers"), false), choice("tone", I18n.tr("Tone"), "primary", toneChoices)]
         },
         {
             "id": "calendar",
@@ -293,7 +302,7 @@ Singleton {
                 "minH": 3,
                 "async": true
             },
-            "options": [toggle("weekends", I18n.tr("Highlight weekends"), false)]
+            "options": [toggle("weekends", I18n.tr("Highlight weekends"), false), toggle("weekNumbers", I18n.tr("Show week number"), false)]
         },
         {
             "id": "user",
