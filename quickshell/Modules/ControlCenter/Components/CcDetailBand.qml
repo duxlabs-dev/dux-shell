@@ -34,11 +34,12 @@ FocusScope {
     property real _heldHeight: 0
     readonly property string canonicalSection: Sections.normalizedSection(shownSection, SettingsData.controlCenterWidgets || [])
     readonly property var pageItem: pageLoader.item
+    readonly property Item headerActions: pageItem?.headerActions ?? null
     property Item _attachedHeaderActions: null
-    onPageItemChanged: attachHeaderActions()
+    onHeaderActionsChanged: attachHeaderActions()
 
     function attachHeaderActions() {
-        const next = pageItem?.headerActions ?? null;
+        const next = headerActions;
         if (_attachedHeaderActions === next)
             return;
         if (_attachedHeaderActions && _attachedHeaderActions.parent === headerSlot)
@@ -263,10 +264,6 @@ FocusScope {
     Connections {
         target: root.pageItem
         ignoreUnknownSignals: true
-
-        function onHeaderActionsChanged() {
-            root.attachHeaderActions();
-        }
 
         function onMountPathChanged(newMountPath) {
             Sections.updateWidgetForSection(root.shownSection, {
