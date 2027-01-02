@@ -7,11 +7,12 @@ import (
 	"time"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
+	"github.com/duxlabs-dev/dux-shell/core/internal/server/localtime"
 	bolt "go.etcd.io/bbolt"
 )
 
 func NewManager() (*Manager, error) {
-	return newManager(DBPath(), time.Now)
+	return newManager(DBPath(), localtime.Now)
 }
 
 func newManager(path string, now func() time.Time) (*Manager, error) {

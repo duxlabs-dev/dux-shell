@@ -619,7 +619,6 @@
     "tabIndex": -1,
     "category": "Appearance",
     "keywords": [
-      "location",
       "schedule",
       "sunrise",
       "sunset"
@@ -639,6 +638,7 @@
       "hue",
       "image",
       "light",
+      "location",
       "mode",
       "night",
       "palette",
@@ -1586,12 +1586,11 @@
     "label": "Popups",
     "tabIndex": -1,
     "category": "Notifications",
-    "keywords": [
-      "location"
-    ],
+    "keywords": [],
     "page": "notifications",
     "icon": "notifications",
     "context": [
+      "location",
       "notification",
       "popup",
       "position",
@@ -1603,12 +1602,11 @@
     "label": "Position",
     "tabIndex": -1,
     "category": "Notifications",
-    "keywords": [
-      "location"
-    ],
+    "keywords": [],
     "page": "notifications",
     "card": "Popups",
     "context": [
+      "location",
       "notification",
       "popup",
       "position",
@@ -2500,80 +2498,6 @@
     "description": "Wallpaper, colors, typography"
   },
   {
-    "section": "clockDateFormat",
-    "label": "Bar format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "date",
-      "format"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1",
-    "card": "Date",
-    "context": [
-      "panel",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ]
-  },
-  {
-    "section": "calendarSettings",
-    "label": "Calendar",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "date",
-      "events",
-      "month",
-      "tasks",
-      "year"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "event",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "calendarBackend",
-    "label": "Calendar backend",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "daemon",
-      "dankcalendar",
-      "date",
-      "events",
-      "khal",
-      "month",
-      "year"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Calendar",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "dateFormat",
-    "label": "Date",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "calendar",
-      "date",
-      "format"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "calendar_today"
-  },
-  {
     "section": "_tab_1",
     "label": "Date & time",
     "tabIndex": 1,
@@ -2585,157 +2509,128 @@
       "date"
     ],
     "parentLabel": "Date, time & region",
-    "description": "Clock format, calendar"
+    "description": "Time zone and system clock"
   },
   {
-    "section": "defaultTaskCalendarId",
-    "label": "Default task list",
+    "section": "timeFormats",
+    "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "caldav",
-      "calendar",
-      "list",
-      "tasks",
-      "todo"
+      "locale",
+      "region"
     ],
     "parentLabel": "Date, time & region",
-    "conditionKey": "defaultTaskCalendarId",
-    "card": "Calendar",
     "context": [
-      "default"
-    ]
-  },
-  {
-    "section": "firstDayOfWeek",
-    "label": "First day of week",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "first",
-      "week"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Date",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "clockFormat",
-    "label": "Format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "24hour",
-      "format",
-      "locale"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "time"
-    ]
-  },
-  {
-    "section": "padHours12Hour",
-    "label": "Leading zero on hours",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "format",
-      "leading",
-      "zero"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "padding",
-      "time"
-    ]
-  },
-  {
-    "section": "lockDateFormat",
-    "label": "Lock screen format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
       "date",
       "format",
-      "lockscreen"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1",
-    "card": "Date",
-    "context": [
-      "lock",
-      "login",
-      "screen",
-      "security"
-    ]
-  },
-  {
-    "section": "showAmPm",
-    "label": "Show AM/PM",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "am",
-      "format",
-      "meridiem",
-      "pm"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
       "time"
     ]
   },
   {
-    "section": "showSeconds",
-    "label": "Show seconds",
+    "section": "timeOverview",
+    "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "seconds"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "clock",
-      "time"
-    ]
-  },
-  {
-    "section": "showWeekNumber",
-    "label": "Show week number",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "week"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Date",
-    "context": [
-      "show"
-    ]
-  },
-  {
-    "section": "timeFormat",
-    "label": "Time",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "24hour",
-      "format"
+      "timezone"
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule",
     "context": [
+      "date",
+      "overview",
+      "time"
+    ]
+  },
+  {
+    "section": "manualTime",
+    "label": "Set date and time manually",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "manual",
+      "set"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
       "clock",
+      "date",
+      "time"
+    ]
+  },
+  {
+    "section": "ntp",
+    "label": "Set time automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "ntp"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "ntp",
+    "card": "System",
+    "context": [
+      "automatic",
+      "network",
+      "sync",
+      "time"
+    ]
+  },
+  {
+    "section": "timezoneAuto",
+    "label": "Set time zone automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "timezone",
+      "travel",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
+      "automatic",
+      "location",
+      "time"
+    ]
+  },
+  {
+    "section": "timeSystem",
+    "label": "System",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "ntp",
+      "timezone"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "dns",
+    "conditionKey": "manualTime",
+    "context": [
+      "sync",
+      "system",
+      "time"
+    ]
+  },
+  {
+    "section": "timezone",
+    "label": "Time zone",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "city",
+      "region",
+      "timezone",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
       "time"
     ]
   },
@@ -2944,7 +2839,6 @@
     "category": "General",
     "keywords": [
       "dismiss",
-      "home",
       "notifications",
       "unread"
     ],
@@ -2954,6 +2848,7 @@
     "context": [
       "badge",
       "clear",
+      "home",
       "island",
       "open"
     ],
@@ -5000,7 +4895,6 @@
     "category": "Appearance",
     "keywords": [
       "backlight",
-      "home",
       "percentage"
     ],
     "parentLabel": "Bar",
@@ -5011,29 +4905,9 @@
       "brightness",
       "compact",
       "dim",
+      "home",
       "icon",
       "island"
-    ],
-    "selects": "bar"
-  },
-  {
-    "section": "islandHomeClockDisplay",
-    "label": "Clock style",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "date",
-      "home",
-      "watch"
-    ],
-    "parentLabel": "Bar",
-    "conditionKey": "islandInteraction",
-    "card": "Home compact",
-    "context": [
-      "clock",
-      "compact",
-      "island",
-      "time"
     ],
     "selects": "bar"
   },
@@ -5372,8 +5246,7 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "groups",
-      "home"
+      "groups"
     ],
     "parentLabel": "Bar",
     "icon": "home",
@@ -5383,6 +5256,7 @@
       "brightness",
       "clock",
       "compact",
+      "home",
       "island",
       "layout",
       "order",
@@ -5766,7 +5640,6 @@
     "category": "Appearance",
     "keywords": [
       "height",
-      "home",
       "narrow",
       "tight"
     ],
@@ -5776,6 +5649,7 @@
     "context": [
       "clock",
       "compact",
+      "home",
       "island",
       "pill",
       "size",
@@ -5821,7 +5695,6 @@
       "connectivity",
       "duo",
       "gauge",
-      "home",
       "ring",
       "solid"
     ],
@@ -5831,6 +5704,7 @@
     "context": [
       "battery",
       "compact",
+      "home",
       "island",
       "outline",
       "status",
@@ -5903,7 +5777,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "home",
       "loudness",
       "percentage",
       "speaker"
@@ -5914,6 +5787,7 @@
     "context": [
       "audio",
       "compact",
+      "home",
       "icon",
       "island",
       "sound",
@@ -9230,7 +9104,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:11",
+    "section": "barWidgetOption:ClockOptions.qml:12",
     "label": "Add",
     "tabIndex": 22,
     "keywords": [],
@@ -9418,7 +9292,7 @@
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:2",
-    "label": "Clock style",
+    "label": "Clock",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -9620,7 +9494,7 @@
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:9",
-    "label": "Date & time",
+    "label": "Date format",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -9915,7 +9789,6 @@
     "conditionKey": "islandHomeLayout",
     "keywords": [
       "groups",
-      "home",
       "notifications"
     ],
     "context": [
@@ -9925,6 +9798,7 @@
       "clock",
       "compact",
       "components",
+      "home",
       "launcher",
       "layout",
       "media",
@@ -10132,7 +10006,7 @@
     "optionFile": "KeyboardLayoutOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:12",
+    "section": "barWidgetOption:ClockOptions.qml:13",
     "label": "No tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -10292,6 +10166,14 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:10",
+    "label": "Region",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
@@ -10735,7 +10617,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:10",
+    "section": "barWidgetOption:ClockOptions.qml:11",
     "label": "Tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -11314,6 +11196,7 @@
     "keywords": [
       "celsius",
       "fahrenheit",
+      "gamma",
       "kelvin",
       "temp"
     ],
@@ -11322,7 +11205,6 @@
     "context": [
       "color",
       "day",
-      "gamma",
       "temperature"
     ]
   },
@@ -11345,6 +11227,7 @@
     "keywords": [
       "blue light",
       "color temperature",
+      "gamma",
       "night light",
       "redshift",
       "washed out"
@@ -11354,7 +11237,6 @@
     "context": [
       "brightness",
       "display",
-      "gamma",
       "panel"
     ]
   },
@@ -11381,6 +11263,7 @@
     "keywords": [
       "exceptions",
       "exclude",
+      "gamma",
       "ignore"
     ],
     "parentLabel": "Displays",
@@ -11390,7 +11273,6 @@
     "context": [
       "app",
       "fullscreen",
-      "gamma",
       "media",
       "mode",
       "night"
@@ -11405,6 +11287,7 @@
       "blue light",
       "celsius",
       "fahrenheit",
+      "gamma",
       "kelvin",
       "temp",
       "warm"
@@ -11413,7 +11296,6 @@
     "conditionKey": "nightModeExcludeFullscreen",
     "context": [
       "color",
-      "gamma",
       "night",
       "temperature"
     ]
@@ -11423,13 +11305,14 @@
     "label": "Transition duration",
     "tabIndex": 25,
     "category": "Gamma control",
-    "keywords": [],
+    "keywords": [
+      "gamma"
+    ],
     "parentLabel": "Displays",
     "conditionKey": "nightModeTransitionMinutes",
     "context": [
       "duration",
       "fade",
-      "gamma",
       "night",
       "transition"
     ]
@@ -11637,61 +11520,251 @@
     ]
   },
   {
-    "section": "localeGeneral",
-    "label": "General",
+    "section": "regionDateFormat",
+    "label": "Date format",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "country",
-      "language",
-      "locale"
+      "calendar"
     ],
     "parentLabel": "Date, time & region",
-    "icon": "language"
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "date",
+      "format"
+    ]
+  },
+  {
+    "section": "timeLocale",
+    "label": "Day and month names",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "locale",
+      "month",
+      "names"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "date",
+      "day",
+      "time"
+    ]
+  },
+  {
+    "section": "firstDayOfWeek",
+    "label": "First day of week",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "calendar",
+      "first",
+      "week"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "day"
+    ]
   },
   {
     "section": "locale",
     "label": "Language",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
       "country",
       "language",
-      "locale"
+      "locale",
+      "translation"
     ],
     "parentLabel": "Date, time & region",
-    "card": "General"
+    "card": "Shell format"
+  },
+  {
+    "section": "padHours12Hour",
+    "label": "Leading zero on hours",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "leading",
+      "zero"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "padHours12Hour",
+    "card": "Shell format",
+    "context": [
+      "format",
+      "padding",
+      "time"
+    ]
+  },
+  {
+    "section": "regionLocation",
+    "label": "Location",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "auto",
+      "city",
+      "coordinates",
+      "gps",
+      "ip",
+      "sunrise",
+      "sunset"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "location_on",
+    "context": [
+      "location",
+      "night",
+      "weather"
+    ]
   },
   {
     "section": "_tab_30",
-    "label": "Locale",
+    "label": "Region",
     "tabIndex": 30,
-    "category": "Locale",
-    "icon": "language",
+    "category": "Region",
+    "icon": "globe",
     "keywords": [],
-    "context": [
-      "country",
+    "parentLabel": "Date, time & region",
+    "description": "Language, formats and units"
+  },
+  {
+    "section": "shellFormat",
+    "label": "Shell format",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
       "language",
+      "locale",
+      "units"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "globe",
+    "context": [
+      "date",
+      "format",
+      "time"
+    ]
+  },
+  {
+    "section": "showAmPm",
+    "label": "Show AM/PM",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "am",
+      "meridiem",
+      "pm"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "padHours12Hour",
+    "card": "Shell format",
+    "context": [
+      "format",
+      "time"
+    ]
+  },
+  {
+    "section": "showSeconds",
+    "label": "Show seconds",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "seconds"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "time"
+    ]
+  },
+  {
+    "section": "systemLocale",
+    "label": "System locale",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "currency",
+      "lang",
+      "language",
+      "lc",
+      "locale",
+      "measurement",
+      "numbers",
+      "paper"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "translate",
+    "conditionKey": "systemLocale",
+    "context": [
+      "format",
+      "system"
+    ]
+  },
+  {
+    "section": "temperatureUnit",
+    "label": "Temperature",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "celsius",
+      "fahrenheit",
+      "imperial",
+      "metric",
+      "temp",
+      "units"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "temperature",
+      "weather"
+    ]
+  },
+  {
+    "section": "clockFormat",
+    "label": "Time format",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "24hour",
       "locale"
     ],
     "parentLabel": "Date, time & region",
-    "description": "Language, time and date locale"
+    "description": "Preview: %1",
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "format",
+      "time"
+    ]
   },
   {
-    "section": "timeLocale",
-    "label": "Time and date",
+    "section": "windSpeedUnit",
+    "label": "Wind speed",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "date",
-      "format",
-      "locale",
-      "region"
+      "imperial",
+      "metric",
+      "mph",
+      "units",
+      "wind"
     ],
     "parentLabel": "Date, time & region",
-    "card": "General",
+    "card": "Shell format",
     "context": [
-      "time"
+      "speed",
+      "weather"
     ]
   },
   {
@@ -16262,7 +16335,6 @@
     "tabIndex": 51,
     "category": "Dark mode",
     "keywords": [
-      "location",
       "schedule",
       "sunrise",
       "sunset"
@@ -16271,6 +16343,7 @@
     "card": "Schedule",
     "context": [
       "automatic",
+      "location",
       "matugen",
       "wallpaper"
     ]
@@ -16380,27 +16453,6 @@
       "matugen",
       "mode",
       "wallpaper"
-    ]
-  },
-  {
-    "section": "themeModeShareGammaSettings",
-    "label": "Share gamma control settings",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "blue light",
-      "color temperature",
-      "night light",
-      "redshift",
-      "schedule",
-      "share"
-    ],
-    "parentLabel": "Appearance",
-    "conditionKey": "themeModeShareGammaSettings",
-    "card": "Schedule",
-    "context": [
-      "gamma",
-      "night"
     ]
   },
   {
@@ -16886,23 +16938,6 @@
     "description": "Mute, ignore and priority rules per app"
   },
   {
-    "section": "useAutoLocation",
-    "label": "Auto location",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "auto",
-      "gps",
-      "ip",
-      "location"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Location",
-    "context": [
-      "weather"
-    ]
-  },
-  {
     "section": "weatherDisplay",
     "label": "Display",
     "tabIndex": 56,
@@ -16933,35 +16968,17 @@
     ]
   },
   {
-    "section": "useFahrenheit",
-    "label": "Imperial units",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "celsius",
-      "fahrenheit",
-      "imperial",
-      "mph",
-      "units"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "General",
-    "context": [
-      "weather"
-    ]
-  },
-  {
     "section": "weatherLocation",
     "label": "Location",
     "tabIndex": 56,
     "category": "Weather",
     "keywords": [
       "city",
-      "coordinates",
-      "location"
+      "coordinates"
     ],
     "parentLabel": "Date, time & region",
     "context": [
+      "location",
       "weather"
     ]
   },
@@ -17035,23 +17052,6 @@
       "priority",
       "source",
       "temperature",
-      "weather"
-    ]
-  },
-  {
-    "section": "windSpeedUnit",
-    "label": "Wind speed in m/s",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "metric",
-      "units",
-      "wind"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "General",
-    "context": [
-      "speed",
       "weather"
     ]
   },
@@ -17903,7 +17903,6 @@
     "category": "Dot",
     "keywords": [
       "dismiss",
-      "home",
       "notifications",
       "unread"
     ],
@@ -17912,6 +17911,7 @@
     "context": [
       "badge",
       "clear",
+      "home",
       "island",
       "open"
     ]
@@ -19750,14 +19750,14 @@
     "category": "Screenshot",
     "keywords": [
       "directory",
-      "location",
       "path",
       "screenshot"
     ],
     "parentLabel": "System & integrations",
     "card": "Saving",
     "context": [
-      "folder"
+      "folder",
+      "location"
     ]
   },
   {
@@ -19766,7 +19766,6 @@
     "tabIndex": 79,
     "category": "Screenshot",
     "keywords": [
-      "format",
       "jpeg",
       "jpg",
       "png",
@@ -19774,7 +19773,10 @@
       "screenshot"
     ],
     "parentLabel": "System & integrations",
-    "card": "Saving"
+    "card": "Saving",
+    "context": [
+      "format"
+    ]
   },
   {
     "section": "screenshotCursor",
@@ -19852,14 +19854,14 @@
     "keywords": [
       "directory",
       "file",
-      "format",
       "save",
       "screenshot"
     ],
     "parentLabel": "System & integrations",
     "icon": "save",
     "context": [
-      "folder"
+      "folder",
+      "format"
     ]
   },
   {
@@ -21171,5 +21173,137 @@
       "font",
       "light"
     ]
+  },
+  {
+    "section": "_tab_97",
+    "label": "Calendar",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "icon": "event",
+    "keywords": [
+      "date",
+      "day",
+      "month",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "description": "Calendar backend, default task list"
+  },
+  {
+    "section": "calendarSettings",
+    "label": "Calendar",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "events",
+      "month",
+      "tasks",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "event",
+    "context": [
+      "date",
+      "day"
+    ]
+  },
+  {
+    "section": "calendarBackend",
+    "label": "Calendar backend",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "daemon",
+      "dankcalendar",
+      "events",
+      "khal",
+      "month",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "context": [
+      "date",
+      "day"
+    ]
+  },
+  {
+    "section": "defaultTaskCalendarId",
+    "label": "Default task list",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "caldav",
+      "calendar",
+      "list",
+      "tasks",
+      "todo"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "defaultTaskCalendarId",
+    "context": [
+      "default"
+    ]
+  },
+  {
+    "section": "islandClock",
+    "label": "Clock",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [
+      "watch"
+    ],
+    "parentLabel": "Bar",
+    "icon": "schedule",
+    "conditionKey": "islandUseOverlayLayer",
+    "context": [
+      "clock",
+      "compact",
+      "date",
+      "format",
+      "home",
+      "island",
+      "time"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandHomeClockDisplay",
+    "label": "Clock style",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [
+      "watch"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "islandUseOverlayLayer",
+    "context": [
+      "clock",
+      "compact",
+      "date",
+      "home",
+      "island",
+      "time"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandHomeClockDateFormat",
+    "label": "Date format",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "islandHomeClockDateFormat",
+    "context": [
+      "clock",
+      "date",
+      "format",
+      "island"
+    ],
+    "selects": "bar"
   }
 ]

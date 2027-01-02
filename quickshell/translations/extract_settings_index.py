@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from extract_translations import STR_DQ, STR_SQ, TR_REAL_CONTEXT_PATTERNS, decode_string_literal
-from settings_conditions import SHARED_PART, Conditions
+from settings_conditions import SHARED_PART, Conditions, fold
 
 ABBREVIATIONS = {
     "on-screen displays": ["osd"],
@@ -103,6 +103,8 @@ CATEGORY_KEYWORDS = {
 TAB_INDEX_MAP = {
     "DateTimeTab.qml": 1,
     "WeatherSettingsTab.qml": 56,
+    "CalendarTab.qml": 97,
+    "IslandClockTab.qml": 98,
     "KeybindsTab.qml": 2,
     "DBarTab.qml": 3,
     "WidgetsTab.qml": 22,
@@ -172,7 +174,7 @@ TAB_INDEX_MAP = {
     "DesktopWidgetTab.qml": 63,
     "DashSysmonCardTab.qml": 91,
     "AudioTab.qml": 29,
-    "LocaleTab.qml": 30,
+    "RegionTab.qml": 30,
     "GreeterTab.qml": 31,
     "MuxTab.qml": 32,
     "DefaultAppsTab.qml": 34,
@@ -197,6 +199,9 @@ PAGE_PART_FILES = {
     "DisplayConfig/HyprlandOutputSettings.qml": ("DisplayConfigTab.qml", "CompositorService.isHyprland"),
     "UserAccountForm.qml": ("CreateUserTab.qml", "PolkitService.polkitAvailable"),
 }
+
+# Whole pages that only work while a feature is on, though the sidebar does not gate them.
+PAGE_CONDITIONS = {"IslandClockTab.qml": "(searchBar.selectedBarConfig?.enabled ?? false) && searchBar.selectedBarIsIsland"}
 
 # Extra sidebar tabIndexes that reuse a file already in TAB_INDEX_MAP.
 TAB_INDEX_ALIASES = {70}
@@ -833,7 +838,7 @@ def extract_settings_index(root_dir, tab_meta, hub_meta, conditions):
         with open(qml_file, "r", encoding="utf-8") as f:
             content = inline_shared_cards(root_dir, f.read())
 
-        entries = find_settings_components(content, qml_file.name, wrappers, tab_meta, hub_meta, lambda key: conditions.of_setting(qml_file, key))
+        entries = find_settings_components(content, qml_file.name, wrappers, tab_meta, hub_meta, lambda key: fold(f"({PAGE_CONDITIONS.get(qml_file.name, 'true')}) && ({conditions.of_setting(qml_file, key)})"))
         for entry in entries:
             key = entry["section"]
             if key not in seen_keys:

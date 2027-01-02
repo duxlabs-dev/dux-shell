@@ -11,6 +11,8 @@ function value(spec, stored) {
         if (!Number.isFinite(stored))
             return spec.def;
         return Math.max(spec.min, Math.min(spec.max, stored));
+    case "dateFormat":
+        return typeof stored === "string" ? stored : spec.def;
     }
     return spec.def;
 }
