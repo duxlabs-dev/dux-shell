@@ -33,6 +33,7 @@ TestCase {
         SessionService.preparingForSleep = false;
         SessionService.sleepRequested = false;
         IdleService.monitorsOff = false;
+        Timing.resumeRecoverySchedule = [400, 1400, 2600];
     }
 
     function lockedPam() {
@@ -300,6 +301,93 @@ TestCase {
         SettingsData.lockFingerprintReady = false;
         compare(pam.fprint.status, "disabled");
         verify(!pam.fprint.retrying);
+    }
+
+    function test_wakeRechecksMissingReader_data() {
+        return [
+            {
+                tag: "resume"
+            },
+            {
+                tag: "lid"
+            },
+            {
+                tag: "monitors"
+            }
+        ];
+    }
+
+    function test_wakeRechecksMissingReader(data) {
+        const pam = lockedPam();
+        pam.fprint.finish(PamResult.Error);
+        SettingsData.lockFingerprintReady = false;
+        compare(pam.fprint.status, "disabled");
+        if (data.tag === "monitors")
+            IdleService.monitorsOff = true;
+
+        const refreshes = SettingsData.authRefreshes;
+        if (data.tag === "resume")
+            SessionService.sessionResumed();
+        else if (data.tag === "lid")
+            SessionService.lidOpened();
+        else
+            IdleService.monitorsOff = false;
+
+        compare(SettingsData.authRefreshes, refreshes + 1);
+        SettingsData.lockFingerprintReady = true;
+        compare(pam.fprint.status, "active");
+        compare(pam.fprint.starts, 2);
+        verify(!pam.fprint.probingAvailability);
+    }
+
+    function test_lockDuringSleepDefersReaderProbeUntilWake() {
+        SettingsData.lockFingerprintReady = false;
+        SessionService.preparingForSleep = true;
+        const refreshes = SettingsData.authRefreshes;
+        const pam = securedPam();
+        compare(SettingsData.authRefreshes, refreshes);
+
+        SessionService.preparingForSleep = false;
+        SessionService.sessionResumed();
+        compare(SettingsData.authRefreshes, refreshes + 1);
+        verify(pam.fprint.probingAvailability);
+
+        SettingsData.lockFingerprintReady = true;
+        compare(pam.fprint.status, "active");
+        compare(pam.fprint.starts, 1);
+        verify(!pam.fprint.probingAvailability);
+    }
+
+    function test_readerDropRightAfterWakeRetriesBoundedly() {
+        Timing.resumeRecoverySchedule = [15, 15];
+        const pam = lockedPam();
+        SessionService.sessionResumed();
+        const refreshes = SettingsData.authRefreshes;
+        pam.fprint.finish(PamResult.Error);
+        compare(SettingsData.authRefreshes, refreshes + 1);
+        SettingsData.lockFingerprintReady = false;
+        verify(pam.fprint.probingAvailability);
+
+        tryCompare(SettingsData, "authRefreshes", refreshes + 3, 500);
+        tryCompare(pam.fprint, "probingAvailability", false, 500);
+    }
+
+    function test_unpluggedReaderWithoutWakeDoesNotPoll() {
+        const pam = lockedPam();
+        pam.fprint.finish(PamResult.Error);
+        SettingsData.lockFingerprintReady = false;
+        verify(!pam.fprint.probingAvailability);
+    }
+
+    function test_wakeRecheckRespectsBadScanLimit() {
+        const pam = lockedPam();
+        exhaustBadScans(pam);
+        SettingsData.lockFingerprintReady = false;
+        const refreshes = SettingsData.authRefreshes;
+        SessionService.lidOpened();
+        SessionService.sessionResumed();
+        compare(SettingsData.authRefreshes, refreshes);
+        verify(!pam.fprint.probingAvailability);
     }
 
     function test_errorLimitRecovery_data() {

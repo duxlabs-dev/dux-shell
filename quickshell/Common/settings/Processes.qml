@@ -259,7 +259,6 @@ Singleton {
         authWatchers.item.u2fKeys.reload();
 
         if (forcedFprintAvailable === null) {
-            fingerprintProbeFinalized = false;
             Proc.runCommand("fprint-probe", _fprintProbeCommand, (output, exitCode) => {
                 fingerprintProbeOutput = output || "";
                 fingerprintProbeExitCode = exitCode;
@@ -268,7 +267,6 @@ Singleton {
             }, 0);
         }
 
-        pamProbeFinalized = false;
         Proc.runCommand("pam-probe", _pamProbeCommand, (output, _exitCode) => {
             pamProbeOutput = output || "";
             pamProbeFinalized = true;

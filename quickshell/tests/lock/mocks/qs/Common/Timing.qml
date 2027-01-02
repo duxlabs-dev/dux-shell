@@ -10,4 +10,5 @@ QtObject {
     readonly property int lockActivityMaxAttempts: 3
     readonly property int timeout: 10000
     readonly property int holdLong: 5000
+    property var resumeRecoverySchedule: [400, 1400, 2600]
 }
