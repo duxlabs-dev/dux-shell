@@ -912,7 +912,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "search"
-                    tooltipText: I18n.tr("Search", "search field placeholder")
+                    Accessible.name: I18n.tr("Search", "search field placeholder")
                     iconSize: Theme.iconSizeMedium
                     iconColor: root.searchVisible ? Theme.primary : Theme.surfaceText
                     onClicked: root.searchVisible ? root.hideSearch() : root.showSearch()
@@ -952,7 +952,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "settings"
-                    tooltipText: I18n.tr("Settings")
+                    Accessible.name: I18n.tr("Settings")
                     iconSize: Theme.iconSizeMedium
                     iconColor: Theme.surfaceText
                     onClicked: root.settingsRequested()
@@ -1032,7 +1032,7 @@ ColumnLayout {
             DActionButton {
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "undo"
-                tooltipText: I18n.tr("Undo")
+                Accessible.name: I18n.tr("Undo")
                 iconSize: Theme.iconSizeSmall
                 iconColor: textArea.canUndo ? Theme.surfaceText : Theme.surfaceTextAlpha
                 enabled: textArea.canUndo
@@ -1042,7 +1042,7 @@ ColumnLayout {
             DActionButton {
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "redo"
-                tooltipText: I18n.tr("Redo")
+                Accessible.name: I18n.tr("Redo")
                 iconSize: Theme.iconSizeSmall
                 iconColor: textArea.canRedo ? Theme.surfaceText : Theme.surfaceTextAlpha
                 enabled: textArea.canRedo
@@ -1244,7 +1244,7 @@ ColumnLayout {
                 DActionButton {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "content_copy"
-                    tooltipText: I18n.tr("Copy path")
+                    Accessible.name: I18n.tr("Copy path")
                     iconSize: Theme.iconSizeSmall
                     iconColor: Theme.surfaceTextMedium
                     onClicked: {

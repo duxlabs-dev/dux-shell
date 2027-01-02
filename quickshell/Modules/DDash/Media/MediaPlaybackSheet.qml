@@ -245,7 +245,7 @@ FocusScope {
             iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
             containerColor: Theme.chipSurfaceNested
             contentColor: Theme.onSurfaceVariant
-            tooltipText: I18n.tr("Back")
+            Accessible.name: I18n.tr("Back")
             Keys.onTabPressed: root.cycleFocus(false)
             Keys.onBacktabPressed: root.cycleFocus(true)
             onClicked: root.close()
@@ -331,8 +331,7 @@ FocusScope {
                             iconFilled: playerRow.isPinned
                             iconColor: playerRow.isPinned ? playerRow.iconColor : playerRow.supportingContentColor
                             focusRingColor: MediaAccentService.focusRing
-                            tooltipText: playerRow.isPinned ? I18n.tr("Unpin") : I18n.tr("Pin", "verb, keep an item pinned in place")
-                            Accessible.name: tooltipText
+                            Accessible.name: playerRow.isPinned ? I18n.tr("Unpin") : I18n.tr("Pin", "verb, keep an item pinned in place")
                             Keys.onTabPressed: root.cycleFocus(false)
                             Keys.onBacktabPressed: root.cycleFocus(true)
                             onClicked: {

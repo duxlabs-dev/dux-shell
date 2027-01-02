@@ -66,6 +66,7 @@ DDialog {
     property int fullscreenClientValue: -1
 
     readonly property var triLabels: [I18n.tr("Default"), I18n.tr("On"), I18n.tr("Off")]
+    readonly property var effectLabels: [I18n.tr("Inherit"), I18n.tr("On"), I18n.tr("Off")]
     readonly property var tonemapOptions: root.withCurrent(["", "off", "on", "clamp", "limited"], root.tonemapValue)
     readonly property var contentOptions: root.withCurrent(["", "none", "photo", "video", "game"], root.contentValue)
     // Index is the Hyprland state + 1; 0 leaves the match unset.
@@ -766,84 +767,17 @@ DDialog {
         });
     }
 
-    component MatchCond: StyledButton {
-        id: mc
+    component MatchCond: DMenuChip {
+        id: cond
 
-        property string label: ""
         property string key: ""
-        property int triState: 0
-        property string unsetLabel: I18n.tr("Default")
-        property var stateText: [mc.unsetLabel, "true", "false"]
-        readonly property var stateColor: [Theme.surfaceVariantText, Theme.primary, Theme.error]
+        property alias triState: cond.currentIndex
 
-        width: condRow.implicitWidth + Theme.spacingM * 2
-        height: Theme.buttonHeightXS
-        radius: Theme.cornerRadiusS
-        color: enabled ? Theme.chipSurface : Theme.onSurface_12
-        border.width: Theme.outlineWidth
-        border.color: !enabled ? "transparent" : mc.triState === 0 ? Theme.outlineVariant : mc.stateColor[mc.triState]
+        options: [I18n.tr("Default"), I18n.tr("Yes"), I18n.tr("No")]
         enabled: root.fieldsEnabled
-        Accessible.role: Accessible.Button
-        Accessible.name: label + ": " + stateText[triState]
-        onClicked: triState = (triState + 1) % 3
-
-        Row {
-            id: condRow
-            anchors.centerIn: parent
-            spacing: Theme.spacingXS
-
-            StyledText {
-                text: mc.label
-                font.pixelSize: Theme.fontSizeSmall
-                color: mc.enabled ? Theme.onSurface : Theme.onSurface_38
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            Rectangle {
-                width: stateBadge.implicitWidth + Theme.spacingS * 2
-                height: stateBadge.implicitHeight + Theme.spacingXXS * 2
-                radius: Theme.fullRadius(width, height)
-                color: mc.enabled ? Theme.withAlpha(mc.stateColor[mc.triState], Theme.stateLayerPressed) : "transparent"
-                anchors.verticalCenter: parent.verticalCenter
-
-                StyledText {
-                    id: stateBadge
-                    anchors.centerIn: parent
-                    text: mc.stateText[mc.triState]
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Theme.fontWeightMedium
-                    color: mc.enabled ? mc.stateColor[mc.triState] : Theme.onSurface_38
-                }
-            }
-        }
-
-        StateLayer {
-            control: mc
-            disabled: !mc.enabled
-            stateColor: Theme.primary
-        }
-
-        FocusRing {
-            visible: mc.visualFocus
-        }
     }
 
-    component FieldRow: SettingsRow {
-        default property alias fields: fieldRow.data
-
-        body: Row {
-            id: fieldRow
-            width: parent.width
-            spacing: Theme.spacingS
-        }
-    }
-
-    component Field: DTextField {
-        property int share: 1
-        property int shares: 2
-
-        width: Math.round((parent.width - parent.spacing * (shares - 1)) * share / shares)
-        outlined: true
+    component Field: SettingsField {
         enabled: root.fieldsEnabled
         onAccepted: root.submit()
     }
@@ -857,13 +791,8 @@ DDialog {
         signal unitSelected(string unit)
 
         placeholderText: unit === WindowRuleSize.PERCENT ? "50" : pixelsPlaceholder
-        rightAccessoryWidth: unitPicker.width + Theme.spacingS
 
-        DButtonGroup {
-            id: unitPicker
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spacingS
-            y: sizeField.containerTop + (sizeField.containerHeight - height) / 2
+        actions: DButtonGroup {
             size: "small"
             checkEnabled: false
             arrowKeysSelect: false
@@ -905,11 +834,9 @@ DDialog {
     ]
 
     SettingsGroup {
-        SettingsRow {
-            body: DTextField {
+        SettingsFieldRow {
+            SettingsField {
                 id: nameInput
-                width: parent.width
-                outlined: true
                 leftIconName: "edit"
                 labelText: I18n.tr("Rule Name")
                 enabled: root.fieldsEnabled
@@ -920,12 +847,13 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Match Criteria")
+        description: root.isNiri ? I18n.tr("The rule applies to any window matching one of these.") : ""
         headerActions: DButton {
             visible: root.isNiri
             text: I18n.tr("Add match")
             iconName: "add"
             buttonHeight: Theme.buttonHeightXS
-            variant: "text"
+            variant: "tonal"
             enabled: root.fieldsEnabled
             onClicked: extraMatchModel.append({
                 "rowAppId": "",
@@ -934,16 +862,9 @@ DDialog {
             })
         }
 
-        SettingsRow {
-            visible: root.isNiri
-            subtitle: I18n.tr("The rule applies to any window matching one of these.")
-        }
-
-        SettingsRow {
-            body: DTextField {
+        SettingsFieldRow {
+            SettingsField {
                 id: appIdInput
-                width: parent.width
-                outlined: true
                 leftIconName: "apps"
                 labelText: root.isMango ? I18n.tr("App ID (e.g. firefox)") : root.isHyprland ? I18n.tr("Class regex (e.g. ^firefox$)") : I18n.tr("App ID regex (e.g. ^firefox$)")
                 enabled: root.fieldsEnabled
@@ -951,28 +872,25 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: titleInput
-                width: parent.width - (addTitle.visible ? addTitle.width + parent.spacing : 0)
                 leftIconName: "title"
                 labelText: root.isMango ? I18n.tr("Title (optional)") : I18n.tr("Title regex (optional)")
-            }
 
-            DActionButton {
-                id: addTitle
-                anchors.verticalCenter: parent.verticalCenter
-                iconName: "add"
-                visible: !root.isEditMode && !!root.targetWindow?.title
-                tooltipText: I18n.tr("Add Title")
-                onClicked: titleInput.text = root.isMango ? root.targetWindow.title : "^" + root.targetWindow.title + "$"
+                actions: DActionButton {
+                    iconName: "add"
+                    visible: !root.isEditMode && !!root.targetWindow?.title
+                    tooltipText: I18n.tr("Add Title")
+                    onClicked: titleInput.text = root.isMango ? root.targetWindow.title : "^" + root.targetWindow.title + "$"
+                }
             }
         }
 
         Repeater {
             model: extraMatchModel
 
-            delegate: FieldRow {
+            delegate: SettingsFieldRow {
                 id: extraRow
 
                 required property int index
@@ -980,7 +898,6 @@ DDialog {
                 required property string rowTitle
 
                 Field {
-                    width: Math.round((parent.width - parent.spacing * 2 - removeMatch.width) / 2)
                     leftIconName: "apps"
                     labelText: I18n.tr("App ID regex")
                     text: extraRow.rowAppId
@@ -988,19 +905,16 @@ DDialog {
                 }
 
                 Field {
-                    width: Math.round((parent.width - parent.spacing * 2 - removeMatch.width) / 2)
                     leftIconName: "title"
                     labelText: I18n.tr("Title regex (optional)")
                     text: extraRow.rowTitle
                     onTextEdited: extraMatchModel.setProperty(extraRow.index, "rowTitle", text)
-                }
 
-                DActionButton {
-                    id: removeMatch
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: "close"
-                    Accessible.name: I18n.tr("Remove match")
-                    onClicked: extraMatchModel.remove(extraRow.index)
+                    actions: DActionButton {
+                        iconName: "close"
+                        Accessible.name: I18n.tr("Remove match")
+                        onClicked: extraMatchModel.remove(extraRow.index)
+                    }
                 }
             }
         }
@@ -1008,11 +922,8 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Match Conditions")
+        description: I18n.tr("Optional state-based conditions applied to the first match.")
         visible: root.isNiri || root.isHyprland || root.isUmbriel
-
-        SettingsRow {
-            subtitle: I18n.tr("Optional state-based conditions applied to the first match.")
-        }
 
         SettingsRow {
             body: Flow {
@@ -1101,11 +1012,7 @@ DDialog {
         collapsible: true
         expanded: false
 
-        SettingsRow {
-            subtitle: I18n.tr("Prefix a tag with negative: to match windows without it.", "window rule editor hint, negative: is literal syntax")
-        }
-
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: initialClassInput
                 leftIconName: "apps"
@@ -1121,26 +1028,26 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: matchTagInput
                 leftIconName: "sell"
                 labelText: I18n.tr("Tag", "noun, Hyprland window tag in window rule match")
                 placeholderText: "games"
+                supportingText: I18n.tr("Prefix a tag with negative: to match windows without it.", "window rule editor hint, negative: is literal syntax")
             }
+        }
 
+        SettingsFieldRow {
             Field {
                 id: xdgTagInput
                 leftIconName: "label"
                 labelText: I18n.tr("XDG tag")
                 placeholderText: "^portal$"
             }
-        }
 
-        FieldRow {
             Field {
                 id: matchWorkspaceInput
-                shares: 1
                 leftIconName: "view_module"
                 labelText: I18n.tr("Workspace")
                 placeholderText: "w[tv1]"
@@ -1185,31 +1092,31 @@ DDialog {
                 MatchCond {
                     id: openFloatingCond
                     key: "openFloating"
-                    stateText: root.triLabels
+                    options: root.triLabels
                     label: I18n.tr("Float", "verb, window rule action to open the window floating")
                 }
                 MatchCond {
                     id: openMaximizedCond
                     key: "openMaximized"
-                    stateText: root.triLabels
+                    options: root.triLabels
                     label: I18n.tr("Maximize", "verb, window rule action to open the window maximized")
                 }
                 MatchCond {
                     id: openMaxEdgesCond
                     key: "openMaximizedToEdges"
-                    stateText: root.triLabels
+                    options: root.triLabels
                     label: I18n.tr("Max edges", "window rule action, open maximized to screen edges")
                 }
                 MatchCond {
                     id: openFullscreenCond
                     key: "openFullscreen"
-                    stateText: root.triLabels
+                    options: root.triLabels
                     label: I18n.tr("Fullscreen", "window rule action, open the window fullscreen")
                 }
                 MatchCond {
                     id: openFocusedCond
                     key: "openFocused"
-                    stateText: root.triLabels
+                    options: root.triLabels
                     label: I18n.tr("Focus", "verb, window rule action to focus the window when it opens")
                 }
             }
@@ -1228,7 +1135,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             visible: root.isNiri || root.isUmbriel
 
             Field {
@@ -1238,6 +1145,10 @@ DDialog {
                 placeholderText: root.niriOutputList ? "DP-1, DP-2" : "HDMI-A-1"
                 supportingText: root.niriOutputList ? I18n.tr("Comma separated, the first connected output wins", "window rule output field, how several outputs are tried") : ""
             }
+        }
+
+        SettingsFieldRow {
+            visible: root.isNiri || root.isUmbriel
 
             Field {
                 id: workspaceInput
@@ -1256,7 +1167,7 @@ DDialog {
             onValueChanged: value => root.xdgActivateValue = root.xdgActivateOptions.find(option => root.xdgActivateLabel(option) === value) ?? ""
         }
 
-        FieldRow {
+        SettingsFieldRow {
             visible: root.isNiri
 
             SizeField {
@@ -1279,7 +1190,7 @@ DDialog {
         }
 
         // Umbriel takes both sides in one unit
-        FieldRow {
+        SettingsFieldRow {
             visible: root.isUmbriel
 
             SizeField {
@@ -1304,13 +1215,10 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Floating Position")
+        description: I18n.tr("Initial position for floating windows. Set both X and Y; anchor controls which corner/edge they're relative to.")
         visible: root.isNiri || root.isUmbriel
 
-        SettingsRow {
-            subtitle: I18n.tr("Initial position for floating windows. Set both X and Y; anchor controls which corner/edge they're relative to.")
-        }
-
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: floatingXInput
                 leftIconName: "open_with"
@@ -1436,12 +1344,8 @@ DDialog {
 
     SettingsCard {
         title: I18n.tr("Background Effect")
+        description: !root.isNiri ? "" : I18n.tr("Xray blurs only the wallpaper (efficient) and is the default when Blur is on. Set Xray to Off for regular full blur of everything beneath the window (more expensive).")
         visible: root.isNiri || root.isUmbriel
-
-        SettingsRow {
-            visible: root.isNiri
-            subtitle: I18n.tr("Xray blurs only the wallpaper (efficient) and is the default when Blur is on. Set Xray to Off for regular full blur of everything beneath the window (more expensive).")
-        }
 
         SettingsRow {
             body: Flow {
@@ -1451,13 +1355,13 @@ DDialog {
                 MatchCond {
                     id: blurCond
                     label: I18n.tr("Blur", "noun, background blur effect option")
-                    unsetLabel: I18n.tr("Inherit")
+                    options: root.effectLabels
                 }
 
                 MatchCond {
                     id: xrayCond
                     label: I18n.tr("X-Ray", "window rule background xray effect option")
-                    unsetLabel: I18n.tr("Inherit")
+                    options: root.effectLabels
                     visible: root.isNiri
                 }
             }
@@ -1493,7 +1397,7 @@ DDialog {
         title: I18n.tr("Size Constraints")
         visible: root.isNiri
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: minWidthInput
                 leftIconName: "width"
@@ -1509,7 +1413,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: minHeightInput
                 leftIconName: "height"
@@ -1542,7 +1446,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: moveXInput
                 leftIconName: "open_with"
@@ -1558,7 +1462,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: sizeWInput
                 leftIconName: "width"
@@ -1574,7 +1478,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: monitorInput
                 leftIconName: "monitor"
@@ -1674,7 +1578,7 @@ DDialog {
             onSliderValueChanged: newValue => root.scrollingWidthValue = newValue
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: borderColorInput
                 leftIconName: "border_color"
@@ -1707,7 +1611,7 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: mangoTagsInput
                 leftIconName: "view_module"
@@ -1723,10 +1627,9 @@ DDialog {
             }
         }
 
-        FieldRow {
+        SettingsFieldRow {
             Field {
                 id: mangoSizeInput
-                shares: 1
                 leftIconName: "aspect_ratio"
                 labelText: I18n.tr("Size")
                 placeholderText: "800x600"

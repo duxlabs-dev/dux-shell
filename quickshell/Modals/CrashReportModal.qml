@@ -189,7 +189,7 @@ DModal {
             },
             DActionButton {
                 iconName: "content_copy"
-                tooltipText: I18n.tr("Copy")
+                Accessible.name: I18n.tr("Copy")
                 enabled: root.report !== ""
                 onClicked: {
                     Quickshell.clipboardText = root.report;
@@ -241,7 +241,7 @@ DModal {
                 height: visualHeight
                 text: I18n.tr("Close")
                 expanded: closeMenu.menuVisible
-                menuTooltipText: I18n.tr("More", "tooltip on a button that opens more options")
+                menuAccessibleName: I18n.tr("More", "tooltip on a button that opens more options")
                 onClicked: root.dismiss()
                 onMenuClicked: {
                     closeMenu.currentValue = "";

@@ -100,6 +100,7 @@ Column {
             tags: ["bar", "configuration", "add", "remove", "enable", "multiple", "name"]
             headerActions: DButton {
                 text: I18n.tr("Add")
+                variant: "tonal"
                 iconName: "add"
                 buttonHeight: Theme.buttonHeightXS
                 visible: SettingsData.edgeBarConfigCount < 4
@@ -185,7 +186,6 @@ Column {
                     sourceComponent: DTextField {
                         id: renameField
                         width: parent.width
-                        outlined: true
                         labelText: I18n.tr("Name")
                         text: root.renameDraft
                         onTextEdited: root.renameDraft = renameField.text

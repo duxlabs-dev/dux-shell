@@ -178,7 +178,6 @@ Item {
 
                 SettingsNoteRow {
                     visible: CompositorService.isUmbriel && animationsInclude.included && UmbrielService.animationsShadowed.length > 0
-                    noteIconName: "warning"
                     text: I18n.tr("Your config.toml overrides DMS animation settings: %1", "warning listing tables in Umbriel's config.toml that override DMS-generated animation settings").arg(UmbrielService.animationsShadowed.join(", "))
                 }
 

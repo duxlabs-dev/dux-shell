@@ -446,6 +446,7 @@ Item {
                 width: parent.width
                 iconName: "visibility_off"
                 title: I18n.tr("Hidden apps")
+                description: I18n.tr("Right-click an app in the launcher and choose 'Hide App'")
                 settingKey: "hiddenApps"
 
                 property var hiddenAppsModel: {
@@ -471,16 +472,6 @@ Item {
                         }
                     }
                     return apps.sort((a, b) => a.name.localeCompare(b.name));
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Right-click an app in the launcher and choose 'Hide App'")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                    }
                 }
 
                 Repeater {
@@ -512,13 +503,7 @@ Item {
 
                 SettingsRow {
                     visible: hiddenAppsCard.hiddenAppsModel.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No hidden apps.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    subtitle: I18n.tr("No hidden apps.")
                 }
             }
         }
@@ -529,6 +514,7 @@ Item {
                 width: parent.width
                 iconName: "edit"
                 title: I18n.tr("App customizations")
+                description: I18n.tr("Right-click an app in the launcher and choose 'Edit App'")
                 settingKey: "appOverrides"
 
                 property var overridesModel: {
@@ -547,16 +533,6 @@ Item {
                         });
                     }
                     return items.sort((a, b) => a.name.localeCompare(b.name));
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Right-click an app in the launcher and choose 'Edit App'")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                    }
                 }
 
                 Repeater {
@@ -588,13 +564,7 @@ Item {
 
                 SettingsRow {
                     visible: appOverridesCard.overridesModel.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No app customizations.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    subtitle: I18n.tr("No app customizations.")
                 }
             }
         }
@@ -629,6 +599,7 @@ Item {
                 width: parent.width
                 iconName: "filter_list"
                 title: I18n.tr("Plugin visibility")
+                description: I18n.tr("Plugins shown in All mode without a trigger. Drag to reorder")
                 settingKey: "pluginVisibility"
 
                 property var allLauncherPlugins: {
@@ -686,16 +657,6 @@ Item {
                         });
                     }
                     return SettingsData.getOrderedLauncherPlugins(plugins);
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Plugins shown in All mode without a trigger. Drag to reorder")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                    }
                 }
 
                 SettingsReorderList {
@@ -758,9 +719,9 @@ Item {
                     }
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: pluginVisibilityCard.allLauncherPlugins.length === 0
-                    text: I18n.tr("No launcher plugins installed.")
+                    subtitle: I18n.tr("No launcher plugins installed.")
                 }
             }
         }
@@ -786,7 +747,6 @@ Item {
                         title: plugin?.name ?? modelData
 
                         DTextField {
-                            outlined: true
                             leftIconName: "keyboard"
                             labelText: I18n.tr("Trigger", "noun, launcher plugin trigger prefix text field label")
                             width: Theme.fontSizeMedium * 6 + Theme.iconButtonSize
@@ -892,28 +852,13 @@ Item {
                 }
 
                 SettingsRow {
-                    body: Row {
-                        width: parent.width
-                        spacing: Theme.spacingM
+                    subtitle: I18n.tr("Apps are ordered by usage frequency, then last used, then alphabetically.")
 
-                        StyledText {
-                            width: parent.width - clearAllButton.width - Theme.spacingM
-                            text: I18n.tr("Apps are ordered by usage frequency, then last used, then alphabetically.")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            wrapMode: Text.WordWrap
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        DActionButton {
-                            id: clearAllButton
-                            iconName: "delete_sweep"
-                            tooltipText: I18n.tr("Clear All")
-                            iconSize: Theme.iconSizeMedium
-                            iconColor: Theme.error
-                            anchors.verticalCenter: parent.verticalCenter
-                            onClicked: AppUsageHistoryData.clear()
-                        }
+                    DActionButton {
+                        iconName: "delete_sweep"
+                        tooltipText: I18n.tr("Clear All")
+                        iconColor: Theme.error
+                        onClicked: AppUsageHistoryData.clear()
                     }
                 }
 
@@ -963,13 +908,7 @@ Item {
 
                 SettingsRow {
                     visible: recentAppsCard.rankedAppsModel.length === 0
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No apps have been launched yet.")
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.surfaceVariantText
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                    subtitle: I18n.tr("No apps have been launched yet.")
                 }
             }
         }

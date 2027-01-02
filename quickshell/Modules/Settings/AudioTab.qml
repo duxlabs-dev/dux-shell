@@ -207,6 +207,7 @@ Item {
                 tab: "audio"
                 tags: ["audio", "device", "output", "speaker", "balance"]
                 title: I18n.tr("Output devices")
+                description: I18n.tr("Set custom names for your audio output devices", "Audio settings description")
                 settingKey: "audioOutputDevices"
                 iconName: "volume_up"
 
@@ -217,17 +218,6 @@ Item {
                     text: I18n.tr("Show virtual devices")
                     checked: SettingsData.audioShowStreamDevices
                     onToggled: checked => SettingsData.set("audioShowStreamDevices", checked)
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Set custom names for your audio output devices", "Audio settings description")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
                 }
 
                 Repeater {
@@ -290,9 +280,9 @@ Item {
                     }
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.shownOutputDevices.length === 0 && root.hiddenOutputDevices.length === 0 && AudioService.disabledOutputCards.length === 0
-                    text: I18n.tr("No output devices found", "Audio settings empty state")
+                    subtitle: I18n.tr("No output devices found", "Audio settings empty state")
                 }
 
                 SettingsFoldRow {
@@ -368,19 +358,9 @@ Item {
                 tab: "audio"
                 tags: ["audio", "device", "input", "microphone"]
                 title: I18n.tr("Input devices")
+                description: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
                 settingKey: "audioInputDevices"
                 iconName: "mic"
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
 
                 Repeater {
                     model: root.shownInputDevices
@@ -400,9 +380,9 @@ Item {
                     }
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.shownInputDevices.length === 0 && root.hiddenInputDevices.length === 0
-                    text: I18n.tr("No input devices found", "Audio settings empty state")
+                    subtitle: I18n.tr("No input devices found", "Audio settings empty state")
                 }
 
                 SettingsFoldRow {

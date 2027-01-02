@@ -179,6 +179,7 @@ Column {
         SettingsNoteRow {
             visible: root.managedElsewhere
             text: I18n.tr("Managed by another service", "user account page note, the account comes from systemd-homed, LDAP or similar and can't be edited here")
+            severity: "info"
             noteIconName: "lock"
         }
 
@@ -197,7 +198,8 @@ Column {
             text: I18n.tr("Username", "user account form field")
             placeholderText: I18n.tr("e.g. alice", "username field placeholder")
             isError: invalid || taken
-            supportingText: invalid ? I18n.tr("Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.", "invalid username error") : taken ? I18n.tr("A user with that name already exists.", "username taken error") : ""
+            supportingText: I18n.tr("Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.", "invalid username error")
+            errorText: taken ? I18n.tr("A user with that name already exists.", "username taken error") : ""
         }
 
         DraftTextRow {
@@ -270,7 +272,7 @@ Column {
             echoMode: TextInput.Password
             showPasswordToggle: true
             isError: fieldError
-            supportingText: fieldError ? (UsersService.draftErrors[root.draftKey] ?? "") : ""
+            errorText: UsersService.draftErrors[root.draftKey] ?? ""
         }
 
         DraftTextRow {
@@ -287,7 +289,7 @@ Column {
             echoMode: TextInput.Password
             showPasswordToggle: true
             isError: mismatch
-            supportingText: mismatch ? I18n.tr("Passwords do not match.", "password confirmation error") : ""
+            errorText: I18n.tr("Passwords do not match.", "password confirmation error")
         }
 
         DraftDropdownRow {

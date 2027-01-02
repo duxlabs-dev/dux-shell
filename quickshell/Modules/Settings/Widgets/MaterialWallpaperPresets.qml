@@ -17,13 +17,16 @@ Flow {
     readonly property var options: Art.profiles(profiles)
     readonly property int columns: Math.max(1, Math.min(options.length, Math.floor(width / SettingsMetrics.previewTileMinWidth)))
     readonly property real tileWidth: (width - spacing * (columns - 1)) / columns
-    readonly property real labelHeight: {
+    property real labelHeight: 0
+    readonly property real tileHeight: (tileWidth - Theme.spacingS * 2) / aspectRatio + labelHeight + Theme.spacingM * 2
+
+    function measureLabels() {
         let tallest = 0;
         for (let i = 0; i < tiles.count; i++)
-            tallest = Math.max(tallest, (tiles.itemAt(i) as PresetTile)?.labelHeight ?? 0);
-        return tallest;
+            tallest = Math.max(tallest, tiles.itemAt(i)?.labelHeight ?? 0);
+        labelHeight = tallest;
     }
-    readonly property real tileHeight: (tileWidth - Theme.spacingS * 2) / aspectRatio + labelHeight + Theme.spacingM * 2
+
     signal selected(string preset)
     signal removeRequested(string preset, string label)
 
@@ -37,6 +40,7 @@ Flow {
         readonly property bool selected: root.preset === modelData.id
         readonly property string label: MaterialWallpaperOptions.profileLabel(modelData)
         readonly property real labelHeight: caption.implicitHeight
+        onLabelHeightChanged: Qt.callLater(root.measureLabels)
         readonly property var scene: Art.composition({
             "preset": modelData.id,
             "seed": root.seed

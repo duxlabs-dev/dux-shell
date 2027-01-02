@@ -615,7 +615,7 @@ Rectangle {
                         y: Theme.spacingXS
                         iconName: "content_copy"
                         iconColor: Theme.surfaceText
-                        tooltipText: I18n.tr("Copy Full Command")
+                        Accessible.name: I18n.tr("Copy Full Command")
                         onClicked: Quickshell.execDetached(["dms", "cl", "copy", "--", root.fullCommand])
                     }
                 }
@@ -686,7 +686,7 @@ Rectangle {
                 variant: "filled"
                 expanded: quitMenu.menuVisible
                 tooltipText: root.authTip
-                menuTooltipText: I18n.tr("More")
+                menuAccessibleName: I18n.tr("More")
                 onClicked: root.actionRequested("quit")
                 onMenuClicked: {
                     quitMenu.currentValue = "";

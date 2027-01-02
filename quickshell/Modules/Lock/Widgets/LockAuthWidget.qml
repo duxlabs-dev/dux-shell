@@ -381,9 +381,15 @@ Item {
                 border.width: {
                     if (!root.contained)
                         return 0;
-                    return focusRingShown ? Math.max(Theme.outlineWidth, Theme.focusRingWidth) : Theme.layerOutlineWidth;
+                    if (focusRingShown)
+                        return Math.max(Theme.outlineWidth, Theme.focusRingWidth);
+                    return root.failed ? Math.max(Theme.outlineWidth, Theme.layerOutlineWidth) : Theme.layerOutlineWidth;
                 }
-                border.color: focusRingShown ? Theme.focusRingColor : Theme.outlineMedium
+                border.color: {
+                    if (root.failed)
+                        return Theme.error;
+                    return focusRingShown ? Theme.focusRingColor : Theme.outlineMedium;
+                }
                 Accessible.name: I18n.tr("Password")
                 opacity: root.showPasswordField ? 1 : 0
 
@@ -768,8 +774,7 @@ Item {
                             return;
                         }
 
-                        if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
-                            && root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
+                        if ((event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier)) && root.securityKeyShortcutMatches(event) && root.canStartSecurityKeyUnlock()) {
                             root.triggerSecurityKeyUnlock();
                             event.accepted = true;
                             return;

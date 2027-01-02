@@ -400,24 +400,18 @@ Item {
 
                 SettingsRow {
                     visible: printerTab.showAddPrinter
-                    body: Row {
-                        LayoutMirroring.enabled: false
-                        width: parent.width
-                        layoutDirection: Qt.RightToLeft
 
-                        DButton {
-                            text: CupsService.creatingPrinter ? I18n.tr("Creating...", "create printer button label while the printer is being added") : I18n.tr("Create printer")
-                            iconName: CupsService.creatingPrinter ? "sync" : "add"
-                            buttonHeight: 36
-                            enabled: printerTab.newPrinterName.length > 0 && printerTab.effectiveDeviceUri.length > 0 && printerTab.selectedPpd.length > 0 && !CupsService.creatingPrinter
-                            onClicked: {
-                                CupsService.createPrinter(printerTab.newPrinterName, printerTab.effectiveDeviceUri, printerTab.selectedPpd, {
-                                    location: printerTab.newPrinterLocation,
-                                    information: printerTab.newPrinterInfo
-                                });
-                                printerTab.resetAddPrinterForm();
-                                printerTab.showAddPrinter = false;
-                            }
+                    DButton {
+                        text: CupsService.creatingPrinter ? I18n.tr("Creating...", "create printer button label while the printer is being added") : I18n.tr("Create printer")
+                        iconName: CupsService.creatingPrinter ? "sync" : "add"
+                        enabled: printerTab.newPrinterName.length > 0 && printerTab.effectiveDeviceUri.length > 0 && printerTab.selectedPpd.length > 0 && !CupsService.creatingPrinter
+                        onClicked: {
+                            CupsService.createPrinter(printerTab.newPrinterName, printerTab.effectiveDeviceUri, printerTab.selectedPpd, {
+                                location: printerTab.newPrinterLocation,
+                                information: printerTab.newPrinterInfo
+                            });
+                            printerTab.resetAddPrinterForm();
+                            printerTab.showAddPrinter = false;
                         }
                     }
                 }
@@ -452,10 +446,11 @@ Item {
                     }
                 ]
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: CupsService.printerNames.length === 0
-                    emptyIconName: "print_disabled"
-                    text: I18n.tr("No printer found", "empty state in printer list")
+                    iconName: "print_disabled"
+                    iconColor: Theme.surfaceVariantText
+                    subtitle: I18n.tr("No printer found", "empty state in printer list")
                 }
 
                 Repeater {

@@ -218,13 +218,7 @@ Item {
 
                 SettingsRow {
                     visible: dankBarTab.selectedIslandFree
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Drag to move, click to open activities", "island settings: free placement hint")
-                        color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.fontSizeSmall
-                        wrapMode: Text.WordWrap
-                    }
+                    subtitle: I18n.tr("Drag to move, click to open activities", "island settings: free placement hint")
                 }
 
                 SettingsSliderRow {
@@ -801,12 +795,8 @@ Item {
                     settingKey: "barScrollableWidgets"
                     tags: ["bar", "scroll", "wheel", "widget", "override", "workspace", "media", "volume", "brightness"]
                     title: I18n.tr("Widget scroll", "bar scroll wheel section header for per-widget scroll toggles")
+                    description: scrollCards.scrollWheelShown ? I18n.tr("Turn off a widget to use the bar scroll action over it", "bar widget scroll section subtitle") : ""
                     visible: bar.scrollableEntries.length > 0 || scrollCards.stepWithWidgets
-
-                    SettingsRow {
-                        visible: scrollCards.scrollWheelShown
-                        subtitle: I18n.tr("Turn off a widget to use the bar scroll action over it", "bar widget scroll section subtitle")
-                    }
 
                     Repeater {
                         model: scrollCards.scrollableWidgets

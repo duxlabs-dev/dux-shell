@@ -178,29 +178,20 @@ SettingsCard {
         commit: t => root.editor.setValue("connection", "interface-name", t)
     }
 
-    SettingsRow {
-        body: Row {
-            width: parent.width
-            spacing: Theme.spacingS
-
-            DTextField {
-                id: keyField
-                width: parent.width - generateButton.width - parent.spacing
-                outlined: true
-                labelText: I18n.tr("Private key", "WireGuard interface private key field")
-                echoMode: TextInput.Password
-                showPasswordToggle: true
-                isError: !root.keyValid && (root.keyText.trim() !== "" || root.editor.showErrors)
-                text: root.keyText
-                onTextEdited: {
-                    if (text !== root.keyText)
-                        root.writeKey(text);
-                }
+    SettingsFieldRow {
+        SettingsField {
+            id: keyField
+            labelText: I18n.tr("Private key", "WireGuard interface private key field")
+            echoMode: TextInput.Password
+            showPasswordToggle: true
+            isError: !root.keyValid && (root.keyText.trim() !== "" || root.editor.showErrors)
+            text: root.keyText
+            onTextEdited: {
+                if (text !== root.keyText)
+                    root.writeKey(text);
             }
 
-            DActionButton {
-                id: generateButton
-                y: keyField.containerTop + (keyField.containerHeight - height) / 2
+            actions: DActionButton {
                 buttonSize: Theme.iconButtonSize
                 iconName: "autorenew"
                 tooltipText: I18n.tr("Generate", "create a new WireGuard key pair")
@@ -281,64 +272,70 @@ SettingsCard {
     Repeater {
         model: root.peers
 
-        delegate: SettingsRow {
+        delegate: Column {
             id: peerRow
 
             required property var modelData
             required property int index
 
-            title: {
-                root.peersRev;
-                return root.peerTitle(root.peers[peerRow.index], peerRow.index);
+            spacing: SettingsMetrics.groupGap
+
+            SettingsRow {
+                title: {
+                    root.peersRev;
+                    return root.peerTitle(root.peers[peerRow.index], peerRow.index);
+                }
+
+                DActionButton {
+                    buttonSize: Theme.iconButtonSize
+                    iconName: "close"
+                    Accessible.name: I18n.tr("Remove", "verb, button that removes an item from a list")
+                    onClicked: root.removePeer(peerRow.index)
+                }
             }
 
-            DActionButton {
-                buttonSize: Theme.iconButtonSize
-                iconName: "close"
-                tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
-                onClicked: root.removePeer(peerRow.index)
-            }
-
-            body: [
-                DTextField {
-                    width: parent.width
-                    outlined: true
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Public key", "WireGuard key field")
                     text: peerRow.modelData.publicKey
                     isError: text.trim() === "" ? root.editor.showErrors : !CE.isValidWgKey(text.trim())
                     onTextEdited: root.editPeer(peerRow.index, "publicKey", text)
-                },
-                DTextField {
-                    width: parent.width
-                    outlined: true
+                }
+            }
+
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Allowed IPs", "WireGuard peer field")
                     placeholderText: "0.0.0.0/0, ::/0"
                     text: peerRow.modelData.allowedIps
                     isError: !root.peerIpsValid(text)
                     onTextEdited: root.editPeer(peerRow.index, "allowedIps", text)
-                },
-                DTextField {
-                    width: parent.width
-                    outlined: true
+                }
+            }
+
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Endpoint", "WireGuard peer address and port")
                     placeholderText: "vpn.example.com:51820"
                     text: peerRow.modelData.endpoint
                     isError: text.trim() !== "" && !CE.isValidEndpoint(text)
                     onTextEdited: root.editPeer(peerRow.index, "endpoint", text)
-                },
-                DTextField {
-                    width: parent.width
-                    outlined: true
+                }
+            }
+
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Pre-shared key", "WireGuard peer field")
                     echoMode: TextInput.Password
                     showPasswordToggle: true
                     text: peerRow.modelData.presharedKey
                     isError: text.trim() !== "" && !CE.isValidWgKey(text.trim())
                     onTextEdited: root.editPeer(peerRow.index, "presharedKey", text)
-                },
-                DTextField {
-                    width: parent.width
-                    outlined: true
+                }
+            }
+
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Persistent keepalive", "WireGuard peer field")
                     placeholderText: I18n.tr("Default")
                     maximumLength: 5
@@ -346,7 +343,7 @@ SettingsCard {
                     isError: !/^\d*$/.test(text.trim()) || Number(text.trim()) > 65535
                     onTextEdited: root.editPeer(peerRow.index, "keepalive", text)
                 }
-            ]
+            }
         }
     }
 }

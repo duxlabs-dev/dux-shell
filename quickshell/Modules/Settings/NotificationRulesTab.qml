@@ -189,6 +189,7 @@ Item {
                 width: parent.width
                 iconName: "rule_settings"
                 title: I18n.tr("Notification rules", "settings card title, per-app notification rules list")
+                description: I18n.tr("Mute, ignore and priority rules per app")
                 settingKey: "notificationRules"
                 tags: ["notification", "rules", "mute", "ignore", "priority", "regex", "history"]
 
@@ -203,7 +204,8 @@ Item {
                 }
 
                 SettingsRow {
-                    subtitle: I18n.tr("Mute, ignore and priority rules per app")
+                    visible: SettingsData.notificationRules.length === 0
+                    subtitle: I18n.tr("No rules")
                 }
 
                 Repeater {
@@ -269,11 +271,13 @@ Item {
             SettingsCard {
                 iconName: "volume_off"
                 title: I18n.tr("Muted apps")
+                description: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : ""
                 settingKey: "mutedApps"
                 tags: ["notification", "mute", "unmute", "popup"]
 
                 SettingsRow {
-                    subtitle: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : I18n.tr("No apps muted. Right-click a notification and choose \"Mute popups\" to add one here.")
+                    visible: root.mutedRules.length === 0
+                    subtitle: I18n.tr("No apps muted. Right-click a notification and choose \"Mute popups\" to add one here.")
                 }
 
                 Repeater {

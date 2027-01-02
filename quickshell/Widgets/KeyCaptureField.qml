@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Services
+import qs.DCommon.Settings
 import qs.DCommon.Widgets
 import "../Common/KeyUtils.js" as KeyUtils
 
@@ -203,10 +204,10 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.cornerRadiusXS
-        color: "transparent"
-        border.color: root.recording ? Theme.primary : Theme.outline
-        border.width: root.recording ? Theme.outlineWidthFocused : Theme.outlineWidth
+        radius: Theme.cornerRadiusL
+        color: SettingsMetrics.controlColor
+        border.color: Theme.primary
+        border.width: root.recording ? Theme.outlineWidthFocused : 0
     }
 
     MouseArea {

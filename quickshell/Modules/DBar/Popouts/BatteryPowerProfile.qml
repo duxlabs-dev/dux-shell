@@ -94,8 +94,7 @@ BatteryCard {
             textSize: BatteryPopoutMetrics.fontSmall
             model: root.profiles.map(profile => ({
                         "text": Theme.getPowerProfileLabel(profile),
-                        "icon": Theme.getPowerProfileIcon(profile),
-                        "filled": Theme.powerProfileIconFilled(profile)
+                        "icon": Theme.getPowerProfileIcon(profile)
                     }))
             currentIndex: root.currentIndex
             Accessible.role: Accessible.Grouping
@@ -212,7 +211,7 @@ BatteryCard {
                             name: Theme.getPowerProfileIcon(cell.modelData)
                             size: BatteryPopoutMetrics.icon
                             color: cell.iconColor
-                            filled: cell.selected && Theme.powerProfileIconFilled(cell.modelData)
+                            filled: cell.selected
 
                             Behavior on color {
                                 enabled: root.animate

@@ -122,7 +122,7 @@ Item {
             buttonSize: BatteryPopoutMetrics.button
             iconColor: actions.inkFor ? actions.inkFor(settingsButton) : Theme.onSurfaceVariant
             stateColor: Theme.onSurfaceVariant
-            tooltipText: I18n.tr("Settings")
+            Accessible.name: I18n.tr("Settings")
             onClicked: root.settingsRequested()
         }
     }

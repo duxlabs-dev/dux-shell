@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -61,20 +62,15 @@ BasePill {
         text: root.tooltipText
     }
 
-    MouseArea {
+    BarPillMouseArea {
         id: clickArea
-
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
+        pill: root
         hoverEnabled: true
         cursorShape: DMSNetworkService.isBusy ? Qt.BusyCursor : Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         enabled: !DMSNetworkService.isBusy || DMSNetworkService.vpnConnecting
         onPressed: event => {
             tooltip.suppress();
-            root.triggerRipple(this, event.x, event.y);
             switch (event.button) {
             case Qt.RightButton:
                 DMSNetworkService.toggleVpn();

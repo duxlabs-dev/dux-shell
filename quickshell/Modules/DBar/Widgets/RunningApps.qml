@@ -351,20 +351,15 @@ BasePill {
             width: root.isVerticalOrientation ? root.barThickness : visualWidth
             height: root.isVerticalOrientation ? root.iconCellSize : root.barThickness
 
-            BarPillSurface {
+            BarPillCell {
                 id: visualContent
                 width: delegateItem.visualWidth
                 height: root.iconCellSize
                 anchors.centerIn: parent
                 style: BarMetrics.widgetStyle(root.barConfig)
-                pressed: mouseArea.pressed
+                area: mouseArea
                 color: isFocused ? Theme.selectedContainer : "transparent"
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: visualContent.radius
-                    color: Theme.withAlpha(isFocused ? Theme.onSelectedContainer : Theme.onSurface, mouseArea.pressed ? Theme.stateLayerPressed : mouseArea.containsMouse ? Theme.stateLayerHover : 0)
-                }
+                stateColor: isFocused ? Theme.onSelectedContainer : Theme.onSurface
 
                 IconImage {
                     id: iconImg
@@ -463,12 +458,6 @@ BasePill {
                     elide: Text.ElideRight
                     maximumLineCount: 1
                 }
-
-                DRipple {
-                    id: itemRipple
-                    rippleColor: isFocused ? Theme.onSelectedContainer : Theme.onSurface
-                    cornerRadius: visualContent.radius
-                }
             }
 
             MouseArea {
@@ -480,10 +469,6 @@ BasePill {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                onPressed: mouse => {
-                    const pos = mapToItem(visualContent, mouse.x, mouse.y);
-                    itemRipple.trigger(pos.x, pos.y);
-                }
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton) {
                         if (isGrouped && windowCount > 1) {

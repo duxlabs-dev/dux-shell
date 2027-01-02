@@ -101,6 +101,7 @@ Column {
 
             headerActions: DButton {
                 text: I18n.tr("Preview")
+                variant: "tonal"
                 buttonHeight: Theme.buttonHeightXS
                 onClicked: NotificationService.sendTestNotifications()
             }
@@ -313,7 +314,7 @@ Column {
                     DActionButton {
                         iconName: "delete"
                         iconColor: Theme.error
-                        tooltipText: I18n.tr("Remove")
+                        Accessible.name: I18n.tr("Remove")
                         onClicked: SettingsData.removeNotificationRule(modelData.index)
                     }
                 }
@@ -485,7 +486,7 @@ Column {
                     DActionButton {
                         iconName: "delete"
                         iconColor: Theme.error
-                        tooltipText: I18n.tr("Remove", "verb, button that removes an item from a list")
+                        Accessible.name: I18n.tr("Remove", "verb, button that removes an item from a list")
                         onClicked: CrashService.setMuted(modelData, false)
                     }
                 }
@@ -528,7 +529,7 @@ Column {
 
             SettingsRow {
                 visible: crashHistoryCard.crashes?.length === 0
-                title: I18n.tr("No crashes", "notification settings, shown when the list of crashed programs is empty")
+                subtitle: I18n.tr("No crashes", "notification settings, shown when the list of crashed programs is empty")
             }
 
             Repeater {

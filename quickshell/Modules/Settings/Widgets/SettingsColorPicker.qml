@@ -59,6 +59,11 @@ SettingsRow {
                 color: root.colorMode === modelData.id ? Theme.primarySelected : SettingsMetrics.controlColor
                 border.color: root.colorMode === modelData.id ? Theme.primary : Theme.withAlpha(Theme.primary, 0)
                 border.width: Theme.outlineWidthFocused
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.label
+                Accessible.checkable: true
+                Accessible.checked: root.colorMode === modelData.id
+                Accessible.onPressAction: swatchArea.clicked(null)
 
                 Column {
                     anchors.centerIn: parent
@@ -88,6 +93,7 @@ SettingsRow {
                 }
 
                 MouseArea {
+                    id: swatchArea
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {

@@ -513,7 +513,7 @@ Singleton {
     }
     readonly property real tonalTintAlpha: 0.16
 
-    property color error: currentThemeData.error || "#F2B8B5"
+    property color error: currentThemeData.error || getMatugenColor("error", "#F2B8B5")
     property color errorContainer: currentThemeData.errorContainer || getMatugenColor("error_container", blend(surfaceContainerHigh, error, 0.35))
     property color warning: currentThemeData.warning || "#FF9800"
     property color info: currentThemeData.info || "#2196F3"
@@ -1823,11 +1823,6 @@ Singleton {
         default:
             return "settings";
         }
-    }
-
-    // The eco leaf's vein breaks into dashes when filled at icon size.
-    function powerProfileIconFilled(profile) {
-        return profile !== 0;
     }
 
     function getPowerProfileLabel(profile) {

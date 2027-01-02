@@ -36,7 +36,6 @@ Column {
     SettingsNoteRow {
         width: parent?.width ?? 0
         visible: CompositorService.isUmbriel && UmbrielService.layoutShadowed.length > 0
-        noteIconName: "warning"
         text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
     }
 
@@ -234,9 +233,7 @@ Column {
 
             SettingsNoteRow {
                 visible: BlurService.probed && !BlurService.available
-                noteIconName: "info"
-                tint: Theme.surfaceVariantText
-                tintBackground: Theme.surfaceVariantAlpha
+                severity: "info"
                 text: I18n.tr("Your compositor does not support ext-background blur")
             }
 
