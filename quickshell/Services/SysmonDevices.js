@@ -82,7 +82,7 @@ function memoryModulesSummary(modules) {
 }
 
 function formatTemp(celsius) {
-    if (!Number.isFinite(celsius))
+    if (celsius === null || celsius === undefined)
         return "—";
     return Math.round(celsius) + " °C";
 }

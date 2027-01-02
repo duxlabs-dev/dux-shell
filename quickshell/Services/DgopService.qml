@@ -912,13 +912,13 @@ Singleton {
                 if (!slot)
                     continue;
                 const key = SysmonDevices.deviceKey("gpu", slot);
-                if (Number.isFinite(g.usage))
+                if (g.usage != null)
                     samples.push([SysmonHistory.key(key, "usage"), g.usage]);
-                if (Number.isFinite(g.memoryUsed) && g.memoryTotal > 0)
+                if (g.memoryUsed !== undefined && g.memoryTotal > 0)
                     samples.push([SysmonHistory.key(key, "vram"), g.memoryUsed / g.memoryTotal * 100]);
-                if (Number.isFinite(g.temperature) && g.temperature > 0)
+                if (g.temperature > 0)
                     samples.push([SysmonHistory.key(key, "temp"), g.temperature]);
-                if (Number.isFinite(g.power))
+                if (g.power !== undefined)
                     samples.push([SysmonHistory.key(key, "power"), g.power]);
             }
             departed.push(["gpu", data.gpu.gpus.map(g => SysmonDevices.gpuSlot(g)).filter(Boolean).map(slot => SysmonDevices.deviceKey("gpu", slot))]);

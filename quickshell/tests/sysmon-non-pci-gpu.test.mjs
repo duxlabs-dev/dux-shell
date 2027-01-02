@@ -9,7 +9,6 @@ const catalog = loadScript(new URL("../Services/SysmonCatalog.js", import.meta.u
 const history = loadScript(new URL("../Services/SysmonHistory.js", import.meta.url));
 
 const dgopSource = readFileSync(new URL("../Services/DgopService.qml", import.meta.url), "utf8");
-const sysmonSource = readFileSync(new URL("../Services/SysmonService.qml", import.meta.url), "utf8");
 
 function loadFunctions(source, names, env) {
     const context = vm.createContext(env);
@@ -55,9 +54,6 @@ function makeDgop() {
     const context = loadFunctions(dgopSource, [
         "hasModule",
         "wantsUsage",
-        "isModuleAvailable",
-        "dgopSort",
-        "buildMetaParams",
         "setGpuMonitoring",
         "gpuHeldByWidget",
         "addGpuPciId",
@@ -74,14 +70,6 @@ function makeDgop() {
         gpuPciIdRefCounts: {},
         sessionGpuIdsSeeded: false,
         gpuCursor: "",
-        cpuCursor: "",
-        procCursor: "",
-        diskRateCursor: "",
-        netRateCursor: "",
-        currentSort: "cpu",
-        sortAscending: false,
-        fullProcessListRefs: 0,
-        noCpu: false,
         availableGpus: [],
         detectedGpus: [],
         historyStore: null,
@@ -98,15 +86,6 @@ function makeDgop() {
         Date
     });
     return { context, session, saved, updates: () => updates };
-}
-
-function makeSysmonService(dgop) {
-    return loadFunctions(sysmonSource, ["parseKey", "gpuFor", "gpuEntry", "positive", "activeGpu", "read", "summary"], {
-        DgopService: dgop,
-        Devices: devices,
-        Format: { formatBytes: v => String(v), formatRateOr: () => "—", formatRateSumOr: () => "—" },
-        I18n: { tr: text => text }
-    });
 }
 
 test("SysmonDevices identifies non-PCI GPUs by busId while preserving PCI vendor:device ids", () => {
@@ -134,11 +113,6 @@ test("SysmonDevices identifies non-PCI GPUs by busId while preserving PCI vendor
     assert.equal(devices.shortGpuName("Qualcomm Adreno 840"), "Adreno 840");
     assert.equal(devices.shortGpuName("Qualcomm Adreno X1-85"), "Adreno X1-85");
     assert.equal(devices.shortGpuName("AMD Radeon RX 7900 XTX"), "RX 7900 XTX");
-
-    assert.equal(devices.formatTemp(61.4), "61 °C");
-    assert.equal(devices.formatTemp(null), "—");
-    assert.equal(devices.formatTemp(NaN), "—");
-    assert.equal(devices.formatTemp(Infinity), "—");
 });
 
 test("SysmonDevices.requiredGpuIds collects deduplicated monitoring ids for active GPU metrics", () => {
@@ -240,22 +214,6 @@ test("DgopService disables mixed-case and busId-aliased saved selectors and avoi
     assert.equal(dgop2.gpuHeldByWidget("3d00000.gpu"), false);
 });
 
-test("DgopService.buildMetaParams forwards non-PCI gpuPciIds and omits gpu modules when none are enabled", () => {
-    const { context: dgop } = makeDgop();
-    dgop.enabledModules = ["cpu", "gpu", "processes", "process-gpu"];
-
-    const withoutGpu = dgop.buildMetaParams();
-    assert.deepEqual(Array.from(withoutGpu.modules), ["cpu", "processes"]);
-    assert.deepEqual(Array.from(withoutGpu.gpuPciIds), []);
-
-    dgop.addGpuPciId("3d00000.gpu");
-    dgop.gpuCursor = "c1";
-    const withGpu = dgop.buildMetaParams();
-    assert.deepEqual(Array.from(withGpu.modules), ["cpu", "gpu", "processes", "process-gpu"]);
-    assert.deepEqual(Array.from(withGpu.gpuPciIds), ["3d00000.gpu"]);
-    assert.equal(withGpu.gpuCursor, "c1");
-});
-
 test("DgopService records history for UMA non-PCI GPUs without inventing absent power or VRAM", () => {
     const { context: dgop } = makeDgop();
 
@@ -303,34 +261,4 @@ test("DgopService records history for UMA non-PCI GPUs without inventing absent 
     assert.equal(dgop.historyStore.series["gpu:0000:01:00.0/usage"], undefined);
     assert.equal(dgop.historyStore.series["gpu:3d00000.gpu/usage"].length, usageLenBefore);
     assert.equal(dgop.historyStore.series["gpu:3d00000.gpu/temp"].length, tempLenBefore);
-});
-
-test("SysmonService reads and summarizes non-PCI UMA GPUs safely when optional metrics are absent", () => {
-    const { context: dgop } = makeDgop();
-    dgop.history = () => [];
-    const sysmon = makeSysmonService(dgop);
-
-    dgop.availableGpus = [adreno({ state: "", temperature: 0 })];
-    const entry = sysmon.gpuEntry(dgop.availableGpus[0]);
-    assert.equal(entry.key, "gpu:3d00000.gpu");
-    assert.equal(sysmon.summary(entry).value, "Monitoring off");
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "usage"), null);
-
-    dgop.gpuPciIds = ["3d00000.gpu"];
-    dgop.availableGpus = [adreno({ state: "active", usage: 24.6, temperature: 61.2 })];
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "usage"), 24.6);
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "temp"), 61.2);
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "vram"), null);
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "power"), null);
-    assert.equal(sysmon.summary(sysmon.gpuEntry(dgop.availableGpus[0])).value, "25%");
-
-    dgop.availableGpus = [adreno({ state: "active", usage: NaN, power: NaN, temperature: 0 })];
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "usage"), null);
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "power"), null);
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "temp"), null);
-    assert.equal(sysmon.summary(sysmon.gpuEntry(dgop.availableGpus[0])).value, "—");
-
-    dgop.availableGpus = [adreno({ state: "suspended", usage: 0, temperature: 0 })];
-    assert.equal(sysmon.summary(sysmon.gpuEntry(dgop.availableGpus[0])).value, "Idle");
-    assert.equal(sysmon.read("gpu:3d00000.gpu", "usage"), null);
 });

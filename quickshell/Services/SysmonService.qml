@@ -445,13 +445,13 @@ Singleton {
                 if (!g)
                     return null;
                 if (id === "usage")
-                    return Number.isFinite(g.usage) ? g.usage : null;
+                    return g.usage ?? null;
                 if (id === "temp")
                     return positive(g.temperature);
                 if (id === "vram")
-                    return Number.isFinite(g.memoryUsed) && g.memoryTotal > 0 ? g.memoryUsed / g.memoryTotal * 100 : null;
+                    return g.memoryUsed != null && g.memoryTotal > 0 ? g.memoryUsed / g.memoryTotal * 100 : null;
                 if (id === "power")
-                    return Number.isFinite(g.power) ? g.power : null;
+                    return g.power ?? null;
                 return null;
             }
         case "disk":
@@ -526,7 +526,7 @@ Singleton {
                 const suspended = g.state === "suspended";
                 const off = !Devices.gpuMonitored(DgopService.gpuPciIds, g.pciId, g.busId);
                 return {
-                    value: off ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : suspended ? I18n.tr("Idle", "device state") : (Number.isFinite(g.usage) ? Math.round(g.usage) + "%" : "—"),
+                    value: off ? I18n.tr("Monitoring off", "GPU monitoring is turned off in settings") : suspended ? I18n.tr("Idle", "device state") : (g.usage != null ? Math.round(g.usage) + "%" : "—"),
                     values: suspended || off ? [] : DgopService.history(e.key, "usage"),
                     maximum: 100
                 };
