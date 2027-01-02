@@ -93,6 +93,8 @@ Item {
     function showSearchTarget() {
         if (searchTarget === "wallpaperFolderList" || searchTarget === "wallpaperFolderAdd")
             pickedSource = "custom";
+        else if (searchTarget === "materialWallpaperPreset")
+            pickedSource = "builtin";
     }
 
     function _syncEditorClaim(active) {
