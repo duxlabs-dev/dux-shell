@@ -227,6 +227,16 @@ BasePill {
             return root.defaultIconColor;
         }
     }
+    readonly property color plainTrayIconTintColor: {
+        switch (trayIconTintMode) {
+        case "primary":
+            return Theme.primary;
+        case "secondary":
+            return Theme.secondary;
+        default:
+            return Theme.surfaceText;
+        }
+    }
 
     readonly property bool reverseInlineHorizontal: !useOverflowPopup && !isVerticalOrientation && section === "right"
     readonly property bool reverseInlineVertical: !useOverflowPopup && isVerticalOrientation && section === "right"

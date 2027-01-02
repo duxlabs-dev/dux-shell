@@ -98,6 +98,7 @@ Grid {
             TrayItemIcon {
                 anchors.fill: parent
                 tray: root.bar
+                onNotch: false
                 trayItem: overflowItemRoot.trayItem
                 source: overflowItemRoot.iconSource
                 iconSize: root.effectiveIconSize

@@ -955,7 +955,7 @@ Item {
     readonly property real islandSatelliteShadowBuffer: isIsland && islandSatellitesEnabled && !islandSatelliteBackground ? _shadowBuffer : 0
     // A grown layer surface jumps to its new origin before the client draws at the new size, so a far-edge host never grows for the sheet.
     readonly property bool islandReservesSheet: !!islandHost && axis.isFar
-    readonly property bool barPaintsPopouts: SettingsData.barConnectsPopouts(barConfig)
+    readonly property bool barPaintsPopouts: SettingsData.barConnectsPopouts(barConfig) && !notchBlackoutActive
     readonly property string popoutRoomKey: ConnectedModeState.barRoomKey(screenName, _barId)
     readonly property string popoutRoomState: ConnectedModeState.barRooms[popoutRoomKey] ?? ""
     readonly property bool popoutOut: barChromeLoader.item?.popoutActive ?? false

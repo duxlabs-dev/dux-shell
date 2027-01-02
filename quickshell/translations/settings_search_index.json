@@ -2772,33 +2772,24 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "across",
-      "aligned",
       "apple",
       "asahi",
-      "bar",
       "black",
       "blackout",
-      "camera",
-      "fills",
-      "full",
-      "fullscreen",
-      "general",
-      "hide",
       "macbook",
       "menubar",
-      "notch",
-      "panel",
-      "pure",
-      "screen",
-      "statusbar",
-      "taskbar",
-      "topbar",
-      "width"
+      "notch"
     ],
     "parentLabel": "Bar",
     "description": "Fills the top bar pure black across the full screen width aligned to the camera notch",
-    "conditionKey": "notchDisplay"
+    "conditionKey": "barNotchBlackout",
+    "card": "Position",
+    "context": [
+      "bar",
+      "fullscreen",
+      "hide"
+    ],
+    "selects": "bar"
   },
   {
     "section": "barScrollBrightnessStep",
@@ -3589,23 +3580,25 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "bar",
       "blackout",
-      "extra",
-      "general",
       "height",
       "macbook",
       "menubar",
       "notch",
+      "redundancy"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "barNotchHeightExtra",
+    "card": "Position",
+    "context": [
+      "bar",
       "padding",
       "panel",
-      "redundancy",
       "statusbar",
       "taskbar",
       "topbar"
     ],
-    "parentLabel": "Bar",
-    "conditionKey": "notchDisplay"
+    "selects": "bar"
   },
   {
     "section": "barNotchCornerRadius",
@@ -3613,23 +3606,21 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "bar",
       "blackout",
-      "corner",
-      "corners",
-      "general",
       "macbook",
-      "notch",
-      "panel",
-      "radius",
-      "round",
-      "rounded",
-      "statusbar",
-      "taskbar",
-      "topbar"
+      "notch"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "notchDisplay"
+    "conditionKey": "barNotchCornerRadius",
+    "card": "Position",
+    "context": [
+      "bar",
+      "corners",
+      "radius",
+      "round",
+      "rounded"
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandRouteNotificationCenter",
@@ -3961,37 +3952,23 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "bar",
-      "black",
       "blackout",
-      "bottom",
-      "corners",
-      "display",
-      "edges",
-      "four",
-      "general",
       "macbook",
-      "masks",
-      "meeting",
-      "menu",
       "menubar",
-      "monitor",
-      "notch",
-      "output",
-      "panel",
-      "pure",
-      "radius",
-      "round",
-      "rounded",
-      "screen",
-      "seamlessly",
-      "statusbar",
-      "taskbar",
-      "topbar"
+      "notch"
     ],
     "parentLabel": "Bar",
     "description": "Masks all four display corners pure black, seamlessly meeting the menu bar and bottom edges",
-    "conditionKey": "notchDisplay"
+    "conditionKey": "barNotchHeightExtra",
+    "card": "Position",
+    "context": [
+      "bar",
+      "corners",
+      "radius",
+      "round",
+      "rounded"
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandMediaScrollLyrics",

@@ -379,19 +379,25 @@ test("notch blackout applies only to top bars within the notch row and yields to
     const single = resolver.resolveScreen([makeInput("top")], screens[0], baseOptions);
     assert.equal(single.instances[0].notchBlackout, true);
     assert.equal(single.instances[0].spacing, 0);
+    assert.equal(single.instances[0].popupThickness, 37);
     assert.equal(single.instances[0].rowThickness, 51);
     assert.equal(single.instances[0].exclusiveZone, 37);
     assert.equal(single.edges.top.reservation, 37);
 
+    const taller = resolver.resolveScreen([{ ...makeInput("top"), barThickness: 38, popupThickness: 38, notchBlackoutThickness: 53 }], screens[0], baseOptions);
+    assert.equal(taller.instances[0].popupThickness, 53);
+    assert.equal(resolver.barBounds(taller, taller.instances[0].popupThickness, 0, taller.bars[0].config, taller.bars[0].config, false, 14).height, 67);
+
     const side = { config: bar("left", 2), wingSize: 0, barThickness: 40, popupThickness: 40, islandThickness: 0, islandReserve: 0 };
     const stacked = resolver.resolveScreen([makeInput("top1"), makeInput("top2"), side], screens[0], baseOptions);
     const [top1, top2] = stacked.instances;
-    assert.deepEqual(plain([top1.notchBlackout, top1.spacing, top1.rowOffset, top1.rowThickness, top1.reservation]), [true, 0, 0, 51, 37]);
-    assert.deepEqual(plain([top2.notchBlackout, top2.spacing, top2.rowOffset, top2.rowThickness, top2.reservation]), [false, 4, 51, 48, 62]);
+    assert.deepEqual(plain([top1.notchBlackout, top1.spacing, top1.popupThickness, top1.rowOffset, top1.rowThickness, top1.reservation]), [true, 0, 37, 0, 51, 37]);
+    assert.deepEqual(plain([top2.notchBlackout, top2.spacing, top2.popupThickness, top2.rowOffset, top2.rowThickness, top2.reservation]), [false, 4, 44, 51, 48, 62]);
     assert.equal(stacked.edges.top.reservation, 99);
     // top1 contributes 37 + 0 + 4 = 41, top2 contributes 44 + 4 + 4 = 52
     assert.equal(resolver.adjacentInfo(stacked, side.config, top1.config).topBar, 93);
 
     const framed = resolver.resolveScreen([makeInput("top")], screens[0], { ...baseOptions, effectiveFrameEnabled: true });
     assert.equal(framed.instances[0].notchBlackout, false);
+    assert.equal(framed.instances[0].popupThickness, 44);
 });

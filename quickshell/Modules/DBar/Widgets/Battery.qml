@@ -297,7 +297,7 @@ BasePill {
                                     vertical: battery.batteryDirection === "vertical"
                                     showNumber: battery.percentVisible && battery.percentInMeter
                                     colorMode: battery.colorMode
-                                    foreground: battery.defaultContentColor
+                                    foreground: battery.notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
                                     neutralColor: battery.defaultIconColor
                                     accentColor: battery.defaultActiveIconColor
                                     errorColor: battery.defaultErrorColor

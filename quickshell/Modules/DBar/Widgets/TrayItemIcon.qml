@@ -10,22 +10,23 @@ Item {
 
     property var tray: null
     property var trayItem: null
+    property bool onNotch: tray?.notchBlackoutActive ?? false
     property string source: ""
     property real iconSize: tray ? tray.trayIconSize : 16
     property bool iconTintEnabled: tray ? tray.trayIconTintEnabled : false
     property real iconSaturation: tray ? tray.trayIconSaturation : 0
     property real iconColorization: tray ? tray.trayIconColorization : 0
-    property color iconTintColor: tray ? tray.trayIconTintColor : "transparent"
-    property color iconColor: tray ? (tray.trayIconColor ?? Theme.widgetIconColor) : Theme.widgetIconColor
+    property color iconTintColor: tray ? (onNotch ? tray.trayIconTintColor : (tray.plainTrayIconTintColor ?? tray.trayIconTintColor)) : "transparent"
+    property color iconColor: tray ? (onNotch ? (tray.trayIconColor ?? Theme.widgetIconColor) : Theme.widgetIconColor) : Theme.widgetIconColor
     // The tint modes tint a neutral icon, and a near-black one would hide the tint on a light surface.
     readonly property color drawnIconColor: {
         if (!iconTintEnabled)
             return iconColor;
-        if (tray?.notchBlackoutActive)
+        if (onNotch)
             return Theme.notchSurfaceText;
         return iconColorization > 0 && Theme.lightSurfaces ? Theme.surfaceVariantText : Theme.surfaceText;
     }
-    property color fallbackTextColor: tray ? (tray.trayTextColor ?? Theme.widgetTextColor) : Theme.widgetTextColor
+    property color fallbackTextColor: tray ? (onNotch ? (tray.trayTextColor ?? Theme.widgetTextColor) : Theme.widgetTextColor) : Theme.widgetTextColor
     property real fallbackTextSize: 10
     property string fallbackSource: ""
     property bool hasImage: false
