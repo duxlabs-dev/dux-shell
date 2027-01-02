@@ -699,6 +699,47 @@ function umbrielActiveWorkspace(workspaces, screenName) {
     return ws ? umbrielRecord(ws) : null;
 }
 
+// Umbriel only reorders the active workspace of the focused output, one slot per action. A drag on
+// another workspace therefore switches to it first and returns to the workspace that had focus.
+// The destination is the 1-based workspace index the source lands on, or -1 when nothing moves.
+function umbrielWorkspaceReorder(workspaces, source, target) {
+    const none = { actions: [], destination: -1 };
+    const all = (workspaces || []).filter(ws => ws && ws.id !== undefined);
+    const moved = all.find(ws => ws.id === source?.id);
+    if (!moved || target?.idx === undefined || target?.idx === null)
+        return none;
+    const strip = all.filter(ws => ws.output === moved.output).sort((a, b) => a.index - b.index);
+    const from = strip.indexOf(moved);
+    const to = strip.findIndex(ws => ws.index === target.idx);
+    if (from < 0 || to < 0 || from === to)
+        return none;
+    const direction = to > from ? 1 : -1;
+    // Dynamic workspaces keep an empty unnamed slot last and refuse to move anything past it.
+    const last = strip[strip.length - 1];
+    const limit = direction > 0 && !last.named && last.occupied !== true ? strip.length - 2 : to;
+    const end = direction > 0 ? Math.min(to, limit) : to;
+    if (end === from)
+        return none;
+    const active = all.find(ws => ws.focused === true);
+    const actions = [];
+    if (active?.id !== moved.id)
+        actions.push({ action: "workspace-switch", workspace: moved.index, output: moved.output });
+    for (let step = Math.abs(end - from); step > 0; step--)
+        actions.push({ action: direction > 0 ? "workspace-move-down" : "workspace-move-up" });
+    if (active && active.id !== moved.id) {
+        const activePos = strip.findIndex(ws => ws.id === active.id);
+        let index = active.index;
+        if (activePos >= 0) {
+            if (direction > 0 && activePos > from && activePos <= end)
+                index--;
+            else if (direction < 0 && activePos >= end && activePos < from)
+                index++;
+        }
+        actions.push({ action: "workspace-switch", workspace: index, output: active.output });
+    }
+    return { actions, destination: end + 1 };
+}
+
 function umbrielWindowsOnWorkspace(windows, workspace) {
     return windows.filter(win => win.workspace === workspace.id).sort((a, b) => a.x - b.x || a.y - b.y || a.id.localeCompare(b.id)).map(win => ({
                 id: win.id,
