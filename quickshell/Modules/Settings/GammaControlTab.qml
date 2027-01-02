@@ -105,6 +105,7 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 SettingsToggleRow {
+                    settingKey: "nightModeEnabled"
                     text: I18n.tr("Night mode")
                     description: NightModeService.gammaControlAvailable ? "" : I18n.tr("Gamma control not available. Requires DMS API v6+.")
                     checked: NightModeService.nightModeEnabled
@@ -147,6 +148,8 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "nightModeAutoEnabled"
+                    tags: ["night", "gamma"]
                     text: I18n.tr("Automatic control")
                     checked: SessionData.nightModeAutoEnabled
                     visible: NightModeService.gammaControlAvailable
@@ -164,6 +167,8 @@ Item {
 
             SettingsButtonGroupRow {
                 id: autoModeGroup
+                settingKey: "nightModeAutoMode"
+                tags: ["night", "gamma", "time", "location"]
                 readonly property bool locationMode: SessionData.nightModeAutoMode === "location"
                 text: I18n.tr("Mode", "noun, setting label, e.g. wallpaper cycling mode, wifi mode, display mode")
                 model: [I18n.tr("Time"), I18n.tr("Location")]
@@ -301,6 +306,8 @@ Item {
 
             SettingsTextFieldRow {
                 id: excludeEditor
+                settingKey: "nightModeExcludedApps"
+                resetKeys: []
                 leftIconName: "apps"
                 text: I18n.tr("Excluded apps", "night mode exceptions: list of apps that pause night mode while focused")
                 description: I18n.tr("Pause night mode while one of these apps has focus", "night mode excluded apps field description")

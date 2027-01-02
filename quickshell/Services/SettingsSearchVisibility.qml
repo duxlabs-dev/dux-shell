@@ -57,8 +57,13 @@ Scope {
         }
     }
 
-    // The bar or dock the entry shows for, the selected one first
+    // The bar, dock or place of a widget the entry shows for, the selected one first
     function matchingState(entry) {
+        if (entry.selects === "widget")
+            return SettingsSearchService.widgetPlaces(entry.runtimeId).find(place => {
+                _showWidget(place);
+                return _isMet(entry.conditionKey);
+            }) ?? null;
         const isBar = entry.selects === "bar";
         const states = isBar ? barStates : dockStates;
         const selectedId = isBar ? SettingsUiState.selectedBarId : SettingsUiState.dockHubSelection;
@@ -72,6 +77,29 @@ Scope {
         }) ?? null;
     }
 
+    function _showWidget(place) {
+        rules.searchWidget.barId = place.barId;
+        rules.searchWidget.section = place.section;
+        rules.searchWidget.index = place.index;
+    }
+
+    // Whether a place of the widget shows the option. Moving to a place costs far more than a condition,
+    // so each place answers for all options of the widget at once, and a query moves there once at most.
+    function _widgetShows(entry, conditions) {
+        const id = ":" + entry.runtimeId;
+        const widget = conditions[id] ?? (conditions[id] = {
+                "places": SettingsSearchService.widgetPlaces(entry.runtimeId),
+                "names": SettingsSearchService.widgetConditions(entry.runtimeId),
+                "met": {}
+            });
+        while (!widget.met[entry.conditionKey] && widget.places.length > 0) {
+            _showWidget(widget.places.shift());
+            for (const name of widget.names)
+                widget.met[name] = widget.met[name] || _isMet(name);
+        }
+        return widget.met[entry.conditionKey] === true;
+    }
+
     function _isPageVisible(id) {
         const page = SettingsTabs.page(id);
         return !page || (SettingsTabs.isVisible(page) && (!page.parentId || SettingsTabs.isVisible(SettingsTabs.page(page.parentId))));
@@ -83,7 +111,7 @@ Scope {
         if (!(pages[page] ?? (pages[page] = _isPageVisible(page))))
             return false;
         const name = entry.conditionKey;
-        if (name && !(conditions[name] ?? (conditions[name] = entry.selects ? matchingState(entry) !== null : _isMet(name))))
+        if (name && !(entry.selects === "widget" ? _widgetShows(entry, conditions) : conditions[name] ?? (conditions[name] = entry.selects ? matchingState(entry) !== null : _isMet(name))))
             return false;
         return !entry.shown || entry.shown();
     }

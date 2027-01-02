@@ -166,6 +166,7 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "wifiEnabled"
                 text: I18n.tr("Wi-Fi")
                 description: {
                     if (NetworkService.wifiToggling)
@@ -182,6 +183,7 @@ Item {
             }
 
             SettingsDropdownRow {
+                settingKey: "wifiDeviceOverride"
                 visible: NetworkService.wifiEnabled && (NetworkService.wifiDevices?.length ?? 0) > 1
                 text: I18n.tr("Device")
                 description: NetworkService.wifiDeviceOverride || NetworkService.wifiToggling ? "" : NetworkService.wifiInterface

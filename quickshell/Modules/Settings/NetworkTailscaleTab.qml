@@ -220,6 +220,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "tailscaleStatus"
                     visible: networkTailscaleTab.reachable
                     enabled: networkTailscaleTab.writable && networkTailscaleTab.backendState !== "NeedsLogin"
                     text: I18n.tr("Status", "Tailscale connection switch title")
@@ -319,6 +320,7 @@ Item {
 
                 SettingsDropdownRow {
                     id: exitNodeRow
+                    settingKey: "tailscaleExitNode"
                     enabled: networkTailscaleTab.writable
                     text: I18n.tr("Exit node")
                     options: networkTailscaleTab.exitNodeChoices.map(c => c.label)
@@ -344,6 +346,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "tailscaleAllowLanAccess"
                     enabled: networkTailscaleTab.writable
                     text: I18n.tr("Allow LAN access")
                     description: I18n.tr("Reach local network devices while using an exit node")
@@ -352,6 +355,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "tailscaleAdvertiseExitNode"
                     enabled: networkTailscaleTab.writable
                     text: I18n.tr("Run as exit node", "Tailscale setting")
                     checked: TailscaleService.prefs.advertiseExitNode === true
@@ -367,6 +371,7 @@ Item {
             title: I18n.tr("Settings")
 
             SettingsToggleRow {
+                settingKey: "tailscaleAcceptRoutes"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Use Tailscale subnets", "Tailscale setting")
                 checked: TailscaleService.prefs.acceptRoutes === true
@@ -376,6 +381,7 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "tailscaleAcceptDns"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Use Tailscale DNS settings", "Tailscale setting")
                 checked: TailscaleService.prefs.acceptDns === true
@@ -385,6 +391,7 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "tailscaleAllowIncoming"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Allow incoming connections", "Tailscale setting")
                 checked: TailscaleService.prefs.shieldsUp !== true
@@ -394,6 +401,7 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "tailscaleRunSsh"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Run Tailscale SSH server", "Tailscale setting")
                 checked: TailscaleService.prefs.runSsh === true
@@ -404,6 +412,7 @@ Item {
 
             SettingsTextFieldRow {
                 id: hostnameField
+                settingKey: "tailscaleHostname"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Hostname")
                 onEditingFinished: value => {
@@ -417,6 +426,7 @@ Item {
 
             SettingsTextFieldRow {
                 id: routesField
+                settingKey: "tailscaleAdvertiseRoutes"
                 enabled: networkTailscaleTab.writable
                 text: I18n.tr("Subnet routes", "routes this device advertises to the tailnet")
                 placeholderText: "192.168.1.0/24, fd00::/64"

@@ -710,7 +710,8 @@ Singleton {
 
     // origin picks the clicked instance when a surface holds several.
     function openBarWidgetSettings(widgetId, barId, origin) {
-        const inBars = !barId && SettingsData.locateBarWidget(widgetId, barId);
+        const found = !barId && SettingsData.locateBarWidget(widgetId, barId);
+        const inBars = found && SettingsData.barDrawsSection(SettingsData.getBarConfig(found.barId), found.section);
         const dock = SettingsData.getDockConfig(barId) ?? (!barId && !inBars ? SettingsData.dockConfigs.find(config => (config.widgets ?? []).some(entry => entry.widgetId === widgetId)) ?? null : null);
         if (dock) {
             const item = dock.widgets.find(entry => entry.widgetId === widgetId && entry.id === origin?.occurrenceId) ?? dock.widgets.find(entry => entry.widgetId === widgetId);
@@ -737,7 +738,9 @@ Singleton {
             "section": origin.section,
             "index": origin.occurrenceOrder
         } : SettingsData.locateBarWidget(widgetId, barId);
-        if (!where) {
+        if (!where || !SettingsData.barDrawsSection(SettingsData.getBarConfig(where.barId), where.section)) {
+            if (where)
+                SettingsUiState.selectedBarId = where.barId;
             openSettingsWithTab("dankbar_widgets");
             return;
         }

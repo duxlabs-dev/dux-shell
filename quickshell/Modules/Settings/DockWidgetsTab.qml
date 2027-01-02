@@ -150,6 +150,7 @@ Item {
                 tags: ["dock", "widgets", "apps", "add", "remove", "order"]
 
                 SettingsButtonGroupRow {
+                    settingKey: "dockWidgetExpansion"
                     resetStore: dock
                     resetKeys: ["widgetExpansion"]
                     readonly property var modes: ["popout", "inline"]

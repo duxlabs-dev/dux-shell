@@ -74,6 +74,8 @@ SettingsCard {
         readonly property var cmValues: ["auto", "wide", "dcip3", "dp3", "adobe", "edid", "hdr", "hdredid"]
         readonly property var supportedCmValues: cmValues.filter(cm => cm === root.colorManagement || DisplayConfigState.hyprlandCmAllowed(cm, root.caps))
 
+        settingKey: "displayHyprlandColorGamut"
+        tags: ["hdr", "sdr", "tone", "mapping", "transfer"]
         text: I18n.tr("Color gamut")
         enabled: !root.isDisabled
         description: supportedCmValues.length < cmValues.length ? I18n.tr("Modes this display does not report support for are hidden") : ""

@@ -77,6 +77,15 @@ Item {
         id: bar
     }
 
+    // Satellites shows and hides rows above its own card. The page scrolls along meanwhile, so the switch stays in place.
+    Timer {
+        id: satellitesHold
+
+        property real lastY: 0
+
+        interval: Timing.settleShort
+    }
+
     SettingsPage {
         id: mainColumn
 
@@ -291,6 +300,7 @@ Item {
                 }
 
                 SettingsToggleSliderRow {
+                    settingKey: "barGothCornerRadius"
                     resetStore: bar
                     text: I18n.tr("Custom radius")
                     sliderText: I18n.tr("Radius")
@@ -353,6 +363,7 @@ Item {
                     })
 
                 SettingsButtonGroupRow {
+                    settingKey: "barBorderColor"
                     text: I18n.tr("Color")
                     resetStore: bar
                     resetKeys: ["borderColor"]
@@ -368,6 +379,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barBorderOpacity"
                     text: I18n.tr("Opacity")
                     resetStore: bar
                     resetKeys: ["borderOpacity"]
@@ -380,6 +392,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barBorderThickness"
                     text: I18n.tr("Thickness")
                     resetStore: bar
                     resetKeys: ["borderThickness"]
@@ -465,6 +478,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barEdgeSpacing"
                     visible: !bar.selectedBarFrameStyled && !bar.selectedBarIsIsland
                     text: I18n.tr("Edge spacing")
                     tags: ["edge", "spacing", "gap", "margin"]
@@ -545,6 +559,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barInsetPadding"
                     visible: root.insetPaddingUsed
                     text: I18n.tr("Inset padding")
                     description: I18n.tr("Gap between the bar ends and the outermost widgets", "bar inset padding slider description")
@@ -568,6 +583,7 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "barInsetPaddingSyncAll"
                     visible: root.insetPaddingUsed && SettingsData.edgeBarConfigCount > 1
                     text: I18n.tr("Sync inset padding")
                     tags: ["bar", "padding", "inset", "edge", "sync", "all", "global"]
@@ -589,13 +605,29 @@ Item {
         SettingsDeferred {
             when: root.selectedIslandEnabled
 
-            IslandAppearanceCard {
+            IslandWidgetsCard {
                 store: bar.islandStore
             }
         }
 
         SettingsDeferred {
             when: root.selectedIslandEnabled
+
+            IslandAppearanceCard {
+                store: bar.islandStore
+            }
+        }
+
+        SettingsDeferred {
+            id: satellitesSlot
+
+            when: root.selectedIslandEnabled
+            onYChanged: {
+                if (!satellitesHold.running)
+                    return;
+                mainColumn.contentY += y - satellitesHold.lastY;
+                satellitesHold.lastY = y;
+            }
 
             SettingsCard {
                 iconName: "widgets"
@@ -609,7 +641,11 @@ Item {
                     tags: ["island", "satellite", "widgets", "left", "right"]
                     text: I18n.tr("Show", "island settings: satellite widgets toggle")
                     checked: bar.islandSetting("islandSatellitesEnabled")
-                    onToggled: checked => bar.apply("islandSatellitesEnabled", checked)
+                    onToggled: checked => {
+                        satellitesHold.lastY = satellitesSlot.y;
+                        satellitesHold.restart();
+                        bar.apply("islandSatellitesEnabled", checked);
+                    }
                 }
 
                 SettingsButtonGroupRow {
@@ -758,6 +794,7 @@ Item {
                 }
 
                 SettingsToggleSliderRow {
+                    settingKey: "barWidgetTransparency"
                     resetStore: bar
                     text: I18n.tr("Override", "verb, toggle to override the global setting for this item")
                     sliderText: I18n.tr("Opacity")
@@ -778,6 +815,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barWidgetPadding"
                     visible: bar.showsBarWidgets
                     text: I18n.tr("Padding")
                     tags: ["widget", "padding", "spacing", "compact", "remove"]
@@ -830,6 +868,7 @@ Item {
                     })
 
                 SettingsButtonGroupRow {
+                    settingKey: "barWidgetOutlineColor"
                     text: I18n.tr("Color")
                     resetStore: bar
                     resetKeys: ["widgetOutlineColor"]
@@ -848,6 +887,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barWidgetOutlineOpacity"
                     text: I18n.tr("Opacity")
                     resetStore: bar
                     resetKeys: ["widgetOutlineOpacity"]
@@ -860,6 +900,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barWidgetOutlineThickness"
                     text: I18n.tr("Thickness")
                     resetStore: bar
                     resetKeys: ["widgetOutlineThickness"]

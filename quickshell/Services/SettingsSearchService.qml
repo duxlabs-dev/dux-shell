@@ -19,6 +19,8 @@ Singleton {
     property string highlightSection: ""
     property bool _highlightTarget: false
     property var registeredCards: ({})
+    // Every item registered under a key, the newest last. Rows for different compositors share one, and only one of them shows
+    property var _itemsByKey: ({})
     property var settingsIndex: []
     property bool indexLoaded: false
     property var _translatedCache: []
@@ -203,24 +205,49 @@ Singleton {
     }
 
     property var barWidgetOptions: ({})
-    // The Dot is a copy of a bar, but its widget lists are never drawn
-    readonly property var presentBarWidgets: {
-        const present = {};
+    property var _widgetConditions: ({})
+    // The options every widget has are on the page itself
+    readonly property string generalOptionsFile: "BarWidgetTab.qml"
+    // Where the Widgets page lists each widget. A bar or a widget that is switched off counts, its page is still there
+    readonly property var barWidgetPlaces: {
+        const places = {};
         for (const config of SettingsData.barConfigs) {
-            if (SettingsData.isDotBarConfig(config))
-                continue;
-            for (const sectionId of ["left", "center", "right"]) {
-                for (const entry of config[sectionId + "Widgets"] ?? [])
-                    present[typeof entry === "string" ? entry : entry.id] = true;
+            for (const sectionId of _widgetSections(config)) {
+                SettingsData.barSectionWidgets(config, sectionId).forEach((entry, index) => {
+                    const id = typeof entry === "string" ? entry : entry.id;
+                    // The island's own groups share ids with bar widgets, but have their options on the island
+                    if (sectionId === "island" && SettingsData.isIslandHomeGroup(id))
+                        return;
+                    (places[id] ?? (places[id] = [])).push({
+                        "barId": config.id,
+                        "section": sectionId,
+                        "index": index
+                    });
+                });
             }
         }
-        return present;
+        return places;
+    }
+
+    // Island bars and Dots keep widget lists saved that they never draw: an island shows its own list instead of a center, and left and right only with satellites
+    function _widgetSections(config) {
+        if (SettingsData.isDotBarConfig(config))
+            return [];
+        if (!SettingsData.isIslandBarConfig(config))
+            return ["left", "center", "right"];
+        return SettingsData.barDrawsSection(config, "left") ? ["left", "island", "right"] : ["island"];
+    }
+
+    // The selected bar first
+    function widgetPlaces(widgetId) {
+        const places = barWidgetPlaces[widgetId] ?? [];
+        return places.filter(place => place.barId === SettingsUiState.selectedBarId).concat(places.filter(place => place.barId !== SettingsUiState.selectedBarId));
     }
 
     // barConfigs is a new object on every change to a bar, but only other widgets change the cache
-    readonly property string presentBarWidgetsKey: Object.keys(presentBarWidgets).sort().join()
+    readonly property string placedBarWidgetsKey: Object.keys(barWidgetPlaces).sort().join()
 
-    onPresentBarWidgetsKeyChanged: _refreshTranslatedCache()
+    onPlacedBarWidgetsKeyChanged: _refreshTranslatedCache()
 
     function _barLayoutSearchEntries() {
         return [["island", "Island", "view_in_ar"], ["frame", "Frame", "border_outer"]].map(([id, label, icon]) => ({
@@ -239,7 +266,7 @@ Singleton {
     function _barWidgetSearchEntries() {
         const entries = [];
         for (const widget of BarWidgetCatalog.widgets) {
-            const present = presentBarWidgets[widget.id] === true;
+            const present = widget.id in barWidgetPlaces;
             entries.push({
                 section: "",
                 label: widget.text,
@@ -255,8 +282,7 @@ Singleton {
             });
             if (!present)
                 continue;
-            const options = barWidgetOptions[BarWidgetCatalog.optionsFile(widget.id)] || [];
-            for (const option of options) {
+            for (const option of _widgetOptions(widget)) {
                 entries.push({
                     section: "",
                     label: option.label,
@@ -267,12 +293,26 @@ Singleton {
                     description: "",
                     conditionKey: option.conditionKey,
                     selects: option.selects,
+                    target: option.target,
+                    needsWidgetName: option.optionFile === generalOptionsFile,
                     runtimeType: "barWidget",
                     runtimeId: widget.id
                 });
             }
         }
         return entries;
+    }
+
+    function _widgetOptions(widget) {
+        const general = BarWidgetCatalog.configurable(widget) ? barWidgetOptions[generalOptionsFile] ?? [] : [];
+        return (barWidgetOptions[BarWidgetCatalog.optionsFile(widget.id)] ?? []).concat(general);
+    }
+
+    // The conditions of a widget's options that depend on where it sits
+    function widgetConditions(widgetId) {
+        return _widgetConditions[widgetId] ?? (_widgetConditions[widgetId] = _widgetOptions({
+                "id": widgetId
+            }).filter(option => option.selects === "widget").map(option => option.conditionKey));
     }
 
     function _indexPluginSettings(pluginId, source) {
@@ -334,6 +374,7 @@ Singleton {
                 return false;
             });
             barWidgetOptions = options;
+            _widgetConditions = {};
             _startBuild();
             indexLoaded = true;
         } catch (e) {
@@ -385,19 +426,36 @@ Singleton {
             collapsible: collapsible ?? null
         };
         registeredCards = cards;
+        _itemsByKey[settingKey] = (_itemsByKey[settingKey] ?? []).filter(card => card.item !== item).concat(cards[settingKey]);
         if (targetSection !== settingKey)
             return;
-        _expandFor(cards[settingKey]);
+        _expandFor(_shownCard(settingKey));
         scrollTimer.restart();
+    }
+
+    function _shownCard(settingKey) {
+        const cards = _itemsByKey[settingKey] ?? [];
+        for (let i = cards.length - 1; i >= 0; i--) {
+            if (cards[i].item?.visible)
+                return cards[i];
+        }
+        return registeredCards[settingKey];
     }
 
     function unregisterCard(settingKey, item) {
         if (!settingKey)
             return;
+        const left = item ? (_itemsByKey[settingKey] ?? []).filter(card => card.item !== item) : [];
+        if (left.length > 0)
+            _itemsByKey[settingKey] = left;
+        else
+            delete _itemsByKey[settingKey];
         if (item && registeredCards[settingKey] && registeredCards[settingKey].item !== item)
             return;
         var cards = Object.assign({}, registeredCards);
         delete cards[settingKey];
+        if (left.length > 0)
+            cards[settingKey] = left[left.length - 1];
         registeredCards = cards;
     }
 
@@ -407,13 +465,13 @@ Singleton {
             return "";
         const type = result.runtimeType;
         if (type === "barWidget" || type === "barWidgetAdd")
-            return _openBarWidget(result.runtimeId, type === "barWidgetAdd");
+            return _openBarWidget(result, type === "barWidgetAdd");
         if (type === "barLayout" && result.runtimeId === "island")
             _selectIsland();
         const state = result.selects ? visibility.item?.matchingState(result) : null;
         state?.select(state.modelData);
         if (result.section)
-            navigateToSection(result.section, true);
+            navigateToSection(result.target || result.section, true);
         return result.page;
     }
 
@@ -424,23 +482,36 @@ Singleton {
             SettingsUiState.selectedBarId = bar.id;
     }
 
-    function _openBarWidget(widgetId, addIfMissing) {
-        let where = SettingsData.locateBarWidget(widgetId, SettingsUiState.selectedBarId);
-        if (!where && addIfMissing) {
-            const barId = _barForNewWidget()?.id ?? "";
-            const section = BarWidgetCatalog.get(widgetId)?.section ?? "right";
-            const index = SettingsData.addBarWidget(barId, section, widgetId);
-            if (index >= 0)
-                where = {
-                    "barId": barId,
-                    "section": section,
-                    "index": index
-                };
-        }
-        if (!where)
+    function _openBarWidget(result, addIfMissing) {
+        const widgetId = result.runtimeId;
+        // The place whose page has the option, else the first one
+        let where = (result.selects ? visibility.item?.matchingState(result) : null) ?? widgetPlaces(widgetId)[0];
+        if (!where && !addIfMissing)
             return "";
+        const barId = where?.barId ?? _barForNewWidget()?.id ?? "";
+        const config = SettingsData.getBarConfig(barId);
+        const wanted = BarWidgetCatalog.get(widgetId)?.section ?? "right";
+        // An island takes the center's place, so a center widget goes to the right
+        const section = where?.section ?? (wanted === "center" && SettingsData.isIslandBarConfig(config) ? "right" : wanted);
+        // The list isn't on screen, so show the Widgets page instead of adding or opening a hidden widget
+        if (!where && !SettingsData.barDrawsSection(config, section)) {
+            SettingsUiState.selectedBarId = barId;
+            return "dankbar_widgets";
+        }
+        if (!where) {
+            const index = SettingsData.addBarWidget(barId, section, widgetId);
+            if (index < 0)
+                return "";
+            where = {
+                "barId": barId,
+                "section": section,
+                "index": index
+            };
+        }
         SettingsUiState.selectBarWidget(widgetId, where);
-        return BarWidgetCatalog.hasOptions(widgetId) ? "bar_widget" : "dankbar_widgets";
+        if (result.target)
+            navigateToSection(result.target, true);
+        return result.target || BarWidgetCatalog.hasOptions(widgetId) ? "bar_widget" : "dankbar_widgets";
     }
 
     function _islandAddable() {
@@ -460,7 +531,7 @@ Singleton {
         _stablePasses = 0;
         _lastGeometry = "";
         scrollTimer.interval = Timing.settleShort;
-        const entry = registeredCards[targetSection];
+        const entry = _shownCard(targetSection);
         if (!entry)
             return;
         _expandFor(entry);
@@ -483,7 +554,7 @@ Singleton {
     function scrollToTarget() {
         if (!targetSection)
             return;
-        const entry = registeredCards[targetSection];
+        const entry = _shownCard(targetSection);
         if (!entry || !entry.item || !entry.flickable)
             return;
         const flickable = entry.flickable;
@@ -598,6 +669,8 @@ Singleton {
             icon: item.icon || "settings",
             conditionKey: item.conditionKey,
             selects: item.selects,
+            target: item.target,
+            needsWidgetName: item.needsWidgetName,
             shown: item.shown,
             runtimeType: item.runtimeType || "",
             runtimeId: item.runtimeId || "",
@@ -843,6 +916,11 @@ Singleton {
         return entry.nameSquash.includes(query.singular) || query.words.some(word => _inName(entry, word));
     }
 
+    // "Background" is an option of every widget, so it only counts next to a widget's name
+    function _namesWidget(entry, query) {
+        return query.words.some(word => entry.pathText.includes(word.start) || entry.contextText.includes(word.start));
+    }
+
     // Once a page is called "dock", the word no longer stands for the longer "docked".
     function _startsWord(text, word) {
         if (!text.includes(word.start))
@@ -996,7 +1074,7 @@ Singleton {
             if (!_mayMatch(entry, query))
                 continue;
             const score = _matchScore(entry, query);
-            if (score === 0 || (matched && score < matchScores.fallback) || rows?.isListed(entry, pages, conditions) === false)
+            if (score === 0 || (matched && score < matchScores.fallback) || (entry.needsWidgetName && !_namesWidget(entry, query)) || rows?.isListed(entry, pages, conditions) === false)
                 continue;
             const adds = entry.runtimeType === "barWidgetAdd";
             matched = matched || (!adds && score >= matchScores.fallback);

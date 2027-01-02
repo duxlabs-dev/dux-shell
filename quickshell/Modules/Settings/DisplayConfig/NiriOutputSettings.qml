@@ -44,6 +44,7 @@ SettingsCard {
     }
 
     SettingsToggleRow {
+        settingKey: "displayNiriDrmLease"
         visible: NiriService.supports("output-drm-lease") || checked
         enabled: checked || (!root.isDisabled && DisplayConfigState.canDisableOutput())
         text: I18n.tr("VR headset (DRM lease)", "niri output toggle, offer the connector for DRM leasing")
@@ -55,6 +56,7 @@ SettingsCard {
     SettingsDropdownRow {
         readonly property var depths: [6, 8, 10, 12, 14, 16]
 
+        settingKey: "displayNiriMaxBpc"
         visible: "max_bpc" in (NiriService.outputs[root.outputName] ?? {})
         enabled: !root.isDisabled
         text: I18n.tr("Max bits per channel", "niri output dropdown, max-bpc sent to the display")

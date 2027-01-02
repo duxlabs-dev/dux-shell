@@ -627,6 +627,7 @@ Item {
 
                     SettingsTextFieldRow {
                         id: updaterCustomCommand
+                        settingKey: "updaterCustomCommand"
                         leftIconName: "terminal"
                         visible: SettingsData.updaterUseCustomCommand
                         resetKeys: ["updaterCustomCommand"]
@@ -638,6 +639,7 @@ Item {
 
                     SettingsTextFieldRow {
                         id: updaterTerminalCustomClass
+                        settingKey: "updaterTerminalAdditionalParams"
                         leftIconName: "terminal"
                         visible: SettingsData.updaterUseCustomCommand
                         resetKeys: ["updaterTerminalAdditionalParams"]
@@ -714,8 +716,9 @@ Item {
 
             SettingsTextFieldRow {
                 id: customIntervalField
+                settingKey: "systemUpdaterCustomInterval"
                 leftIconName: "timer"
-                visible: root.customIntervalSelected
+                visible: root.customIntervalSelected // search: !root.intervalOptions.some(o => o.seconds === SettingsData.updaterIntervalSeconds)
                 text: I18n.tr("Custom interval in minutes (minimum 5)")
                 placeholderText: "1440"
                 value: Math.round(SettingsData.updaterIntervalSeconds / 60).toString()

@@ -94,6 +94,8 @@ Item {
 
                 SettingsRow {
                     id: volumeStepRow
+                    settingKey: "audioWheelScrollAmount"
+                    tags: ["volume", "scroll", "wheel", "step"]
                     resetKeys: ["audioWheelScrollAmount"]
                     title: I18n.tr("Volume step")
 

@@ -608,8 +608,9 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "lockScreenVideoPath"
                     leftIconName: "folder"
-                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available
+                    visible: SettingsData.lockScreenVideoEnabled && MultimediaService.available // search: SettingsData.lockScreenVideoEnabled && !MultimediaService.unavailable
                     text: I18n.tr("Path")
                     resetKeys: ["lockScreenVideoPath"]
                     value: SettingsData.lockScreenVideoPath
@@ -704,6 +705,7 @@ Item {
                 }
 
                 SettingsRow {
+                    settingKey: "lockScreenSecurityKeyShortcut"
                     visible: SettingsData.lockScreenSecurityKeyShortcutEnabled && SettingsData.enableU2f && SettingsData.u2fMode === "or" && !root.lockU2fControlledByPrimary
                     title: I18n.tr("Key combination", "lock screen security key shortcut key combination setting")
 
@@ -762,6 +764,7 @@ Item {
                 }
 
                 SettingsRow {
+                    settingKey: "lockScreenInactiveColor"
                     title: I18n.tr("Inactive display color")
                     tags: ["lock", "screen", "inactive", "display", "color", "oled"]
                     resetKeys: ["lockScreenInactiveColor"]

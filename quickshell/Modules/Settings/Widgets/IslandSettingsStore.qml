@@ -12,6 +12,16 @@ QtObject {
         return SettingsData.getBarConfig(root.barId);
     }
 
+    // The island's own options of the bar widgets it draws itself
+    readonly property IslandWidgetOptionsStore workspaceOptions: IslandWidgetOptionsStore {
+        barId: root.barId
+        widgetType: "workspaceSwitcher"
+    }
+    readonly property IslandWidgetOptionsStore trayOptions: IslandWidgetOptionsStore {
+        barId: root.barId
+        widgetType: "systemTray"
+    }
+
     function setting(key) {
         return SettingsData.islandSetting(root.config, key);
     }

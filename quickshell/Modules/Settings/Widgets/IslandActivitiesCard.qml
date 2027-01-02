@@ -126,7 +126,7 @@ Column {
             subtitle: I18n.tr("Change where an activity sits, what it shows when collapsed and what a click opens", "island activity settings: per-source overrides description")
         }
 
-        Repeater {
+        Repeater { // search: true
             model: root.overrideSources
 
             Column {

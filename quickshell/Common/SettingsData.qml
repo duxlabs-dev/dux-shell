@@ -28,7 +28,7 @@ Singleton {
     id: root
     readonly property var log: Log.scoped("SettingsData")
 
-    readonly property int settingsConfigVersion: 56
+    readonly property int settingsConfigVersion: 57
     property var _pendingRefreshModesMigration: null
 
     enum Position {
@@ -1107,6 +1107,25 @@ Singleton {
         if (!location)
             return;
         updateBarWidget(barId, location.sectionId, location.index, patch);
+    }
+
+    // The island's own options for a bar widget type, null while none are saved.
+    function islandWidgetOptions(bc, widgetType) {
+        return islandSettings(bc).islandWidgetOptions?.[widgetType] ?? null;
+    }
+
+    function setIslandWidgetOptions(barId, widgetType, updates) {
+        const options = islandSettings(getBarConfig(barId)).islandWidgetOptions;
+        setIslandSettings(barId, {
+            islandWidgetOptions: Object.assign({}, options, {
+                [widgetType]: Object.assign({}, options?.[widgetType], updates)
+            })
+        });
+    }
+
+    // For scrolling on the bar outside its widgets: an island bar follows its island, a standard bar its switcher.
+    function barWorkspaceOptions(bc) {
+        return isIslandBarConfig(bc) ? islandWidgetOptions(bc, "workspaceSwitcher") : barWidgetEntry(bc, "workspaceSwitcher");
     }
 
     function islandSetting(bc, key) {
@@ -3152,7 +3171,7 @@ Singleton {
                 return -1;
             const configs = JSON.parse(JSON.stringify(barConfigs));
             const target = configs.find(cfg => cfg.id === barId);
-            list.splice(position, 0, entry);
+            list.splice(position, 0, Store.withIslandWidgetOptions(entry, target));
             target[listKey] = list;
             _commitIslandOwner(configs, target);
             return position;
@@ -3204,21 +3223,23 @@ Singleton {
 
     function locateBarWidget(widgetId, preferredBarId) {
         const ordered = barConfigs.filter(config => !isDotBarConfig(config)).sort((a, b) => (b.id === preferredBarId) - (a.id === preferredBarId));
+        let hidden = null;
         for (const config of ordered) {
             for (const sectionId of ["left", "center", "right"]) {
-                const list = config[sectionId + "Widgets"] ?? [];
-                for (let i = 0; i < list.length; i++) {
-                    const id = typeof list[i] === "string" ? list[i] : list[i].id;
-                    if (id === widgetId)
-                        return {
-                            "barId": config.id,
-                            "section": sectionId,
-                            "index": i
-                        };
-                }
+                const index = (config[sectionId + "Widgets"] ?? []).findIndex(entry => (typeof entry === "string" ? entry : entry.id) === widgetId);
+                if (index < 0)
+                    continue;
+                const where = {
+                    "barId": config.id,
+                    "section": sectionId,
+                    "index": index
+                };
+                if (barDrawsSection(config, sectionId))
+                    return where;
+                hidden = hidden ?? where;
             }
         }
-        return null;
+        return hidden;
     }
 
     function updateBarWidget(barId, sectionId, index, updates) {
@@ -3259,8 +3280,10 @@ Singleton {
         if ((config.screenPreferences ?? []).length === 0)
             target.screenPreferences = ["all"];
         _stashIslandWidget(target);
-        if (wantIsland)
+        if (wantIsland) {
+            Store.withIslandWidgetOptions(target, target);
             _evictIslandWidgets(configs, target);
+        }
         _commitBarConfigs(configs);
     }
 
@@ -3564,6 +3587,11 @@ Singleton {
 
     function isDotBarConfig(bc) {
         return !!bc && bc.dot === true;
+    }
+
+    // Whether a bar's left, center or right list is on screen, instead of only saved. An island takes the center's place.
+    function barDrawsSection(bc, sectionId) {
+        return !isIslandBarConfig(bc) || (sectionId !== "center" && !isDotBarConfig(bc) && !!islandSetting(bc, "islandSatellitesEnabled"));
     }
 
     // The dot is a companion, not a layout: the first enable clones the base bar so it inherits its look.

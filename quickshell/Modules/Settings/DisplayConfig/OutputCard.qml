@@ -209,6 +209,7 @@ Column {
         }
 
         SettingsToggleRow {
+            settingKey: "displayOutputVrr"
             visible: root.isActive && root.vrrSupported && !CompositorService.isHyprland && !CompositorService.isNiri
             text: I18n.tr("Variable refresh rate")
             checked: {
@@ -229,6 +230,7 @@ Column {
             // Index - 1 is the Lua vrr value; -1 leaves it unset so misc:vrr applies.
             readonly property var modeLabels: [I18n.tr("Default (Global)"), I18n.tr("Off"), I18n.tr("On", "adjective, enabled state"), I18n.tr("Fullscreen only")]
 
+            settingKey: "displayOutputVrr"
             visible: root.isActive && CompositorService.isHyprland && (hyprlandCaps !== null || root.vrrSupported)
             enabled: capable
             text: I18n.tr("Variable refresh rate")
@@ -244,6 +246,7 @@ Column {
         }
 
         SettingsDropdownRow {
+            settingKey: "displayOutputVrr"
             visible: root.isActive && root.vrrSupported && CompositorService.isNiri
             text: I18n.tr("Variable refresh rate")
             options: [I18n.tr("Off"), I18n.tr("On"), I18n.tr("On-demand", "variable refresh rate option on niri")]
@@ -267,6 +270,7 @@ Column {
             readonly property var iccInfo: ICCService.status[root.outputName]
             readonly property bool hasProfile: iccInfo !== undefined
 
+            settingKey: "displayOutputColorProfile"
             visible: root.hasColorControls
             title: I18n.tr("Color Profile", "Display Config output card label for the per-monitor ICC profile row")
             subtitle: {
@@ -308,6 +312,7 @@ Column {
         SettingsSliderRow {
             readonly property int outputTemperature: ICCService.outputTemps[root.outputName] ?? 0
 
+            settingKey: "displayOutputColorTemperature"
             visible: root.hasColorControls
             text: I18n.tr("Color Temperature", "Color Temperature")
             valueLabel: outputTemperature === 0 && !dragging ? I18n.tr("Default", "Default") : ""

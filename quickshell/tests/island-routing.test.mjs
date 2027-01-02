@@ -15,6 +15,7 @@ function functions(source, indent, context) {
 
 const settingsSource = readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8");
 const widgetDefaults = loadScript(new URL("../Common/settings/BarWidgetDefaults.js", import.meta.url));
+const store = loadScript(new URL("../Common/settings/SettingsStore.js", import.meta.url));
 const plain = value => JSON.parse(JSON.stringify(value));
 const islandDashActivities = ["home", "media", "weather", "wallpaper"];
 
@@ -134,6 +135,7 @@ const islandWidget = values => ({ id: "island", enabled: true, ...values });
 function hostedSettings(barConfigs, extra = {}) {
     const settings = functions(settingsSource, "    ", vm.createContext({
         Quickshell: { screens: [{ name: "internal" }] },
+        Store: store,
         lastUsedBarByScreen: {},
         islandDashActivities,
         islandDefaults: widgetDefaults.ISLAND_DEFAULTS,
@@ -312,6 +314,65 @@ test("island settings write to the config for islands and to the widget entry fo
     settings.barConfigs.push({ id: "plain" });
     settings.setIslandSettings("plain", { islandOuterGap: 1 });
     assert.deepEqual(plain(configs[2]), { id: "plain" }, "a bar without the widget takes no island settings");
+});
+
+test("an island keeps its widget options apart from the bar's own widgets", () => {
+    const switcher = { id: "workspaceSwitcher", reverseScrolling: true };
+    const settings = hostedSettings([{ id: "island", island: true, leftWidgets: [switcher] }, { id: "bar", leftWidgets: [switcher, "island"] }]);
+    const bar = id => settings.barConfigs.find(cfg => cfg.id === id);
+
+    assert.equal(settings.islandWidgetOptions(bar("island"), "workspaceSwitcher"), null);
+    for (const id of ["island", "bar"]) {
+        settings.setIslandWidgetOptions(id, "workspaceSwitcher", { workspacePaddingCount: 5, reverseScrolling: true });
+        settings.setIslandWidgetOptions(id, "systemTray", { trayMaxVisibleItems: 2 });
+        settings.setIslandWidgetOptions(id, "workspaceSwitcher", { reverseScrolling: false });
+    }
+    const saved = { workspaceSwitcher: { workspacePaddingCount: 5, reverseScrolling: false }, systemTray: { trayMaxVisibleItems: 2 } };
+    assert.deepEqual(plain(settings.barConfigs), [
+        { id: "island", island: true, leftWidgets: [switcher], islandWidgetOptions: saved },
+        { id: "bar", leftWidgets: [switcher, { id: "island", enabled: true, islandWidgetOptions: saved }] }
+    ]);
+    assert.deepEqual(plain(settings.islandWidgetOptions(bar("bar"), "workspaceSwitcher")), saved.workspaceSwitcher);
+    assert.deepEqual(plain(settings.barWorkspaceOptions(bar("island"))), saved.workspaceSwitcher, "the strip of an island bar scrolls by the island's options");
+    assert.deepEqual(plain(settings.barWorkspaceOptions(bar("bar"))), switcher, "a standard bar scrolls by its own switcher");
+});
+
+test("a new island starts with the options of its bar's widgets and keeps them from then on", () => {
+    const switcher = { id: "workspaceSwitcher", reverseScrolling: true, showWorkspaceApps: true };
+    const settings = hostedSettings([{ id: "a", leftWidgets: [switcher] }, { id: "b", leftWidgets: [switcher] }, { id: "reset", leftWidgets: [switcher], islandWidgetOptions: {} }]);
+    settings._sharesScreen = () => false;
+    const byId = id => settings.barConfigs.find(cfg => cfg.id === id);
+    const options = { workspaceSwitcher: { reverseScrolling: true } };
+
+    settings.setBarIsland("a", true, true);
+    assert.equal(byId("a").islandWidgetOptions, undefined, "a dot reads none of them");
+    settings.setBarIsland("a", true);
+    assert.deepEqual(plain(byId("a").islandWidgetOptions), options);
+    settings.setBarIsland("a", false);
+    settings.updateBarWidget("a", "left", 0, { reverseScrolling: false });
+    settings.setBarIsland("a", true);
+    assert.deepEqual(plain(byId("a").islandWidgetOptions), options, "switching back and forth keeps the island's own");
+    settings.setBarIsland("reset", true);
+    assert.deepEqual(plain(byId("reset").islandWidgetOptions), {}, "a reset island stays on its defaults");
+
+    settings.addBarWidget("b", "center", "island");
+    assert.deepEqual(plain(byId("b").centerWidgets), [{ id: "island", enabled: true, islandWidgetOptions: options }]);
+    assert.deepEqual(plain(byId("b").leftWidgets), [switcher]);
+});
+
+test("a widget on a bar that shows it is found before a hidden one", () => {
+    const settings = hostedSettings([{ id: "dot", dot: true, leftWidgets: ["clock"] }, { id: "island", island: true, islandSatellitesEnabled: false, leftWidgets: ["clock", "battery"] }, { id: "bar", rightWidgets: ["clock"] }, { id: "second", rightWidgets: ["clock"] }]);
+    const found = (widgetId, preferred) => settings.locateBarWidget(widgetId, preferred)?.barId;
+    assert.equal(found("clock", "island"), "bar");
+    assert.equal(found("clock", "second"), "second", "the preferred bar still wins among bars that show it");
+    assert.equal(found("battery", "bar"), "island", "a hidden one is the last resort");
+    settings.barConfigs[1].islandSatellitesEnabled = true;
+    assert.equal(found("clock", "island"), "island");
+
+    // Satellites never include the center list, the island sits there
+    settings.barConfigs = [{ id: "island", island: true, islandSatellitesEnabled: true, centerWidgets: ["clock", "weather"], rightWidgets: ["weather"] }, { id: "bar", centerWidgets: ["clock"] }];
+    assert.equal(found("clock", "island"), "bar");
+    assert.deepEqual(plain(settings.locateBarWidget("weather", "island")), { barId: "island", section: "right", index: 0 });
 });
 
 test("adding the island widget is exclusive per screen and refused across an island-layout bar", () => {

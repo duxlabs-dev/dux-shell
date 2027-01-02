@@ -198,7 +198,7 @@ Item {
         SettingsCard {
             title: I18n.tr("Status")
             settingKey: "networkFirewall"
-            tags: ["firewall", "firewalld", "ufw", "network", "security", "ports", "rules", "zone"]
+            tags: ["firewall", "firewalld", "ufw", "network", "security", "ports", "rules", "zone", "incoming", "outgoing", "traffic"]
 
             SettingsRow {
                 iconName: FirewallService.active ? "shield" : "remove_moderator"

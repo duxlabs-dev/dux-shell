@@ -104,6 +104,7 @@ Item {
                 }
 
                 SettingsRow {
+                    settingKey: "m3ElevationCustomColor"
                     title: I18n.tr("Custom color")
                     visible: SettingsData.m3ElevationColorMode === "custom"
                     resetKeys: ["m3ElevationCustomColor"]
@@ -238,6 +239,7 @@ Item {
             }
 
             SettingsToggleCard {
+                settingKey: "barShadowOverride"
                 tags: ["shadow", "override", "custom"]
                 title: I18n.tr("Override")
                 enabled: !bar.selectedBarFrameSanitized
@@ -256,6 +258,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barShadowIntensity"
                     tags: ["shadow", "blur", "radius"]
                     text: I18n.tr("Intensity", "shadow intensity slider")
                     minimum: 0
@@ -268,6 +271,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "barShadowOpacity"
                     text: I18n.tr("Opacity")
                     resetStore: bar
                     resetKeys: ["shadowOpacity"]

@@ -235,18 +235,21 @@ Item {
                 iconName: "public"
 
                 AppSelector {
+                    settingKey: "defaultAppWebBrowser"
                     text: I18n.tr("Web browser")
                     tags: ["web", "browser", "internet", "links", "html"]
                     category: root.appCategory.WebBrowser
                 }
 
                 AppSelector {
+                    settingKey: "defaultAppMail"
                     text: I18n.tr("Mail", "Mail")
                     category: root.appCategory.Mail
                     tags: ["mail", "email", "mailto"]
                 }
 
                 AppSelector {
+                    settingKey: "defaultAppMaps"
                     text: I18n.tr("Maps", "Maps")
                     category: root.appCategory.Maps
                     tags: ["maps", "geo", "location"]
@@ -262,21 +265,25 @@ Item {
                 iconName: "terminal"
 
                 AppSelector {
+                    settingKey: "defaultAppFileManager"
                     text: I18n.tr("File manager")
                     tags: ["file", "manager", "directory", "sftp"]
                     category: root.appCategory.FileManager
                 }
                 AppSelector {
+                    settingKey: "defaultAppTerminal"
                     text: I18n.tr("Terminal", "Terminal")
                     category: root.appCategory.Terminal
                     tags: ["terminal", "console", "xdg-terminal-exec"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppCalendar"
                     text: I18n.tr("Calendar", "Calendar")
                     category: root.appCategory.Calendar
                     tags: ["calendar", "events"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppArchiveManager"
                     text: I18n.tr("Archive manager", "default app selector label for archive manager program for zip and tar files")
                     category: root.appCategory.ArchiveManager
                     tags: ["archive", "zip", "tar", "compress"]
@@ -292,26 +299,31 @@ Item {
                 iconName: "edit_document"
 
                 AppSelector {
+                    settingKey: "defaultAppTextEditor"
                     text: I18n.tr("Text editor")
                     category: root.appCategory.TextEditor
                     tags: ["text", "editor"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppPdfReader"
                     text: I18n.tr("PDF reader")
                     category: root.appCategory.PDFReader
                     tags: ["pdf", "reader"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppWordProcessor"
                     text: I18n.tr("Word processor", "default app selector label for word processor program")
                     category: root.appCategory.WordProcessor
                     tags: ["word", "document", "docs", "office", "writer"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppSpreadsheet"
                     text: I18n.tr("Spreadsheet", "default app selector label for spreadsheet program")
                     category: root.appCategory.Spreadsheet
                     tags: ["spreadsheet", "excel", "calc", "csv", "office"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppPresentation"
                     text: I18n.tr("Presentation", "default app selector label for slide presentation program, not presentation mode")
                     category: root.appCategory.Presentation
                     tags: ["presentation", "powerpoint", "ppt", "slides", "office"]
@@ -326,16 +338,19 @@ Item {
                 title: I18n.tr("Multimedia", "Multimedia")
                 iconName: "movie"
                 AppSelector {
+                    settingKey: "defaultAppImageViewer"
                     text: I18n.tr("Image viewer")
                     category: root.appCategory.ImageViewer
                     tags: ["image", "viewer"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppVideoPlayer"
                     text: I18n.tr("Video player")
                     category: root.appCategory.VideoPlayer
                     tags: ["video", "player"]
                 }
                 AppSelector {
+                    settingKey: "defaultAppMusicPlayer"
                     text: I18n.tr("Music player")
                     category: root.appCategory.MusicPlayer
                     tags: ["music", "player", "audio"]
