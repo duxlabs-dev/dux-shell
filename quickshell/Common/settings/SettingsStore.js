@@ -1056,7 +1056,7 @@ function withIslandWidgetOptions(island, bar) {
     });
 }
 
-// Migration: can be removed after a few releases. v56: islands stop reading options from the first matching widget on their bar and get their own copy.
+// Migration: can be removed after a few releases. v57: islands stop reading options from the first matching widget on their bar and get their own copy.
 function migrateIslandWidgetOptions(settings) {
     for (const bar of Array.isArray(settings.barConfigs) ? settings.barConfigs : []) {
         if (!isObject(bar))
