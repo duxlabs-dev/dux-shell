@@ -51,8 +51,8 @@ Item {
 
             SettingsCard {
 
-                SettingsEmptyRow {
-                    text: I18n.tr("Apps that register global shortcuts appear here.", "global shortcuts settings page empty state")
+                SettingsRow {
+                    subtitle: I18n.tr("Apps that register global shortcuts appear here.", "global shortcuts settings page empty state")
                 }
             }
         }
@@ -71,7 +71,7 @@ Item {
                     text: I18n.tr("Remove all shortcuts")
                     iconName: "delete"
                     buttonHeight: Theme.buttonHeightXS
-                    variant: "text"
+                    variant: "tonal"
                     onClicked: root.confirmRemoveAll(appCard.modelData.id, appCard.appName)
                 }
 

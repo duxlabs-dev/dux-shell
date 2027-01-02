@@ -125,6 +125,9 @@ DModal {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.max(70, closeText.contentWidth + Theme.spacingM * 2)
                         height: 36
+                        Accessible.role: Accessible.Button
+                        Accessible.name: closeText.text
+                        Accessible.onPressAction: root.hideDialog()
                         radius: Theme.cornerRadius
                         color: closeArea.containsMouse ? Qt.darker(Theme.primary, 1.1) : Theme.primary
 

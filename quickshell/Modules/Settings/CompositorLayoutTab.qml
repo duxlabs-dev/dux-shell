@@ -142,37 +142,9 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
             visibleCondition: layoutInclude.compositorSupported
         }
 
-        StyledRect {
-            width: parent.width
-            height: xrayConflictRow.implicitHeight + Theme.spacingL * 2
-            radius: Theme.cornerRadius
-            color: Theme.withAlpha(Theme.primary, 0.15)
-            border.color: Theme.withAlpha(Theme.primary, 0.3)
-            border.width: Theme.outlineWidth
+        SettingsSetupBanner {
             visible: root.xrayConflictSource !== ""
-
-            Row {
-                id: xrayConflictRow
-                anchors.fill: parent
-                anchors.margins: Theme.spacingL
-                spacing: Theme.spacingM
-
-                DIcon {
-                    name: "warning"
-                    size: Theme.iconSize
-                    color: Theme.primary
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                StyledText {
-                    width: parent.width - Theme.iconSize - Theme.spacingM
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: I18n.tr("An xray rule at %1 may conflict with the Xray settings below", "compositor layout warning, %1 is a config location").arg(root.xrayConflictSource)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-            }
+            text: I18n.tr("An xray rule at %1 may conflict with the Xray settings below", "compositor layout warning, %1 is a config location").arg(root.xrayConflictSource)
         }
 
         SettingsDeferred {
@@ -292,7 +264,6 @@ awk '$1 == "xray" { print FILENAME ":" FNR; exit }' $files 2>/dev/null`;
 
                 SettingsNoteRow {
                     visible: UmbrielService.layoutShadowed.length > 0
-                    noteIconName: "warning"
                     text: I18n.tr("Your config.toml overrides DMS layout settings: %1", "warning listing keys from Umbriel's config.toml that override DMS-generated settings").arg(UmbrielService.layoutShadowed.join(", "))
                 }
 

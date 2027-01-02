@@ -127,6 +127,7 @@ Item {
     Notifications.NotificationCard {
         id: collapsedCard
         width: parent.width
+        height: root.isAnimating ? root.height : targetHeight
         surfaceColor: root.cardSurfaceColor
         chipColor: root.cardChipColor
         visible: !root.expanded

@@ -362,15 +362,10 @@ BasePill {
 
     onWheel: wheelEvent => battery.handleBatteryWheel(wheelEvent)
 
-    MouseArea {
-        x: -battery.leftMargin
-        y: -battery.topMargin
-        width: battery.width + battery.leftMargin + battery.rightMargin
-        height: battery.height + battery.topMargin + battery.bottomMargin
-        cursorShape: Qt.PointingHandCursor
+    BarPillMouseArea {
+        pill: battery
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onPressed: mouse => {
-            battery.triggerRipple(this, mouse.x, mouse.y);
             if (mouse.button === Qt.LeftButton) {
                 toggleBatteryPopup();
             } else if (mouse.button === Qt.RightButton) {

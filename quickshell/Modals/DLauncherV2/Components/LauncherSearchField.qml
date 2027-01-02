@@ -59,7 +59,6 @@ DSearchField {
     textColor: Theme.onSurface
     font.pixelSize: Theme.fontSizeLarge
     backgroundColor: flat ? "transparent" : Theme.chipSurface
-    normalBorderColor: flat ? "transparent" : Theme.outlineVariant
     leadingContent: pluginName ? pluginBadge : null
     rightAccessoryWidth: modeViewport.visible ? modeViewport.width + Theme.spacingS : 0
 

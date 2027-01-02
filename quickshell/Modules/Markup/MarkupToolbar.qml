@@ -106,6 +106,11 @@ Row {
             width: Theme.iconSize
             height: Theme.iconSize
             anchors.verticalCenter: parent?.verticalCenter
+            Accessible.role: Accessible.RadioButton
+            Accessible.name: modelData.toString()
+            Accessible.checkable: true
+            Accessible.checked: selected
+            Accessible.onPressAction: root.target.strokeColor = modelData
 
             DColorSwatch {
                 anchors.centerIn: parent
@@ -137,7 +142,7 @@ Row {
         iconSize: Theme.chipIconSize
         iconColor: Theme.surfaceText
         enabled: root.target.canUndo
-        tooltipText: I18n.tr("Undo", "screenshot markup, reverts the last edit")
+        Accessible.name: I18n.tr("Undo", "screenshot markup, reverts the last edit")
         onClicked: root.target.undo()
     }
 
@@ -146,7 +151,7 @@ Row {
         iconSize: Theme.chipIconSize
         iconColor: Theme.surfaceText
         enabled: root.target.canRedo
-        tooltipText: I18n.tr("Redo", "screenshot markup, reapplies the last undone edit")
+        Accessible.name: I18n.tr("Redo", "screenshot markup, reapplies the last undone edit")
         onClicked: root.target.redo()
     }
 }

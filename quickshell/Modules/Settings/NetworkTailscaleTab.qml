@@ -201,7 +201,6 @@ Item {
                             buttonSize: Theme.iconButtonSize
                             iconName: "content_copy"
                             iconColor: Theme.surfaceText
-                            tooltipText: I18n.tr("Copy")
                             Accessible.name: I18n.tr("Copy")
                             onClicked: networkTailscaleTab.copyText(networkTailscaleTab.operatorCommand)
                         }
@@ -296,8 +295,8 @@ Item {
                             visible: !accountRow.isCurrent
                             buttonSize: Theme.iconButtonSize
                             iconName: confirming ? "warning" : "person_remove"
-                            tooltipText: confirming ? I18n.tr("Confirm") : I18n.tr("Remove")
-                            Accessible.name: tooltipText
+                            tooltipText: confirming ? I18n.tr("Confirm") : null
+                            Accessible.name: confirming ? I18n.tr("Confirm") : I18n.tr("Remove")
                             onDeleteRequested: networkTailscaleTab.runOn(accountRow.profileId, done => TailscaleService.removeProfile(accountRow.profileId, done))
                         }
                     }
@@ -440,9 +439,9 @@ Item {
             SettingsCard {
                 title: I18n.tr("Devices")
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: TailscaleService.allPeersList.length === 0
-                    text: I18n.tr("No peers found")
+                    subtitle: I18n.tr("No peers found")
                 }
 
                 Repeater {

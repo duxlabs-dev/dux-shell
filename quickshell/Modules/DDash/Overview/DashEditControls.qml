@@ -77,7 +77,7 @@ Item {
         property real labelWidth: labelTextWidth
         readonly property real labeledWidth: Math.max(minimumWidth, iconSize + Theme.spacingS + labelWidth + horizontalPadding * 2)
         text: root.iconOnly ? "" : label
-        tooltipText: root.iconOnly ? label : null
+        Accessible.name: label
         buttonHeight: Theme.buttonHeightS
 
         LabelMeasure {
@@ -97,7 +97,8 @@ Item {
         labelWidth: Math.max(labelTextWidth, confirmMeasure.implicitWidth)
         text: root.iconOnly ? "" : armed ? confirmLabel : label
         reserveText: root.iconOnly ? "" : armed ? label : confirmLabel
-        tooltipText: armed ? confirmLabel : root.iconOnly ? label : null
+        tooltipText: root.iconOnly ? Accessible.name : null
+        Accessible.name: armed ? confirmLabel : label
         backgroundColor: armed ? armedColor : Theme.buttonBg
         textColor: armed ? armedTextColor : Theme.buttonText
 

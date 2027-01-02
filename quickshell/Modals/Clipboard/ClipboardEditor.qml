@@ -249,8 +249,6 @@ Item {
             leftIconName: "edit"
             placeholderText: I18n.tr("Edit clipboard text")
             backgroundColor: Theme.floatingWindowFieldColor
-            normalBorderColor: Theme.outlineMedium
-            focusedBorderColor: Theme.primary
             keyForwardTargets: [editorKeyHandler]
 
             onTextEdited: root.editorText = text
@@ -306,7 +304,7 @@ Item {
                 DIconButton {
                     variant: "filled"
                     iconName: saveMenu.visible ? "expand_less" : "expand_more"
-                    tooltipText: I18n.tr("Save")
+                    Accessible.name: I18n.tr("Save")
                     onClicked: root.toggleSaveMenu()
                 }
             }

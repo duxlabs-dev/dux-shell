@@ -98,7 +98,6 @@ Item {
                     title: I18n.tr("Volume step")
 
                     DTextField {
-                        outlined: true
                         leftIconName: "volume_up"
                         width: Theme.fieldHeight * 2
                         anchors.verticalCenter: parent.verticalCenter
@@ -139,6 +138,7 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 title: I18n.tr("Lyrics providers", "Lyrics source priority settings")
+                description: I18n.tr("Higher providers take priority. Turn all off to use local lyrics only.")
                 settingKey: "mediaLyricsProviders"
                 tags: ["lyrics", "provider", "priority", "order", "source", "lrclib", "better lyrics", "unison", "lyricsplus", "kugou", "youtube music"]
 
@@ -147,11 +147,6 @@ Item {
                     tooltipText: I18n.tr("Reset to default")
                     enabled: !SettingsData.isDefault(["mediaLyricsProviders"])
                     onClicked: SettingsData.resetToDefault(["mediaLyricsProviders"])
-                }
-
-                SettingsRow {
-                    title: I18n.tr("Drag to reorder")
-                    subtitle: I18n.tr("Higher providers take priority. Turn all off to use local lyrics only.")
                 }
 
                 SettingsReorderList {
@@ -188,7 +183,7 @@ Item {
 
             SettingsTextFieldRow {
                 id: excludeEditor
-                leftIconName: "apps"
+                leftIconName: "music_off"
                 text: I18n.tr("Name")
                 description: I18n.tr("Matches player identity or desktop file name, case-insensitive")
                 placeholderText: I18n.tr("App name or identity (e.g., firefox)")
@@ -230,9 +225,9 @@ Item {
                 }
             }
 
-            SettingsEmptyRow {
+            SettingsRow {
                 visible: !SettingsData.mediaExcludePlayers?.length
-                text: I18n.tr("No excluded players configured")
+                subtitle: I18n.tr("No excluded players configured")
             }
         }
     }

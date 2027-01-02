@@ -149,19 +149,16 @@ DDialog {
         id: passwordField
 
         width: parent.width
-        outlined: true
-        controlHeight: Theme.fieldHeightLarge
+        backgroundColor: Theme.hostChipSurface
         labelText: root.inputPromptLabel || I18n.tr("Password")
         isError: PolkitService.authFailed
-        supportingText: isError ? I18n.tr("Authentication failed - try again") : ""
+        errorText: I18n.tr("Authentication failed - try again")
         leftIconName: root.polkitPamHasFprint ? "fingerprint" : "lock"
-        font.pixelSize: Theme.fontSizeMedium
-        textColor: Theme.surfaceText
         text: root.passwordInput
         showPasswordToggle: !(root.currentFlow?.responseVisible ?? false)
         echoMode: (root.currentFlow?.responseVisible ?? false) || passwordVisible ? TextInput.Normal : TextInput.Password
         placeholderText: ""
-        enabled: !root.isLoading
+        readOnly: root.isLoading
         onTextEdited: root.passwordInput = text
         onAccepted: root.submitAuth()
     }

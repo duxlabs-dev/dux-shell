@@ -386,10 +386,9 @@ Item {
                         spacing: Theme.spacingS
 
                         DButton {
-                            variant: "outlined"
+                            variant: "text"
                             buttonHeight: Theme.buttonHeightXS
                             text: I18n.tr("Keep My Edits")
-                            textColor: Theme.surfaceText
                             onClicked: root.resolveConflictKeepEdits()
                         }
 

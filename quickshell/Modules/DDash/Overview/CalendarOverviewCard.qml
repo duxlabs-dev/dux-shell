@@ -405,6 +405,7 @@ Card {
                 anchors.left: parent.left
                 visible: !root.wide
                 iconName: I18n.isRtl ? "arrow_forward" : "arrow_back"
+                Accessible.name: I18n.tr("Back")
                 onClicked: root.showEventDetails = false
             }
 
@@ -950,7 +951,6 @@ Card {
             font.pixelSize: Theme.fontSizeSmall
             backgroundColor: "transparent"
             borderWidth: 0
-            focusedBorderWidth: 0
             topPadding: 0
             bottomPadding: 0
             text: taskItem.modelData?.title ?? ""

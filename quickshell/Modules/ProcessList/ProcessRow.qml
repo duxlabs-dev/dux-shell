@@ -89,7 +89,7 @@ DListItem {
         iconSize: Theme.iconSizeSmall
         iconName: I18n.isRtl ? "chevron_left" : "chevron_right"
         rotation: root.groupOpen ? (I18n.isRtl ? -90 : 90) : 0
-        tooltipText: root.groupOpen ? I18n.tr("Collapse") : I18n.tr("Expand")
+        Accessible.name: root.groupOpen ? I18n.tr("Collapse") : I18n.tr("Expand")
         onClicked: root.groupToggled()
     }
 

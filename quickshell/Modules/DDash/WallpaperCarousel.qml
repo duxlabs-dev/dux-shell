@@ -108,8 +108,16 @@ Item {
             readonly property real distance: Math.min(1, Math.abs(offset))
             readonly property bool selected: modelData === root.currentWallpaper
 
+            function pick() {
+                root.indexRequested(index);
+                root.activated(modelData);
+            }
+
             width: root.itemWidth
             height: list.height
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData.split("/").pop()
+            Accessible.onPressAction: pick()
             scale: 1 - (1 - DashMetrics.carouselSideScale) * distance
             opacity: 1 - (1 - DashMetrics.carouselSideAlpha) * distance
             z: -Math.abs(offset)
@@ -186,10 +194,7 @@ Item {
                 StateLayer {
                     cornerRadius: frame.radius
                     stateColor: Theme.primary
-                    onClicked: {
-                        root.indexRequested(slide.index);
-                        root.activated(slide.modelData);
-                    }
+                    onClicked: slide.pick()
                 }
             }
         }

@@ -185,7 +185,7 @@ Item {
             visible: profileRow.profile.canModify
             iconName: "delete"
             iconColor: Theme.error
-            tooltipText: I18n.tr("Forget")
+            Accessible.name: I18n.tr("Forget")
             onClicked: forgetConfirm.showWithOptions({
                 title: I18n.tr("Forget"),
                 message: I18n.tr("Forget \"%1\"?").arg(profileRow.profile.id),
@@ -215,7 +215,7 @@ Item {
 
                 SettingsRow {
                     visible: root.loaded && root.groups.length === 0
-                    title: I18n.tr("No profiles")
+                    subtitle: I18n.tr("No profiles")
                 }
 
                 Repeater {

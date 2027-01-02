@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -102,16 +103,9 @@ BasePill {
         }
     }
 
-    MouseArea {
+    BarPillMouseArea {
         z: 1
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
-        cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => {
-            root.triggerRipple(this, mouse.x, mouse.y);
-        }
+        pill: root
         onClicked: KeyboardLayoutService.cycle()
     }
 }

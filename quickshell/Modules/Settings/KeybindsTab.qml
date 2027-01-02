@@ -422,7 +422,7 @@ Item {
                     }
                 }
 
-                StyledRect {
+                SettingsSetupBanner {
                     id: warningBox
 
                     readonly property var status: KeybindsService.dmsStatus
@@ -430,77 +430,36 @@ Item {
                     readonly property bool showWarning: !showLegacy && status.included && status.overriddenBy > 0
                     readonly property bool showSetup: !showLegacy && !status.included
 
-                    width: parent.width
-                    height: warningSection.implicitHeight + Theme.spacingL * 2
-                    radius: Theme.cornerRadius
-                    color: Theme.withAlpha(Theme.primary, 0.15)
-                    border.color: Theme.withAlpha(Theme.primary, 0.3)
-                    border.width: Theme.outlineWidth
                     visible: (showLegacy || showWarning || showSetup) && !KeybindsService.loading
-
-                    Row {
-                        id: warningSection
-                        anchors.fill: parent
-                        anchors.margins: Theme.spacingL
-                        spacing: Theme.spacingM
-
-                        DIcon {
-                            name: warningBox.showWarning ? "info" : "warning"
-                            size: Theme.iconSize
-                            color: Theme.primary
-                            anchors.verticalCenter: parent.verticalCenter
+                    iconName: showWarning ? "info" : "warning"
+                    title: {
+                        if (warningBox.showLegacy)
+                            return I18n.tr("%1 not found").arg("hyprland.lua");
+                        if (warningBox.showSetup)
+                            return I18n.tr("First Time Setup");
+                        if (warningBox.showWarning)
+                            return I18n.tr("Possible override conflicts");
+                        return "";
+                    }
+                    text: {
+                        if (warningBox.showLegacy)
+                            return I18n.tr("Run %1 to create it before changing these settings.", "hyprland.lua missing warning, %1 is a command").arg("dms setup");
+                        if (warningBox.showSetup)
+                            return I18n.tr("Click 'Setup' to create %1 and add include to your compositor config.", "include setup banner, %1 is the dms config file name").arg("dms/binds");
+                        if (warningBox.showWarning) {
+                            const count = warningBox.status.overriddenBy;
+                            return (count === 1 ? I18n.tr("%1 DMS bind may be overridden by config binds that come after the include.", "singular, keybinds warning, %1 is 1") : I18n.tr("%1 DMS binds may be overridden by config binds that come after the include.", "plural, keybinds warning, %1 is a count")).arg(count);
                         }
+                        return "";
+                    }
+                    actionText: setupActionText
+                    actionEnabled: !KeybindsService.fixing
+                    onActionClicked: KeybindsService.fixDmsBindsInclude()
 
-                        Column {
-                            width: parent.width - Theme.iconSize - (fixButton.visible ? fixButton.width + Theme.spacingM : 0) - Theme.spacingM
-                            spacing: Theme.spacingXS
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            StyledText {
-                                text: {
-                                    if (warningBox.showLegacy)
-                                        return I18n.tr("%1 not found").arg("hyprland.lua");
-                                    if (warningBox.showSetup)
-                                        return I18n.tr("First Time Setup");
-                                    if (warningBox.showWarning)
-                                        return I18n.tr("Possible override conflicts");
-                                    return "";
-                                }
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.weight: Theme.fontWeightMedium
-                                color: Theme.primary
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
-
-                            StyledText {
-                                text: {
-                                    if (warningBox.showLegacy)
-                                        return I18n.tr("Run %1 to create it before changing these settings.", "hyprland.lua missing warning, %1 is a command").arg("dms setup");
-                                    if (warningBox.showSetup)
-                                        return I18n.tr("Click 'Setup' to create %1 and add include to your compositor config.", "include setup banner, %1 is the dms config file name").arg("dms/binds");
-                                    if (warningBox.showWarning) {
-                                        const count = warningBox.status.overriddenBy;
-                                        return (count === 1 ? I18n.tr("%1 DMS bind may be overridden by config binds that come after the include.", "singular, keybinds warning, %1 is 1") : I18n.tr("%1 DMS binds may be overridden by config binds that come after the include.", "plural, keybinds warning, %1 is a count")).arg(count);
-                                    }
-                                    return "";
-                                }
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.surfaceVariantText
-                                wrapMode: Text.WordWrap
-                                width: parent.width
-                                horizontalAlignment: Text.AlignLeft
-                            }
-                        }
-
-                        DButton {
-                            id: fixButton
-                            visible: warningBox.showSetup
-                            text: KeybindsService.fixing ? I18n.tr("Setting up...") : I18n.tr("Setup", "verb, button that creates the dms include config file")
-                            enabled: !KeybindsService.fixing
-                            anchors.verticalCenter: parent.verticalCenter
-                            onClicked: KeybindsService.fixDmsBindsInclude()
-                        }
+                    readonly property string setupActionText: {
+                        if (!showSetup)
+                            return "";
+                        return KeybindsService.fixing ? I18n.tr("Setting up...") : I18n.tr("Setup", "verb, button that creates the dms include config file");
                     }
                 }
 
@@ -529,9 +488,9 @@ Item {
                             }
                         }
 
-                        SettingsEmptyRow {
+                        SettingsRow {
                             visible: !keybindsTab.initialLoading && keybindsTab._filteredBinds.length === 0
-                            text: I18n.tr("No keybinds found")
+                            subtitle: I18n.tr("No keybinds found")
                         }
                     }
                 }

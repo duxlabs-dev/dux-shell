@@ -1013,7 +1013,7 @@ Singleton {
     property bool notificationHistorySaveCritical: Spec.SPEC.notificationHistorySaveCritical.def
     property var notificationRules: Spec.SPEC.notificationRules.def
     property bool notificationDndAllowCritical: Spec.SPEC.notificationDndAllowCritical.def
-    property bool crashDialogEnabled: Spec.SPEC.crashDialogEnabled.def
+    property bool crashNotificationsEnabled: Spec.SPEC.crashNotificationsEnabled.def
     property bool crashDebuginfodEnabled: Spec.SPEC.crashDebuginfodEnabled.def
     property var crashMutedPrograms: Spec.SPEC.crashMutedPrograms.def
     property bool notificationDndWhileScreenSharing: Spec.SPEC.notificationDndWhileScreenSharing.def

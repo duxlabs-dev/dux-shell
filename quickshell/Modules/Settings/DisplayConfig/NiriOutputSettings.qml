@@ -133,122 +133,118 @@ SettingsCard {
     }
 
     SettingsRow {
+        id: layoutRow
+
         settingKey: "displayNiriLayout"
         title: I18n.tr("Layout overrides")
         enabled: !root.isDisabled
+    }
 
-        body: Column {
-            width: parent.width
-            spacing: Theme.spacingM
+    SettingsFieldRow {
+        enabled: !root.isDisabled
+        highlighted: layoutRow.highlighted
 
-            Row {
-                width: parent.width
-                spacing: Theme.spacingM
-
-                DTextField {
-                    outlined: true
-                    leftIconName: "space_dashboard"
-                    labelText: I18n.tr("Window gaps (px)")
-                    width: (parent.width - parent.spacing) / 2
-                    placeholderText: I18n.tr("Inherit", "inherit from global setting")
-                    text: {
-                        const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
-                        if (layout?.gaps === undefined)
-                            return "";
-                        return layout.gaps.toString();
-                    }
-                    onEditingFinished: {
-                        const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
-                        const trimmed = text.trim();
-                        if (!trimmed) {
-                            delete layout.gaps;
-                            DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
-                            return;
-                        }
-                        const val = parseInt(trimmed);
-                        if (isNaN(val) || val < 0)
-                            return;
-                        layout.gaps = val;
-                        DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
-                    }
+        SettingsField {
+            leftIconName: "space_dashboard"
+            labelText: I18n.tr("Window gaps (px)")
+            placeholderText: I18n.tr("Inherit", "inherit from global setting")
+            text: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
+                if (layout?.gaps === undefined)
+                    return "";
+                return layout.gaps.toString();
+            }
+            onEditingFinished: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    delete layout.gaps;
+                    DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
+                    return;
                 }
+                const val = parseInt(trimmed);
+                if (isNaN(val) || val < 0)
+                    return;
+                layout.gaps = val;
+                DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
+            }
+        }
 
-                DTextField {
-                    outlined: true
-                    leftIconName: "width_normal"
-                    labelText: I18n.tr("Default width (%)", "niri output field label, default column width percent")
-                    width: (parent.width - parent.spacing) / 2
-                    placeholderText: I18n.tr("Inherit", "inherit from global setting")
-                    text: {
-                        const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
-                        if (!layout?.defaultColumnWidth)
-                            return "";
-                        if (layout.defaultColumnWidth.type !== "proportion")
-                            return "";
-                        const percent = layout.defaultColumnWidth.value * 100;
-                        return parseFloat(percent.toFixed(4)).toString();
-                    }
-                    onEditingFinished: {
-                        const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
-                        const trimmed = text.trim().replace("%", "");
-                        if (!trimmed) {
-                            delete layout.defaultColumnWidth;
-                            DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
-                            return;
-                        }
-                        const val = parseFloat(trimmed);
-                        if (isNaN(val) || val <= 0 || val > 100)
-                            return;
-                        layout.defaultColumnWidth = {
+        SettingsField {
+            leftIconName: "width_normal"
+            labelText: I18n.tr("Default width (%)", "niri output field label, default column width percent")
+            placeholderText: I18n.tr("Inherit", "inherit from global setting")
+            text: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
+                if (!layout?.defaultColumnWidth)
+                    return "";
+                if (layout.defaultColumnWidth.type !== "proportion")
+                    return "";
+                const percent = layout.defaultColumnWidth.value * 100;
+                return parseFloat(percent.toFixed(4)).toString();
+            }
+            onEditingFinished: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
+                const trimmed = text.trim().replace("%", "");
+                if (!trimmed) {
+                    delete layout.defaultColumnWidth;
+                    DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
+                    return;
+                }
+                const val = parseFloat(trimmed);
+                if (isNaN(val) || val <= 0 || val > 100)
+                    return;
+                layout.defaultColumnWidth = {
+                    "type": "proportion",
+                    "value": parseFloat((val / 100).toFixed(6))
+                };
+                DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
+            }
+        }
+    }
+
+    SettingsFieldRow {
+        enabled: !root.isDisabled
+        highlighted: layoutRow.highlighted
+
+        SettingsField {
+            leftIconName: "view_column"
+            labelText: I18n.tr("Preset widths (%)", "niri output field label, preset column width percents")
+            supportingText: "33.33, 50, 66.67"
+            placeholderText: I18n.tr("Inherit", "inherit from global setting")
+            text: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
+                const presets = layout?.presetColumnWidths || [];
+                if (presets.length === 0)
+                    return "";
+                return presets.filter(p => p.type === "proportion").map(p => parseFloat((p.value * 100).toFixed(4))).join(", ");
+            }
+            onEditingFinished: {
+                const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    delete layout.presetColumnWidths;
+                    DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
+                    return;
+                }
+                const parts = trimmed.split(/[,\s]+/).filter(s => s);
+                const presets = [];
+                for (const part of parts) {
+                    const val = parseFloat(part.replace("%", ""));
+                    if (!isNaN(val) && val > 0 && val <= 100)
+                        presets.push({
                             "type": "proportion",
                             "value": parseFloat((val / 100).toFixed(6))
-                        };
-                        DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
-                    }
+                        });
                 }
-            }
-
-            DTextField {
-                outlined: true
-                leftIconName: "view_column"
-                labelText: I18n.tr("Preset widths (%)", "niri output field label, preset column width percents")
-                supportingText: "33.33, 50, 66.67"
-                width: parent.width
-                placeholderText: I18n.tr("Inherit", "inherit from global setting")
-                text: {
-                    const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", null);
-                    const presets = layout?.presetColumnWidths || [];
-                    if (presets.length === 0)
-                        return "";
-                    return presets.filter(p => p.type === "proportion").map(p => parseFloat((p.value * 100).toFixed(4))).join(", ");
+                if (presets.length === 0) {
+                    delete layout.presetColumnWidths;
+                    DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
+                    return;
                 }
-                onEditingFinished: {
-                    const layout = DisplayConfigState.getNiriSetting(root.outputData, root.outputName, "layout", {}) || {};
-                    const trimmed = text.trim();
-                    if (!trimmed) {
-                        delete layout.presetColumnWidths;
-                        DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
-                        return;
-                    }
-                    const parts = trimmed.split(/[,\s]+/).filter(s => s);
-                    const presets = [];
-                    for (const part of parts) {
-                        const val = parseFloat(part.replace("%", ""));
-                        if (!isNaN(val) && val > 0 && val <= 100)
-                            presets.push({
-                                "type": "proportion",
-                                "value": parseFloat((val / 100).toFixed(6))
-                            });
-                    }
-                    if (presets.length === 0) {
-                        delete layout.presetColumnWidths;
-                        DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", Object.keys(layout).length > 0 ? layout : null);
-                        return;
-                    }
-                    presets.sort((a, b) => a.value - b.value);
-                    layout.presetColumnWidths = presets;
-                    DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
-                }
+                presets.sort((a, b) => a.value - b.value);
+                layout.presetColumnWidths = presets;
+                DisplayConfigState.setNiriSetting(root.outputData, root.outputName, "layout", layout);
             }
         }
     }

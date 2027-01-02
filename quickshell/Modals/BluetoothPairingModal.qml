@@ -145,73 +145,41 @@ DModal {
                     }
                 }
 
-                Rectangle {
+                DTextField {
+                    id: pinInputField
+
                     width: parent.width
-                    height: 50
-                    radius: Theme.cornerRadius
-                    color: Theme.floatingWindowFieldColor
-                    border.color: pinInputField.activeFocus ? Theme.primary : Theme.outlineStrong
-                    border.width: pinInputField.activeFocus ? 2 : 1
                     visible: requestType === "pin"
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: () => {
-                            pinInputField.forceActiveFocus();
-                        }
+                    font.pixelSize: Theme.fontSizeMedium
+                    textColor: Theme.surfaceText
+                    text: pinInput
+                    placeholderText: I18n.tr("Enter PIN")
+                    backgroundColor: Theme.hostChipSurface
+                    enabled: root.shouldBeVisible
+                    onTextEdited: () => {
+                        pinInput = text;
                     }
-
-                    DTextField {
-                        id: pinInputField
-
-                        anchors.fill: parent
-                        font.pixelSize: Theme.fontSizeMedium
-                        textColor: Theme.surfaceText
-                        text: pinInput
-                        placeholderText: I18n.tr("Enter PIN")
-                        backgroundColor: "transparent"
-                        enabled: root.shouldBeVisible
-                        onTextEdited: () => {
-                            pinInput = text;
-                        }
-                        onAccepted: () => {
-                            submitPairing();
-                        }
+                    onAccepted: () => {
+                        submitPairing();
                     }
                 }
 
-                Rectangle {
+                DTextField {
+                    id: passkeyInputField
+
                     width: parent.width
-                    height: 50
-                    radius: Theme.cornerRadius
-                    color: Theme.floatingWindowFieldColor
-                    border.color: passkeyInputField.activeFocus ? Theme.primary : Theme.outlineStrong
-                    border.width: passkeyInputField.activeFocus ? 2 : 1
                     visible: requestType === "passkey"
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: () => {
-                            passkeyInputField.forceActiveFocus();
-                        }
+                    font.pixelSize: Theme.fontSizeMedium
+                    textColor: Theme.surfaceText
+                    text: passkeyInput
+                    placeholderText: I18n.tr("Enter 6-digit passkey")
+                    backgroundColor: Theme.hostChipSurface
+                    enabled: root.shouldBeVisible
+                    onTextEdited: () => {
+                        passkeyInput = text;
                     }
-
-                    DTextField {
-                        id: passkeyInputField
-
-                        anchors.fill: parent
-                        font.pixelSize: Theme.fontSizeMedium
-                        textColor: Theme.surfaceText
-                        text: passkeyInput
-                        placeholderText: I18n.tr("Enter 6-digit passkey")
-                        backgroundColor: "transparent"
-                        enabled: root.shouldBeVisible
-                        onTextEdited: () => {
-                            passkeyInput = text;
-                        }
-                        onAccepted: () => {
-                            submitPairing();
-                        }
+                    onAccepted: () => {
+                        submitPairing();
                     }
                 }
 
@@ -257,6 +225,9 @@ DModal {
                         Rectangle {
                             width: Math.max(70, cancelText.contentWidth + Theme.spacingM * 2)
                             height: 36
+                            Accessible.role: Accessible.Button
+                            Accessible.name: cancelText.text
+                            Accessible.onPressAction: cancelArea.clicked(null)
                             radius: Theme.cornerRadius
                             color: cancelArea.containsMouse ? Theme.surfaceTextHover : Theme.withAlpha(Theme.surfaceTextHover, 0)
                             border.color: Theme.surfaceVariantAlpha
@@ -293,6 +264,12 @@ DModal {
                         Rectangle {
                             width: Math.max(80, pairText.contentWidth + Theme.spacingM * 2)
                             height: 36
+                            Accessible.role: Accessible.Button
+                            Accessible.name: pairText.text
+                            Accessible.onPressAction: {
+                                if (enabled)
+                                    submitPairing();
+                            }
                             radius: Theme.cornerRadius
                             color: pairArea.containsMouse ? Qt.darker(Theme.primary, 1.1) : Theme.primary
                             enabled: {

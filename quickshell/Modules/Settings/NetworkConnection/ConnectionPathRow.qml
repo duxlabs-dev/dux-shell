@@ -10,8 +10,7 @@ ConnectionSyncedRow {
 
     actions: DActionButton {
         iconName: "folder_open"
-        tooltipText: I18n.tr("Select File")
-        Accessible.name: root.labelText + ": " + tooltipText
+        Accessible.name: root.labelText + ": " + I18n.tr("Select File")
         onClicked: root.browser.open(root.target)
     }
 }

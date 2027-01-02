@@ -713,7 +713,7 @@ Item {
 
             ClippingRectangle {
                 width: parent.width
-                height: Math.max(0, win.targetAlignedHeight - content.cardInset * 2)
+                height: Math.max(0, Math.max(win.targetAlignedHeight, win.renderedAlignedHeight) - content.cardInset * 2)
                 radius: cardSurface.radius
                 color: "transparent"
 
@@ -728,7 +728,7 @@ Item {
                         surfaceColor: win.popupSurfaceColor
                         chipColor: Theme.notificationChipSurface
                         width: parent.width
-                        height: win.inlineHeightAnimating ? Math.min(targetHeight, cardSurface.height - win.timeoutRailClearance) : targetHeight
+                        height: win.inlineHeightAnimating ? cardSurface.height - win.timeoutRailClearance : targetHeight
                         notificationData: win.exitSnapshot ?? win.notificationData
                         descriptionExpanded: win.descriptionExpanded
                         privacyMode: SettingsData.notificationPopupPrivacyMode
@@ -739,6 +739,7 @@ Item {
                         contentOpacity: swipe.contentOpacity
                         dismissText: I18n.tr("Clear")
                         animateHeight: false
+                        heightSpring: NotificationMetrics.stackSpring
                         outerRadius: win.connectedFrameMode ? Theme.connectedSurfaceRadius : NotificationMetrics.popupRadius
                         color: "transparent"
                         onExpandRequested: win.descriptionExpanded = !win.descriptionExpanded

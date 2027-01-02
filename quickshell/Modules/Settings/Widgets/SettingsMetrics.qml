@@ -37,7 +37,6 @@ DSettings.SettingsTokens {
     readonly property real fontMenuExtraWidth: 100
     readonly property real swatchTileMinWidth: 96
     readonly property real previewTileMinWidth: 140
-    readonly property real emptyStateHeight: 100
     readonly property real noteMaxHeight: 160
     // On light surfaces the rows are the white cards, so the pane stays at the host tone, the sidebar recesses under it and controls step down to chips
     readonly property color sidebarColor: Theme.lightSurfaces ? Theme.foregroundColor(Theme.hostRecessSurface, true) : "transparent"

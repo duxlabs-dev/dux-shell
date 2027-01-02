@@ -318,14 +318,13 @@ Item {
         SettingsNoteRow {
             visible: root.loadError !== ""
             text: root.loadError
-            noteIconName: "error"
-            tint: Theme.error
-            tintBackground: Theme.errorHover
+            severity: "error"
         }
 
         SettingsNoteRow {
             visible: root.loaded && root.readOnly
             text: I18n.tr("You don't have permission to change this connection.", "network connection editor note")
+            severity: "info"
             noteIconName: "lock"
         }
 
@@ -361,9 +360,7 @@ Item {
         SettingsNoteRow {
             visible: root.saveError !== ""
             text: root.saveError
-            noteIconName: "error"
-            tint: Theme.error
-            tintBackground: Theme.errorHover
+            severity: "error"
         }
 
         Repeater {

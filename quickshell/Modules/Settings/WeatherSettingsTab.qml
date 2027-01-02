@@ -56,6 +56,7 @@ Item {
             when: SettingsData.weatherEnabled
             SettingsCard {
                 title: I18n.tr("Weather providers", "Weather data source priority settings")
+                description: I18n.tr("The next enabled provider is used when one fails.", "weather providers fallback hint")
                 tab: "weather"
                 settingKey: "weatherProviders"
                 tags: ["weather", "provider", "source", "fallback", "priority", "order", "open-meteo", "met norway"]
@@ -65,11 +66,6 @@ Item {
                     tooltipText: I18n.tr("Reset to default")
                     enabled: !SettingsData.isDefault(["weatherProviders"])
                     onClicked: SettingsData.resetToDefault(["weatherProviders"])
-                }
-
-                SettingsRow {
-                    title: I18n.tr("Drag to reorder")
-                    subtitle: I18n.tr("The next enabled provider is used when one fails.", "weather providers fallback hint")
                 }
 
                 SettingsReorderList {

@@ -9,7 +9,7 @@ CcTile {
     readonly property bool finishing: action === "edit" && (host?.editMode ?? false)
 
     toggle: false
-    tooltips: !finishing
+    tooltips: false
     iconName: finishing ? "check" : widgetDef?.icon ?? ""
     title: finishing ? I18n.tr("Finish") : widgetDef?.text ?? ""
     restIconColor: action === "power" ? Theme.error : CcMetrics.tileInactiveContent

@@ -1025,14 +1025,6 @@ FocusScope {
                             event.accepted = true;
                         }
 
-                        onHoveredChanged: {
-                            if (hovered) {
-                                addHintTooltip.schedule();
-                                return;
-                            }
-                            addHintTooltip.dismiss();
-                        }
-
                         Loader {
                             anchors.fill: parent
                             active: addHintItem.visible
@@ -1050,14 +1042,6 @@ FocusScope {
                         }
 
                         FocusRing {}
-
-                        DTooltipHost {
-                            id: addHintTooltip
-
-                            text: I18n.tr("Add a widget here")
-                            target: addHintItem
-                            side: "top"
-                        }
                     }
                 }
 

@@ -162,6 +162,13 @@ DListView {
             notificationCard.forceLayout();
         }
 
+        onNonAnimHeightChanged: {
+            if (isCardAnimating || listView.isAnimatingExpansion)
+                listView.syncStableContentHeight(true);
+            else
+                listView.queueStableContentHeightUpdate(false);
+        }
+
         Timer {
             interval: 0
             running: true
@@ -201,15 +208,6 @@ DListView {
                 }
                 listView.isAnimatingExpansion = true;
                 listView.syncStableContentHeight(true);
-            }
-
-            onTargetHeightChanged: {
-                if (!listView.trackStableContentHeight)
-                    return;
-                if (isAnimating || listView.isAnimatingExpansion)
-                    listView.syncStableContentHeight(true);
-                else
-                    listView.queueStableContentHeightUpdate(false);
             }
 
             isGroupSelected: {

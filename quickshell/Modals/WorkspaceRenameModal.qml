@@ -75,8 +75,7 @@ DFloatingWindow {
             id: nameInput
 
             width: parent.width
-            outlined: true
-            controlHeight: Theme.fieldHeightLarge
+            backgroundColor: Theme.hostChipSurface
             labelText: I18n.tr("Workspace name")
             leftIconName: "edit"
             enabled: root.visible

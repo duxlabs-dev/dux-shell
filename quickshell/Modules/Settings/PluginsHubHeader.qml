@@ -607,7 +607,7 @@ Column {
                 maximumWidth: parent.width
                 expanded: filterMenu.menuVisible
                 tooltipText: root.filterOptions[(root.filterIndex + 1) % root.filterKeys.length]
-                menuTooltipText: I18n.tr("Filter")
+                menuAccessibleName: I18n.tr("Filter")
                 onClicked: root.setFilter((root.filterIndex + 1) % root.filterKeys.length)
                 onMenuClicked: {
                     filterMenu.currentValue = root.filterOptions[root.filterIndex];
@@ -634,7 +634,7 @@ Column {
                 maximumWidth: parent.width
                 expanded: sortMenu.menuVisible
                 tooltipText: root.sortOptions[(root.sortIndex + 1) % root.sortKeys.length]
-                menuTooltipText: I18n.tr("Sort by")
+                menuAccessibleName: I18n.tr("Sort by")
                 Accessible.description: [root.sortOptions[root.sortIndex], root.descending ? I18n.tr("Descending") : I18n.tr("Ascending")].join(" · ")
                 onClicked: root.setSort((root.sortIndex + 1) % root.sortKeys.length)
                 onMenuClicked: {

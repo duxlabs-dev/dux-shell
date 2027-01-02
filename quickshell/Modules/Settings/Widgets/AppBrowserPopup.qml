@@ -111,6 +111,9 @@ DFloatingWindow {
                             radius: Theme.cornerRadius
                             required property int index
                             required property var modelData
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.name || modelData.id || ""
+                            Accessible.onPressAction: appArea.clicked(null)
 
                             readonly property bool isSelected: root.keyboardNavigationActive && index === root.selectedIndex
 
