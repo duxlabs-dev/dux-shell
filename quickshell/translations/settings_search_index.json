@@ -16898,7 +16898,7 @@
     ],
     "parentLabel": "Notifications",
     "icon": "rule_settings",
-    "description": "Mute, ignore and priority rules per app",
+    "description": "Mute, block and priority rules per app",
     "context": [
       "alert",
       "history",

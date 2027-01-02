@@ -36,11 +36,12 @@ DContextMenu {
             text: I18n.tr("Set by a notification rule", "notification menu item, opens the rule that mutes or allows this app"),
             action: () => PopoutService.openSettingsWithTab("notification_rules")
         };
+        const remaining = NotificationService.formatRuleRemaining(SettingsData.muteExpiresAt(ruleAppName, desktopEntry, nowMs));
         const muteItems = SettingsData.hasOwnAppRule(ruleAppName, desktopEntry, "mute", false, nowMs) ? [
             {
                 type: "item",
                 icon: "notifications",
-                text: I18n.tr("Unmute popups for %1", "notification menu action, %1 is the app name").arg(label),
+                text: I18n.tr("Unmute popups for %1", "notification menu action, %1 is the app name").arg(label) + (remaining ? I18n.tr(" (%1 left)", "notification menu, %1 = remaining time until a timed mute expires").arg(remaining) : ""),
                 action: () => SettingsData.removeMuteRuleForApp(ruleAppName, desktopEntry)
             }
         ] : SettingsData.isAppMuted(ruleAppName, desktopEntry, nowMs) ? [rulesItem] : [

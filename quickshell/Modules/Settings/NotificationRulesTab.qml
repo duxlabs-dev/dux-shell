@@ -17,7 +17,7 @@ Item {
         return (SettingsData.notificationRules || []).map((rule, index) => ({
                     rule: rule,
                     index: index
-                })).filter(entry => predicate(entry.rule));
+                })).filter(entry => entry.rule.enabled !== false && predicate(entry.rule));
     }
 
     // Expired timed mutes drop out of the list the minute they lapse
