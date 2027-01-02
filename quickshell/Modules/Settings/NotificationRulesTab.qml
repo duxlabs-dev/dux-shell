@@ -17,12 +17,17 @@ Item {
         return (SettingsData.notificationRules || []).map((rule, index) => ({
                     rule: rule,
                     index: index
-                })).filter(entry => predicate(entry.rule));
+                })).filter(entry => entry.rule.enabled !== false && predicate(entry.rule));
     }
 
     // Expired timed mutes drop out of the list the minute they lapse
     // (notificationRuleNowMs ticks), without waiting for the sweep.
-    readonly property var mutedRules: indexedRules(rule => (rule.action || "").toString().toLowerCase() === "mute" && !SettingsData.isNotificationRuleExpired(rule, NotificationService.notificationRuleNowMs))
+    function activeRules(action) {
+        return indexedRules(rule => (rule.action || "").toString().toLowerCase() === action && !SettingsData.isNotificationRuleExpired(rule, NotificationService.notificationRuleNowMs));
+    }
+
+    readonly property var mutedRules: activeRules("mute")
+    readonly property var blockedRules: activeRules("ignore")
 
     readonly property var notificationRuleFieldOptions: [
         {
@@ -69,7 +74,7 @@ Item {
         },
         {
             value: "ignore",
-            label: I18n.tr("Ignore Completely", "notification rule action option")
+            label: I18n.tr("Block", "notification rule action option")
         },
         {
             value: "popup_only",
@@ -189,7 +194,7 @@ Item {
                 width: parent.width
                 iconName: "rule_settings"
                 title: I18n.tr("Notification rules", "settings card title, per-app notification rules list")
-                description: I18n.tr("Mute, ignore and priority rules per app")
+                description: I18n.tr("Mute, block and priority rules per app", "notification rules settings tab description")
                 settingKey: "notificationRules"
                 tags: ["notification", "rules", "mute", "ignore", "priority", "regex", "history"]
 
@@ -269,7 +274,7 @@ Item {
 
         SettingsDeferred {
             SettingsCard {
-                iconName: "volume_off"
+                iconName: "notifications_off"
                 title: I18n.tr("Muted apps")
                 description: root.mutedRules.length > 0 ? I18n.tr("Apps with notification popups muted. Unmute or delete to remove.") : ""
                 settingKey: "mutedApps"
@@ -277,7 +282,7 @@ Item {
 
                 SettingsRow {
                     visible: root.mutedRules.length === 0
-                    subtitle: I18n.tr("No apps muted. Right-click a notification and choose \"Mute popups\" to add one here.")
+                    subtitle: I18n.tr("No apps muted. Use Mute Popups in a notification's ⋯ menu to add one here.", "notification rules muted apps card subtitle, empty state")
                 }
 
                 Repeater {
@@ -292,6 +297,38 @@ Item {
 
                         DButton {
                             text: I18n.tr("Unmute")
+                            variant: "text"
+                            onClicked: SettingsData.removeNotificationRule(modelData.index)
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingsDeferred {
+            SettingsCard {
+                iconName: "block"
+                title: I18n.tr("Blocked apps", "notification settings card title, list of blocked apps")
+                description: root.blockedRules.length > 0 ? I18n.tr("Apps whose notifications are dropped entirely. Unblock to remove.", "notification rules blocked apps card subtitle") : ""
+                settingKey: "blockedApps"
+                tags: ["notification", "block", "unblock", "ignore"]
+
+                SettingsRow {
+                    visible: root.blockedRules.length === 0
+                    subtitle: I18n.tr("No apps blocked. Use Block in a notification's ⋯ menu to add one here.", "notification rules blocked apps card subtitle, empty state")
+                }
+
+                Repeater {
+                    model: root.blockedRules
+
+                    delegate: SettingsRow {
+                        required property var modelData
+
+                        title: modelData.rule?.pattern || I18n.tr("Unknown")
+                        singleLineTitle: true
+
+                        DButton {
+                            text: I18n.tr("Unblock", "button that removes an app from the blocked list")
                             variant: "text"
                             onClicked: SettingsData.removeNotificationRule(modelData.index)
                         }
