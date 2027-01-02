@@ -1089,7 +1089,7 @@ Item {
         height: axis.isVertical ? Math.max(0, parent.height - barWindow.lengthPaddingStartPx - barWindow.lengthPaddingEndPx - barWindow.taskbarStartInset - barWindow.taskbarEndInset) : maskThickness
     }
 
-    readonly property bool clickThroughEnabled: barConfig?.clickThrough ?? false
+    readonly property bool clickThroughEnabled: SettingsData.barClicksThrough(barConfig)
 
     readonly property var _leftSection: topBarContent ? (barWindow.isVertical ? topBarContent.vLeftSection : topBarContent.hLeftSection) : null
     readonly property var _centerSection: topBarContent ? (barWindow.isVertical ? topBarContent.vCenterSection : topBarContent.hCenterSection) : null
@@ -1266,6 +1266,9 @@ Item {
             if (inOverviewWithShow)
                 return true;
 
+            if (!barWindow.configVisible)
+                return islandPinsReveal;
+
             if (barWindow.fullscreenAutoHide)
                 return hoverReveal || popoutPinsReveal || revealSticky || ipcReveal;
 
@@ -1279,7 +1282,7 @@ Item {
             if (CompositorService.overviewActiveOnScreen(barWindow.screenName))
                 return hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
 
-            return ((barConfig?.visible ?? true) || islandPinsReveal) && (!autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal);
+            return !autoHide || hoverReveal || popoutPinsReveal || islandPinsReveal || revealSticky || ipcReveal;
         }
 
         readonly property var rootWindowBarConfig: rootWindow.barConfig
@@ -1565,7 +1568,7 @@ Item {
                     // Passive: tracks cursor without intercepting clicks or scroll
                     HoverHandler {
                         id: hoverPopoutHandler
-                        enabled: (barConfig?.hoverPopouts ?? false) && !barWindow.clickThroughEnabled && !barWindow.editingWidgets
+                        enabled: topBarContent.hoverPopoutsEnabled && !barWindow.editingWidgets
 
                         property real lastGlobalX: 0
                         property real lastGlobalY: 0

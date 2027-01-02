@@ -14,6 +14,9 @@ Rectangle {
     height: 28
     color: removeArea.containsMouse ? Theme.errorHover : Theme.error
     radius: Theme.cornerRadius
+    Accessible.role: Accessible.Button
+    Accessible.name: I18n.tr("Remove")
+    Accessible.onPressAction: root.clicked()
 
     StyledText {
         anchors.centerIn: parent

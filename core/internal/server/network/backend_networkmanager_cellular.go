@@ -246,7 +246,7 @@ func (b *NetworkManagerBackend) listCellularConnections() ([]WiredConnection, er
 	currentUUID := ""
 	for _, connection := range connections {
 		path := connection.GetPath()
-		settings, err := connection.GetSettings()
+		settings, err := b.profiles.get(connection)
 		if err != nil {
 			log.Errorf("unable to get settings for %s: %v", path, err)
 			continue

@@ -619,7 +619,6 @@
     "tabIndex": -1,
     "category": "Appearance",
     "keywords": [
-      "location",
       "schedule",
       "sunrise",
       "sunset"
@@ -639,6 +638,7 @@
       "hue",
       "image",
       "light",
+      "location",
       "mode",
       "night",
       "palette",
@@ -1548,12 +1548,11 @@
     "label": "Popups",
     "tabIndex": -1,
     "category": "Notifications",
-    "keywords": [
-      "location"
-    ],
+    "keywords": [],
     "page": "notifications",
     "icon": "notifications",
     "context": [
+      "location",
       "notification",
       "popup",
       "position",
@@ -1565,12 +1564,11 @@
     "label": "Position",
     "tabIndex": -1,
     "category": "Notifications",
-    "keywords": [
-      "location"
-    ],
+    "keywords": [],
     "page": "notifications",
     "card": "Popups",
     "context": [
+      "location",
       "notification",
       "popup",
       "position",
@@ -1923,8 +1921,8 @@
     ]
   },
   {
-    "section": "crashDialogEnabled",
-    "label": "Show a dialog when an app crashes",
+    "section": "crashNotificationsEnabled",
+    "label": "Show notification",
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
@@ -1937,6 +1935,8 @@
     "conditionKey": "crashNotifications",
     "card": "Crashed apps",
     "context": [
+      "alert",
+      "notif",
       "notification"
     ]
   },
@@ -2462,80 +2462,6 @@
     "description": "Wallpaper, colors, typography"
   },
   {
-    "section": "clockDateFormat",
-    "label": "Bar format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "date",
-      "format"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1",
-    "card": "Date",
-    "context": [
-      "panel",
-      "statusbar",
-      "taskbar",
-      "topbar"
-    ]
-  },
-  {
-    "section": "calendarSettings",
-    "label": "Calendar",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "date",
-      "events",
-      "month",
-      "tasks",
-      "year"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "event",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "calendarBackend",
-    "label": "Calendar backend",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "backend",
-      "calendar",
-      "daemon",
-      "dankcalendar",
-      "date",
-      "events",
-      "khal",
-      "month",
-      "year"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Calendar",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "dateFormat",
-    "label": "Date",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "calendar",
-      "date",
-      "format"
-    ],
-    "parentLabel": "Date, time & region",
-    "icon": "calendar_today"
-  },
-  {
     "section": "_tab_1",
     "label": "Date & time",
     "tabIndex": 1,
@@ -2547,157 +2473,128 @@
       "date"
     ],
     "parentLabel": "Date, time & region",
-    "description": "Clock format, calendar"
+    "description": "Time zone and system clock"
   },
   {
-    "section": "defaultTaskCalendarId",
-    "label": "Default task list",
+    "section": "timeFormats",
+    "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "caldav",
-      "calendar",
-      "list",
-      "tasks",
-      "todo"
+      "locale",
+      "region"
     ],
     "parentLabel": "Date, time & region",
-    "conditionKey": "defaultTaskCalendarId",
-    "card": "Calendar",
     "context": [
-      "default"
-    ]
-  },
-  {
-    "section": "firstDayOfWeek",
-    "label": "First day of week",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "first",
-      "week"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Date",
-    "context": [
-      "day"
-    ]
-  },
-  {
-    "section": "clockFormat",
-    "label": "Format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "24hour",
-      "format",
-      "locale"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "time"
-    ]
-  },
-  {
-    "section": "padHours12Hour",
-    "label": "Leading zero on hours",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "format",
-      "leading",
-      "zero"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "padding",
-      "time"
-    ]
-  },
-  {
-    "section": "lockDateFormat",
-    "label": "Lock screen format",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
       "date",
       "format",
-      "lockscreen"
-    ],
-    "parentLabel": "Date, time & region",
-    "description": "Preview: %1",
-    "card": "Date",
-    "context": [
-      "lock",
-      "login",
-      "screen",
-      "security"
-    ]
-  },
-  {
-    "section": "showAmPm",
-    "label": "Show AM/PM",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "12hour",
-      "am",
-      "format",
-      "meridiem",
-      "pm"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
       "time"
     ]
   },
   {
-    "section": "showSeconds",
-    "label": "Show seconds",
+    "section": "timeOverview",
+    "label": "Date & time",
     "tabIndex": 1,
     "category": "Date & time",
     "keywords": [
-      "seconds"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Time",
-    "context": [
-      "clock",
-      "time"
-    ]
-  },
-  {
-    "section": "showWeekNumber",
-    "label": "Show week number",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "week"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Date",
-    "context": [
-      "show"
-    ]
-  },
-  {
-    "section": "timeFormat",
-    "label": "Time",
-    "tabIndex": 1,
-    "category": "Date & time",
-    "keywords": [
-      "24hour",
-      "format"
+      "timezone"
     ],
     "parentLabel": "Date, time & region",
     "icon": "schedule",
     "context": [
+      "date",
+      "overview",
+      "time"
+    ]
+  },
+  {
+    "section": "manualTime",
+    "label": "Set date and time manually",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "manual",
+      "set"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
       "clock",
+      "date",
+      "time"
+    ]
+  },
+  {
+    "section": "ntp",
+    "label": "Set time automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "ntp"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "ntp",
+    "card": "System",
+    "context": [
+      "automatic",
+      "network",
+      "sync",
+      "time"
+    ]
+  },
+  {
+    "section": "timezoneAuto",
+    "label": "Set time zone automatically",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "timezone",
+      "travel",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
+      "automatic",
+      "location",
+      "time"
+    ]
+  },
+  {
+    "section": "timeSystem",
+    "label": "System",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "ntp",
+      "timezone"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "dns",
+    "conditionKey": "manualTime",
+    "context": [
+      "sync",
+      "system",
+      "time"
+    ]
+  },
+  {
+    "section": "timezone",
+    "label": "Time zone",
+    "tabIndex": 1,
+    "category": "Date & time",
+    "keywords": [
+      "city",
+      "region",
+      "timezone",
+      "zone"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "manualTime",
+    "card": "System",
+    "context": [
       "time"
     ]
   },
@@ -2906,7 +2803,6 @@
     "category": "General",
     "keywords": [
       "dismiss",
-      "home",
       "notifications",
       "unread"
     ],
@@ -2916,6 +2812,7 @@
     "context": [
       "badge",
       "clear",
+      "home",
       "island",
       "open"
     ],
@@ -3301,28 +3198,6 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "Position, displays, auto-hide, behavior"
-  },
-  {
-    "section": "islandExcludedSources",
-    "label": "Hidden activity sources",
-    "tabIndex": 3,
-    "category": "General",
-    "keywords": [
-      "block",
-      "exclude",
-      "ipc"
-    ],
-    "parentLabel": "Bar",
-    "description": "Comma-separated plugin or IPC source IDs that never show here",
-    "conditionKey": "islandExcludedSources",
-    "card": "Live activities",
-    "context": [
-      "activities",
-      "hidden",
-      "island",
-      "plugins"
-    ],
-    "selects": "bar"
   },
   {
     "section": "barHideOnFullscreen",
@@ -3776,7 +3651,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Ongoing activities kept as small icons beside the island content. 0 hides them",
-    "conditionKey": "islandExcludedSources",
+    "conditionKey": "islandActivitySlotLimit",
     "card": "Live activities",
     "context": [
       "activities",
@@ -3902,7 +3777,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How long a new activity stays open before the island returns to its usual content",
-    "conditionKey": "islandExcludedSources",
+    "conditionKey": "islandActivitySlotLimit",
     "card": "Live activities",
     "context": [
       "activities",
@@ -4962,7 +4837,6 @@
     "category": "Appearance",
     "keywords": [
       "backlight",
-      "home",
       "percentage"
     ],
     "parentLabel": "Bar",
@@ -4973,29 +4847,9 @@
       "brightness",
       "compact",
       "dim",
+      "home",
       "icon",
       "island"
-    ],
-    "selects": "bar"
-  },
-  {
-    "section": "islandHomeClockDisplay",
-    "label": "Clock style",
-    "tabIndex": 6,
-    "category": "Appearance",
-    "keywords": [
-      "date",
-      "home",
-      "watch"
-    ],
-    "parentLabel": "Bar",
-    "conditionKey": "islandInteraction",
-    "card": "Home compact",
-    "context": [
-      "clock",
-      "compact",
-      "island",
-      "time"
     ],
     "selects": "bar"
   },
@@ -5334,8 +5188,7 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "groups",
-      "home"
+      "groups"
     ],
     "parentLabel": "Bar",
     "icon": "home",
@@ -5345,6 +5198,7 @@
       "brightness",
       "clock",
       "compact",
+      "home",
       "island",
       "layout",
       "order",
@@ -5728,7 +5582,6 @@
     "category": "Appearance",
     "keywords": [
       "height",
-      "home",
       "narrow",
       "tight"
     ],
@@ -5738,6 +5591,7 @@
     "context": [
       "clock",
       "compact",
+      "home",
       "island",
       "pill",
       "size",
@@ -5783,7 +5637,6 @@
       "connectivity",
       "duo",
       "gauge",
-      "home",
       "ring",
       "solid"
     ],
@@ -5793,6 +5646,7 @@
     "context": [
       "battery",
       "compact",
+      "home",
       "island",
       "outline",
       "status",
@@ -5865,7 +5719,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "home",
       "loudness",
       "percentage",
       "speaker"
@@ -5876,6 +5729,7 @@
     "context": [
       "audio",
       "compact",
+      "home",
       "icon",
       "island",
       "sound",
@@ -6081,7 +5935,8 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
-    "icon": "edit"
+    "icon": "edit",
+    "description": "Right-click an app in the launcher and choose 'Edit App'"
   },
   {
     "section": "dankLauncherV2Appearance",
@@ -6272,7 +6127,8 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
-    "icon": "visibility_off"
+    "icon": "visibility_off",
+    "description": "Right-click an app in the launcher and choose 'Hide App'"
   },
   {
     "section": "launcherHistoryEnabled",
@@ -6367,23 +6223,6 @@
     "context": [
       "launcher",
       "mode"
-    ]
-  },
-  {
-    "section": "launchPrefix",
-    "label": "Launch prefix",
-    "tabIndex": 9,
-    "category": "Launcher",
-    "keywords": [
-      "launch",
-      "prefix",
-      "uwsm"
-    ],
-    "description": "Added in front of every app launch command",
-    "card": "Launching",
-    "context": [
-      "command",
-      "launcher"
     ]
   },
   {
@@ -6539,6 +6378,7 @@
       "visible"
     ],
     "icon": "filter_list",
+    "description": "Plugins shown in All mode without a trigger. Drag to reorder",
     "context": [
       "hidden",
       "hide",
@@ -7118,6 +6958,7 @@
       "unlock"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockScreenAnimations",
     "card": "Behavior",
     "context": [
       "animate",
@@ -7159,6 +7000,7 @@
     ],
     "parentLabel": "Security",
     "icon": "key",
+    "conditionKey": "lockAuthSource",
     "context": [
       "external",
       "lock",
@@ -7177,6 +7019,7 @@
     ],
     "parentLabel": "Security",
     "description": "Which PAM service the lock screen uses to authenticate",
+    "conditionKey": "lockAuthSource",
     "card": "Advanced",
     "context": [
       "lock",
@@ -7308,6 +7151,7 @@
     "keywords": [],
     "parentLabel": "Security",
     "icon": "monitor",
+    "conditionKey": "lockAuthSource",
     "context": [
       "blur",
       "display",
@@ -7334,7 +7178,7 @@
       "fprint"
     ],
     "parentLabel": "Security",
-    "description": "Managed by the primary PAM source",
+    "conditionKey": "enableFprint",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7383,7 +7227,6 @@
     "category": "Lock screen",
     "keywords": [],
     "parentLabel": "Security",
-    "conditionKey": "lockBeforeSuspend",
     "card": "Behavior",
     "context": [
       "automatic",
@@ -7422,6 +7265,7 @@
       "video"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Video screensaver",
     "context": [
       "animation",
@@ -7438,6 +7282,7 @@
       "dpms"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Behavior",
     "context": [
       "display",
@@ -7471,7 +7316,7 @@
       "yubikey"
     ],
     "parentLabel": "Security",
-    "description": "Managed by the primary PAM source",
+    "conditionKey": "lockAuthSource",
     "card": "Authentication",
     "context": [
       "lock",
@@ -7558,6 +7403,7 @@
       "policy"
     ],
     "parentLabel": "Security",
+    "conditionKey": "lockAuthSource",
     "card": "Authentication",
     "context": [
       "external",
@@ -7577,6 +7423,7 @@
     ],
     "parentLabel": "Security",
     "icon": "movie",
+    "conditionKey": "lockAuthSource",
     "context": [
       "animation",
       "lock",
@@ -7926,7 +7773,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundLogin",
+    "conditionKey": "systemSounds",
     "context": [
       "audio",
       "notification",
@@ -7944,7 +7791,7 @@
       "sfx"
     ],
     "parentLabel": "Sound & media",
-    "conditionKey": "soundLogin",
+    "conditionKey": "systemSounds",
     "context": [
       "audio",
       "enable",
@@ -8082,6 +7929,7 @@
       "youtube music"
     ],
     "parentLabel": "Sound & media",
+    "description": "Higher providers take priority. Turn all off to use local lyrics only.",
     "context": [
       "order",
       "priority",
@@ -8460,6 +8308,7 @@
     ],
     "parentLabel": "Applications",
     "icon": "find_replace",
+    "description": "Map window class names to icon names for proper icon display",
     "context": [
       "app",
       "icon",
@@ -8489,11 +8338,12 @@
     "label": "Advanced",
     "tabIndex": 20,
     "category": "Software updates",
-    "keywords": [],
+    "keywords": [
+      "command"
+    ],
     "parentLabel": "System & integrations",
     "icon": "terminal",
     "context": [
-      "command",
       "custom",
       "terminal"
     ]
@@ -8508,6 +8358,7 @@
       "poll"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "interval"
     ]
@@ -8522,6 +8373,7 @@
       "check"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "startup"
     ]
@@ -8571,7 +8423,8 @@
       "shelly",
       "yay"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterFlatpak",
@@ -8582,7 +8435,8 @@
       "flatpak",
       "include"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterHomebrew",
@@ -8594,7 +8448,8 @@
       "homebrew",
       "include"
     ],
-    "parentLabel": "System & integrations"
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval"
   },
   {
     "section": "systemUpdaterNotifyMin",
@@ -8622,6 +8477,7 @@
     ],
     "parentLabel": "System & integrations",
     "description": "Checks in the background at the check interval. Notifies only when the count grows.",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "alert",
       "notification"
@@ -8654,6 +8510,7 @@
       "upgrade"
     ],
     "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCheckInterval",
     "context": [
       "popout",
       "terminal"
@@ -8692,11 +8549,12 @@
     "label": "Use custom command",
     "tabIndex": 20,
     "category": "Software updates",
-    "keywords": [],
+    "keywords": [
+      "command"
+    ],
     "parentLabel": "System & integrations",
     "card": "Advanced",
     "context": [
-      "command",
       "custom",
       "terminal"
     ]
@@ -8742,6 +8600,7 @@
     "tabIndex": 21,
     "category": "Power & sleep",
     "keywords": [
+      "command",
       "logout",
       "power off",
       "poweroff",
@@ -8750,7 +8609,6 @@
     "parentLabel": "Power & battery",
     "icon": "developer_mode",
     "context": [
-      "command",
       "hibernate",
       "lock",
       "override",
@@ -8770,6 +8628,7 @@
       "menu"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "powerMenuDefaultAction",
     "card": "Power menu",
     "context": [
       "default",
@@ -8906,6 +8765,7 @@
       "hold"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "powerActionHoldDuration",
     "card": "Confirmation",
     "context": [
       "duration",
@@ -9128,7 +8988,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:34",
+    "section": "barWidgetOption:IslandOptions.qml:33",
     "label": "Activity colors",
     "tabIndex": 22,
     "keywords": [],
@@ -9136,7 +8996,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:35",
+    "section": "barWidgetOption:IslandOptions.qml:34",
     "label": "Activity icon animation",
     "tabIndex": 22,
     "keywords": [],
@@ -9144,7 +9004,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:45",
+    "section": "barWidgetOption:IslandOptions.qml:44",
     "label": "Activity position",
     "tabIndex": 22,
     "keywords": [],
@@ -9152,7 +9012,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:43",
+    "section": "barWidgetOption:IslandOptions.qml:42",
     "label": "Activity sources",
     "tabIndex": 22,
     "keywords": [],
@@ -9176,7 +9036,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:11",
+    "section": "barWidgetOption:ClockOptions.qml:12",
     "label": "Add",
     "tabIndex": 22,
     "keywords": [],
@@ -9208,7 +9068,7 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:29",
+    "section": "barWidgetOption:IslandOptions.qml:28",
     "label": "Appearance",
     "tabIndex": 22,
     "keywords": [],
@@ -9322,16 +9182,16 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:52",
+    "section": "barWidgetOption:IslandOptions.qml:51",
     "label": "Charging",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "systemUpdaterPauseOnBattery"
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:54",
+    "section": "barWidgetOption:IslandOptions.qml:53",
     "label": "Clear badge on open",
     "tabIndex": 22,
     "keywords": [],
@@ -9347,7 +9207,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:47",
+    "section": "barWidgetOption:IslandOptions.qml:46",
     "label": "Click action",
     "tabIndex": 22,
     "keywords": [],
@@ -9364,14 +9224,14 @@
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:2",
-    "label": "Clock style",
+    "label": "Clock",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:31",
+    "section": "barWidgetOption:IslandOptions.qml:30",
     "label": "Collapsed background",
     "tabIndex": 22,
     "keywords": [],
@@ -9379,7 +9239,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:46",
+    "section": "barWidgetOption:IslandOptions.qml:45",
     "label": "Collapsed content",
     "tabIndex": 22,
     "keywords": [],
@@ -9549,7 +9409,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:23",
+    "section": "barWidgetOption:IslandOptions.qml:22",
     "label": "Dashboard opens to",
     "tabIndex": 22,
     "keywords": [],
@@ -9557,7 +9417,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:22",
+    "section": "barWidgetOption:IslandOptions.qml:21",
     "label": "Dashboard tabs",
     "tabIndex": 22,
     "keywords": [],
@@ -9566,7 +9426,7 @@
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:9",
-    "label": "Date & time",
+    "label": "Date format",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
@@ -9623,7 +9483,7 @@
     "optionFile": "SystemMonitorOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:53",
+    "section": "barWidgetOption:IslandOptions.qml:52",
     "label": "Expand by default",
     "tabIndex": 22,
     "keywords": [],
@@ -9631,7 +9491,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:32",
+    "section": "barWidgetOption:IslandOptions.qml:31",
     "label": "Expanded background",
     "tabIndex": 22,
     "keywords": [],
@@ -9639,7 +9499,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:33",
+    "section": "barWidgetOption:IslandOptions.qml:32",
     "label": "Expanded opacity",
     "tabIndex": 22,
     "keywords": [],
@@ -9715,7 +9575,7 @@
     "conditionKey": "workspaceSwitcherOptions18"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:42",
+    "section": "barWidgetOption:IslandOptions.qml:41",
     "label": "Hidden activity sources",
     "tabIndex": 22,
     "keywords": [],
@@ -9723,7 +9583,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:21",
+    "section": "barWidgetOption:IslandOptions.qml:20",
     "label": "Hide delay",
     "tabIndex": 22,
     "keywords": [],
@@ -9764,14 +9624,6 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:19",
-    "label": "Hybrid peeks the current compact face on hover. Click pins a destination so it stays open",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
-  },
-  {
     "section": "barWidgetOption:AppsDockOptions.qml:12",
     "label": "Icon",
     "tabIndex": 22,
@@ -9788,7 +9640,7 @@
     "optionFile": "LauncherButtonOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:37",
+    "section": "barWidgetOption:IslandOptions.qml:36",
     "label": "Icon animation intensity",
     "tabIndex": 22,
     "keywords": [],
@@ -9796,7 +9648,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:36",
+    "section": "barWidgetOption:IslandOptions.qml:35",
     "label": "Icon animation speed",
     "tabIndex": 22,
     "keywords": [],
@@ -9861,7 +9713,6 @@
     "conditionKey": "islandHomeLayout",
     "keywords": [
       "groups",
-      "home",
       "notifications"
     ],
     "context": [
@@ -9871,6 +9722,7 @@
       "clock",
       "compact",
       "components",
+      "home",
       "launcher",
       "layout",
       "media",
@@ -9882,7 +9734,7 @@
     "selects": "bar"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:24",
+    "section": "barWidgetOption:IslandOptions.qml:23",
     "label": "Keep clock with media",
     "tabIndex": 22,
     "keywords": [],
@@ -9930,7 +9782,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:38",
+    "section": "barWidgetOption:IslandOptions.qml:37",
     "label": "Live activities",
     "tabIndex": 22,
     "keywords": [],
@@ -9946,13 +9798,13 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:26",
+    "section": "barWidgetOption:IslandOptions.qml:25",
     "label": "Lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions25"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:4",
@@ -9961,7 +9813,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions25"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:25",
@@ -10045,7 +9897,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:55",
+    "section": "barWidgetOption:IslandOptions.qml:54",
     "label": "Motion",
     "tabIndex": 22,
     "keywords": [],
@@ -10070,22 +9922,6 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:KeyboardLayoutOptions.qml:5",
-    "label": "No label overrides",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:12",
-    "label": "No tooltip time zones",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
-  },
-  {
     "section": "barWidgetOption:IslandOptions.qml:11",
     "label": "Notification Center",
     "tabIndex": 22,
@@ -10102,7 +9938,7 @@
     "optionFile": "ClockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:48",
+    "section": "barWidgetOption:IslandOptions.qml:47",
     "label": "Notifications",
     "tabIndex": 22,
     "keywords": [],
@@ -10118,7 +9954,7 @@
     "optionFile": "BatteryOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:20",
+    "section": "barWidgetOption:IslandOptions.qml:19",
     "label": "Open delay",
     "tabIndex": 22,
     "keywords": [],
@@ -10158,7 +9994,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:44",
+    "section": "barWidgetOption:IslandOptions.qml:43",
     "label": "Overrides",
     "tabIndex": 22,
     "keywords": [],
@@ -10166,7 +10002,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:41",
+    "section": "barWidgetOption:IslandOptions.qml:40",
     "label": "Persistent activity slots",
     "tabIndex": 22,
     "keywords": [],
@@ -10174,7 +10010,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:30",
+    "section": "barWidgetOption:IslandOptions.qml:29",
     "label": "Pill shape",
     "tabIndex": 22,
     "keywords": [],
@@ -10182,7 +10018,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:25",
+    "section": "barWidgetOption:IslandOptions.qml:24",
     "label": "Playback controls",
     "tabIndex": 22,
     "keywords": [],
@@ -10190,7 +10026,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:39",
+    "section": "barWidgetOption:IslandOptions.qml:38",
     "label": "Plugin activities",
     "tabIndex": 22,
     "keywords": [],
@@ -10232,12 +10068,20 @@
     "conditionKey": "batteryOptions15"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:40",
+    "section": "barWidgetOption:IslandOptions.qml:39",
     "label": "Preview duration",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml"
+  },
+  {
+    "section": "barWidgetOption:ClockOptions.qml:10",
+    "label": "Region",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "ClockOptions.qml"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
@@ -10256,13 +10100,13 @@
     "optionFile": "PrivacyOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:27",
+    "section": "barWidgetOption:IslandOptions.qml:26",
     "label": "Scroll lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions26"
+    "conditionKey": "islandOptions25"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:7",
@@ -10574,7 +10418,7 @@
     "optionFile": "AppsDockOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:56",
+    "section": "barWidgetOption:IslandOptions.qml:55",
     "label": "Spring",
     "tabIndex": 22,
     "keywords": [],
@@ -10582,7 +10426,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:58",
+    "section": "barWidgetOption:IslandOptions.qml:57",
     "label": "Spring damping",
     "tabIndex": 22,
     "keywords": [],
@@ -10590,7 +10434,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:59",
+    "section": "barWidgetOption:IslandOptions.qml:58",
     "label": "Spring mass",
     "tabIndex": 22,
     "keywords": [],
@@ -10598,7 +10442,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:57",
+    "section": "barWidgetOption:IslandOptions.qml:56",
     "label": "Spring stiffness",
     "tabIndex": 22,
     "keywords": [],
@@ -10647,7 +10491,7 @@
     "optionFile": "WorkspaceSwitcherOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:28",
+    "section": "barWidgetOption:IslandOptions.qml:27",
     "label": "Switch to media when playback starts",
     "tabIndex": 22,
     "keywords": [],
@@ -10681,7 +10525,7 @@
     "optionFile": "MusicOptions.qml"
   },
   {
-    "section": "barWidgetOption:ClockOptions.qml:10",
+    "section": "barWidgetOption:ClockOptions.qml:11",
     "label": "Tooltip time zones",
     "tabIndex": 22,
     "keywords": [],
@@ -10713,7 +10557,7 @@
     "optionFile": "SystemTrayOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:50",
+    "section": "barWidgetOption:IslandOptions.qml:49",
     "label": "Use standard OSDs",
     "tabIndex": 22,
     "keywords": [],
@@ -10721,7 +10565,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:49",
+    "section": "barWidgetOption:IslandOptions.qml:48",
     "label": "Use standard popups",
     "tabIndex": 22,
     "keywords": [],
@@ -10761,7 +10605,7 @@
     "optionFile": "IslandOptions.qml"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:51",
+    "section": "barWidgetOption:IslandOptions.qml:50",
     "label": "Workspace Switch",
     "tabIndex": 22,
     "keywords": [],
@@ -11260,6 +11104,7 @@
     "keywords": [
       "celsius",
       "fahrenheit",
+      "gamma",
       "kelvin",
       "temp"
     ],
@@ -11268,7 +11113,6 @@
     "context": [
       "color",
       "day",
-      "gamma",
       "temperature"
     ]
   },
@@ -11291,6 +11135,7 @@
     "keywords": [
       "blue light",
       "color temperature",
+      "gamma",
       "night light",
       "redshift",
       "washed out"
@@ -11300,7 +11145,6 @@
     "context": [
       "brightness",
       "display",
-      "gamma",
       "panel"
     ]
   },
@@ -11327,6 +11171,7 @@
     "keywords": [
       "exceptions",
       "exclude",
+      "gamma",
       "ignore"
     ],
     "parentLabel": "Displays",
@@ -11336,7 +11181,6 @@
     "context": [
       "app",
       "fullscreen",
-      "gamma",
       "media",
       "mode",
       "night"
@@ -11351,6 +11195,7 @@
       "blue light",
       "celsius",
       "fahrenheit",
+      "gamma",
       "kelvin",
       "temp",
       "warm"
@@ -11359,7 +11204,6 @@
     "conditionKey": "nightModeExcludeFullscreen",
     "context": [
       "color",
-      "gamma",
       "night",
       "temperature"
     ]
@@ -11369,13 +11213,14 @@
     "label": "Transition duration",
     "tabIndex": 25,
     "category": "Gamma control",
-    "keywords": [],
+    "keywords": [
+      "gamma"
+    ],
     "parentLabel": "Displays",
     "conditionKey": "nightModeTransitionMinutes",
     "context": [
       "duration",
       "fade",
-      "gamma",
       "night",
       "transition"
     ]
@@ -11459,6 +11304,11 @@
     ],
     "parentLabel": "Plugins",
     "icon": "folder",
+    "description": "Place plugin directories here. Each plugin should have a %1 manifest file.",
+    "descriptionArgs": [
+      "plugin.json"
+    ],
+    "conditionKey": "pluginDirectory",
     "context": [
       "folder",
       "plugins"
@@ -11488,6 +11338,7 @@
     ],
     "parentLabel": "Plugins",
     "icon": "cloud_download",
+    "description": "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.",
     "conditionKey": "pluginRegistries",
     "context": [
       "plugins"
@@ -11523,6 +11374,7 @@
     ],
     "parentLabel": "Sound & media",
     "icon": "mic",
+    "description": "Set custom names for your audio input devices",
     "context": [
       "audio",
       "input"
@@ -11540,6 +11392,7 @@
     "parentLabel": "Sound & media",
     "icon": "a11y",
     "description": "Mix all stereo content into a single channel",
+    "conditionKey": "audioMono",
     "context": [
       "audio"
     ]
@@ -11556,6 +11409,7 @@
     ],
     "parentLabel": "Sound & media",
     "icon": "volume_up",
+    "description": "Set custom names for your audio output devices",
     "context": [
       "audio",
       "output"
@@ -11581,61 +11435,251 @@
     ]
   },
   {
-    "section": "localeGeneral",
-    "label": "General",
+    "section": "regionDateFormat",
+    "label": "Date format",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "country",
-      "language",
-      "locale"
+      "calendar"
     ],
     "parentLabel": "Date, time & region",
-    "icon": "language"
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "date",
+      "format"
+    ]
+  },
+  {
+    "section": "timeLocale",
+    "label": "Day and month names",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "locale",
+      "month",
+      "names"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "date",
+      "day",
+      "time"
+    ]
+  },
+  {
+    "section": "firstDayOfWeek",
+    "label": "First day of week",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "calendar",
+      "first",
+      "week"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "day"
+    ]
   },
   {
     "section": "locale",
     "label": "Language",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
       "country",
       "language",
-      "locale"
+      "locale",
+      "translation"
     ],
     "parentLabel": "Date, time & region",
-    "card": "General"
+    "card": "Shell format"
+  },
+  {
+    "section": "padHours12Hour",
+    "label": "Leading zero on hours",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "leading",
+      "zero"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "padHours12Hour",
+    "card": "Shell format",
+    "context": [
+      "format",
+      "padding",
+      "time"
+    ]
+  },
+  {
+    "section": "regionLocation",
+    "label": "Location",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "auto",
+      "city",
+      "coordinates",
+      "gps",
+      "ip",
+      "sunrise",
+      "sunset"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "location_on",
+    "context": [
+      "location",
+      "night",
+      "weather"
+    ]
   },
   {
     "section": "_tab_30",
-    "label": "Locale",
+    "label": "Region",
     "tabIndex": 30,
-    "category": "Locale",
-    "icon": "language",
+    "category": "Region",
+    "icon": "globe",
     "keywords": [],
-    "context": [
-      "country",
+    "parentLabel": "Date, time & region",
+    "description": "Language, formats and units"
+  },
+  {
+    "section": "shellFormat",
+    "label": "Shell format",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
       "language",
+      "locale",
+      "units"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "globe",
+    "context": [
+      "date",
+      "format",
+      "time"
+    ]
+  },
+  {
+    "section": "showAmPm",
+    "label": "Show AM/PM",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "am",
+      "meridiem",
+      "pm"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "padHours12Hour",
+    "card": "Shell format",
+    "context": [
+      "format",
+      "time"
+    ]
+  },
+  {
+    "section": "showSeconds",
+    "label": "Show seconds",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "seconds"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "time"
+    ]
+  },
+  {
+    "section": "systemLocale",
+    "label": "System locale",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "currency",
+      "lang",
+      "language",
+      "lc",
+      "locale",
+      "measurement",
+      "numbers",
+      "paper"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "translate",
+    "conditionKey": "systemLocale",
+    "context": [
+      "format",
+      "system"
+    ]
+  },
+  {
+    "section": "temperatureUnit",
+    "label": "Temperature",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "celsius",
+      "fahrenheit",
+      "imperial",
+      "metric",
+      "temp",
+      "units"
+    ],
+    "parentLabel": "Date, time & region",
+    "card": "Shell format",
+    "context": [
+      "temperature",
+      "weather"
+    ]
+  },
+  {
+    "section": "clockFormat",
+    "label": "Time format",
+    "tabIndex": 30,
+    "category": "Region",
+    "keywords": [
+      "12hour",
+      "24hour",
       "locale"
     ],
     "parentLabel": "Date, time & region",
-    "description": "Language, time and date locale"
+    "description": "Preview: %1",
+    "card": "Shell format",
+    "context": [
+      "clock",
+      "format",
+      "time"
+    ]
   },
   {
-    "section": "timeLocale",
-    "label": "Time and date",
+    "section": "windSpeedUnit",
+    "label": "Wind speed",
     "tabIndex": 30,
-    "category": "Locale",
+    "category": "Region",
     "keywords": [
-      "date",
-      "format",
-      "locale",
-      "region"
+      "imperial",
+      "metric",
+      "mph",
+      "units",
+      "wind"
     ],
     "parentLabel": "Date, time & region",
-    "card": "General",
+    "card": "Shell format",
     "context": [
-      "time"
+      "speed",
+      "weather"
     ]
   },
   {
@@ -11648,6 +11692,7 @@
     ],
     "parentLabel": "Security",
     "icon": "tune",
+    "conditionKey": "greeterAdvanced",
     "context": [
       "greeter",
       "login",
@@ -11662,6 +11707,7 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
+    "description": "Uses your wallpaper, fonts and lock screen settings.",
     "context": [
       "greeter",
       "login",
@@ -11711,7 +11757,15 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
-    "icon": "extension"
+    "icon": "extension",
+    "description": "Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).",
+    "descriptionArgs": [
+      "greetd",
+      "dms-greeter",
+      "greeter",
+      "fprintd/pam_fprintd",
+      "pam_u2f"
+    ]
   },
   {
     "section": "greeterFollowLockScreen",
@@ -11874,6 +11928,7 @@
     "tabIndex": 32,
     "category": "Multiplexers",
     "keywords": [
+      "command",
       "mux",
       "script"
     ],
@@ -11881,7 +11936,6 @@
     "icon": "desktop_windows",
     "description": "The custom command used when attaching to sessions (receives the session name as the first argument)",
     "context": [
-      "command",
       "custom",
       "terminal"
     ]
@@ -11909,12 +11963,12 @@
     "tabIndex": 32,
     "category": "Multiplexers",
     "keywords": [
+      "command",
       "mux"
     ],
     "parentLabel": "System & integrations",
     "card": "Terminal",
     "context": [
-      "command",
       "custom",
       "override"
     ]
@@ -12010,13 +12064,17 @@
     "category": "Autostart apps",
     "keywords": [
       "autostart",
+      "command",
       "entry"
     ],
     "parentLabel": "Applications",
     "icon": "add_circle",
+    "description": "These add entries to the XDG autostart directory (%1)",
+    "descriptionArgs": [
+      "~/.config/autostart/*.desktop"
+    ],
     "context": [
       "add",
-      "command",
       "startup"
     ]
   },
@@ -14216,6 +14274,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryCriticalNotificationType",
     "card": "Critical"
   },
   {
@@ -14225,6 +14284,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryLowNotificationType",
     "card": "Alerts"
   },
   {
@@ -14251,6 +14311,7 @@
     "keywords": [],
     "parentLabel": "Power & battery",
     "description": "Switches to power saver at the low battery threshold",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles",
     "context": [
       "hibernate",
@@ -14285,6 +14346,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection"
   },
   {
@@ -14309,6 +14371,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Critical",
     "context": [
       "alert",
@@ -14348,6 +14411,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Alerts",
     "context": [
       "alert",
@@ -14376,7 +14440,7 @@
       "vrr"
     ],
     "parentLabel": "Power & battery",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "lowerDisplayRefreshRateOnBattery",
     "card": "Power profiles",
     "context": [
       "battery",
@@ -14396,6 +14460,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection"
   },
   {
@@ -14412,6 +14477,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "power",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "display",
@@ -14431,6 +14497,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles"
   },
   {
@@ -14440,6 +14507,7 @@
     "category": "Battery",
     "keywords": [],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Power profiles",
     "context": [
       "charge",
@@ -14457,6 +14525,7 @@
     ],
     "parentLabel": "Power & battery",
     "icon": "tune",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "charge",
@@ -14475,6 +14544,7 @@
       "pulse"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Critical",
     "context": [
       "animate",
@@ -14493,6 +14563,7 @@
     "keywords": [],
     "parentLabel": "Power & battery",
     "description": "Scale the displayed battery level to the configured charge limit",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Protection",
     "context": [
       "charge",
@@ -14520,6 +14591,7 @@
       "health"
     ],
     "parentLabel": "Power & battery",
+    "conditionKey": "batteryAutoPowerSaver",
     "context": [
       "battery",
       "charge",
@@ -16191,7 +16263,6 @@
     "tabIndex": 51,
     "category": "Dark mode",
     "keywords": [
-      "location",
       "schedule",
       "sunrise",
       "sunset"
@@ -16200,6 +16271,7 @@
     "card": "Schedule",
     "context": [
       "automatic",
+      "location",
       "matugen",
       "wallpaper"
     ]
@@ -16309,27 +16381,6 @@
       "matugen",
       "mode",
       "wallpaper"
-    ]
-  },
-  {
-    "section": "themeModeShareGammaSettings",
-    "label": "Share gamma control settings",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "blue light",
-      "color temperature",
-      "night light",
-      "redshift",
-      "schedule",
-      "share"
-    ],
-    "parentLabel": "Appearance",
-    "conditionKey": "themeModeShareGammaSettings",
-    "card": "Schedule",
-    "context": [
-      "gamma",
-      "night"
     ]
   },
   {
@@ -16795,6 +16846,7 @@
     ],
     "parentLabel": "Notifications",
     "icon": "rule_settings",
+    "description": "Mute, ignore and priority rules per app",
     "context": [
       "alert",
       "history",
@@ -16815,29 +16867,13 @@
     "description": "Mute, ignore and priority rules per app"
   },
   {
-    "section": "useAutoLocation",
-    "label": "Auto location",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "auto",
-      "gps",
-      "ip",
-      "location"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "Location",
-    "context": [
-      "weather"
-    ]
-  },
-  {
     "section": "weatherDisplay",
     "label": "Display",
     "tabIndex": 56,
     "category": "Weather",
     "keywords": [],
     "parentLabel": "Date, time & region",
+    "conditionKey": "weatherDisplay",
     "context": [
       "lock",
       "monitor",
@@ -16861,35 +16897,17 @@
     ]
   },
   {
-    "section": "useFahrenheit",
-    "label": "Imperial units",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "celsius",
-      "fahrenheit",
-      "imperial",
-      "mph",
-      "units"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "General",
-    "context": [
-      "weather"
-    ]
-  },
-  {
     "section": "weatherLocation",
     "label": "Location",
     "tabIndex": 56,
     "category": "Weather",
     "keywords": [
       "city",
-      "coordinates",
-      "location"
+      "coordinates"
     ],
     "parentLabel": "Date, time & region",
     "context": [
+      "location",
       "weather"
     ]
   },
@@ -16957,28 +16975,13 @@
       "provider"
     ],
     "parentLabel": "Date, time & region",
+    "description": "The next enabled provider is used when one fails.",
+    "conditionKey": "weatherDisplay",
     "context": [
       "order",
       "priority",
       "source",
       "temperature",
-      "weather"
-    ]
-  },
-  {
-    "section": "windSpeedUnit",
-    "label": "Wind speed in m/s",
-    "tabIndex": 56,
-    "category": "Weather",
-    "keywords": [
-      "metric",
-      "units",
-      "wind"
-    ],
-    "parentLabel": "Date, time & region",
-    "card": "General",
-    "context": [
-      "speed",
       "weather"
     ]
   },
@@ -17607,6 +17610,7 @@
       "fprintd"
     ],
     "parentLabel": "Security",
+    "conditionKey": "greeterEnableFprint",
     "context": [
       "greeter",
       "login"
@@ -17666,16 +17670,23 @@
     "tabIndex": 64,
     "category": "Injected palettes",
     "keywords": [
+      "command",
       "inject",
       "namespace",
       "template"
     ],
     "parentLabel": "Appearance",
     "icon": "colorize",
+    "description": "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.",
+    "descriptionArgs": [
+      "matugen",
+      "",
+      " / $DMS_WALLPAPER",
+      " / $DMS_MODE"
+    ],
     "conditionKey": "generateThemeAtStartup",
     "context": [
       "color",
-      "command",
       "matugen",
       "palette"
     ]
@@ -17813,7 +17824,7 @@
     ],
     "parentLabel": "Bar",
     "description": "Show the battery briefly when power is connected or removed",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Notifications",
     "context": [
       "battery",
@@ -17829,7 +17840,6 @@
     "category": "Dot",
     "keywords": [
       "dismiss",
-      "home",
       "notifications",
       "unread"
     ],
@@ -17838,6 +17848,7 @@
     "context": [
       "badge",
       "clear",
+      "home",
       "island",
       "open"
     ]
@@ -17916,25 +17927,6 @@
     "card": "Behavior",
     "context": [
       "island"
-    ]
-  },
-  {
-    "section": "dotIconImage",
-    "label": "Custom",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "dot",
-      "file",
-      "logo"
-    ],
-    "parentLabel": "Bar",
-    "conditionKey": "dotIconImage",
-    "card": "General",
-    "context": [
-      "custom",
-      "icon",
-      "image"
     ]
   },
   {
@@ -18107,27 +18099,6 @@
     "context": [
       "fade",
       "size"
-    ]
-  },
-  {
-    "section": "dotExcludedSources",
-    "label": "Hidden activity sources",
-    "tabIndex": 65,
-    "category": "Dot",
-    "keywords": [
-      "block",
-      "exclude",
-      "ipc"
-    ],
-    "parentLabel": "Bar",
-    "description": "Comma-separated plugin or IPC source IDs that never show here",
-    "conditionKey": "dotExcludedSources",
-    "card": "Live activities",
-    "context": [
-      "activities",
-      "hidden",
-      "island",
-      "plugins"
     ]
   },
   {
@@ -18504,7 +18475,7 @@
     "keywords": [],
     "parentLabel": "Bar",
     "description": "How long a new activity stays open before the island returns to its usual content",
-    "conditionKey": "dotExcludedSources",
+    "conditionKey": "dotActivityDuration",
     "card": "Live activities",
     "context": [
       "activities",
@@ -19124,7 +19095,7 @@
       "video"
     ],
     "parentLabel": "Appearance",
-    "conditionKey": "systemUpdaterPauseOnBattery",
+    "conditionKey": "batteryAutoPowerSaver",
     "card": "Wallpaper",
     "context": [
       "background",
@@ -19483,6 +19454,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "description",
+    "description": "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.",
     "context": [
       "compositor",
       "hyprland",
@@ -19697,29 +19669,11 @@
     ]
   },
   {
-    "section": "screenshotDir",
-    "label": "Folder",
-    "tabIndex": 79,
-    "category": "Screenshot",
-    "keywords": [
-      "directory",
-      "location",
-      "path",
-      "screenshot"
-    ],
-    "parentLabel": "System & integrations",
-    "card": "Saving",
-    "context": [
-      "folder"
-    ]
-  },
-  {
     "section": "screenshotFormat",
     "label": "Format",
     "tabIndex": 79,
     "category": "Screenshot",
     "keywords": [
-      "format",
       "jpeg",
       "jpg",
       "png",
@@ -19727,7 +19681,10 @@
       "screenshot"
     ],
     "parentLabel": "System & integrations",
-    "card": "Saving"
+    "card": "Saving",
+    "context": [
+      "format"
+    ]
   },
   {
     "section": "screenshotCursor",
@@ -19805,14 +19762,14 @@
     "keywords": [
       "directory",
       "file",
-      "format",
       "save",
       "screenshot"
     ],
     "parentLabel": "System & integrations",
     "icon": "save",
     "context": [
-      "folder"
+      "folder",
+      "format"
     ]
   },
   {
@@ -20183,6 +20140,7 @@
       "plan"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "context": [
       "break",
       "light",
@@ -20242,6 +20200,7 @@
     ],
     "parentLabel": "Digital wellbeing",
     "icon": "schedule",
+    "conditionKey": "wellbeingBreakPlan",
     "context": [
       "break",
       "duration",
@@ -20259,6 +20218,7 @@
       "long"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20279,6 +20239,7 @@
     ],
     "parentLabel": "Digital wellbeing",
     "description": "How long before a break the heads-up appears",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20295,6 +20256,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20312,6 +20274,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -20331,6 +20294,7 @@
       "short"
     ],
     "parentLabel": "Digital wellbeing",
+    "conditionKey": "wellbeingBreakPlan",
     "card": "Break schedule",
     "context": [
       "break",
@@ -21117,5 +21081,137 @@
       "font",
       "light"
     ]
+  },
+  {
+    "section": "_tab_97",
+    "label": "Calendar",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "icon": "event",
+    "keywords": [
+      "date",
+      "day",
+      "month",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "description": "Calendar backend, default task list"
+  },
+  {
+    "section": "calendarSettings",
+    "label": "Calendar",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "events",
+      "month",
+      "tasks",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "icon": "event",
+    "context": [
+      "date",
+      "day"
+    ]
+  },
+  {
+    "section": "calendarBackend",
+    "label": "Calendar backend",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "backend",
+      "calendar",
+      "daemon",
+      "dankcalendar",
+      "events",
+      "khal",
+      "month",
+      "year"
+    ],
+    "parentLabel": "Date, time & region",
+    "context": [
+      "date",
+      "day"
+    ]
+  },
+  {
+    "section": "defaultTaskCalendarId",
+    "label": "Default task list",
+    "tabIndex": 97,
+    "category": "Calendar",
+    "keywords": [
+      "caldav",
+      "calendar",
+      "list",
+      "tasks",
+      "todo"
+    ],
+    "parentLabel": "Date, time & region",
+    "conditionKey": "defaultTaskCalendarId",
+    "context": [
+      "default"
+    ]
+  },
+  {
+    "section": "islandClock",
+    "label": "Clock",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [
+      "watch"
+    ],
+    "parentLabel": "Bar",
+    "icon": "schedule",
+    "conditionKey": "islandUseOverlayLayer",
+    "context": [
+      "clock",
+      "compact",
+      "date",
+      "format",
+      "home",
+      "island",
+      "time"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandHomeClockDisplay",
+    "label": "Clock style",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [
+      "watch"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "islandUseOverlayLayer",
+    "context": [
+      "clock",
+      "compact",
+      "date",
+      "home",
+      "island",
+      "time"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandHomeClockDateFormat",
+    "label": "Date format",
+    "tabIndex": 98,
+    "category": "Clock",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "islandHomeClockDateFormat",
+    "context": [
+      "clock",
+      "date",
+      "format",
+      "island"
+    ],
+    "selects": "bar"
   }
 ]

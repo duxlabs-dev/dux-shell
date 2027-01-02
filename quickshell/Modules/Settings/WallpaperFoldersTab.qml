@@ -464,31 +464,22 @@ Item {
             LayoutMirroring.enabled: I18n.isRtl
             LayoutMirroring.childrenInherit: true
 
-            Row {
+            Item {
                 id: sourceButtons
-                height: sourceTabs.pickerInline && displayPicker.visible ? Math.max(implicitHeight, displayPicker.height) : implicitHeight
-                spacing: Theme.spacingS
+                width: sourceGroup.width
+                height: sourceTabs.pickerInline && displayPicker.visible ? Math.max(sourceGroup.height, displayPicker.height) : sourceGroup.height
 
-                Repeater {
-                    id: sourceRepeater
+                DButtonGroup {
+                    id: sourceGroup
+                    anchors.verticalCenter: parent.verticalCenter
+                    arrowKeysSelect: false
+                    checkEnabled: false
+                    optionIconSize: Theme.iconSizeSmall
                     model: sourceTabs.options
-
-                    DButton {
-                        required property var modelData
-                        required property int index
-                        readonly property bool current: root.source === modelData.value
-
-                        anchors.verticalCenter: parent?.verticalCenter
-                        variant: current ? "tonal" : "outlined"
-                        buttonHeight: Theme.buttonHeightS
-                        iconName: modelData.icon
-                        text: modelData.text
-                        focusPolicy: current || activeFocus ? Qt.StrongFocus : Qt.ClickFocus
-                        Accessible.role: Accessible.PageTab
-                        Accessible.checked: current
-                        onClicked: root.pickedSource = modelData.value
-                        Keys.onLeftPressed: sourceRepeater.itemAt(index + (I18n.isRtl ? 1 : -1))?.forceActiveFocus(Qt.TabFocusReason)
-                        Keys.onRightPressed: sourceRepeater.itemAt(index + (I18n.isRtl ? -1 : 1))?.forceActiveFocus(Qt.TabFocusReason)
+                    currentIndex: sourceTabs.options.findIndex(option => option.value === root.source)
+                    onSelectionChanged: (index, selected) => {
+                        if (selected)
+                            root.pickedSource = sourceTabs.options[index].value;
                     }
                 }
             }
@@ -767,8 +758,7 @@ Item {
 
                                 SettingsRow {
                                     visible: !folderRow.unavailable && WallpaperLibraryService.loaded && folderRow.paths.length === 0
-                                    title: I18n.tr("No wallpapers", "empty wallpaper folder")
-                                    titleColor: Theme.surfaceVariantText
+                                    subtitle: I18n.tr("No wallpapers", "empty wallpaper folder")
                                 }
 
                                 SettingsNavRow {

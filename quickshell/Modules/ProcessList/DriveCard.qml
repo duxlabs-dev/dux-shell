@@ -303,14 +303,14 @@ Rectangle {
                 DActionButton {
                     iconName: "content_copy"
                     iconColor: Theme.surfaceText
-                    tooltipText: I18n.tr("Copy")
+                    Accessible.name: I18n.tr("Copy")
                     onClicked: Quickshell.execDetached(["dms", "cl", "copy", "--", root.cardText()])
                 }
 
                 DActionButton {
                     iconName: "expand_more"
                     rotation: root.expanded ? 180 : 0
-                    tooltipText: root.expanded ? I18n.tr("Collapse") : I18n.tr("Expand")
+                    Accessible.name: root.expanded ? I18n.tr("Collapse") : I18n.tr("Expand")
                     onClicked: root.expanded = !root.expanded
                 }
             }
@@ -503,7 +503,7 @@ Rectangle {
 
         implicitWidth: pillRow.implicitWidth + Theme.spacingM * 2
         implicitHeight: Theme.buttonHeightXS
-        radius: height / 2
+        radius: Theme.cornerRadiusS
         color: Theme.chipSurfaceNested
 
         Row {

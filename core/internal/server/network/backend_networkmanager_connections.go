@@ -239,6 +239,7 @@ func (b *NetworkManagerBackend) UpdateConnectionSettings(uuid string, patch Sett
 	if err != nil {
 		return err
 	}
+	defer b.profiles.forget(obj.Path())
 	return updateConnectionProfileRemoving(obj, persist, secretRemovalsFromPatch(patch), func(s nmSettings) error {
 		before := s["connection"]
 		identity := [2]any{before["uuid"].Value(), before["type"].Value()}

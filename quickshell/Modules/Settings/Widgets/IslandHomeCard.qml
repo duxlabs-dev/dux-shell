@@ -12,12 +12,12 @@ SettingsCard {
     property bool hosted: false
     property var parentModal: null
 
-    readonly property var clockDisplayValues: ["time", "date", "both"]
     readonly property var systemLevelDisplayValues: ["icon", "percentage", "both"]
     readonly property bool batteryShown: SettingsData.islandHomeGroupEnabled(root.store.config, "status") && BatteryService.batteryAvailable && SettingsData.islandHomeStatusContent(root.store.config) === "battery"
 
     iconName: "home"
     title: I18n.tr("Home compact", "island settings: home face card title")
+    description: root.hosted ? I18n.tr("Drag groups above the clock to sit left of it, below to sit right. Click the eye to hide a group.", "island settings: home layout editor hint") : ""
     settingKey: root.keyPrefix + "Activities"
     tags: ["island", "home", "compact", "clock", "volume", "brightness", "battery", "pill", "layout", "groups", "order"]
 
@@ -48,17 +48,11 @@ SettingsCard {
         }
     }
 
-    SettingsButtonGroupRow {
-        settingKey: root.keyPrefix + "HomeClockDisplay"
-        tags: ["island", "home", "compact", "clock", "time", "date"]
-        resetStore: root.store
-        resetKeys: ["islandHomeClockDisplay"]
-        text: I18n.tr("Clock style", "island settings: clock display mode row")
-        model: [I18n.tr("Time", "island settings: clock shows time only"), I18n.tr("Date", "island settings: clock shows date only"), I18n.tr("Both", "island settings: clock shows time and date")]
-        values: root.clockDisplayValues
-        value: root.store.setting("islandHomeClockDisplay")
-        fallbackValue: "both"
-        onValueSelected: value => root.store.apply("islandHomeClockDisplay", value)
+    SettingsNavRow {
+        iconName: "schedule"
+        title: I18n.tr("Clock", "island settings: pinned clock row in the home layout")
+        hint: I18n.tr("Current time and date display")
+        onClicked: keyboard => root.parentModal?.navigateTo("island_clock", keyboard)
     }
 
     SettingsButtonGroupRow {
@@ -100,23 +94,23 @@ SettingsCard {
         body: SettingsLayoutPicker {
             statusStyle: true
             choices: (BatteryService.batteryAvailable ? [
-                {
-                    key: "solid",
-                    label: I18n.tr("Solid", "island settings: filled battery meter style")
-                },
-                {
-                    key: "outline",
-                    label: I18n.tr("Outline", "island settings: outlined battery meter style")
-                },
-                {
-                    key: "ring",
-                    label: I18n.tr("Circle", "island settings: circular battery meter style")
-                },
-                {
-                    key: "duo",
-                    label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
-                }
-            ] : []).concat([
+                    {
+                        key: "solid",
+                        label: I18n.tr("Solid", "island settings: filled battery meter style")
+                    },
+                    {
+                        key: "outline",
+                        label: I18n.tr("Outline", "island settings: outlined battery meter style")
+                    },
+                    {
+                        key: "ring",
+                        label: I18n.tr("Circle", "island settings: circular battery meter style")
+                    },
+                    {
+                        key: "duo",
+                        label: I18n.tr("Duo", "battery meter style: open battery arc around the network glyph")
+                    }
+                ] : []).concat([
                 {
                     key: "connectivity",
                     label: I18n.tr("Wi-Fi & Bluetooth", "island settings: status group connectivity content")

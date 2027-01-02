@@ -332,6 +332,7 @@ Item {
 
                 DIconButton {
                     id: optionsButton
+                    visible: SystemUpdateService.sysupdateAvailable
                     anchors.verticalCenter: parent.verticalCenter
                     variant: "tonal"
                     widthMode: "wide"
@@ -347,7 +348,7 @@ Item {
                     variant: "tonal"
                     widthMode: "wide"
                     iconName: "refresh"
-                    tooltipText: I18n.tr("Check for updates")
+                    Accessible.name: I18n.tr("Check for updates")
                     onClicked: SystemUpdateService.checkForUpdates()
                 }
 
@@ -566,11 +567,11 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     id: ignoredPackageError
                     visible: false
-                    title: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
-                    titleColor: Theme.error
+                    text: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
+                    severity: "error"
                 }
 
                 Repeater {
@@ -620,7 +621,7 @@ Item {
                     }
 
                     SettingsNoteRow {
-                        enabled: SettingsData.updaterUseCustomCommand
+                        visible: SettingsData.updaterUseCustomCommand
                         text: I18n.tr("Custom command and terminal params are split on whitespace; paths with spaces will break.")
                     }
 
@@ -662,7 +663,7 @@ Item {
 
         // Settings search lands on rows that only register while the sheet is open
         function openForSearch() {
-            if (opened || searchTarget === "" || !root.visible)
+            if (opened || searchTarget === "" || !root.visible || !SystemUpdateService.sysupdateAvailable)
                 return;
             for (let i = 0; i < optionsGroup.content.length; i++) {
                 if (optionsGroup.content[i].settingKey === searchTarget) {
@@ -684,6 +685,7 @@ Item {
         SettingsGroup {
             id: optionsGroup
             width: parent.width
+            visible: SystemUpdateService.sysupdateAvailable
 
             SettingsDropdownRow {
                 settingKey: "systemUpdaterCheckInterval"
@@ -744,6 +746,7 @@ Item {
                 visible: BatteryService.batteryAvailable
                 text: I18n.tr("Pause checks on battery", "software updates toggle, skip background checks on battery power")
                 checked: SettingsData.updaterPauseOnBattery
+                disabledReason: SettingsData.updaterIntervalSeconds === 0 ? SettingsReason.requires(I18n.tr("Check interval")) : ""
                 onToggled: checked => SettingsData.set("updaterPauseOnBattery", checked)
             }
 

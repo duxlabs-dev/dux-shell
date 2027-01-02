@@ -9,7 +9,8 @@ Item {
 
     property var parentModal: null
 
-    readonly property bool breaksEnabled: SettingsData.wellbeingBreaksEnabled
+    readonly property string breaksReason: SettingsData.wellbeingBreaksEnabled ? "" : SettingsReason.requires(I18n.tr("Break reminders", "settings page title and main toggle, reminders to rest from the screen"))
+    readonly property string soundReason: breaksReason || (SettingsData.soundsEnabled ? "" : SettingsReason.requires(I18n.tr("System sounds")))
 
     SettingsPage {
         SettingsCard {
@@ -23,7 +24,7 @@ Item {
                 tab: "wellbeing_alerts"
                 tags: ["wellbeing", "break", "suppress", "fullscreen", "game", "video"]
                 settingKey: "wellbeingBreakSuppressFullscreen"
-                enabled: root.breaksEnabled
+                disabledReason: root.breaksReason
                 text: I18n.tr("Suppress in fullscreen", "break reminder setting")
                 description: I18n.tr("Postpones breaks while an app is fullscreen", "break reminder setting description")
                 checked: SettingsData.wellbeingBreakSuppressFullscreen
@@ -34,7 +35,7 @@ Item {
                 tab: "wellbeing_alerts"
                 tags: ["wellbeing", "break", "suppress", "meeting", "call", "microphone"]
                 settingKey: "wellbeingBreakSuppressMeetings"
-                enabled: root.breaksEnabled
+                disabledReason: root.breaksReason
                 text: I18n.tr("Suppress during meetings", "break reminder setting")
                 description: I18n.tr("Postpones breaks while the microphone is in use", "break reminder setting description")
                 checked: SettingsData.wellbeingBreakSuppressMeetings
@@ -53,7 +54,7 @@ Item {
                 tab: "wellbeing_alerts"
                 tags: ["wellbeing", "break", "snooze", "postpone", "button"]
                 settingKey: "wellbeingBreakAllowSnooze"
-                enabled: root.breaksEnabled
+                disabledReason: root.breaksReason
                 text: I18n.tr("Allow snoozing", "break reminder setting")
                 description: I18n.tr("Shows the Snooze button on break reminders", "break reminder setting description")
                 checked: SettingsData.wellbeingBreakAllowSnooze
@@ -64,7 +65,7 @@ Item {
                 tab: "wellbeing_alerts"
                 tags: ["wellbeing", "break", "skip", "button", "escape"]
                 settingKey: "wellbeingBreakAllowSkip"
-                enabled: root.breaksEnabled
+                disabledReason: root.breaksReason
                 text: I18n.tr("Allow skipping", "break reminder setting")
                 description: I18n.tr("Shows the Skip button on break reminders", "break reminder setting description")
                 checked: SettingsData.wellbeingBreakAllowSkip
@@ -84,7 +85,7 @@ Item {
                     tab: "wellbeing_alerts"
                     tags: ["wellbeing", "break", "music", "media", "pause", "mpris"]
                     settingKey: "wellbeingBreakPauseMedia"
-                    enabled: root.breaksEnabled
+                    disabledReason: root.breaksReason
                     text: I18n.tr("Pause media during breaks", "break reminder setting")
                     description: I18n.tr("Pauses playing media when a break starts and resumes it after", "break reminder setting description")
                     checked: SettingsData.wellbeingBreakPauseMedia
@@ -95,7 +96,7 @@ Item {
                     tab: "wellbeing_alerts"
                     tags: ["wellbeing", "break", "sound", "alert", "chime"]
                     settingKey: "wellbeingBreakSound"
-                    enabled: root.breaksEnabled && SettingsData.soundsEnabled
+                    disabledReason: root.soundReason
                     text: I18n.tr("Sound alerts", "break reminder setting")
                     description: I18n.tr("Plays a sound when a break starts or ends", "break reminder setting description")
                     checked: SettingsData.wellbeingBreakSound

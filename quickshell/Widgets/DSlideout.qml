@@ -381,7 +381,7 @@ PanelWindow {
                             DActionButton {
                                 id: expandButton
                                 iconName: root.expandedWidth ? "unfold_less" : "unfold_more"
-                                tooltipText: root.expandedWidth ? I18n.tr("Collapse") : I18n.tr("Expand")
+                                Accessible.name: root.expandedWidth ? I18n.tr("Collapse") : I18n.tr("Expand")
                                 iconSize: Theme.iconSize - 4
                                 iconColor: Theme.surfaceText
                                 visible: root.expandable

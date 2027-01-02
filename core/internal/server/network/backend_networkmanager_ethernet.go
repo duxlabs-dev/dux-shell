@@ -146,7 +146,7 @@ func (p wiredProfile) fits(devName, devHw string) bool {
 	return !p.isPort && profileFitsEthernetDevice(p.ifaceName, p.mac, devName, devHw)
 }
 
-func (b *NetworkManagerBackend) listWiredProfiles() ([]wiredProfile, error) {
+func (b *NetworkManagerBackend) listWiredProfiles(cache *profileCache) ([]wiredProfile, error) {
 	settingsMgr, err := b.networkManagerSettings()
 	if err != nil {
 		return nil, err
@@ -158,7 +158,7 @@ func (b *NetworkManagerBackend) listWiredProfiles() ([]wiredProfile, error) {
 
 	profiles := make([]wiredProfile, 0)
 	for _, conn := range connections {
-		settings, err := conn.GetSettings()
+		settings, err := cache.get(conn)
 		if err != nil {
 			log.Errorf("unable to get settings for %s: %v", conn.GetPath(), err)
 			continue
@@ -236,7 +236,7 @@ func (b *NetworkManagerBackend) ConnectEthernetDevice(device string) error {
 		return fmt.Errorf("ethernet device %s not found", device)
 	}
 
-	profiles, err := b.listWiredProfiles()
+	profiles, err := b.listWiredProfiles(nil)
 	if err != nil {
 		return err
 	}
@@ -333,7 +333,7 @@ func (b *NetworkManagerBackend) listEthernetConnections() ([]WiredConnection, er
 		return nil, fmt.Errorf("no ethernet device available")
 	}
 
-	profiles, err := b.listWiredProfiles()
+	profiles, err := b.listWiredProfiles(b.profiles)
 	if err != nil {
 		return nil, err
 	}

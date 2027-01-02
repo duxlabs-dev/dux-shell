@@ -6,8 +6,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"sync"
+	"syscall"
 
 	"github.com/duxlabs-dev/dux-shell/core/internal/log"
 	"github.com/duxlabs-dev/dux-shell/core/internal/server/pubsub"
@@ -39,9 +41,7 @@ type rfkillDevice struct {
 }
 
 type Manager struct {
-	fd          int
-	closePipeR  *os.File
-	closePipeW  *os.File
+	device      *os.File
 	devices     map[uint32]rfkillDevice
 	state       State
 	stateMutex  sync.RWMutex
@@ -55,24 +55,14 @@ func InitializeManager() (*Manager, error) {
 		return nil, fmt.Errorf("failed to open %s: %w", rfkillDevicePath, err)
 	}
 
-	pipeR, pipeW, err := os.Pipe()
-	if err != nil {
-		unix.Close(fd)
-		return nil, fmt.Errorf("failed to create close pipe: %w", err)
-	}
-
 	devices := make(map[uint32]rfkillDevice)
-	if err := drainEvents(fd, devices); err != nil {
+	if _, err := drainEvents(fd, devices); err != nil {
 		unix.Close(fd)
-		pipeR.Close()
-		pipeW.Close()
-		return nil, err
+		return nil, fmt.Errorf("failed to read %s: %w", rfkillDevicePath, err)
 	}
 
 	m := &Manager{
-		fd:          fd,
-		closePipeR:  pipeR,
-		closePipeW:  pipeW,
+		device:      os.NewFile(uintptr(fd), rfkillDevicePath),
 		devices:     devices,
 		state:       computeState(devices),
 		subscribers: pubsub.Broker[State]{BufSize: 16},
@@ -122,81 +112,72 @@ func (m *Manager) Unsubscribe(id string, ch chan State) {
 
 func (m *Manager) Close() {
 	m.closeOnce.Do(func() {
-		_, _ = m.closePipeW.Write([]byte{1})
-		m.closePipeW.Close()
-		m.closePipeR.Close()
-		unix.Close(m.fd)
+		m.device.Close()
 		m.subscribers.Close()
 	})
 }
 
 func (m *Manager) monitor() {
-	pollFds := []unix.PollFd{
-		{Fd: int32(m.fd), Events: unix.POLLIN},
-		{Fd: int32(m.closePipeR.Fd()), Events: unix.POLLIN},
+	raw, err := m.device.SyscallConn()
+	if err != nil {
+		log.Debugf("rfkill monitor unavailable: %v", err)
+		return
 	}
-
 	for {
-		n, err := unix.Poll(pollFds, -1)
-		if err != nil {
-			if errors.Is(err, unix.EINTR) {
-				continue
-			}
-			log.Debugf("rfkill poll stopped: %v", err)
+		if err := m.awaitEvents(raw); err != nil {
+			log.Debugf("rfkill monitor stopped: %v", err)
 			return
-		}
-		if n <= 0 {
-			continue
-		}
-		if pollFds[1].Revents&(unix.POLLIN|unix.POLLHUP|unix.POLLERR) != 0 {
-			return
-		}
-		if pollFds[0].Revents&(unix.POLLERR|unix.POLLHUP|unix.POLLNVAL) != 0 {
-			return
-		}
-		if pollFds[0].Revents&unix.POLLIN == 0 {
-			continue
-		}
-
-		m.stateMutex.Lock()
-		prev := m.state
-		readErr := drainEvents(m.fd, m.devices)
-		next := computeState(m.devices)
-		m.state = next
-		m.stateMutex.Unlock()
-
-		if readErr != nil {
-			log.Debugf("rfkill read stopped: %v", readErr)
-			return
-		}
-		if next != prev {
-			m.notifySubscribers(next)
 		}
 	}
+}
+
+func (m *Manager) awaitEvents(raw syscall.RawConn) error {
+	var drainErr error
+	if err := raw.Read(func(fd uintptr) bool {
+		var applied int
+		applied, drainErr = m.applyPending(int(fd))
+		return applied > 0 || drainErr != nil
+	}); err != nil {
+		return err
+	}
+	return drainErr
+}
+
+func (m *Manager) applyPending(fd int) (int, error) {
+	m.stateMutex.Lock()
+	prev := m.state
+	applied, err := drainEvents(fd, m.devices)
+	next := computeState(m.devices)
+	m.state = next
+	m.stateMutex.Unlock()
+
+	if next != prev {
+		m.notifySubscribers(next)
+	}
+	return applied, err
 }
 
 func (m *Manager) notifySubscribers(state State) {
 	m.subscribers.PublishLatest(state)
 }
 
-func drainEvents(fd int, devices map[uint32]rfkillDevice) error {
+func drainEvents(fd int, devices map[uint32]rfkillDevice) (applied int, err error) {
 	var buf [rfkillEventSize]byte
 	for {
 		n, err := unix.Read(fd, buf[:])
-		if err != nil {
-			if errors.Is(err, unix.EAGAIN) || errors.Is(err, unix.EWOULDBLOCK) {
-				return nil
-			}
-			if errors.Is(err, unix.EINTR) {
-				continue
-			}
-			return err
-		}
-		if n < rfkillEventSize {
-			return nil
+		switch {
+		case errors.Is(err, unix.EAGAIN):
+			return applied, nil
+		case errors.Is(err, unix.EINTR):
+			continue
+		case err != nil:
+			return applied, err
+		case n < rfkillEventSize:
+			return applied, io.ErrUnexpectedEOF
 		}
 		idx := binary.LittleEndian.Uint32(buf[0:4])
 		applyEvent(devices, idx, buf[4], buf[5], buf[6], buf[7])
+		applied++
 	}
 }
 

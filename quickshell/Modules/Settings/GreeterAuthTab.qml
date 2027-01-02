@@ -13,7 +13,7 @@ Item {
 
     function greeterFingerprintDescription() {
         if (SettingsData.greeterPamExternallyManaged)
-            return I18n.tr("Managed by the primary PAM source", "factor managed by PAM source status");
+            return SettingsReason.disabledBy(I18n.tr("Use system PAM authentication", "system PAM policy toggle"));
         if (SettingsData.greeterFingerprintSource === "pam")
             return I18n.tr("PAM already provides fingerprint auth. Enable this to show it at login.", "greeter fingerprint login setting");
 
@@ -33,7 +33,7 @@ Item {
 
     function greeterU2fDescription() {
         if (SettingsData.greeterPamExternallyManaged)
-            return I18n.tr("Managed by the primary PAM source", "factor managed by PAM source status");
+            return SettingsReason.disabledBy(I18n.tr("Use system PAM authentication", "system PAM policy toggle"));
         if (SettingsData.greeterU2fSource === "pam")
             return I18n.tr("PAM already provides security-key auth. Enable this to show it at login.", "greeter security key login setting");
 
@@ -81,6 +81,7 @@ Item {
                     tags: ["greeter", "fingerprint", "fprintd", "login", "auth"]
                     text: I18n.tr("Fingerprint at login")
                     description: root.greeterFingerprintDescription()
+                    visible: !SettingsData.fingerprintReaderMissing || SettingsData.greeterEnableFprint
                     descriptionColor: (SettingsData.greeterFingerprintReason === "ready" || SettingsData.greeterFingerprintReason === "configured_externally") ? Theme.surfaceVariantText : Theme.warning
                     checked: SettingsData.greeterEnableFprint
                     enabled: root.greeterFprintToggleAvailable && !SettingsData.greeterPamExternallyManaged

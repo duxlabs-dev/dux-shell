@@ -22,12 +22,14 @@ FocusScope {
     readonly property var optionCards: DashRegistry.entries.filter(e => (e.options?.length ?? 0) > 0).reduce((all, e) => {
         const copies = e.card?.allowMultiple === true ? DashRegistry.placed.filter(c => c.id === e.id) : [];
         if (copies.length === 0)
-            return all.concat([{
+            return all.concat([
+                {
                     "id": e.id,
                     "instanceId": "",
                     "number": 1,
                     "key": e.id
-                }]);
+                }
+            ]);
         return all.concat(copies.map((c, i) => {
             const instanceId = typeof c.instanceId === "string" ? c.instanceId : "";
             return {
@@ -206,7 +208,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 objectName: "editDashTab"
                                 iconName: "edit"
-                                tooltipText: I18n.tr("Edit")
+                                Accessible.name: I18n.tr("Edit")
                                 Accessible.description: tabRow.modelData.text
                                 visible: !tabRow.modelData.action
                                 enabled: tabRow.available
@@ -313,6 +315,8 @@ FocusScope {
         }
 
         SettingsFabBar {
+            shown: !AdminPolicy.disableUserPlugins
+
             DFab {
                 text: I18n.tr("Browse plugins")
                 iconName: "store"

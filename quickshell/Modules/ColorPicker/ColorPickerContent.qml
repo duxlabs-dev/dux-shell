@@ -224,9 +224,8 @@ DDialog {
             spacing: Theme.spacingS
 
             DColorSwatch {
-                Layout.preferredWidth: hexInput.controlHeight
-                Layout.preferredHeight: hexInput.controlHeight
-                Layout.topMargin: hexInput.containerTop
+                Layout.preferredWidth: hexInput.containerHeight
+                Layout.preferredHeight: hexInput.containerHeight
                 swatchColor: root.currentColor
                 minPreviewAlpha: 0
             }
@@ -235,8 +234,7 @@ DDialog {
                 id: hexInput
 
                 Layout.fillWidth: true
-                outlined: true
-                controlHeight: Theme.fieldHeightLarge
+                backgroundColor: Theme.hostChipSurface
                 labelText: I18n.tr("Hex", "color picker field label for the hexadecimal color code")
                 font.family: Theme.monoFontFamily
                 placeholderText: "#000000"
@@ -246,7 +244,6 @@ DDialog {
             }
 
             DActionButton {
-                Layout.topMargin: hexInput.containerTop
                 iconName: "content_copy"
                 Accessible.name: I18n.tr("Copy")
                 enabled: root.validHex
@@ -257,7 +254,6 @@ DDialog {
             }
 
             DActionButton {
-                Layout.topMargin: hexInput.containerTop
                 iconName: "colorize"
                 Accessible.name: I18n.tr("Pick Color")
                 enabled: !root.pickingFromScreen
@@ -425,7 +421,7 @@ DDialog {
                         backgroundColor: Theme.chipSurfaceNested
                         focusPolicy: Qt.NoFocus
                         visible: recentHover.hovered
-                        tooltipText: I18n.tr("Remove from recent colors", "button on a recently picked color swatch")
+                        Accessible.name: I18n.tr("Remove from recent colors", "button on a recently picked color swatch")
                         onClicked: SessionData.removeRecentColor(recentSwatch.modelData)
                     }
                 }

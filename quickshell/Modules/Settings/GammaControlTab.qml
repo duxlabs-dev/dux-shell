@@ -34,8 +34,6 @@ Item {
         height: tileColumn.implicitHeight + Theme.spacingM * 2
         radius: Theme.cornerRadius
         color: SettingsMetrics.controlColor
-        border.color: Theme.floatingWindowFieldBorderColor
-        border.width: Theme.outlineWidth
 
         Column {
             id: tileColumn
@@ -213,9 +211,15 @@ Item {
                 onSliderValueChanged: newValue => SessionData.setNightModeTransitionMinutes(newValue)
             }
 
-            SettingsLocationSection {
+            SettingsLocationPicker {
                 visible: autoModeGroup.locationMode
-                description: ""
+                overridable: true
+                overridden: SessionData.nightModeLocationOverride
+                autoDetect: SessionData.nightModeUseIPLocation
+                location: SessionData.nightModeLocation
+                onOverrideToggled: checked => SessionData.set("nightModeLocationOverride", checked)
+                onAutoToggled: checked => SessionData.set("nightModeUseIPLocation", checked)
+                onPicked: location => SessionData.set("nightModeLocation", location)
             }
         }
 
@@ -339,9 +343,9 @@ Item {
                 }
             }
 
-            SettingsEmptyRow {
+            SettingsRow {
                 visible: !SettingsData.nightModeExcludedApps?.length
-                text: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
+                subtitle: I18n.tr("No excluded apps configured", "night mode exceptions empty list placeholder")
             }
         }
     }

@@ -83,6 +83,9 @@
   "%1 classes": {
     "%1 classes": "%1 sınıf"
   },
+  "%1 closed unexpectedly": {
+    "%1 closed unexpectedly": ""
+  },
   "%1 connected": {
     "%1 connected": "%1 bağlı"
   },
@@ -238,9 +241,6 @@
   },
   "%1 packages will be installed via %2.": {
     "%1 packages will be installed via %2.": "%1 %2 kullanarak yüklenecek."
-  },
-  "%1 position": {
-    "%1 position": "%1 pozisyonu"
   },
   "%1 printer": {
     "%1 printer": "%1 yazıcı"
@@ -479,6 +479,9 @@
   "Accessibility": {
     "Accessibility": "Erişilebilirlik"
   },
+  "Account type": {
+    "Account type": ""
+  },
   "Accounts": {
     "Accounts": "Hesaplar"
   },
@@ -562,12 +565,6 @@
   },
   "Add": {
     "Add": "Ekle"
-  },
-  "Add \"%1\" to the %2 group?": {
-    "Add \"%1\" to the %2 group?": "\"%1\"i %2 grubuna ekle?"
-  },
-  "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": {
-    "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": "\"%1\" kullanıcısı %2 grubuna eklensin mi? Oturumu kapatıp yeniden açmalı, ardından giriş ekranı temasını yayımlamak için %3 komutunu çalıştırmalı."
   },
   "Add Desktop Widget": {
     "Add Desktop Widget": "Masaüstü Widget'ı Ekle"
@@ -677,17 +674,20 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "Çubuğun ekran kenarıyla buluştuğu yerlere içbükey kıvrımlar ekler"
   },
+  "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": {
+    "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": ""
+  },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
     "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "DMS renklerini Zen ve Material Fox profillerine ekler ve userChrome'u açar. Uygulamak için tarayıcıyı yeniden başlatın"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "%2 komutunu çalıştırabilmeleri için onları %1 grubuna ekler"
   },
-  "Adds them to the %1 group so they can use sudo": {
-    "Adds them to the %1 group so they can use sudo": "Sudo kullanabilmeleri için onları %1 grubuna ekler"
-  },
   "Adjustment": {
     "Adjustment": "Düzeltme"
+  },
+  "Administrator": {
+    "Administrator": ""
   },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "Yönetici erişimi gerekli. Ayarlar → Karşılayıcı bölümünde Değişiklikleri uygula'ya bas."
@@ -758,6 +758,9 @@
   "All interfaces": {
     "All interfaces": "Tüm arayüzler"
   },
+  "All open applications will be closed. Save your work first.": {
+    "All open applications will be closed. Save your work first.": ""
+  },
   "All plugins": {
     "All plugins": "Tüm eklentiler"
   },
@@ -784,9 +787,6 @@
   },
   "Allow critical": {
     "Allow critical": "Kritik olanlara izin ver"
-  },
-  "Allow greeter access?": {
-    "Allow greeter access?": "Karşılayıcı erişimine izin ver?"
   },
   "Allow greeter login access": {
     "Allow greeter login access": "Karşılayıcıda giriş yapmasına izin ver"
@@ -838,6 +838,9 @@
   },
   "Alternative (OR)": {
     "Alternative (OR)": "Alternatif (YA DA)"
+  },
+  "Always": {
+    "Always": ""
   },
   "Always here": {
     "Always here": "Her zaman burada"
@@ -968,8 +971,17 @@
   "Applications": {
     "Applications": "Uygulamalar"
   },
+  "Applies after the next login": {
+    "Applies after the next login": ""
+  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "Bağlı ekranlarla eşleşen kayıtlı profili uygular"
+  },
+  "Applies to all bar clocks": {
+    "Applies to all bar clocks": ""
+  },
+  "Applies to new sessions": {
+    "Applies to new sessions": ""
   },
   "Apply": {
     "Apply": "Uygula"
@@ -1066,6 +1078,9 @@
   },
   "At least one group must remain selected": {
     "At least one group must remain selected": "En az bir grup seçili kalmalı"
+  },
+  "At least one option must remain enabled": {
+    "At least one option must remain enabled": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "En az bir çıktı açık kalmalı"
@@ -1177,9 +1192,6 @@
   },
   "Auto height": {
     "Auto height": "Otomatik Yükseklik"
-  },
-  "Auto location": {
-    "Auto location": "Otomatik konum"
   },
   "Auto mode is on. Manual profile selection is disabled.": {
     "Auto mode is on. Manual profile selection is disabled.": "Otomatik mod açık. Manuel profil seçimi devre dışı."
@@ -1349,17 +1361,11 @@
   "Bar %1": {
     "Bar %1": "Bar %1"
   },
-  "Bar format": {
-    "Bar format": "Bar formatı"
-  },
   "Bar inset padding": {
     "Bar inset padding": "Çubuk iç boşluğu"
   },
   "Bar size": {
     "Bar size": "Bar hacmi"
-  },
-  "Bar visibility": {
-    "Bar visibility": "Çubuk görünürlüğü"
   },
   "Bar widget background behind the compact face": {
     "Bar widget background behind the compact face": "Kompakt yüzün arkasındaki çubuk widget arka planı"
@@ -1459,6 +1465,9 @@
   },
   "Bluetooth": {
     "Bluetooth": "Bluetooth"
+  },
+  "Bluetooth is off": {
+    "Bluetooth is off": ""
   },
   "Bluetooth media controls": {
     "Bluetooth media controls": "Bluetooth medya denetimleri"
@@ -1643,6 +1652,9 @@
   "Button color": {
     "Button color": "Buton rengi"
   },
+  "Button position": {
+    "Button position": ""
+  },
   "CA certificate": {
     "CA certificate": "CA sertifikası"
   },
@@ -1688,6 +1700,9 @@
   "Calendar backend": {
     "Calendar backend": "Takvim arka ucu"
   },
+  "Calendar backend, default task list": {
+    "Calendar backend, default task list": ""
+  },
   "Calls / Headset": {
     "Calls / Headset": "Aramalar / Kulaklık"
   },
@@ -1715,8 +1730,17 @@
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "Tek yönetici silinemez"
   },
+  "Cannot delete your own account": {
+    "Cannot delete your own account": ""
+  },
   "Cannot disable the only output": {
     "Cannot disable the only output": "Tek çıktı devre dışı bırakılamaz"
+  },
+  "Cannot lock the only administrator": {
+    "Cannot lock the only administrator": ""
+  },
+  "Cannot lock your own account": {
+    "Cannot lock your own account": ""
   },
   "Cannot open trash: '%1' is not installed": {
     "Cannot open trash: '%1' is not installed": "Çöp kovası açılamadı: '%1' yüklü değil"
@@ -1787,6 +1811,9 @@
   "Center dragged windows": {
     "Center dragged windows": "Sürüklenen pencereleri ortala"
   },
+  "Center focused column": {
+    "Center focused column": ""
+  },
   "Center on pin": {
     "Center on pin": "Sabitlendiğinde ortala"
   },
@@ -1807,6 +1834,9 @@
   },
   "Change firewall default?": {
     "Change firewall default?": "Güvenlik duvarı varsayılanı değiştirilsin mi?"
+  },
+  "Change password": {
+    "Change password": ""
   },
   "Change shape": {
     "Change shape": "Şekli değiştir"
@@ -2096,9 +2126,6 @@
   "Clock": {
     "Clock": "Saat"
   },
-  "Clock format, calendar": {
-    "Clock format, calendar": "Saat biçimi, takvim"
-  },
   "Clock style": {
     "Clock style": "Saat stili"
   },
@@ -2122,6 +2149,9 @@
   },
   "Close Window": {
     "Close Window": "Pencereyi Kapat"
+  },
+  "Close and mute app": {
+    "Close and mute app": ""
   },
   "Close on window focus": {
     "Close on window focus": "Pencere odaklanınca kapat"
@@ -2495,6 +2525,15 @@
   "Cosine": {
     "Cosine": "Kosinüs"
   },
+  "Could not change date and time settings": {
+    "Could not change date and time settings": ""
+  },
+  "Could not change the system locale": {
+    "Could not change the system locale": ""
+  },
+  "Could not change the time zone automatically": {
+    "Could not change the time zone automatically": ""
+  },
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "Güvenlik duvarı kuralları okunamadı: %1"
   },
@@ -2521,6 +2560,12 @@
   },
   "Cover art": {
     "Cover art": "Kapak görseli"
+  },
+  "Crashed apps": {
+    "Crashed apps": ""
+  },
+  "Crashes are not shown": {
+    "Crashes are not shown": ""
   },
   "Create a new %1 session (^N)": {
     "Create a new %1 session (^N)": "Yeni bir %1 oturumu oluştur (^N)"
@@ -2563,6 +2608,9 @@
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": "Ctrl+%1 şifre düzenleme için kullanılır"
+  },
+  "Currency": {
+    "Currency": ""
   },
   "Current": {
     "Current": "Şu an"
@@ -2813,6 +2861,9 @@
   "Day": {
     "Day": "Gün"
   },
+  "Day and month names": {
+    "Day and month names": ""
+  },
   "Day date": {
     "Day date": "Gün tarih"
   },
@@ -2848,9 +2899,6 @@
   },
   "Default apps": {
     "Default apps": "Varsayılan uygulamalar"
-  },
-  "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": {
-    "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": "Varsayılan, kararı niri'ye bırakır; niri iletişim kutularını ve sabit boyutlu pencereleri yüzdürür, geri kalanı döşer"
   },
   "Default selected action": {
     "Default selected action": "Ön tanımlı seçili eylem"
@@ -2951,6 +2999,9 @@
   "Details for \"%1": {
     "Details for \"%1\"": "\"%1\" için detaylar"
   },
+  "Detect location automatically": {
+    "Detect location automatically": ""
+  },
   "Device": {
     "Device": "Aygıt"
   },
@@ -2986,6 +3037,9 @@
   },
   "Dim": {
     "Dim": "Soluk"
+  },
+  "Dim unfocused windows": {
+    "Dim unfocused windows": ""
   },
   "Direction": {
     "Direction": "Yön"
@@ -3049,12 +3103,6 @@
   },
   "Disabled by Auto": {
     "Disabled by Auto": "Otomatik seçim nedeniyle devre dışı"
-  },
-  "Disabled by Click through": {
-    "Disabled by Click through": "'Tıklamayı geçir' açık olduğu için devre dışı"
-  },
-  "Disabled by Connected popouts": {
-    "Disabled by Connected popouts": "Bağlı açılır paneller nedeniyle devre dışı"
   },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "Çerçeve modu yüzünden kapandı"
@@ -3133,6 +3181,9 @@
   },
   "Display assignment conflict": {
     "Display assignment conflict": "Ekran ataması çakışması"
+  },
+  "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": {
+    "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": ""
   },
   "Display brightness control": {
     "Display brightness control": "Ekran parlaklık kontrolü"
@@ -3253,6 +3304,12 @@
   },
   "Download": {
     "Download": "İndirme"
+  },
+  "Download debug symbols": {
+    "Download debug symbols": ""
+  },
+  "Downloading debug symbols...": {
+    "Downloading debug symbols...": ""
   },
   "Drag": {
     "Drag": "Sürükle"
@@ -3779,6 +3836,9 @@
   "Failed to disconnect": {
     "Failed to disconnect": "Bağlantı kesilemedi"
   },
+  "Failed to download debug symbols": {
+    "Failed to download debug symbols": ""
+  },
   "Failed to duplicate %1": {
     "Failed to duplicate %1": "%1 çoğaltılamadı"
   },
@@ -3971,6 +4031,9 @@
   "Failed to switch port": {
     "Failed to switch port": "Port değiştirilemedi"
   },
+  "Failed to toggle Wi-Fi": {
+    "Failed to toggle Wi-Fi": ""
+  },
   "Failed to toggle airplane mode": {
     "Failed to toggle airplane mode": "Uçak modu açılamadı"
   },
@@ -3994,6 +4057,9 @@
   },
   "Failed to update connectivity checking": {
     "Failed to update connectivity checking": "Bağlantı denetimi güncellenemedi"
+  },
+  "Failed to update groups": {
+    "Failed to update groups": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "Otomatik başlatma girişini yazmak başarısız oldu"
@@ -4184,8 +4250,14 @@
   "Floating": {
     "Floating": "Yüzen"
   },
+  "Floating Height": {
+    "Floating Height": ""
+  },
   "Floating Position": {
     "Floating Position": "Yüzme Pozisyonu"
+  },
+  "Floating Width": {
+    "Floating Width": ""
   },
   "Floating windows": {
     "Floating windows": "Yüzen Pencereler"
@@ -4231,6 +4303,9 @@
   },
   "Focus window": {
     "Focus window": "Pencereyi odakla"
+  },
+  "Focus windows that ask for attention": {
+    "Focus windows that ask for attention": ""
   },
   "Focused": {
     "Focused": "Odaklı"
@@ -4279,6 +4354,9 @@
   },
   "Follow playback": {
     "Follow playback": "Oynatmayı takip et"
+  },
+  "Follow region": {
+    "Follow region": ""
   },
   "Follow wallpaper": {
     "Follow wallpaper": "Duvar kağıdını izle"
@@ -4405,6 +4483,9 @@
   },
   "Full day & month": {
     "Full day & month": "Tam gün ve ay"
+  },
+  "Full trace": {
+    "Full trace": ""
   },
   "Full with year": {
     "Full with year": "Yıllı tam biçim"
@@ -4555,12 +4636,6 @@
   },
   "Governor": {
     "Governor": "Frekans yöneticisi"
-  },
-  "Grant": {
-    "Grant": "Ver"
-  },
-  "Grant administrator privileges": {
-    "Grant administrator privileges": "Yönetici yetkileri ver"
   },
   "Grant permission": {
     "Grant permission": "İzin ver"
@@ -4841,6 +4916,9 @@
   "Home compact": {
     "Home compact": "Kompakt ana sayfa"
   },
+  "Home directory": {
+    "Home directory": ""
+  },
   "Horizontal": {
     "Horizontal": "Yatay"
   },
@@ -5061,9 +5139,6 @@
   "Image viewer": {
     "Image viewer": "Resim görüntüleyici"
   },
-  "Imperial units": {
-    "Imperial units": "İngiliz ölçü birimleri"
-  },
   "Import": {
     "Import": "İçe Aktar"
   },
@@ -5123,6 +5198,9 @@
   },
   "Index scale": {
     "Index scale": ""
+  },
+  "Indicator": {
+    "Indicator": ""
   },
   "Indicator style": {
     "Indicator style": "Gösterge stili"
@@ -5355,6 +5433,9 @@
   "Isolate displays": {
     "Isolate displays": "Ekranları ayır"
   },
+  "Issue tracker": {
+    "Issue tracker": ""
+  },
   "It runs in a terminal; restart it from there.": {
     "It runs in a terminal; restart it from there.": "Bir uçbirimde çalışıyor; oradan yeniden başlat."
   },
@@ -5390,6 +5471,9 @@
   },
   "Keep fullscreen on close": {
     "Keep fullscreen on close": "Kapatınca tam ekranı koru"
+  },
+  "Keep home directory": {
+    "Keep home directory": ""
   },
   "Keep in Bar": {
     "Keep in Bar": "Barda Tut"
@@ -5478,8 +5562,11 @@
   "Language": {
     "Language": "Dil"
   },
-  "Language, time and date locale": {
-    "Language, time and date locale": "Dil, saat ve tarih yerel ayarı"
+  "Language priority": {
+    "Language priority": ""
+  },
+  "Language, formats and units": {
+    "Language, formats and units": ""
   },
   "Lap detected": {
     "Lap detected": "Kucakta kullanım algılandı"
@@ -5796,9 +5883,6 @@
   "Lock screen content": {
     "Lock screen content": "Kilit ekranı içeriği"
   },
-  "Lock screen format": {
-    "Lock screen format": "Kilit ekranı biçimi"
-  },
   "Locked": {
     "Locked": "Kilitli"
   },
@@ -5810,6 +5894,12 @@
   },
   "Log out": {
     "Log out": "Oturumu kapat"
+  },
+  "Log out now?": {
+    "Log out now?": ""
+  },
+  "Logged in": {
+    "Logged in": ""
   },
   "Login screen appearance and authentication": {
     "Login screen appearance and authentication": "Giriş ekranı görünümü ve kimlik doğrulama"
@@ -5910,9 +6000,6 @@
   "Major page faults": {
     "Major page faults": "Büyük sayfa hataları"
   },
-  "Make admin": {
-    "Make admin": "Yönetici yap"
-  },
   "Manage Registries": {
     "Manage Registries": "Kayıt Defterlerini Yönet"
   },
@@ -5931,8 +6018,8 @@
   "Managed by administrator policy": {
     "Managed by administrator policy": "Yönetici ilkesi tarafından yönetiliyor"
   },
-  "Managed by the primary PAM source": {
-    "Managed by the primary PAM source": "Birincil PAM kaynağı tarafından yönetiliyor"
+  "Managed by another service": {
+    "Managed by another service": ""
   },
   "Managed files": {
     "Managed files": "Yönetilen dosyalar"
@@ -5945,9 +6032,6 @@
   },
   "Manual": {
     "Manual": "Manuel"
-  },
-  "Manual Coordinates": {
-    "Manual Coordinates": "Manuel Koordinatlar"
   },
   "Manual Gaps": {
     "Manual Gaps": "Manuel Boşluklar"
@@ -6128,6 +6212,9 @@
   },
   "Mean PM2.5 of the past 24 hours in µg/m³": {
     "Mean PM2.5 of the past 24 hours in µg/m³": ""
+  },
+  "Measurement": {
+    "Measurement": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "Medya / Başlatıcı"
@@ -6471,6 +6558,9 @@
   "Name format": {
     "Name format": "Ad biçimi"
   },
+  "Name, password, login, groups": {
+    "Name, password, login, groups": ""
+  },
   "Named workspaces and scratchpads": {
     "Named workspaces and scratchpads": "Adlandırılmış çalışma alanları ve scratchpad'ler"
   },
@@ -6491,9 +6581,6 @@
   },
   "Needs": {
     "Needs": "Gereksinimler"
-  },
-  "Needs Plugin activities on and the workspace source shown": {
-    "Needs Plugin activities on and the workspace source shown": "Eklenti etkinliklerinin açık ve çalışma alanı kaynağının görünür olmasını gerektirir"
   },
   "Network": {
     "Network": "Ağ"
@@ -6528,9 +6615,6 @@
   "New Window Rule": {
     "New Window Rule": "Yeni Pencere Kuralı"
   },
-  "New York, NY": {
-    "New York, NY": "New York, NY"
-  },
   "New distributions": {
     "New distributions": "Yeni dağıtımlar"
   },
@@ -6555,6 +6639,9 @@
   "New windows": {
     "New windows": "Yeni pencereler"
   },
+  "New windows become master": {
+    "New windows become master": ""
+  },
   "New windows on top of the stack": {
     "New windows on top of the stack": "Yeni pencereler yığının en üstüne"
   },
@@ -6578,6 +6665,9 @@
   },
   "Next input method": {
     "Next input method": "Sonraki giriş yöntemi"
+  },
+  "Next month": {
+    "Next month": ""
   },
   "Next page": {
     "Next page": "Sonraki sayfa"
@@ -6705,11 +6795,17 @@
   "No configurable settings": {
     "No configurable settings": "Yapılandırılabilir ayar yok"
   },
+  "No crashes": {
+    "No crashes": ""
+  },
   "No cursor theme found there": {
     "No cursor theme found there": "Orada imleç teması bulunamadı"
   },
   "No custom theme file": {
     "No custom theme file": "Özel tema dosyası yok"
+  },
+  "No debug symbols found": {
+    "No debug symbols found": ""
   },
   "No devices": {
     "No devices": "Cihaz Yok"
@@ -6800,6 +6896,9 @@
   },
   "No launcher plugins installed.": {
     "No launcher plugins installed.": "Yüklü bir başlatıcı eklentisi yok."
+  },
+  "No location set": {
+    "No location set": ""
   },
   "No match criteria": {
     "No match criteria": "Eşleşen kriter yok"
@@ -7044,6 +7143,9 @@
   "Not supported in Settings": {
     "Not supported in Settings": "Ayarlar'da desteklenmiyor"
   },
+  "Not synced": {
+    "Not synced": ""
+  },
   "Notch": {
     "Notch": "Çentik"
   },
@@ -7082,9 +7184,6 @@
   },
   "Notifies when today's screen time passes the limit": {
     "Notifies when today's screen time passes the limit": "Bugünkü ekran süresi sınırı aşıldığında bildirir"
-  },
-  "Notifies when today's use of this app passes the limit": {
-    "Notifies when today's use of this app passes the limit": "Bu uygulamanın bugünkü kullanımı sınırı aştığında bildirir"
   },
   "Notify at most": {
     "Notify at most": "En fazla şu sıklıkla bildir"
@@ -7173,8 +7272,17 @@
   "On change shows the song title for a moment when the track changes": {
     "On change shows the song title for a moment when the track changes": "Değişiklikte seçeneği, parça değiştiğinde şarkı başlığını kısa süre gösterir"
   },
+  "On every app that does not draw its own": {
+    "On every app that does not draw its own": ""
+  },
+  "On every app, even ones that draw their own": {
+    "On every app, even ones that draw their own": ""
+  },
   "On indefinitely": {
     "On indefinitely": "Süresiz olarak açık"
+  },
+  "On request": {
+    "On request": ""
   },
   "On-demand": {
     "On-demand": "İsteğe bağlı"
@@ -7206,6 +7314,9 @@
   "Only in groups": {
     "Only in groups": "Yalnızca gruplarda"
   },
+  "Only on apps that ask for one": {
+    "Only on apps that ask for one": ""
+  },
   "Only on battery": {
     "Only on battery": "Yalnızca bataryadayken"
   },
@@ -7226,6 +7337,9 @@
   },
   "Opacity": {
     "Opacity": "Opaklık"
+  },
+  "Opacity while dragging": {
+    "Opacity while dragging": ""
   },
   "Opaque": {
     "Opaque": "Opak"
@@ -7443,9 +7557,6 @@
   "Overlay": {
     "Overlay": "Bindirme"
   },
-  "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": "Üst katman yerleşimi, boş şerit girdisini pencerelere aktarır"
-  },
   "Overridden by config": {
     "Overridden by config": "Yapılandırma tarafından geçersiz kılınmıştır"
   },
@@ -7463,6 +7574,9 @@
   },
   "Override global window opacity": {
     "Override global window opacity": "Genel pencere opaklığını geçersiz kıl"
+  },
+  "Override location": {
+    "Override location": ""
   },
   "Override window radius": {
     "Override window radius": "Pencere yarıçapını geçersiz kıl"
@@ -7563,6 +7677,9 @@
   "Panel width (columns)": {
     "Panel width (columns)": "Panel genişliği (sütun)"
   },
+  "Paper size": {
+    "Paper size": ""
+  },
   "Parabolic": {
     "Parabolic": "Parabolik"
   },
@@ -7598,9 +7715,6 @@
   },
   "Password must be 8 to 63 characters, or a 64-digit hex key.": {
     "Password must be 8 to 63 characters, or a 64-digit hex key.": "Şifre 8 ile 63 karakter arasında olmalı veya 64 haneli onaltılık bir anahtar olmalı."
-  },
-  "Password set": {
-    "Password set": "Şifre seçildi"
   },
   "Password updated": {
     "Password updated": "Şifre güncellendi"
@@ -7730,6 +7844,9 @@
   },
   "Picking a color needs the dms command.": {
     "Picking a color needs the dms command.": "Renk seçmek için dms komutu gereklidir."
+  },
+  "Picks the time zone from your location": {
+    "Picks the time zone from your location": ""
   },
   "Pill": {
     "Pill": "Hap"
@@ -8088,8 +8205,14 @@
   "Previous input method": {
     "Previous input method": "Önceki giriş yöntemi"
   },
+  "Previous month": {
+    "Previous month": ""
+  },
   "Previous page": {
     "Previous page": "Önceki sayfa"
+  },
+  "Previous workspace": {
+    "Previous workspace": ""
   },
   "Primary": {
     "Primary": "Birincil"
@@ -8241,9 +8364,6 @@
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "QtMultimedia mevcut değil"
   },
-  "QtMultimedia is not available - video screensaver requires qt multimedia services": {
-    "QtMultimedia is not available - video screensaver requires qt multimedia services": "QtMultimedia mevcut değil - video ekran koruyucu qt multimedya servislerini gerektiriyor"
-  },
   "Quality": {
     "Quality": "Kalite"
   },
@@ -8373,6 +8493,9 @@
   "Recent Colors": {
     "Recent Colors": "Son Renkler"
   },
+  "Recent crashes": {
+    "Recent crashes": ""
+  },
   "Recently used apps": {
     "Recently used apps": "Son kullanılan uygulamalar"
   },
@@ -8417,6 +8540,9 @@
   },
   "Regex": {
     "Regex": "Regex"
+  },
+  "Region": {
+    "Region": ""
   },
   "Registries": {
     "Registries": "Kayıt defterleri"
@@ -8490,17 +8616,11 @@
   "Remove": {
     "Remove": "Kaldır"
   },
-  "Remove \"%1\" from the %2 group?": {
-    "Remove \"%1\" from the %2 group?": "\"%1\"i %2 grubundan sil?"
-  },
   "Remove '%1' from your icon folder?": {
     "Remove '%1' from your icon folder?": "'%1' simge klasörünüzden kaldırılsın mı?"
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "Kısaltmayı Sil?"
-  },
-  "Remove admin": {
-    "Remove admin": "Yöneticiliği kaldır"
   },
   "Remove all autostart entries?": {
     "Remove all autostart entries?": "Tüm otomatik başlatma girişleri kaldırılsın mı?"
@@ -8523,12 +8643,6 @@
   "Remove from recent colors": {
     "Remove from recent colors": "Son renklerden kaldır"
   },
-  "Remove greeter access?": {
-    "Remove greeter access?": "Karşılayıcıya erişimi kaldır?"
-  },
-  "Remove greeter login access": {
-    "Remove greeter login access": "Karşılayıcıya giriş erişimini kaldır"
-  },
   "Remove icon theme": {
     "Remove icon theme": "Simge temasını kaldır"
   },
@@ -8546,6 +8660,9 @@
   },
   "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": {
     "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": "%1 kısayolu kaldırılsın mı? DMS güncellemelerinde de kaldırılmış kalması için %2 dosyasına bir atama kaldırma girdisi kaydedilecek."
+  },
+  "Remove these output blocks from your niri config, they override the settings here: %1": {
+    "Remove these output blocks from your niri config, they override the settings here: %1": ""
   },
   "Remove upvote": {
     "Remove upvote": "Oyu kaldır"
@@ -8570,6 +8687,9 @@
   },
   "Rendering": {
     "Rendering": "Oluşturma"
+  },
+  "Reopen": {
+    "Reopen": ""
   },
   "Reopen panel after update": {
     "Reopen panel after update": "Güncellemeden sonra paneli yeniden aç"
@@ -8639,9 +8759,6 @@
   },
   "Requires night mode support": {
     "Requires night mode support": "Gece modu desteği gerektirir"
-  },
-  "Requires remembering the last user and session. Enable those options first.": {
-    "Requires remembering the last user and session. Enable those options first.": "Son kullanıcıyı ve oturumu hatırlamayı gerektirir. Önce bu seçenekleri etkinleştir."
   },
   "Requires restart": {
     "Requires restart": "Yeniden başlatma gerekir"
@@ -8909,6 +9026,9 @@
   },
   "SW": {
     "SW": "GB"
+  },
+  "Same as language": {
+    "Same as language": ""
   },
   "Same as workspace change": {
     "Same as workspace change": "Çalışma alanı değişikliğiyle aynı"
@@ -9273,9 +9393,6 @@
   "Separate appearance": {
     "Separate appearance": "Ayrı görünüm"
   },
-  "Separate appearance for unfocused displays is not supported on this compositor.": {
-    "Separate appearance for unfocused displays is not supported on this compositor.": "Odaksız ekranlar için ayrı görünüm bu kompozitörde desteklenmiyor."
-  },
   "Separate light and dark": {
     "Separate light and dark": "Açık ve koyu ayrı"
   },
@@ -9333,11 +9450,29 @@
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "Ses çıktı cihazlarınız için bir isim ayarlayın"
   },
+  "Set date and time": {
+    "Set date and time": ""
+  },
+  "Set date and time manually": {
+    "Set date and time manually": ""
+  },
+  "Set in your %1": {
+    "Set in your %1": ""
+  },
   "Set notification rules": {
     "Set notification rules": "Bildirim kurallarını ayarla"
   },
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "Şu ortam değişkenlerinden birini ayarla, ardından kabuğu yeniden başlat:\n%1\n\nYalnızca %2 için %3 paketinin kurulu olması gerekir."
+  },
+  "Set time": {
+    "Set time": ""
+  },
+  "Set time automatically": {
+    "Set time automatically": ""
+  },
+  "Set time zone automatically": {
+    "Set time zone automatically": ""
   },
   "Set up": {
     "Set up": "Kur"
@@ -9390,9 +9525,6 @@
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "Şekiller %1 temasının renklerini kullanır"
   },
-  "Share gamma control settings": {
-    "Share gamma control settings": "Gamma kontrolü ayarlarını paylaş"
-  },
   "Share input state": {
     "Share input state": "Giriş durumunu paylaş"
   },
@@ -9413,6 +9545,9 @@
   },
   "Shell animations": {
     "Shell animations": "Kabuk animasyonları"
+  },
+  "Shell format": {
+    "Shell format": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Kopyalamak için Shift+Enter'a tıklayın"
@@ -9495,6 +9630,9 @@
   "Show Saved Items": {
     "Show Saved Items": "Kaydedilmiş Ögeleri Göster"
   },
+  "Show a dialog when an app crashes": {
+    "Show a dialog when an app crashes": ""
+  },
   "Show a second time zone beside the clock, or more time zones on hover.": {
     "Show a second time zone beside the clock, or more time zones on hover.": "Saatin yanında ikinci bir saat dilimi veya üzerine gelindiğinde daha fazla saat dilimi gösterin."
   },
@@ -9528,17 +9666,26 @@
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
     "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "Düz arka plan yerine bulanık duvar kağıdı göster. OLED yanma koruması için devre dışı bırakın."
   },
+  "Show brightness OSD for external changes": {
+    "Show brightness OSD for external changes": ""
+  },
   "Show charge rate": {
     "Show charge rate": "Şarj hızını göster"
   },
   "Show city": {
     "Show city": "Şehri göster"
   },
+  "Show close buttons": {
+    "Show close buttons": ""
+  },
   "Show compositor": {
     "Show compositor": "Kompozitörü göster"
   },
   "Show date": {
     "Show date": "Tarihi göster"
+  },
+  "Show desktop": {
+    "Show desktop": ""
   },
   "Show device": {
     "Show device": "Cihazı göster"
@@ -9587,6 +9734,9 @@
   },
   "Show input method info on switch": {
     "Show input method info on switch": "Geçişte giriş yöntemi bilgisini göster"
+  },
+  "Show less": {
+    "Show less": ""
   },
   "Show lock": {
     "Show lock": "Kilitle seçeneğini göster"
@@ -9701,6 +9851,9 @@
   },
   "Show window title": {
     "Show window title": "Pencere başlığını göster"
+  },
+  "Show window titles": {
+    "Show window titles": ""
   },
   "Show workspace changes in the island instead of the regular OSD": {
     "Show workspace changes in the island instead of the regular OSD": "Çalışma alanı değişikliklerini normal OSD yerine adada göster"
@@ -9828,6 +9981,9 @@
   "Snap": {
     "Snap": "Hizalama"
   },
+  "Snap to screen edges": {
+    "Snap to screen edges": ""
+  },
   "Snooze": {
     "Snooze": "Ertele"
   },
@@ -9945,6 +10101,9 @@
   "Split direction stays fixed when the container resizes": {
     "Split direction stays fixed when the container resizes": "Kapsayıcı yeniden boyutlandığında bölme yönü sabit kalır"
   },
+  "Split toward cursor": {
+    "Split toward cursor": ""
+  },
   "Spool Area Full": {
     "Spool Area Full": "Aktarım Alanı Dolu"
   },
@@ -9992,6 +10151,9 @@
   },
   "Stacked": {
     "Stacked": "Yığılmış"
+  },
+  "Stacking": {
+    "Stacking": ""
   },
   "Stamp": {
     "Stamp": "Damga"
@@ -10260,6 +10422,9 @@
   "Sync with portal": {
     "Sync with portal": "Portal ile eşitle"
   },
+  "Synced with time server": {
+    "Synced with time server": ""
+  },
   "Synchronized": {
     "Synchronized": "Eşitlenmiş"
   },
@@ -10283,6 +10448,9 @@
   },
   "System default": {
     "System default": "Sistem varsayılanı"
+  },
+  "System locale": {
+    "System locale": ""
   },
   "System notification area icons": {
     "System notification area icons": "Sistem bildirim alanı simgeleri"
@@ -10322,6 +10490,12 @@
   },
   "Tab": {
     "Tab": "Sekme"
+  },
+  "Tab position": {
+    "Tab position": ""
+  },
+  "Tab style": {
+    "Tab style": ""
   },
   "Table": {
     "Table": "Tablo"
@@ -10449,9 +10623,6 @@
   "The Default action only overrides priority": {
     "The Default action only overrides priority": "Varsayılan eylem yalnızca önceliği geçersiz kılar"
   },
-  "The Island holds this edge on a display this bar covers, so the bar stays hidden there": {
-    "The Island holds this edge on a display this bar covers, so the bar stays hidden there": "Island, bu çubuğun kapsadığı bir ekranda bu kenarı tutar; bu yüzden çubuk orada gizli kalır"
-  },
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": "Island bu çubukta yerini alır"
   },
@@ -10535,6 +10706,9 @@
   },
   "The state the app believes it is in": {
     "The state the app believes it is in": "Uygulamanın içinde bulunduğunu düşündüğü durum"
+  },
+  "The symbol server sees which app crashed": {
+    "The symbol server sees which app crashed": ""
   },
   "Theme": {
     "Theme": "Tema"
@@ -10704,11 +10878,20 @@
   "Time": {
     "Time": "Zaman"
   },
-  "Time and date": {
-    "Time and date": "Zaman ve tarih"
+  "Time & dates": {
+    "Time & dates": ""
   },
   "Time first": {
     "Time first": "Önce Zaman"
+  },
+  "Time format": {
+    "Time format": ""
+  },
+  "Time zone": {
+    "Time zone": ""
+  },
+  "Time zone and system clock": {
+    "Time zone and system clock": ""
   },
   "Timed Out": {
     "Timed Out": "Zaman Aşımı"
@@ -10754,6 +10937,9 @@
   },
   "Title template": {
     "Title template": "Başlık şablonu"
+  },
+  "Titles": {
+    "Titles": ""
   },
   "To Full": {
     "To Full": "Dolmasına"
@@ -10928,6 +11114,12 @@
   },
   "Turn off a widget to use the bar scroll action over it": {
     "Turn off a widget to use the bar scroll action over it": "Üzerinde bar kaydırma eylemini kullanmak için widget'ı kapatın"
+  },
+  "Turn off automatic time to change manually": {
+    "Turn off automatic time to change manually": ""
+  },
+  "Turn off automatic time zone to change manually": {
+    "Turn off automatic time zone to change manually": ""
   },
   "Turn off displays after": {
     "Turn off displays after": "Şu süre sonra ekranları kapat"
@@ -11187,9 +11379,6 @@
   "Use Dynamic": {
     "Use Dynamic": "Dinamik olanı kullan"
   },
-  "Use IP Location": {
-    "Use IP Location": "IP Konumunu Kullan"
-  },
   "Use Monospace Font": {
     "Use Monospace Font": "Sabit Aralıklı Yazı Tipi Kullan"
   },
@@ -11259,6 +11448,9 @@
   "Used %1 times": {
     "Used %1 times": "%1 kez kullanıldı"
   },
+  "Used for weather, night mode, and timezones": {
+    "Used for weather, night mode, and timezones": ""
+  },
   "Used once": {
     "Used once": "Bir kez kullanıldı"
   },
@@ -11298,20 +11490,14 @@
   "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": {
     "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": "Kullanıcı adı küçük harf veya alt çizgi ile başlamalı ve sadece küçük harfler, rakamlar, tireler veya alt çizgiler içermeli."
   },
-  "Users": {
-    "Users": "Kullanıcılar"
-  },
   "Users & accounts": {
     "Users & accounts": "Kullanıcılar ve hesaplar"
   },
-  "Uses sunrise/sunset times based on your location.": {
-    "Uses sunrise/sunset times based on your location.": "Konumunuza göre gün doğumu/gün batımı saatlerini kullanır."
+  "Uses the location from Region": {
+    "Uses the location from Region": ""
   },
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "Duvar kağıdını, yazı tiplerini ve kilit ekranı ayarlarını kullanır."
-  },
-  "Using shared settings from Gamma Control": {
-    "Using shared settings from Gamma Control": "Gamma Kontrol’den paylaşılan ayarlar kullanılıyor"
   },
   "Utilities": {
     "Utilities": "Araçlar"
@@ -11499,6 +11685,9 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "Duvar Kağıdı doldurma modu"
   },
+  "Wallpaper in workspace previews": {
+    "Wallpaper in workspace previews": ""
+  },
   "Wallpaper layer": {
     "Wallpaper layer": "Duvar kağıdı katmanı"
   },
@@ -11561,6 +11750,12 @@
   },
   "When locked": {
     "When locked": "Kilitli iken"
+  },
+  "When needed": {
+    "When needed": ""
+  },
+  "Where are you?": {
+    "Where are you?": ""
   },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "Kilit ekranının kimlik doğrulama için kullandığı PAM hizmeti"
@@ -11670,8 +11865,8 @@
   "Wind": {
     "Wind": "Rüzgar"
   },
-  "Wind speed in m/s": {
-    "Wind speed in m/s": "Rüzgar hızı m/s cinsinden"
+  "Wind speed": {
+    "Wind speed": ""
   },
   "Window": {
     "Window": "Pencere"
@@ -11702,6 +11897,21 @@
   },
   "Window rules": {
     "Window rules": "Pencere kuralları"
+  },
+  "Window shadows": {
+    "Window shadows": ""
+  },
+  "Window spread": {
+    "Window spread": ""
+  },
+  "Window spread shows all displays": {
+    "Window spread shows all displays": ""
+  },
+  "Window spread shows all workspaces": {
+    "Window spread shows all workspaces": ""
+  },
+  "Window tabs": {
+    "Window tabs": ""
   },
   "Windows": {
     "Windows": "Pencereler"
@@ -11744,9 +11954,6 @@
   },
   "Working directory": {
     "Working directory": "Çalışma dizini"
-  },
-  "Working...": {
-    "Working...": "Çalışılıyor..."
   },
   "Works here": {
     "Works here": "Burada çalışanlar"
@@ -11844,8 +12051,14 @@
   "You're all caught up": {
     "You're all caught up": "Her şeyi okudun"
   },
+  "Your account": {
+    "Your account": ""
+  },
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "Kompozitörün ext-background bulanıklığını desteklemiyor"
+  },
+  "Your config.toml overrides DMS animation settings: %1": {
+    "Your config.toml overrides DMS animation settings: %1": ""
   },
   "Your config.toml overrides DMS cursor settings: %1": {
     "Your config.toml overrides DMS cursor settings: %1": ""

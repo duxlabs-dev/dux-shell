@@ -175,6 +175,7 @@ Item {
         id: mainColumn
 
         SettingsDeferred {
+            when: AudioService.monoSettingSupported // search: !AudioService.monoSettingUnavailable
             SettingsCard {
                 tab: "audio"
                 tags: ["audio", "accessibility", "mono"]
@@ -188,7 +189,6 @@ Item {
                     settingKey: "audioMono"
                     text: I18n.tr("Mono Audio", "Audio settings: mono audio toggle")
                     description: I18n.tr("Mix all stereo content into a single channel", "Audio settings mono description")
-                    enabled: AudioService.monoSettingSupported
                     checked: SettingsData.audioMono
                     onToggled: checked => {
                         SettingsData.set("audioMono", checked);
@@ -207,6 +207,7 @@ Item {
                 tab: "audio"
                 tags: ["audio", "device", "output", "speaker", "balance"]
                 title: I18n.tr("Output devices")
+                description: I18n.tr("Set custom names for your audio output devices", "Audio settings description")
                 settingKey: "audioOutputDevices"
                 iconName: "volume_up"
 
@@ -217,17 +218,6 @@ Item {
                     text: I18n.tr("Show virtual devices")
                     checked: SettingsData.audioShowStreamDevices
                     onToggled: checked => SettingsData.set("audioShowStreamDevices", checked)
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Set custom names for your audio output devices", "Audio settings description")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
                 }
 
                 Repeater {
@@ -264,6 +254,7 @@ Item {
                         }
 
                         SettingsSliderRow {
+                            visible: !AudioService.freebsdAudio
                             text: I18n.tr("Max volume")
                             unit: "%"
                             minimum: 100
@@ -289,9 +280,9 @@ Item {
                     }
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.shownOutputDevices.length === 0 && root.hiddenOutputDevices.length === 0 && AudioService.disabledOutputCards.length === 0
-                    text: I18n.tr("No output devices found", "Audio settings empty state")
+                    subtitle: I18n.tr("No output devices found", "Audio settings empty state")
                 }
 
                 SettingsFoldRow {
@@ -367,19 +358,9 @@ Item {
                 tab: "audio"
                 tags: ["audio", "device", "input", "microphone"]
                 title: I18n.tr("Input devices")
+                description: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
                 settingKey: "audioInputDevices"
                 iconName: "mic"
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Set custom names for your audio input devices", "Audio settings description")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
 
                 Repeater {
                     model: root.shownInputDevices
@@ -399,9 +380,9 @@ Item {
                     }
                 }
 
-                SettingsEmptyRow {
+                SettingsRow {
                     visible: root.shownInputDevices.length === 0 && root.hiddenInputDevices.length === 0
-                    text: I18n.tr("No input devices found", "Audio settings empty state")
+                    subtitle: I18n.tr("No input devices found", "Audio settings empty state")
                 }
 
                 SettingsFoldRow {

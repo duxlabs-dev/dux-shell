@@ -21,13 +21,13 @@ FocusScope {
             text: "Launcher Example Plugin Settings"
             font.pixelSize: 18
             font.weight: Theme.fontWeightMedium
-            color: "#FFFFFF"
+            color: Theme.surfaceText
         }
 
         Text {
             text: "This plugin demonstrates the launcher plugin system with example items and actions."
             font.pixelSize: 14
-            color: "#CCFFFFFF"
+            color: Theme.surfaceVariantText
             wrapMode: Text.WordWrap
             width: parent.width - 32
         }
@@ -35,7 +35,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -46,13 +46,13 @@ FocusScope {
                 text: "Trigger Configuration"
                 font.pixelSize: 16
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Text {
                 text: noTriggerToggle.checked ? "Items will always show in the launcher (no trigger needed)." : "Set the trigger text to activate this plugin. Type the trigger in the launcher to filter to this plugin's items."
                 font.pixelSize: 12
-                color: "#CCFFFFFF"
+                color: Theme.surfaceVariantText
                 wrapMode: Text.WordWrap
                 width: parent.width
             }
@@ -68,7 +68,7 @@ FocusScope {
                     contentItem: Text {
                         text: noTriggerToggle.text
                         font.pixelSize: 14
-                        color: "#FFFFFF"
+                        color: Theme.surfaceText
                         leftPadding: noTriggerToggle.indicator.width + 8
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -77,16 +77,16 @@ FocusScope {
                         implicitWidth: 20
                         implicitHeight: 20
                         radius: 4
-                        border.color: noTriggerToggle.checked ? "#4CAF50" : "#60FFFFFF"
+                        border.color: noTriggerToggle.checked ? Theme.primary : Theme.outline
                         border.width: 2
-                        color: noTriggerToggle.checked ? "#4CAF50" : "transparent"
+                        color: noTriggerToggle.checked ? Theme.primary : "transparent"
 
                         Rectangle {
                             width: 12
                             height: 12
                             anchors.centerIn: parent
                             radius: 2
-                            color: "#FFFFFF"
+                            color: Theme.onPrimary
                             visible: noTriggerToggle.checked
                         }
                     }
@@ -111,7 +111,7 @@ FocusScope {
                 Text {
                     text: "Trigger:"
                     font.pixelSize: 14
-                    color: "#FFFFFF"
+                    color: Theme.surfaceText
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -121,8 +121,6 @@ FocusScope {
                     height: 40
                     text: loadSettings("trigger", "#")
                     placeholderText: "#"
-                    backgroundColor: "#30FFFFFF"
-                    textColor: "#FFFFFF"
 
                     onTextEdited: {
                         const newTrigger = text.trim();
@@ -134,7 +132,7 @@ FocusScope {
                 Text {
                     text: "Examples: #, !, @, !ex, etc."
                     font.pixelSize: 12
-                    color: "#AAFFFFFF"
+                    color: Theme.surfaceVariantText
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -143,7 +141,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -154,7 +152,7 @@ FocusScope {
                 text: "Example Items:"
                 font.pixelSize: 14
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Column {
@@ -164,19 +162,19 @@ FocusScope {
                 Text {
                     text: "• Test Item 1, 2, 3 - Show toast notifications"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "• Example Copy Action - Copy text to clipboard"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "• Example Script Action - Demonstrate script execution"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
             }
         }
@@ -184,7 +182,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -195,7 +193,7 @@ FocusScope {
                 text: "Usage:"
                 font.pixelSize: 14
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Column {
@@ -206,25 +204,25 @@ FocusScope {
                 Text {
                     text: "1. Open Launcher (Ctrl+Space or click launcher button)"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: noTriggerToggle.checked ? "2. Items are always visible in the launcher" : "2. Type your trigger (default: #) to filter to this plugin"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: noTriggerToggle.checked ? "3. Search works normally with plugin items included" : "3. Optionally add search terms: '# test' to find test items"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "4. Select an item and press Enter to execute its action"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
             }
         }

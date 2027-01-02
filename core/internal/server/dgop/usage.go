@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/duxlabs-dev/dux-gop/models"
@@ -25,8 +26,9 @@ var (
 )
 
 // usageReader reads the numbers a bar widget shows from two files it keeps open. gops reads several files per
-// core for a sample. Only the sampling worker uses it.
+// core for a sample.
 type usageReader struct {
+	mu            sync.Mutex
 	procRoot      string
 	stat, meminfo *os.File
 	buf           [meminfoBytes]byte
@@ -57,6 +59,8 @@ func (r *usageReader) cpu(cursor string) (*models.CPUInfo, error) {
 	if err := json.Unmarshal(raw, &prev); err != nil {
 		return nil, err
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	data, err := r.read(&r.stat, "stat", 256)
 	if err != nil {
 		return nil, err
@@ -93,11 +97,23 @@ func (r *usageReader) cpu(cursor string) (*models.CPUInfo, error) {
 	return info, nil
 }
 
-// memory counts used and available memory the way gops does. ZFS keeps its cache outside meminfo, so there gops has to do it.
-func (r *usageReader) memory() (*models.MemoryInfo, error) {
-	if _, err := os.Stat(filepath.Join(r.procRoot, "spl/kstat/zfs/arcstats")); err == nil {
-		return nil, errors.ErrUnsupported
+// covers leaves memory to gops on ZFS, which keeps its cache outside meminfo.
+func (r *usageReader) covers(module, cpuCursor string) bool {
+	switch module {
+	case "cpu":
+		return cpuCursor != ""
+	case "memory":
+		_, err := os.Stat(filepath.Join(r.procRoot, "spl/kstat/zfs/arcstats"))
+		return err != nil
+	default:
+		return false
 	}
+}
+
+// memory counts used and available memory the way gops does.
+func (r *usageReader) memory() (*models.MemoryInfo, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	data, err := r.read(&r.meminfo, "meminfo", meminfoBytes)
 	if err != nil {
 		return nil, err

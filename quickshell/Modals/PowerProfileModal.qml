@@ -185,6 +185,9 @@ DModal {
                             width: (parent.width - Theme.spacingM * (root.profileModel.length - 1)) / root.profileModel.length
                             height: 120
                             radius: Theme.cornerRadius
+                            Accessible.role: Accessible.Button
+                            Accessible.name: Theme.getPowerProfileLabel(modelData)
+                            Accessible.onPressAction: root.setProfile(modelData)
 
                             color: {
                                 if (isActive)
@@ -226,7 +229,7 @@ DModal {
                                     name: Theme.getPowerProfileIcon(modelData)
                                     size: Theme.iconSize + 16
                                     color: isActive ? Theme.accentOnSelectedContainer : Theme.surfaceText
-                                    filled: isActive && Theme.powerProfileIconFilled(modelData)
+                                    filled: isActive
                                     anchors.horizontalCenter: parent.horizontalCenter
                                 }
 

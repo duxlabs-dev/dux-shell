@@ -24,7 +24,7 @@ BasePill {
     property int _lastOffsetHour: -1
     property string _lastOffsetZones: ""
     readonly property string _tzProcId: "clock-tz-" + Math.random().toString(36).slice(2, 8)
-    readonly property bool tooltipBlocked: (barConfig?.hoverPopouts ?? false) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
+    readonly property bool tooltipBlocked: SettingsData.barOpensPopoutsOnHover(barConfig) || CompositorService.overviewActiveOnScreen(parentScreen?.name ?? "") || (PopoutService.dankDashPopoutLoader?.item?.shouldBeVisible ?? false)
     readonly property bool tooltipClockActive: root.visible && tooltip.shown && !root.tooltipBlocked && root.tooltipTimezones.length > 0
     readonly property var secondaryZoneInfo: TimezoneData.resolveZoneInfo(secondaryTimezone, tzInfo)
     readonly property bool showSecondaryTime: secondaryZoneInfo !== null
@@ -107,7 +107,7 @@ BasePill {
 
     SystemClock {
         id: systemClock
-        enabled: root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset)
+        enabled: !TimeDateService.clockResetting && (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))
         precision: root.tooltipClockActive ? (SettingsData.showSeconds ? SystemClock.Seconds : SystemClock.Minutes) : SystemClock.Hours
         onDateChanged: {
             if (root.tooltipClockActive || (root.visible && root.secondaryNeedsOffset))

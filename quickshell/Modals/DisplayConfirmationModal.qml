@@ -130,6 +130,9 @@ DModal {
                         Rectangle {
                             width: Math.max(70, revertText.contentWidth + Theme.spacingM * 2)
                             height: 36
+                            Accessible.role: Accessible.Button
+                            Accessible.name: revertText.text
+                            Accessible.onPressAction: revertArea.clicked(null)
                             radius: Theme.cornerRadius
                             color: revertArea.containsMouse ? Theme.surfaceTextHover : Theme.withAlpha(Theme.surfaceTextHover, 0)
                             border.color: Theme.surfaceVariantAlpha
@@ -161,6 +164,9 @@ DModal {
                         Rectangle {
                             width: Math.max(80, confirmText.contentWidth + Theme.spacingM * 2)
                             height: 36
+                            Accessible.role: Accessible.Button
+                            Accessible.name: confirmText.text
+                            Accessible.onPressAction: confirmArea.clicked(null)
                             radius: Theme.cornerRadius
                             color: confirmArea.containsMouse ? Qt.darker(Theme.primary, 1.1) : Theme.primary
 

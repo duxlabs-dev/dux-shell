@@ -67,7 +67,7 @@ func (b *NetworkManagerBackend) ConfigureHotspot(req HotspotRequest) error {
 		return err
 	}
 
-	existing, existingSettings, err := b.findDMSHotspotConnection()
+	existing, existingSettings, err := b.findDMSHotspotConnection(nil)
 	if err != nil {
 		return err
 	}
@@ -80,6 +80,7 @@ func (b *NetworkManagerBackend) ConfigureHotspot(req HotspotRequest) error {
 		if err := existing.Update(settings); err != nil {
 			return fmt.Errorf("failed to update hotspot profile: %w", err)
 		}
+		b.profiles.forget(existing.GetPath())
 	} else if _, err := settingsMgr.AddConnection(settings); err != nil {
 		return fmt.Errorf("failed to create hotspot profile: %w", err)
 	}
@@ -92,7 +93,7 @@ func (b *NetworkManagerBackend) ConfigureHotspot(req HotspotRequest) error {
 }
 
 func (b *NetworkManagerBackend) StartHotspot() error {
-	conn, settings, err := b.findDMSHotspotConnection()
+	conn, settings, err := b.findDMSHotspotConnection(nil)
 	if err != nil {
 		return err
 	}
@@ -156,7 +157,7 @@ func (b *NetworkManagerBackend) StopHotspot() error {
 }
 
 func (b *NetworkManagerBackend) GetHotspotSecrets() (string, error) {
-	conn, settings, err := b.findDMSHotspotConnection()
+	conn, settings, err := b.findDMSHotspotConnection(nil)
 	if err != nil {
 		return "", err
 	}
@@ -269,7 +270,7 @@ func hotspotKeyMgmt(req HotspotRequest) (string, error) {
 	}
 }
 
-func (b *NetworkManagerBackend) findDMSHotspotConnection() (gonetworkmanager.Connection, gonetworkmanager.ConnectionSettings, error) {
+func (b *NetworkManagerBackend) findDMSHotspotConnection(cache *profileCache) (gonetworkmanager.Connection, gonetworkmanager.ConnectionSettings, error) {
 	settingsMgr, err := b.networkManagerSettings()
 	if err != nil {
 		return nil, nil, err
@@ -281,7 +282,7 @@ func (b *NetworkManagerBackend) findDMSHotspotConnection() (gonetworkmanager.Con
 	}
 
 	for _, conn := range connections {
-		connSettings, err := conn.GetSettings()
+		connSettings, err := cache.get(conn)
 		if err != nil {
 			continue
 		}
@@ -413,7 +414,7 @@ func (b *NetworkManagerBackend) activeAPModeWiFiDevicePaths() map[string]bool {
 			continue
 		}
 
-		settings, err := conn.GetSettings()
+		settings, err := b.profiles.get(conn)
 		if err != nil || !isAPModeWiFiConnection(settings) {
 			continue
 		}
@@ -719,7 +720,7 @@ func (b *NetworkManagerBackend) updateHotspotState() error {
 		}
 	}
 
-	_, settings, err := b.findDMSHotspotConnection()
+	_, settings, err := b.findDMSHotspotConnection(b.profiles)
 	if err != nil {
 		return err
 	}

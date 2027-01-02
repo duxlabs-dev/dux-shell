@@ -105,6 +105,12 @@ test("managed lock settings keep only values of the default's type", () => {
     assert.deepEqual({ ...ManagedSettings.parse("", () => assert.fail("no policy, no warning")) }, {});
 });
 
+test("a policy that locks useFahrenheit locks the temperature unit", () => {
+    const parse = policy => ({ ...ManagedSettings.parse(JSON.stringify(policy), message => assert.fail(message)) });
+    assert.deepEqual(parse({ useFahrenheit: true }), { temperatureUnit: "f" });
+    assert.deepEqual(parse({ useFahrenheit: false }), { temperatureUnit: "c" });
+});
+
 test("managed settings win over every settings file, on the first load and on each reload", () => {
     const version = Number(readFileSync(new URL("../Common/SettingsData.qml", import.meta.url), "utf8").match(/settingsConfigVersion: (\d+)/)[1]);
     let files = { configVersion: version, lockBeforeSuspend: false, customPowerActionLock: "true", acLockTimeout: 60 };

@@ -75,6 +75,7 @@ type NetworkManagerBackend struct {
 	cellularDevices map[string]*cellularDeviceInfo
 	wifiDevice      any
 	settings        any
+	profiles        *profileCache
 
 	// Device lookups for hotplug, injectable so tests can simulate the
 	// window in which NetworkManager does not own its bus name yet.
@@ -229,6 +230,7 @@ func (b *NetworkManagerBackend) Initialize() error {
 	if s, err := gonetworkmanager.NewSettings(); err == nil {
 		b.settings = s
 	}
+	b.profiles = newProfileCache()
 
 	devices, err := nm.GetDevices()
 	if err != nil {

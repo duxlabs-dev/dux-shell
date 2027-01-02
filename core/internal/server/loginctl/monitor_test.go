@@ -84,6 +84,25 @@ func TestManager_HandleDBusSignal_Unlock(t *testing.T) {
 	}
 }
 
+func TestManager_LogindRestartKeepsLock(t *testing.T) {
+	sessionObj := mockdbus.NewMockBusObject(t)
+	sessionObj.EXPECT().CallWithContext(mock.Anything, "org.freedesktop.DBus.Properties.GetAll", dbus.Flags(0), "org.freedesktop.login1.Session").Return(lockedHintCall(false)).Once()
+	manager := &Manager{
+		state:      &SessionState{Locked: true, LockedHint: true},
+		sessionObj: sessionObj,
+		dirty:      make(chan struct{}, 1),
+	}
+
+	for _, owners := range [][2]string{{":1.1", ""}, {"", ":1.2"}} {
+		manager.handleDBusSignal(&dbus.Signal{
+			Name: "org.freedesktop.DBus.NameOwnerChanged",
+			Body: []any{dbusDest, owners[0], owners[1]},
+		})
+	}
+
+	assert.True(t, manager.snapshotState().Locked)
+}
+
 func TestManager_LockMergedWithRefusalIsAChange(t *testing.T) {
 	manager := &Manager{
 		state: &SessionState{},

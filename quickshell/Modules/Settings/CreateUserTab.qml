@@ -47,18 +47,10 @@ Item {
     }
 
     SettingsPage {
-        SettingsRow {
-            visible: !PolkitService.polkitAvailable
-            subtitle: I18n.tr("Polkit integration is disabled. User management requires Polkit to elevate privileges.")
-            subtitleColor: Theme.error
-        }
-
         SettingsNoteRow {
-            visible: PolkitService.polkitAvailable && root.note !== ""
-            text: root.note
-            noteIconName: "error"
-            tint: Theme.error
-            tintBackground: Theme.errorHover
+            visible: text !== ""
+            text: PolkitService.polkitAvailable ? root.note : I18n.tr("Polkit integration is disabled. User management requires Polkit to elevate privileges.")
+            severity: "error"
         }
 
         UserAccountForm {

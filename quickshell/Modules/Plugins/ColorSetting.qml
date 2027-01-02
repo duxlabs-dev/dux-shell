@@ -68,8 +68,13 @@ Column {
             color: root.value
             border.color: Theme.outlineStrong
             border.width: 2
+            Accessible.role: Accessible.Button
+            Accessible.name: root.label
+            Accessible.description: root.value.toString()
+            Accessible.onPressAction: swatchArea.clicked(null)
 
             MouseArea {
+                id: swatchArea
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {

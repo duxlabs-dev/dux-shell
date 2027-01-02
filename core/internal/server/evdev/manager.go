@@ -95,6 +95,24 @@ func watchInputDir() *fsnotify.Watcher {
 	return watcher
 }
 
+// Without the masks every keystroke on the system wakes the server.
+func maskUnusedEvents(device *evdev.InputDevice) {
+	for _, evType := range device.CapableTypes() {
+		mask := evdev.AllowMask(evType, nil)
+		switch evType {
+		case evdev.EV_SYN, evdev.EV_REP:
+			continue
+		case evKeyType:
+			mask = evdev.AllowMask(evType, []evdev.EvCode{keyCapslockKey, keyNumlockKey})
+		case evLedType:
+			mask = evdev.AllowMask(evType, []evdev.EvCode{ledCapslockKey, ledNumlockKey})
+		}
+		if err := device.SetMask(mask); err != nil {
+			log.Debugf("evdev: masking event type %d of %s: %v", evType, device.Path(), err)
+		}
+	}
+}
+
 func armNonBlocking(device EvdevDevice) {
 	nb, ok := device.(interface{ NonBlock() error })
 	if !ok {
@@ -158,6 +176,7 @@ func findKeyboards() ([]EvdevDevice, error) {
 		}
 
 		deviceName, _ := device.Name()
+		maskUnusedEvents(device)
 		armNonBlocking(device)
 		log.Debugf("Found keyboard: %s at %s", deviceName, path)
 		keyboards = append(keyboards, device)
@@ -241,6 +260,7 @@ func (m *Manager) watchForNewKeyboards() {
 				}
 
 				deviceName, _ := device.Name()
+				maskUnusedEvents(device)
 				armNonBlocking(device)
 				log.Debugf("Hotplugged keyboard: %s at %s", deviceName, event.Name)
 
@@ -431,20 +451,11 @@ func (m *Manager) Close() {
 }
 
 func InitializeManager() (*Manager, error) {
-	if os.Getuid() == 0 || hasInputGroupAccess() {
-		m, err := NewManager()
-		if err == nil {
-			return m, nil
-		}
-		log.Warnf("Evdev: %v, falling back to sysfs keyboard LEDs", err)
+	if os.Getuid() != 0 && !hasInputGroupAccess() {
+		return nil, fmt.Errorf("insufficient permissions to access input devices. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`")
 	}
 
-	m, err := NewLedManager(sysfsLedsDir, watchInputDir)
-	if err != nil {
-		return nil, fmt.Errorf("no readable keyboard input device and %w. Add your user to the 'input' group: `sudo usermod -a -G input $USER` or run `dms setup`", err)
-	}
-	log.Info("Evdev: polling keyboard LEDs in sysfs")
-	return m, nil
+	return NewManager()
 }
 
 func hasInputGroupAccess() bool {

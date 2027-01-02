@@ -64,7 +64,7 @@ SettingsRow {
     DActionButton {
         anchors.verticalCenter: parent.verticalCenter
         iconName: "delete"
-        tooltipText: I18n.tr("Delete")
+        Accessible.name: I18n.tr("Delete")
         onClicked: root.removed()
     }
 }

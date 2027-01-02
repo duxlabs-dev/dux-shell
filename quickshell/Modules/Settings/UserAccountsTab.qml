@@ -38,9 +38,7 @@ Column {
     SettingsNoteRow {
         visible: text !== ""
         text: UsersService.draftErrors[UsersService.currentUser] ?? ""
-        noteIconName: "error"
-        tint: Theme.error
-        tintBackground: Theme.errorHover
+        severity: "error"
     }
 
     SettingsDeferred {
@@ -98,9 +96,9 @@ Column {
                 }
             }
 
-            SettingsEmptyRow {
+            SettingsRow {
                 visible: UsersService.users.length === 0 && !UsersService.refreshing
-                text: I18n.tr("No human user accounts found.")
+                subtitle: I18n.tr("No human user accounts found.")
             }
         }
     }

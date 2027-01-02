@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Services
 import qs.Modules.Settings.Widgets
 import qs.Modules.Settings.DesktopWidgetSettings
 
@@ -25,6 +26,7 @@ DesktopWidgetInstanceSettings {
 
     SettingsSplitRow {
         title: I18n.tr("Weather")
+        subtitle: root.greeterInstance || SettingsData.weatherEnabled || (SettingsData.greeterFollowLockScreen && GreeterService.available) ? "" : SettingsReason.requires(I18n.tr("Weather"))
         checked: root.cfg.showWeather ?? true
         onToggled: checked => root.updateConfig("showWeather", checked)
         onNavigated: keyboard => root.parentModal?.navigateTo("weather", keyboard)

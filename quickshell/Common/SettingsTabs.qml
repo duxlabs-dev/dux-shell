@@ -217,6 +217,16 @@ Singleton {
                     "hint": I18n.tr("Options of one widget instance", "settings tab description")
                 },
                 {
+                    "id": "island_clock",
+                    "hidden": true,
+                    "searchable": false,
+                    "backPage": "dankbar_widgets",
+                    "text": I18n.tr("Clock", "island settings: pinned clock row in the home layout"),
+                    "icon": "schedule",
+                    "tabIndex": 98,
+                    "hint": I18n.tr("Current time and date display")
+                },
+                {
                     "id": "dank_dash",
                     "text": I18n.tr("Dashboard", "settings page name for the dank dash popout"),
                     "icon": "space_dashboard",
@@ -562,6 +572,7 @@ Singleton {
                     "text": I18n.tr("Ethernet"),
                     "icon": "settings_ethernet",
                     "tabIndex": 39,
+                    "ethernetOnly": true,
                     "hint": I18n.tr("Adapters and saved configurations")
                 },
                 {
@@ -569,6 +580,7 @@ Singleton {
                     "text": I18n.tr("VPN", "virtual private network, widget and page title"),
                     "icon": "vpn_key",
                     "tabIndex": 41,
+                    "vpnOnly": true,
                     "hint": I18n.tr("Connections and autoconnect")
                 },
                 {
@@ -750,7 +762,7 @@ Singleton {
         },
         {
             "id": "date_time_region",
-            "aliases": ["datetime", "region"],
+            "aliases": ["datetime"],
             "text": I18n.tr("Date, time & region"),
             "icon": "schedule",
             "hint": I18n.tr("Clock, weather, locale", "settings sidebar hint for the date, time and region page"),
@@ -760,7 +772,15 @@ Singleton {
                     "text": I18n.tr("Date & time"),
                     "icon": "schedule",
                     "tabIndex": 1,
-                    "hint": I18n.tr("Clock format, calendar")
+                    "hint": I18n.tr("Time zone and system clock", "settings sidebar hint for the date and time page")
+                },
+                {
+                    "id": "region",
+                    "aliases": ["locale"],
+                    "text": I18n.tr("Region", "settings page name for language, formats and location"),
+                    "icon": "globe",
+                    "tabIndex": 30,
+                    "hint": I18n.tr("Language, formats and units", "settings sidebar hint for the region page")
                 },
                 {
                     "id": "weather",
@@ -770,11 +790,11 @@ Singleton {
                     "hint": I18n.tr("Forecast and conditions")
                 },
                 {
-                    "id": "locale",
-                    "text": I18n.tr("Locale", "settings page name for language and region"),
-                    "icon": "language",
-                    "tabIndex": 30,
-                    "hint": I18n.tr("Language, time and date locale")
+                    "id": "calendar",
+                    "text": I18n.tr("Calendar", "settings page name for calendar backend and tasks"),
+                    "icon": "event",
+                    "tabIndex": 97,
+                    "hint": I18n.tr("Calendar backend, default task list", "settings sidebar hint for the calendar page")
                 }
             ]
         },
@@ -1020,7 +1040,7 @@ Singleton {
             return false;
         if (entry.globalShortcutsOnly && !GlobalShortcutsService.available)
             return false;
-        if (entry.soundsOnly && MultimediaService.unavailable)
+        if (entry.soundsOnly && AudioService.soundsUnavailable)
             return false;
         if (entry.includesCapable && !CompositorService.supportsLayoutConfig)
             return false;
@@ -1043,6 +1063,10 @@ Singleton {
         if (entry.cellularOnly && (NetworkService.cellularDevices?.length ?? 0) === 0)
             return false;
         if (entry.wifiOnly && !NetworkService.wifiDevicePresent)
+            return false;
+        if (entry.ethernetOnly && NetworkService.ethernetDevices.length === 0 && NetworkService.wiredConnections.length === 0)
+            return false;
+        if (entry.vpnOnly && !NetworkService.vpnAvailable)
             return false;
         if (entry.hotspotOnly && !NetworkService.hotspotAvailable)
             return false;

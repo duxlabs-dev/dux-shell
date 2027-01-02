@@ -11,6 +11,7 @@ Item {
     property var parentModal: null
 
     readonly property bool breaksEnabled: SettingsData.wellbeingBreaksEnabled
+    readonly property string warningReason: SettingsData.osdBreakReminderEnabled ? "" : SettingsReason.requires(SettingsReason.path(I18n.tr("On-screen displays"), I18n.tr("Break reminder")))
     readonly property var planLabels: [I18n.tr("Light", "break plan option, short and frequent breaks", true), I18n.tr("Balanced"), I18n.tr("Focused", "break plan option, long stretches of work between breaks", true)]
     readonly property string plan: Wellbeing.matchingBreakPlan({
         "interval": SettingsData.wellbeingBreakInterval,
@@ -49,7 +50,7 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "plan", "preset", "light", "balanced", "focused"]
                     settingKey: "wellbeingBreakPlan"
-                    enabled: root.breaksEnabled
+                    visible: root.breaksEnabled
                     text: I18n.tr("Break plan", "break reminder setting, a preset for the break schedule")
                     description: root.plan === "" ? I18n.tr("Custom") : ""
                     model: root.planLabels
@@ -64,6 +65,8 @@ Item {
         }
 
         SettingsDeferred {
+            when: root.breaksEnabled
+
             SettingsCard {
                 iconName: "schedule"
                 title: I18n.tr("Break schedule", "settings card title, timing of break reminders")
@@ -75,7 +78,6 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "short", "interval", "every"]
                     settingKey: "wellbeingBreakInterval"
-                    enabled: root.breaksEnabled
                     text: I18n.tr("Short break interval", "break reminder setting, time between breaks")
                     value: SettingsData.wellbeingBreakInterval
                     minimum: 5
@@ -89,7 +91,6 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "short", "duration", "length"]
                     settingKey: "wellbeingBreakDuration"
-                    enabled: root.breaksEnabled
                     text: I18n.tr("Short break duration", "break reminder setting")
                     value: SettingsData.wellbeingBreakDuration
                     minimum: 5
@@ -103,7 +104,6 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "short", "long", "count", "cycle"]
                     settingKey: "wellbeingBreaksBeforeLong"
-                    enabled: root.breaksEnabled
                     text: I18n.tr("Short breaks before long break", "break reminder setting, a number of breaks")
                     value: SettingsData.wellbeingBreaksBeforeLong
                     minimum: 1
@@ -116,7 +116,6 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "long", "duration", "length"]
                     settingKey: "wellbeingLongBreakDuration"
-                    enabled: root.breaksEnabled
                     text: I18n.tr("Long break duration", "break reminder setting")
                     value: SettingsData.wellbeingLongBreakDuration
                     minimum: 1
@@ -129,7 +128,7 @@ Item {
                     tab: "wellbeing_breaks"
                     tags: ["wellbeing", "break", "warning", "heads-up", "notice", "before"]
                     settingKey: "wellbeingBreakWarning"
-                    enabled: root.breaksEnabled
+                    disabledReason: root.warningReason
                     text: I18n.tr("Pre-break warning", "break reminder setting, a heads-up shown shortly before a break")
                     description: I18n.tr("How long before a break the heads-up appears", "pre-break warning setting description")
                     minimumLabel: I18n.tr("Off")

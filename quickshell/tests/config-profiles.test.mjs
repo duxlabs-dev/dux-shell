@@ -54,8 +54,28 @@ test("an old compositor profile carries the niri overview close choice to the sh
     }
 });
 
+test("an old profile sharing the night mode schedule takes over the live one", () => {
+    const live = { nightModeStartHour: 20, nightModeStartMinute: 30, nightModeEndHour: 7, nightModeEndMinute: 0 };
+    const start = shared => {
+        const old = { groups: ["dark_mode"], configVersion: SV, sessionConfigVersion: 8, settings: {}, session: { themeModeStartHour: 21, themeModeStartMinute: 0, themeModeShareGammaSettings: shared } };
+        const { session } = profiles.migrate(old, SV, SSV, live);
+        assert.equal("nightModeStartHour" in session, false);
+        return [session.themeModeStartHour, session.themeModeStartMinute];
+    };
+    assert.deepEqual(start(true), [20, 30]);
+    assert.deepEqual(start(false), [21, 0]);
+});
+
+test("a profile saved before temperatureUnit keeps its units", () => {
+    const cases = [[{ useFahrenheit: true, windSpeedUnit: "kmh" }, "f", "mph"], [{ useFahrenheit: false, windSpeedUnit: "ms" }, "c", "ms"], [{ useFahrenheit: true, temperatureUnit: "auto", windSpeedUnit: "auto" }, "auto", "auto"]];
+    for (const [settings, temperatureUnit, windSpeedUnit] of cases) {
+        profiles.upgradeUnits(settings);
+        assert.deepEqual([settings.temperatureUnit, settings.windSpeedUnit], [temperatureUnit, windSpeedUnit]);
+    }
+});
+
 test("a profile saved with the time_weather group keeps its clock and weather values", () => {
-    const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", useFahrenheit: true } };
+    const saved = { groups: ["cursor", "time_weather"], settings: { clockFormat: "24h", temperatureUnit: "f" } };
     const groups = profiles.renamed(saved.groups);
     assert.deepEqual(plain(groups), ["cursor", "date_time", "weather"]);
     assert.deepEqual(plain(profiles.scoped({ ...saved, groups }).settings), saved.settings);

@@ -429,7 +429,8 @@ Item {
         if (item.islandGroup) {
             if (!item.settings || !parentModal)
                 return;
-            SettingsSearchService.navigateToSection(item.settings.section);
+            if (item.settings.section)
+                SettingsSearchService.navigateToSection(item.settings.section);
             parentModal.navigateTo(item.settings.tab);
             return;
         }
@@ -559,6 +560,7 @@ Item {
             SettingsCard {
                 iconName: "widgets"
                 title: I18n.tr("Sections", "bar widget settings heading for left, center, right sections")
+                description: I18n.tr("Drag the handle to reorder. Tap a widget for its settings, use the switch to hide it without changing spacing, or X to remove it.")
 
                 headerActions: DButton {
                     text: I18n.tr("Reset")
@@ -571,16 +573,6 @@ Item {
                         setWidgetsForSection("right", defaultRightWidgets);
                         if (widgetsTab.dankIslandOwnsSelectedBarCenter)
                             setWidgetsForSection("island", SettingsData.islandHomeLayoutDefault());
-                    }
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Drag the handle to reorder. Tap a widget for its settings, use the switch to hide it without changing spacing, or X to remove it.")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
                     }
                 }
 

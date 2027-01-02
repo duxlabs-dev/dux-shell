@@ -547,22 +547,17 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: clickArea
-        blocked: root.barConfig?.hoverPopouts ?? false
+        blocked: SettingsData.barOpensPopoutsOnHover(root.barConfig)
         text: root.tooltipText
     }
 
-    MouseArea {
+    BarPillMouseArea {
         id: clickArea
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
-        cursorShape: Qt.PointingHandCursor
+        pill: root
         acceptedButtons: Qt.LeftButton
 
         onPressed: mouse => {
             tooltip.suppress();
-            root.triggerRipple(this, mouse.x, mouse.y);
             const p = mapToItem(root, mouse.x, mouse.y);
             root.activated(root.entryAt(p.x, p.y));
         }

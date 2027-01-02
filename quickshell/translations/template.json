@@ -196,6 +196,13 @@
     "comment": "plural, %1 is a count of printer classes"
   },
   {
+    "term": "%1 closed unexpectedly",
+    "translation": "",
+    "context": "%1 closed unexpectedly",
+    "reference": "",
+    "comment": "crash dialog title, %1 is a program name"
+  },
+  {
     "term": "%1 connected",
     "translation": "",
     "context": "%1 connected",
@@ -579,13 +586,6 @@
     "context": "%1 packages will be installed via %2.",
     "reference": "",
     "comment": "plural, %1 is a package count, %2 the package managers"
-  },
-  {
-    "term": "%1 position",
-    "translation": "",
-    "context": "%1 position",
-    "reference": "",
-    "comment": "bar info row title, %1 is the bar edge name"
   },
   {
     "term": "%1 printer",
@@ -1040,7 +1040,7 @@
     "translation": "",
     "context": "A user with that name already exists.",
     "reference": "",
-    "comment": ""
+    "comment": "username taken error"
   },
   {
     "term": "AC adapter (plugged in)",
@@ -1153,6 +1153,13 @@
     "context": "Accessibility",
     "reference": "",
     "comment": "settings page name for accessibility options"
+  },
+  {
+    "term": "Account type",
+    "translation": "",
+    "context": "Account type",
+    "reference": "",
+    "comment": "user account form row, standard user or administrator"
   },
   {
     "term": "Accounts",
@@ -1355,21 +1362,7 @@
     "translation": "",
     "context": "Add",
     "reference": "",
-    "comment": "verb, button that adds a new item to a list"
-  },
-  {
-    "term": "Add \"%1\" to the %2 group?",
-    "translation": "",
-    "context": "Add \"%1\" to the %2 group?",
-    "reference": "",
-    "comment": "confirm dialog message, %1 is the username, %2 is the group name"
-  },
-  {
-    "term": "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.",
-    "translation": "",
-    "context": "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.",
-    "reference": "",
-    "comment": "confirm dialog message, %1 is the username, %2 is the group name, %3 a command"
+    "comment": "adds a group to the user | verb, button that adds a new item to a list"
   },
   {
     "term": "Add Desktop Widget",
@@ -1624,6 +1617,13 @@
     "comment": "bar goth corners toggle description"
   },
   {
+    "term": "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.",
+    "translation": "",
+    "context": "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.",
+    "reference": "",
+    "comment": "debug symbol download setting description"
+  },
+  {
     "term": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
     "translation": "",
     "context": "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply",
@@ -1638,18 +1638,18 @@
     "comment": "create user greeter toggle description, %1 is a group name, %2 a command"
   },
   {
-    "term": "Adds them to the %1 group so they can use sudo",
-    "translation": "",
-    "context": "Adds them to the %1 group so they can use sudo",
-    "reference": "",
-    "comment": "create user admin toggle description, %1 is a group name"
-  },
-  {
     "term": "Adjustment",
     "translation": "",
     "context": "Adjustment",
     "reference": "",
     "comment": "oom_score_adj"
+  },
+  {
+    "term": "Administrator",
+    "translation": "",
+    "context": "Administrator",
+    "reference": "",
+    "comment": "user account type"
   },
   {
     "term": "Administrator access is required. Press Apply changes in Settings → Greeter.",
@@ -1813,6 +1813,13 @@
     "comment": "system monitor device picker: every network interface combined"
   },
   {
+    "term": "All open applications will be closed. Save your work first.",
+    "translation": "",
+    "context": "All open applications will be closed. Save your work first.",
+    "reference": "",
+    "comment": "logout confirmation after a system locale change"
+  },
+  {
     "term": "All plugins",
     "translation": "",
     "context": "All plugins",
@@ -1845,7 +1852,7 @@
     "translation": "",
     "context": "Allow",
     "reference": "",
-    "comment": "firewall rule action | verb, confirm button granting a user greeter access"
+    "comment": "firewall rule action"
   },
   {
     "term": "Allow %1 in Do Not Disturb",
@@ -1876,18 +1883,11 @@
     "comment": ""
   },
   {
-    "term": "Allow greeter access?",
-    "translation": "",
-    "context": "Allow greeter access?",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Allow greeter login access",
     "translation": "",
     "context": "Allow greeter login access",
     "reference": "",
-    "comment": ""
+    "comment": "user account form toggle"
   },
   {
     "term": "Allow in Do Not Disturb",
@@ -2000,6 +2000,13 @@
     "context": "Alternative (OR)",
     "reference": "",
     "comment": "U2F mode option: key works as standalone unlock method"
+  },
+  {
+    "term": "Always",
+    "translation": "",
+    "context": "Always",
+    "reference": "",
+    "comment": "Umbriel center focused column option, the focused column is always centered | Umbriel title bar mode, also on apps that draw their own"
   },
   {
     "term": "Always here",
@@ -2303,6 +2310,13 @@
     "comment": "launcher section title and settings page name"
   },
   {
+    "term": "Applies after the next login",
+    "translation": "",
+    "context": "Applies after the next login",
+    "reference": "",
+    "comment": "note under changed group memberships of a logged-in user"
+  },
+  {
     "term": "Applies the saved profile that matches the connected displays",
     "translation": "",
     "context": "Applies the saved profile that matches the connected displays",
@@ -2310,11 +2324,25 @@
     "comment": "display profile auto select toggle description"
   },
   {
+    "term": "Applies to all bar clocks",
+    "translation": "",
+    "context": "Applies to all bar clocks",
+    "reference": "",
+    "comment": "clock widget date format note"
+  },
+  {
+    "term": "Applies to new sessions",
+    "translation": "",
+    "context": "Applies to new sessions",
+    "reference": "",
+    "comment": "system locale note, changes take effect after logging in again"
+  },
+  {
     "term": "Apply",
     "translation": "",
     "context": "Apply",
     "reference": "",
-    "comment": "verb, button that saves custom weather coordinates"
+    "comment": "verb, button that applies the chosen date and time | verb, button that saves custom weather coordinates"
   },
   {
     "term": "Apply GTK colors",
@@ -2541,6 +2569,13 @@
     "comment": "config profile editor: shown when the user turns off the last settings group"
   },
   {
+    "term": "At least one option must remain enabled",
+    "translation": "",
+    "context": "At least one option must remain enabled",
+    "reference": "",
+    "comment": "settings row reason, the last remaining switch of a group can't be turned off"
+  },
+  {
     "term": "At least one output must remain enabled",
     "translation": "",
     "context": "At least one output must remain enabled",
@@ -2762,7 +2797,7 @@
     "translation": "",
     "context": "Auto",
     "reference": "",
-    "comment": "automatic PAM authentication source option | calendar backend option | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape"
+    "comment": "automatic PAM authentication source option | calendar backend option | default task list option, picks automatically | hotspot device or band option | screenshot shortcut hints option, size follows the display scale | system monitor bars orientation: follow the widget shape"
   },
   {
     "term": "Auto (Bar-aware)",
@@ -2810,13 +2845,6 @@
     "term": "Auto height",
     "translation": "",
     "context": "Auto height",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Auto location",
-    "translation": "",
-    "context": "Auto location",
     "reference": "",
     "comment": ""
   },
@@ -3077,7 +3105,7 @@
     "translation": "",
     "context": "Avatar ring",
     "reference": "",
-    "comment": "user accounts dropdown, colored ring around the profile picture"
+    "comment": "user accounts menu, colored ring around the profile picture"
   },
   {
     "term": "Avoid open popouts",
@@ -3220,13 +3248,6 @@
     "comment": "numbered name for an unnamed bar, %1 is its position"
   },
   {
-    "term": "Bar format",
-    "translation": "",
-    "context": "Bar format",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Bar inset padding",
     "translation": "",
     "context": "Bar inset padding",
@@ -3237,13 +3258,6 @@
     "term": "Bar size",
     "translation": "",
     "context": "Bar size",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Bar visibility",
-    "translation": "",
-    "context": "Bar visibility",
     "reference": "",
     "comment": ""
   },
@@ -3482,6 +3496,13 @@
     "term": "Bluetooth",
     "translation": "",
     "context": "Bluetooth",
+    "reference": "",
+    "comment": "bluetooth status"
+  },
+  {
+    "term": "Bluetooth is off",
+    "translation": "",
+    "context": "Bluetooth is off",
     "reference": "",
     "comment": "bluetooth status"
   },
@@ -3913,6 +3934,13 @@
     "comment": ""
   },
   {
+    "term": "Button position",
+    "translation": "",
+    "context": "Button position",
+    "reference": "",
+    "comment": "Umbriel title bar setting, side the window buttons sit on"
+  },
+  {
     "term": "CA certificate",
     "translation": "",
     "context": "CA certificate",
@@ -4001,7 +4029,7 @@
     "translation": "",
     "context": "Calendar",
     "reference": "",
-    "comment": "Calendar"
+    "comment": "Calendar | settings page name for calendar backend and tasks | settings section title for calendar backend and tasks"
   },
   {
     "term": "Calendar backend",
@@ -4009,6 +4037,13 @@
     "context": "Calendar backend",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Calendar backend, default task list",
+    "translation": "",
+    "context": "Calendar backend, default task list",
+    "reference": "",
+    "comment": "settings sidebar hint for the calendar page"
   },
   {
     "term": "Calls / Headset",
@@ -4036,7 +4071,7 @@
     "translation": "",
     "context": "Cancel",
     "reference": "",
-    "comment": "cancel a pending VPN connection | cancel hotspot editing action | screenshot draw, closes without capturing"
+    "comment": "button, closes the date and time dialog without changes | button, discards custom weather coordinates | cancel a pending VPN connection | cancel hotspot editing action | screenshot draw, closes without capturing"
   },
   {
     "term": "Cancel all jobs for \"%1\"?",
@@ -4078,7 +4113,14 @@
     "translation": "",
     "context": "Cannot delete the only administrator",
     "reference": "",
-    "comment": ""
+    "comment": "user management error"
+  },
+  {
+    "term": "Cannot delete your own account",
+    "translation": "",
+    "context": "Cannot delete your own account",
+    "reference": "",
+    "comment": "user management error"
   },
   {
     "term": "Cannot disable the only output",
@@ -4086,6 +4128,20 @@
     "context": "Cannot disable the only output",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Cannot lock the only administrator",
+    "translation": "",
+    "context": "Cannot lock the only administrator",
+    "reference": "",
+    "comment": "user account form error"
+  },
+  {
+    "term": "Cannot lock your own account",
+    "translation": "",
+    "context": "Cannot lock your own account",
+    "reference": "",
+    "comment": "user account form error"
   },
   {
     "term": "Cannot open trash: '%1' is not installed",
@@ -4113,7 +4169,7 @@
     "translation": "",
     "context": "Cannot remove the only administrator",
     "reference": "",
-    "comment": ""
+    "comment": "user account type row, blocked"
   },
   {
     "term": "Capabilities",
@@ -4256,6 +4312,13 @@
     "comment": "Hyprland toggle, a tiled or fullscreen window dragged loose centers on the cursor"
   },
   {
+    "term": "Center focused column",
+    "translation": "",
+    "context": "Center focused column",
+    "reference": "",
+    "comment": "Umbriel scrolling layout option, when the view centers on the focused column"
+  },
+  {
     "term": "Center on pin",
     "translation": "",
     "context": "Center on pin",
@@ -4303,6 +4366,13 @@
     "context": "Change firewall default?",
     "reference": "",
     "comment": "confirm dialog title"
+  },
+  {
+    "term": "Change password",
+    "translation": "",
+    "context": "Change password",
+    "reference": "",
+    "comment": "user account form button, shows the new password fields"
   },
   {
     "term": "Change shape",
@@ -4736,7 +4806,7 @@
     "translation": "",
     "context": "Clear",
     "reference": "",
-    "comment": "verb, button clearing a search, image, job list or notification"
+    "comment": "remove the profile image | verb, button clearing a search, image, job list or notification"
   },
   {
     "term": "Clear All",
@@ -4998,13 +5068,6 @@
     "comment": ""
   },
   {
-    "term": "Clock format, calendar",
-    "translation": "",
-    "context": "Clock format, calendar",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Clock style",
     "translation": "",
     "context": "Clock style",
@@ -5044,7 +5107,7 @@
     "translation": "",
     "context": "Close",
     "reference": "",
-    "comment": "Close"
+    "comment": "Close | close the group picker"
   },
   {
     "term": "Close Active Window",
@@ -5066,6 +5129,13 @@
     "context": "Close Window",
     "reference": "",
     "comment": "dock middle-click action option"
+  },
+  {
+    "term": "Close and mute app",
+    "translation": "",
+    "context": "Close and mute app",
+    "reference": "",
+    "comment": "crash dialog menu item, closes the dialog and stops showing crashes of this app"
   },
   {
     "term": "Close on window focus",
@@ -5534,7 +5604,7 @@
     "translation": "",
     "context": "Confirm password",
     "reference": "",
-    "comment": ""
+    "comment": "user account form field"
   },
   {
     "term": "Confirm region",
@@ -5590,7 +5660,7 @@
     "translation": "",
     "context": "Connected",
     "reference": "",
-    "comment": "Tailscale connection status: connected | network status"
+    "comment": "Tailscale connection status: connected | bluetooth status | network status"
   },
   {
     "term": "Connected Device",
@@ -5964,6 +6034,27 @@
     "comment": "magnification animation profile"
   },
   {
+    "term": "Could not change date and time settings",
+    "translation": "",
+    "context": "Could not change date and time settings",
+    "reference": "",
+    "comment": "toast title when a system time zone or NTP change is rejected"
+  },
+  {
+    "term": "Could not change the system locale",
+    "translation": "",
+    "context": "Could not change the system locale",
+    "reference": "",
+    "comment": "toast title when a system locale change is rejected"
+  },
+  {
+    "term": "Could not change the time zone automatically",
+    "translation": "",
+    "context": "Could not change the time zone automatically",
+    "reference": "",
+    "comment": "automatic time zone status when the system refused the change"
+  },
+  {
     "term": "Could not read the firewall rules: %1",
     "translation": "",
     "context": "Could not read the firewall rules: %1",
@@ -6025,6 +6116,20 @@
     "context": "Cover art",
     "reference": "",
     "comment": "media widget option showing the album cover in the pill"
+  },
+  {
+    "term": "Crashed apps",
+    "translation": "",
+    "context": "Crashed apps",
+    "reference": "",
+    "comment": "notification settings card title, dialogs about programs that crashed"
+  },
+  {
+    "term": "Crashes are not shown",
+    "translation": "",
+    "context": "Crashes are not shown",
+    "reference": "",
+    "comment": "notification settings, subtitle of a program whose crash dialogs are muted"
   },
   {
     "term": "Create",
@@ -6130,6 +6235,13 @@
     "context": "Ctrl+%1 is used for password editing",
     "reference": "",
     "comment": "lock screen security key shortcut reserved key warning"
+  },
+  {
+    "term": "Currency",
+    "translation": "",
+    "context": "Currency",
+    "reference": "",
+    "comment": "locale category label, currency formatting"
   },
   {
     "term": "Current",
@@ -6696,7 +6808,7 @@
     "translation": "",
     "context": "Date format",
     "reference": "",
-    "comment": "lock screen date widget dropdown"
+    "comment": "date format setting label | lock screen date widget dropdown"
   },
   {
     "term": "Date, time & region",
@@ -6732,6 +6844,13 @@
     "context": "Day",
     "reference": "",
     "comment": "date format legend, calendar day"
+  },
+  {
+    "term": "Day and month names",
+    "translation": "",
+    "context": "Day and month names",
+    "reference": "",
+    "comment": "region setting label, the locale used to write day and month names"
   },
   {
     "term": "Day date",
@@ -6801,7 +6920,7 @@
     "translation": "",
     "context": "Default",
     "reference": "",
-    "comment": "Default | island settings: default surface tone | name of the first config profile | notification rule action option | notification rule urgency option | surface color option | widget background color option | widget style option | workspace color option"
+    "comment": "Default | clock weight slider reset label | date format option | island settings: default surface tone | name of the first config profile | notification rule action option | notification rule urgency option | region setting option, use the default | surface color option | widget background color option | widget style option | workspace color option"
   },
   {
     "term": "Default (Global)",
@@ -6830,13 +6949,6 @@
     "context": "Default apps",
     "reference": "",
     "comment": ""
-  },
-  {
-    "term": "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest",
-    "translation": "",
-    "context": "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest",
-    "reference": "",
-    "comment": "window rule float option, explains the Default choice"
   },
   {
     "term": "Default selected action",
@@ -6899,7 +7011,7 @@
     "translation": "",
     "context": "Delete \"%1\"?",
     "reference": "",
-    "comment": "delete confirmation, %1 is a config profile name | delete confirmation, %1 is a vpn profile or printer name"
+    "comment": "delete confirmation, %1 is a config profile name | delete confirmation, %1 is a username | delete confirmation, %1 is a vpn profile or printer name"
   },
   {
     "term": "Delete Saved Item?",
@@ -6962,7 +7074,7 @@
     "translation": "",
     "context": "Delete user",
     "reference": "",
-    "comment": ""
+    "comment": "user account page action"
   },
   {
     "term": "Delete wallpaper '%1'?",
@@ -7074,7 +7186,7 @@
     "translation": "",
     "context": "Details",
     "reference": "",
-    "comment": "process detail tab: less used information"
+    "comment": "process detail tab: less used information | user account page card title"
   },
   {
     "term": "Details for \"%1\"",
@@ -7082,6 +7194,13 @@
     "context": "Details for \"%1\"",
     "reference": "",
     "comment": "network info dialog heading, %1 is the network name"
+  },
+  {
+    "term": "Detect location automatically",
+    "translation": "",
+    "context": "Detect location automatically",
+    "reference": "",
+    "comment": "toggle, detect the location instead of entering one manually"
   },
   {
     "term": "Development",
@@ -7173,6 +7292,13 @@
     "context": "Dim",
     "reference": "",
     "comment": "island settings: dim surface tone"
+  },
+  {
+    "term": "Dim unfocused windows",
+    "translation": "",
+    "context": "Dim unfocused windows",
+    "reference": "",
+    "comment": "Umbriel slider, how much windows without focus are darkened"
   },
   {
     "term": "Direction",
@@ -7298,7 +7424,7 @@
     "translation": "",
     "context": "Disabled",
     "reference": "",
-    "comment": "bluetooth status | lock screen notification mode option"
+    "comment": "lock screen notification mode option"
   },
   {
     "term": "Disabled (%1)",
@@ -7320,20 +7446,6 @@
     "context": "Disabled by Auto",
     "reference": "",
     "comment": "display profiles row, Auto is the profile auto select toggle above it"
-  },
-  {
-    "term": "Disabled by Click through",
-    "translation": "",
-    "context": "Disabled by Click through",
-    "reference": "",
-    "comment": "bar hover popouts card, Click through is the Advanced toggle name"
-  },
-  {
-    "term": "Disabled by Connected popouts",
-    "translation": "",
-    "context": "Disabled by Connected popouts",
-    "reference": "",
-    "comment": "bar popouts card, Connected popouts is the Appearance toggle name"
   },
   {
     "term": "Disabled by Frame Mode",
@@ -7375,7 +7487,7 @@
     "translation": "",
     "context": "Discard",
     "reference": "",
-    "comment": "verb, button to discard pending changes"
+    "comment": "undo an unsaved edit | verb, button to discard pending changes"
   },
   {
     "term": "Discharging",
@@ -7516,6 +7628,13 @@
     "context": "Display assignment conflict",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)",
+    "translation": "",
+    "context": "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)",
+    "reference": "",
+    "comment": "description for the external brightness OSD setting toggle"
   },
   {
     "term": "Display brightness control",
@@ -7803,6 +7922,20 @@
     "context": "Download",
     "reference": "",
     "comment": "process column: network download rate"
+  },
+  {
+    "term": "Download debug symbols",
+    "translation": "",
+    "context": "Download debug symbols",
+    "reference": "",
+    "comment": "crash dialog button and settings toggle"
+  },
+  {
+    "term": "Downloading debug symbols...",
+    "translation": "",
+    "context": "Downloading debug symbols...",
+    "reference": "",
+    "comment": "crash dialog, shown while debug symbols are downloaded"
   },
   {
     "term": "Drag",
@@ -8138,7 +8271,7 @@
     "translation": "",
     "context": "Edit",
     "reference": "",
-    "comment": "edit hotspot action"
+    "comment": "edit hotspot action | verb, shown on the profile picture while it is hovered"
   },
   {
     "term": "Edit %1",
@@ -8348,7 +8481,7 @@
     "translation": "",
     "context": "Enabled",
     "reference": "",
-    "comment": "bluetooth status"
+    "comment": ""
   },
   {
     "term": "Enabling Wi-Fi...",
@@ -9037,6 +9170,13 @@
     "comment": "toast title when disconnecting a network connection fails"
   },
   {
+    "term": "Failed to download debug symbols",
+    "translation": "",
+    "context": "Failed to download debug symbols",
+    "reference": "",
+    "comment": "crash dialog, shown when the symbol lookup failed"
+  },
+  {
     "term": "Failed to duplicate %1",
     "translation": "",
     "context": "Failed to duplicate %1",
@@ -9485,6 +9625,13 @@
     "comment": "audio sink port switch failure message"
   },
   {
+    "term": "Failed to toggle Wi-Fi",
+    "translation": "",
+    "context": "Failed to toggle Wi-Fi",
+    "reference": "",
+    "comment": "toast title when switching the Wi-Fi radio on or off fails"
+  },
+  {
     "term": "Failed to toggle airplane mode",
     "translation": "",
     "context": "Failed to toggle airplane mode",
@@ -9539,6 +9686,13 @@
     "context": "Failed to update connectivity checking",
     "reference": "",
     "comment": "toast title when turning NetworkManager internet checks on or off fails"
+  },
+  {
+    "term": "Failed to update groups",
+    "translation": "",
+    "context": "Failed to update groups",
+    "reference": "",
+    "comment": "user management error"
   },
   {
     "term": "Failed to write autostart entry",
@@ -10003,11 +10157,25 @@
     "comment": "adjective, window rule match condition for floating windows | bar placement option: gap between the bar and the screen edge | bar summary: island can be dragged anywhere on the display | island settings: island can be dragged anywhere on the display"
   },
   {
+    "term": "Floating Height",
+    "translation": "",
+    "context": "Floating Height",
+    "reference": "",
+    "comment": "window rule field, height a floating window opens at"
+  },
+  {
     "term": "Floating Position",
     "translation": "",
     "context": "Floating Position",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Floating Width",
+    "translation": "",
+    "context": "Floating Width",
+    "reference": "",
+    "comment": "window rule field, width a floating window opens at"
   },
   {
     "term": "Floating windows",
@@ -10120,6 +10288,13 @@
     "context": "Focus window",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Focus windows that ask for attention",
+    "translation": "",
+    "context": "Focus windows that ask for attention",
+    "reference": "",
+    "comment": "Umbriel toggle, a window requesting activation takes focus"
   },
   {
     "term": "Focused",
@@ -10246,6 +10421,13 @@
     "context": "Follow playback",
     "reference": "",
     "comment": "Resume automatic scrolling of lyrics"
+  },
+  {
+    "term": "Follow region",
+    "translation": "",
+    "context": "Follow region",
+    "reference": "",
+    "comment": "date format option: use the Region page's date format"
   },
   {
     "term": "Follow wallpaper",
@@ -10540,6 +10722,13 @@
     "context": "Full day & month",
     "reference": "",
     "comment": "date format option"
+  },
+  {
+    "term": "Full trace",
+    "translation": "",
+    "context": "Full trace",
+    "reference": "",
+    "comment": "crash dialog button, shows the whole stack trace"
   },
   {
     "term": "Full with year",
@@ -10885,20 +11074,6 @@
     "comment": "CPU frequency scaling governor"
   },
   {
-    "term": "Grant",
-    "translation": "",
-    "context": "Grant",
-    "reference": "",
-    "comment": "verb, confirm button granting a user admin rights"
-  },
-  {
-    "term": "Grant administrator privileges",
-    "translation": "",
-    "context": "Grant administrator privileges",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Grant permission",
     "translation": "",
     "context": "Grant permission",
@@ -10910,14 +11085,14 @@
     "translation": "",
     "context": "Granted administrator privileges",
     "reference": "",
-    "comment": ""
+    "comment": "user management result"
   },
   {
     "term": "Granted greeter login access",
     "translation": "",
     "context": "Granted greeter login access",
     "reference": "",
-    "comment": ""
+    "comment": "user management result"
   },
   {
     "term": "Graph",
@@ -11064,7 +11239,7 @@
     "translation": "",
     "context": "Groups",
     "reference": "",
-    "comment": "noun, card title for desktop widget groups"
+    "comment": "noun, card title for desktop widget groups | user account form card title"
   },
   {
     "term": "Grows or shrinks the space windows keep clear",
@@ -11592,6 +11767,13 @@
     "comment": "island settings: home face card title"
   },
   {
+    "term": "Home directory",
+    "translation": "",
+    "context": "Home directory",
+    "reference": "",
+    "comment": "user account detail row"
+  },
+  {
     "term": "Horizontal",
     "translation": "",
     "context": "Horizontal",
@@ -12117,13 +12299,6 @@
     "comment": ""
   },
   {
-    "term": "Imperial units",
-    "translation": "",
-    "context": "Imperial units",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Import",
     "translation": "",
     "context": "Import",
@@ -12269,6 +12444,13 @@
     "context": "Index scale",
     "reference": "",
     "comment": "weather air quality widget option label for the air quality index scale"
+  },
+  {
+    "term": "Indicator",
+    "translation": "",
+    "context": "Indicator",
+    "reference": "",
+    "comment": "Umbriel tab style, thin bars without titles"
   },
   {
     "term": "Indicator style",
@@ -12737,7 +12919,7 @@
     "translation": "",
     "context": "Invalid configuration",
     "reference": "",
-    "comment": ""
+    "comment": "user account form error"
   },
   {
     "term": "Invalid package name — letters, digits and @._+:/- only.",
@@ -12824,6 +13006,13 @@
     "comment": ""
   },
   {
+    "term": "Issue tracker",
+    "translation": "",
+    "context": "Issue tracker",
+    "reference": "",
+    "comment": "crash dialog button, opens the website where bugs of the crashed app are reported"
+  },
+  {
     "term": "It runs in a terminal; restart it from there.",
     "translation": "",
     "context": "It runs in a terminal; restart it from there.",
@@ -12906,6 +13095,13 @@
     "context": "Keep fullscreen on close",
     "reference": "",
     "comment": "Hyprland option, closing a fullscreen window makes the next focused window fullscreen"
+  },
+  {
+    "term": "Keep home directory",
+    "translation": "",
+    "context": "Keep home directory",
+    "reference": "",
+    "comment": "delete user dialog option"
   },
   {
     "term": "Keep in Bar",
@@ -13115,14 +13311,21 @@
     "translation": "",
     "context": "Language",
     "reference": "",
-    "comment": "interface language dropdown label"
+    "comment": "interface language dropdown label | system locale language dropdown label"
   },
   {
-    "term": "Language, time and date locale",
+    "term": "Language priority",
     "translation": "",
-    "context": "Language, time and date locale",
+    "context": "Language priority",
     "reference": "",
-    "comment": ""
+    "comment": "settings row label, the LANGUAGE fallback list of the system locale"
+  },
+  {
+    "term": "Language, formats and units",
+    "translation": "",
+    "context": "Language, formats and units",
+    "reference": "",
+    "comment": "settings sidebar hint for the region page"
   },
   {
     "term": "Lap detected",
@@ -13829,14 +14032,14 @@
     "translation": "",
     "context": "Locale",
     "reference": "",
-    "comment": "settings page name for language and region"
+    "comment": ""
   },
   {
     "term": "Location",
     "translation": "",
     "context": "Location",
     "reference": "",
-    "comment": "noun, automatic mode based on geographic location, also weather location card | noun, physical place of a printer, text field label"
+    "comment": "noun, automatic mode based on geographic location, also weather location card | noun, physical place of a printer, text field label | settings section title for weather and night mode location"
   },
   {
     "term": "Location",
@@ -13895,18 +14098,11 @@
     "comment": ""
   },
   {
-    "term": "Lock screen format",
-    "translation": "",
-    "context": "Lock screen format",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Locked",
     "translation": "",
     "context": "Locked",
     "reference": "",
-    "comment": "adjective, hyprland bind flag toggle, bind works on lock screen"
+    "comment": "adjective, hyprland bind flag toggle, bind works on lock screen | badge on a user account that cannot log in | user account form toggle, the account cannot log in"
   },
   {
     "term": "Log in",
@@ -13930,11 +14126,25 @@
     "comment": ""
   },
   {
+    "term": "Log out now?",
+    "translation": "",
+    "context": "Log out now?",
+    "reference": "",
+    "comment": "logout confirmation title after a system locale change"
+  },
+  {
+    "term": "Logged in",
+    "translation": "",
+    "context": "Logged in",
+    "reference": "",
+    "comment": "user account detail row"
+  },
+  {
     "term": "Login",
     "translation": "",
     "context": "Login",
     "reference": "",
-    "comment": "noun, system sounds toggle, sound played on login"
+    "comment": "noun, system sounds toggle, sound played on login | user account form card title"
   },
   {
     "term": "Login screen appearance and authentication",
@@ -14168,13 +14378,6 @@
     "comment": "page faults that needed disk reads"
   },
   {
-    "term": "Make admin",
-    "translation": "",
-    "context": "Make admin",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Manage Registries",
     "translation": "",
     "context": "Manage Registries",
@@ -14217,11 +14420,11 @@
     "comment": "settings note: the administrator lock policy sets this value"
   },
   {
-    "term": "Managed by the primary PAM source",
+    "term": "Managed by another service",
     "translation": "",
-    "context": "Managed by the primary PAM source",
+    "context": "Managed by another service",
     "reference": "",
-    "comment": "factor managed by PAM source status"
+    "comment": "user account page note, the account comes from systemd-homed, LDAP or similar and can't be edited here"
   },
   {
     "term": "Managed files",
@@ -14250,13 +14453,6 @@
     "context": "Manual",
     "reference": "",
     "comment": "bar shadow direction source option"
-  },
-  {
-    "term": "Manual Coordinates",
-    "translation": "",
-    "context": "Manual Coordinates",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Manual Gaps",
@@ -14684,6 +14880,13 @@
     "context": "Mean PM2.5 of the past 24 hours in µg/m³",
     "reference": "",
     "comment": "unit of the WHO air quality reading"
+  },
+  {
+    "term": "Measurement",
+    "translation": "",
+    "context": "Measurement",
+    "reference": "",
+    "comment": "locale category label, measurement units"
   },
   {
     "term": "Media",
@@ -15516,7 +15719,7 @@
     "translation": "",
     "context": "Name",
     "reference": "",
-    "comment": "bar system monitor widget label: the device name | plugin browser sort option"
+    "comment": "bar system monitor widget label: the device name | plugin browser sort option | user account form field, full name"
   },
   {
     "term": "Name format",
@@ -15524,6 +15727,13 @@
     "context": "Name format",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Name, password, login, groups",
+    "translation": "",
+    "context": "Name, password, login, groups",
+    "reference": "",
+    "comment": "subtitle of the Your account row, what the account page holds"
   },
   {
     "term": "Named workspaces and scratchpads",
@@ -15573,13 +15783,6 @@
     "context": "Needs",
     "reference": "",
     "comment": "plugin detail section, introduces the programs a plugin depends on"
-  },
-  {
-    "term": "Needs Plugin activities on and the workspace source shown",
-    "translation": "",
-    "context": "Needs Plugin activities on and the workspace source shown",
-    "reference": "",
-    "comment": "island settings: workspace OSD unavailable hint"
   },
   {
     "term": "Nested chip",
@@ -15666,13 +15869,6 @@
     "comment": ""
   },
   {
-    "term": "New York, NY",
-    "translation": "",
-    "context": "New York, NY",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "New distributions",
     "translation": "",
     "context": "New distributions",
@@ -15729,6 +15925,13 @@
     "comment": "Hyprland master layout dropdown, where new windows go"
   },
   {
+    "term": "New windows become master",
+    "translation": "",
+    "context": "New windows become master",
+    "reference": "",
+    "comment": "Umbriel master layout toggle"
+  },
+  {
     "term": "New windows on top of the stack",
     "translation": "",
     "context": "New windows on top of the stack",
@@ -15783,6 +15986,13 @@
     "context": "Next input method",
     "reference": "",
     "comment": "Configurable keybind in the fcitx5 settings."
+  },
+  {
+    "term": "Next month",
+    "translation": "",
+    "context": "Next month",
+    "reference": "",
+    "comment": "accessible name, date picker arrow button"
   },
   {
     "term": "Next page",
@@ -15852,7 +16062,7 @@
     "translation": "",
     "context": "No",
     "reference": "",
-    "comment": "No"
+    "comment": "No | the user is not logged in"
   },
   {
     "term": "No Active Players",
@@ -16079,6 +16289,13 @@
     "comment": ""
   },
   {
+    "term": "No crashes",
+    "translation": "",
+    "context": "No crashes",
+    "reference": "",
+    "comment": "notification settings, shown when the list of crashed programs is empty"
+  },
+  {
     "term": "No cursor theme found there",
     "translation": "",
     "context": "No cursor theme found there",
@@ -16093,11 +16310,18 @@
     "comment": "no custom theme file status"
   },
   {
+    "term": "No debug symbols found",
+    "translation": "",
+    "context": "No debug symbols found",
+    "reference": "",
+    "comment": "crash dialog, shown when the symbol server has nothing for the crashed app"
+  },
+  {
     "term": "No devices",
     "translation": "",
     "context": "No devices",
     "reference": "",
-    "comment": "battery popout: no connected peripherals | bluetooth status"
+    "comment": "battery popout: no connected peripherals"
   },
   {
     "term": "No devices found",
@@ -16303,6 +16527,13 @@
     "comment": ""
   },
   {
+    "term": "No location set",
+    "translation": "",
+    "context": "No location set",
+    "reference": "",
+    "comment": "automatic time zone status when no location is configured"
+  },
+  {
     "term": "No match criteria",
     "translation": "",
     "context": "No match criteria",
@@ -16468,7 +16699,7 @@
     "translation": "",
     "context": "No results",
     "reference": "",
-    "comment": ""
+    "comment": "group picker, no group matches the search"
   },
   {
     "term": "No results found",
@@ -16720,7 +16951,7 @@
     "translation": "",
     "context": "None",
     "reference": "",
-    "comment": "Tailscale exit node: none selected | bar click action | bar system monitor widget label: nothing | desktop widget background option | icon shape, app icons drawn without a tile | island activity settings | no secondary time zone selected | wallpaper transition option | workspace color option"
+    "comment": "Tailscale exit node: none selected | avatar ring color option | bar click action | bar system monitor widget label: nothing | desktop widget background option | icon shape, app icons drawn without a tile | island activity settings | no secondary time zone selected | wallpaper transition option | workspace color option"
   },
   {
     "term": "None active",
@@ -16811,7 +17042,7 @@
     "translation": "",
     "context": "Not connected",
     "reference": "",
-    "comment": "Tailscale connection switch description | battery bar widget: saved device that is not connected | network status"
+    "comment": "Tailscale connection switch description | battery bar widget: saved device that is not connected | bluetooth status | network status"
   },
   {
     "term": "Not detected",
@@ -16882,6 +17113,13 @@
     "context": "Not supported in Settings",
     "reference": "",
     "comment": "network connection list and editor: this connection type can only be edited in another tool"
+  },
+  {
+    "term": "Not synced",
+    "translation": "",
+    "context": "Not synced",
+    "reference": "",
+    "comment": "NTP status, system clock is not synchronized with a time server"
   },
   {
     "term": "Notch",
@@ -16975,13 +17213,6 @@
     "comment": "daily screen time limit description"
   },
   {
-    "term": "Notifies when today's use of this app passes the limit",
-    "translation": "",
-    "context": "Notifies when today's use of this app passes the limit",
-    "reference": "",
-    "comment": "per-app daily screen time limit description"
-  },
-  {
     "term": "Notify at most",
     "translation": "",
     "context": "Notify at most",
@@ -17031,6 +17262,13 @@
     "comment": "OSD toggle for the Num Lock indicator | island system face: num lock title"
   },
   {
+    "term": "Numbers",
+    "translation": "",
+    "context": "Numbers",
+    "reference": "",
+    "comment": "locale category label, number formatting"
+  },
+  {
     "term": "Numeric (D/M)",
     "translation": "",
     "context": "Numeric (D/M)",
@@ -17077,7 +17315,7 @@
     "translation": "",
     "context": "Off",
     "reference": "",
-    "comment": "bluetooth status | screenshot shortcut hints option, hide the hints | system monitor chart legend option"
+    "comment": "screenshot shortcut hints option, hide the hints | system monitor chart legend option"
   },
   {
     "term": "Off keeps the bar hidden until turned back on or shown over IPC",
@@ -17192,11 +17430,32 @@
     "comment": "media widget title mode description"
   },
   {
+    "term": "On every app that does not draw its own",
+    "translation": "",
+    "context": "On every app that does not draw its own",
+    "reference": "",
+    "comment": "Umbriel title bar mode description"
+  },
+  {
+    "term": "On every app, even ones that draw their own",
+    "translation": "",
+    "context": "On every app, even ones that draw their own",
+    "reference": "",
+    "comment": "Umbriel title bar mode description"
+  },
+  {
     "term": "On indefinitely",
     "translation": "",
     "context": "On indefinitely",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "On request",
+    "translation": "",
+    "context": "On request",
+    "reference": "",
+    "comment": "Umbriel title bar mode"
   },
   {
     "term": "On-demand",
@@ -17269,6 +17528,13 @@
     "comment": "Hyprland keep fullscreen on close option, only inside tabbed window groups"
   },
   {
+    "term": "Only on apps that ask for one",
+    "translation": "",
+    "context": "Only on apps that ask for one",
+    "reference": "",
+    "comment": "Umbriel title bar mode description"
+  },
+  {
     "term": "Only on battery",
     "translation": "",
     "context": "Only on battery",
@@ -17316,6 +17582,13 @@
     "context": "Opacity",
     "reference": "",
     "comment": "island settings: satellite background opacity slider | notepad surface opacity slider label"
+  },
+  {
+    "term": "Opacity while dragging",
+    "translation": "",
+    "context": "Opacity while dragging",
+    "reference": "",
+    "comment": "Umbriel slider, opacity of a window being dragged"
   },
   {
     "term": "Opaque",
@@ -17714,7 +17987,7 @@
     "translation": "",
     "context": "Outline",
     "reference": "",
-    "comment": "island settings: outlined battery meter style | outline color | surface border color | theme color role"
+    "comment": "avatar ring color option | island settings: outlined battery meter style | outline color | surface border color | theme color role"
   },
   {
     "term": "Output",
@@ -17836,13 +18109,6 @@
     "comment": "island settings: island floats over windows along its edge without reserving space | widget background color option"
   },
   {
-    "term": "Overlay placement passes empty strip input through to windows",
-    "translation": "",
-    "context": "Overlay placement passes empty strip input through to windows",
-    "reference": "",
-    "comment": "island scroll empty strip disabled hint"
-  },
-  {
     "term": "Overridden by config",
     "translation": "",
     "context": "Overridden by config",
@@ -17890,6 +18156,13 @@
     "context": "Override global window opacity",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Override location",
+    "translation": "",
+    "context": "Override location",
+    "reference": "",
+    "comment": "toggle, use a separate location instead of the one from Region"
   },
   {
     "term": "Override window radius",
@@ -18130,6 +18403,13 @@
     "comment": ""
   },
   {
+    "term": "Paper size",
+    "translation": "",
+    "context": "Paper size",
+    "reference": "",
+    "comment": "locale category label, default paper size"
+  },
+  {
     "term": "Parabolic",
     "translation": "",
     "context": "Parabolic",
@@ -18183,7 +18463,7 @@
     "translation": "",
     "context": "Password",
     "reference": "",
-    "comment": "hotspot password field label | lock screen password field placeholder"
+    "comment": "hotspot password field label | lock screen password field placeholder | user account form field"
   },
   {
     "term": "Password cannot be empty",
@@ -18214,25 +18494,18 @@
     "comment": "hotspot password length requirement"
   },
   {
-    "term": "Password set",
-    "translation": "",
-    "context": "Password set",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Password updated",
     "translation": "",
     "context": "Password updated",
     "reference": "",
-    "comment": ""
+    "comment": "user management result"
   },
   {
     "term": "Passwords do not match.",
     "translation": "",
     "context": "Passwords do not match.",
     "reference": "",
-    "comment": ""
+    "comment": "password confirmation error"
   },
   {
     "term": "Paste",
@@ -18520,6 +18793,13 @@
     "context": "Picking a color needs the dms command.",
     "reference": "",
     "comment": "Dux Forge toast"
+  },
+  {
+    "term": "Picks the time zone from your location",
+    "translation": "",
+    "context": "Picks the time zone from your location",
+    "reference": "",
+    "comment": "automatic time zone toggle description while it is off"
   },
   {
     "term": "Pill",
@@ -19376,6 +19656,13 @@
     "comment": "Configurable keybind in the fcitx5 settings."
   },
   {
+    "term": "Previous month",
+    "translation": "",
+    "context": "Previous month",
+    "reference": "",
+    "comment": "accessible name, date picker arrow button"
+  },
+  {
     "term": "Previous page",
     "translation": "",
     "context": "Previous page",
@@ -19383,11 +19670,18 @@
     "comment": "Configurable keybind in the fcitx5 settings."
   },
   {
+    "term": "Previous workspace",
+    "translation": "",
+    "context": "Previous workspace",
+    "reference": "",
+    "comment": "Umbriel hot corner action"
+  },
+  {
     "term": "Primary",
     "translation": "",
     "context": "Primary",
     "reference": "",
-    "comment": "battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | theme color role | tile color option | workspace color option"
+    "comment": "avatar ring color option | battery settings: color option, accent color, red when low, green while charging | button color option | color option | primary color | shadow color option | surface border color | theme color role | tile color option | user primary group badge | workspace color option"
   },
   {
     "term": "Primary",
@@ -19597,7 +19891,7 @@
     "translation": "",
     "context": "Profile image",
     "reference": "",
-    "comment": "lock screen toggle, show the user avatar"
+    "comment": "lock screen toggle, show the user avatar | user account form, avatar row title"
   },
   {
     "term": "Profile image is too large. Please use a smaller image.",
@@ -19743,13 +20037,6 @@
     "term": "QtMultimedia is not available",
     "translation": "",
     "context": "QtMultimedia is not available",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "QtMultimedia is not available - video screensaver requires qt multimedia services",
-    "translation": "",
-    "context": "QtMultimedia is not available - video screensaver requires qt multimedia services",
     "reference": "",
     "comment": ""
   },
@@ -20062,6 +20349,13 @@
     "comment": ""
   },
   {
+    "term": "Recent crashes",
+    "translation": "",
+    "context": "Recent crashes",
+    "reference": "",
+    "comment": "notification settings card title, list of programs that crashed"
+  },
+  {
     "term": "Recently used apps",
     "translation": "",
     "context": "Recently used apps",
@@ -20172,6 +20466,13 @@
     "context": "Regex",
     "reference": "",
     "comment": "notification rule match type option"
+  },
+  {
+    "term": "Region",
+    "translation": "",
+    "context": "Region",
+    "reference": "",
+    "comment": "settings page name for language, formats and location"
   },
   {
     "term": "Registries",
@@ -20339,14 +20640,7 @@
     "translation": "",
     "context": "Remove",
     "reference": "",
-    "comment": "battery bar widget: forget a saved device | remove wallpaper folder tooltip | verb, button that removes an item from a list"
-  },
-  {
-    "term": "Remove \"%1\" from the %2 group?",
-    "translation": "",
-    "context": "Remove \"%1\" from the %2 group?",
-    "reference": "",
-    "comment": "confirm dialog message, %1 is the username, %2 is the group name"
+    "comment": "battery bar widget: forget a saved device | remove the group from the user | remove wallpaper folder tooltip | verb, button that removes an item from a list"
   },
   {
     "term": "Remove '%1' from your icon folder?",
@@ -20359,13 +20653,6 @@
     "term": "Remove Shortcut?",
     "translation": "",
     "context": "Remove Shortcut?",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Remove admin",
-    "translation": "",
-    "context": "Remove admin",
     "reference": "",
     "comment": ""
   },
@@ -20419,20 +20706,6 @@
     "comment": "button on a recently picked color swatch"
   },
   {
-    "term": "Remove greeter access?",
-    "translation": "",
-    "context": "Remove greeter access?",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Remove greeter login access",
-    "translation": "",
-    "context": "Remove greeter login access",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Remove icon theme",
     "translation": "",
     "context": "Remove icon theme",
@@ -20475,6 +20748,13 @@
     "comment": "hyprland remove shortcut confirmation, %1 is the key combination, %2 the override file"
   },
   {
+    "term": "Remove these output blocks from your niri config, they override the settings here: %1",
+    "translation": "",
+    "context": "Remove these output blocks from your niri config, they override the settings here: %1",
+    "reference": "",
+    "comment": "display arrangement warning, %1 is a list of monitor names taken from niri output blocks"
+  },
+  {
     "term": "Remove upvote",
     "translation": "",
     "context": "Remove upvote",
@@ -20486,14 +20766,14 @@
     "translation": "",
     "context": "Removed administrator privileges",
     "reference": "",
-    "comment": ""
+    "comment": "user management result"
   },
   {
     "term": "Removed greeter login access",
     "translation": "",
     "context": "Removed greeter login access",
     "reference": "",
-    "comment": ""
+    "comment": "user management result"
   },
   {
     "term": "Rename",
@@ -20536,6 +20816,13 @@
     "context": "Rendering",
     "reference": "",
     "comment": "window rule editor group of render options"
+  },
+  {
+    "term": "Reopen",
+    "translation": "",
+    "context": "Reopen",
+    "reference": "",
+    "comment": "button, start a crashed app again"
   },
   {
     "term": "Reopen panel after update",
@@ -20709,13 +20996,6 @@
     "term": "Requires night mode support",
     "translation": "",
     "context": "Requires night mode support",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Requires remembering the last user and session. Enable those options first.",
-    "translation": "",
-    "context": "Requires remembering the last user and session. Enable those options first.",
     "reference": "",
     "comment": ""
   },
@@ -21357,6 +21637,13 @@
     "comment": "Southwest compass direction"
   },
   {
+    "term": "Same as language",
+    "translation": "",
+    "context": "Same as language",
+    "reference": "",
+    "comment": "locale category dropdown, no override of the language"
+  },
+  {
     "term": "Same as workspace change",
     "translation": "",
     "context": "Same as workspace change",
@@ -21494,7 +21781,7 @@
     "translation": "",
     "context": "Saved",
     "reference": "",
-    "comment": "clipboard button tooltip, switches to saved entries"
+    "comment": "clipboard button tooltip, switches to saved entries | toast after a user account was saved"
   },
   {
     "term": "Saved",
@@ -21809,7 +22096,7 @@
     "translation": "",
     "context": "Search",
     "reference": "",
-    "comment": "search field placeholder"
+    "comment": "group picker search field | search field placeholder"
   },
   {
     "term": "Search",
@@ -21928,7 +22215,7 @@
     "translation": "",
     "context": "Secondary",
     "reference": "",
-    "comment": "button color option | color option | secondary color | surface border color | theme color role | tile color option | workspace color option"
+    "comment": "avatar ring color option | button color option | color option | secondary color | surface border color | theme color role | tile color option | workspace color option"
   },
   {
     "term": "Secondary Container",
@@ -22180,7 +22467,7 @@
     "translation": "",
     "context": "Select device",
     "reference": "",
-    "comment": "audio status | printer device dropdown placeholder"
+    "comment": "audio status | bluetooth status | printer device dropdown placeholder"
   },
   {
     "term": "Select driver...",
@@ -22263,13 +22550,6 @@
     "term": "Separate appearance",
     "translation": "",
     "context": "Separate appearance",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Separate appearance for unfocused displays is not supported on this compositor.",
-    "translation": "",
-    "context": "Separate appearance for unfocused displays is not supported on this compositor.",
     "reference": "",
     "comment": ""
   },
@@ -22407,6 +22687,27 @@
     "comment": "Audio settings description"
   },
   {
+    "term": "Set date and time",
+    "translation": "",
+    "context": "Set date and time",
+    "reference": "",
+    "comment": "dialog title, manually set the system date and time"
+  },
+  {
+    "term": "Set date and time manually",
+    "translation": "",
+    "context": "Set date and time manually",
+    "reference": "",
+    "comment": "settings row title, opens the manual date and time picker"
+  },
+  {
+    "term": "Set in your %1",
+    "translation": "",
+    "context": "Set in your %1",
+    "reference": "",
+    "comment": "description of a disabled setting, %1 is the config file that already sets it"
+  },
+  {
     "term": "Set notification rules",
     "translation": "",
     "context": "Set notification rules",
@@ -22419,6 +22720,27 @@
     "context": "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.",
     "reference": "",
     "comment": "qt theme env error body, %1 is a list of variable assignments, %2 and %3 are package names"
+  },
+  {
+    "term": "Set time",
+    "translation": "",
+    "context": "Set time",
+    "reference": "",
+    "comment": "accessible name of the button that opens the time picker"
+  },
+  {
+    "term": "Set time automatically",
+    "translation": "",
+    "context": "Set time automatically",
+    "reference": "",
+    "comment": "toggle, sync the system clock with a time server (NTP)"
+  },
+  {
+    "term": "Set time zone automatically",
+    "translation": "",
+    "context": "Set time zone automatically",
+    "reference": "",
+    "comment": "toggle, update the system time zone from the location"
   },
   {
     "term": "Set up",
@@ -22540,13 +22862,6 @@
     "comment": "Material seed card status, %1 is a theme name"
   },
   {
-    "term": "Share gamma control settings",
-    "translation": "",
-    "context": "Share gamma control settings",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Share input state",
     "translation": "",
     "context": "Share input state",
@@ -22593,7 +22908,7 @@
     "translation": "",
     "context": "Shell",
     "reference": "",
-    "comment": "command line shell, e.g. zsh | noun, keybind editor field label for a shell command"
+    "comment": "command line shell, e.g. zsh | noun, keybind editor field label for a shell command | user login shell"
   },
   {
     "term": "Shell animations",
@@ -22601,6 +22916,13 @@
     "context": "Shell animations",
     "reference": "",
     "comment": "settings card title, motion of DMS surfaces"
+  },
+  {
+    "term": "Shell format",
+    "translation": "",
+    "context": "Shell format",
+    "reference": "",
+    "comment": "settings section title"
   },
   {
     "term": "Shift+Enter to copy",
@@ -22792,6 +23114,13 @@
     "comment": ""
   },
   {
+    "term": "Show a dialog when an app crashes",
+    "translation": "",
+    "context": "Show a dialog when an app crashes",
+    "reference": "",
+    "comment": "notification settings toggle"
+  },
+  {
     "term": "Show a second time zone beside the clock, or more time zones on hover.",
     "translation": "",
     "context": "Show a second time zone beside the clock, or more time zones on hover.",
@@ -22869,6 +23198,13 @@
     "comment": "lock screen inactive display wallpaper toggle description"
   },
   {
+    "term": "Show brightness OSD for external changes",
+    "translation": "",
+    "context": "Show brightness OSD for external changes",
+    "reference": "",
+    "comment": "OSD setting toggle to show or hide the brightness OSD for changes triggered outside DMS"
+  },
+  {
     "term": "Show charge rate",
     "translation": "",
     "context": "Show charge rate",
@@ -22883,6 +23219,13 @@
     "comment": ""
   },
   {
+    "term": "Show close buttons",
+    "translation": "",
+    "context": "Show close buttons",
+    "reference": "",
+    "comment": "Umbriel overview toggle"
+  },
+  {
     "term": "Show compositor",
     "translation": "",
     "context": "Show compositor",
@@ -22895,6 +23238,13 @@
     "context": "Show date",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Show desktop",
+    "translation": "",
+    "context": "Show desktop",
+    "reference": "",
+    "comment": "Umbriel hot corner action, minimizes floating windows"
   },
   {
     "term": "Show device",
@@ -23007,6 +23357,13 @@
     "context": "Show input method info on switch",
     "reference": "",
     "comment": "Option on the fcitx5 config page."
+  },
+  {
+    "term": "Show less",
+    "translation": "",
+    "context": "Show less",
+    "reference": "",
+    "comment": "crash dialog button, collapses the full stack trace"
   },
   {
     "term": "Show lock",
@@ -23280,6 +23637,13 @@
     "context": "Show window title",
     "reference": "",
     "comment": "focused window bar widget option"
+  },
+  {
+    "term": "Show window titles",
+    "translation": "",
+    "context": "Show window titles",
+    "reference": "",
+    "comment": "Umbriel overview toggle"
   },
   {
     "term": "Show workspace changes in the island instead of the regular OSD",
@@ -23583,6 +23947,13 @@
     "comment": "verb, toggle to snap monitors to edges when arranging"
   },
   {
+    "term": "Snap to screen edges",
+    "translation": "",
+    "context": "Snap to screen edges",
+    "reference": "",
+    "comment": "Umbriel stacking layout toggle, dragging a window to an edge or corner tiles it there"
+  },
+  {
     "term": "Snooze",
     "translation": "",
     "context": "Snooze",
@@ -23856,6 +24227,13 @@
     "comment": "Hyprland preserve split toggle description"
   },
   {
+    "term": "Split toward cursor",
+    "translation": "",
+    "context": "Split toward cursor",
+    "reference": "",
+    "comment": "Umbriel dwindle layout toggle, new windows open on the side of the window the pointer is on"
+  },
+  {
     "term": "Spool Area Full",
     "translation": "",
     "context": "Spool Area Full",
@@ -23968,6 +24346,13 @@
     "comment": "desktop clock style option"
   },
   {
+    "term": "Stacking",
+    "translation": "",
+    "context": "Stacking",
+    "reference": "",
+    "comment": "Umbriel layout name, freely overlapping windows"
+  },
+  {
     "term": "Stamp",
     "translation": "",
     "context": "Stamp",
@@ -23979,7 +24364,7 @@
     "translation": "",
     "context": "Standard",
     "reference": "",
-    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option | dark theme style option"
+    "comment": "Dux Icons files and folders option, files and folders sit on the theme tile like every other icon | adjective, panel motion option and bar layout mode option | dark theme style option | user account type"
   },
   {
     "term": "Start",
@@ -24654,6 +25039,13 @@
     "comment": ""
   },
   {
+    "term": "Synced with time server",
+    "translation": "",
+    "context": "Synced with time server",
+    "reference": "",
+    "comment": "NTP status, system clock is synchronized with a time server"
+  },
+  {
     "term": "Synchronized",
     "translation": "",
     "context": "Synchronized",
@@ -24672,7 +25064,7 @@
     "translation": "",
     "context": "System",
     "reference": "",
-    "comment": "noun, tab name, process filter and app category"
+    "comment": "noun, tab name, process filter and app category | settings section title for system clock settings"
   },
   {
     "term": "System & integrations",
@@ -24715,6 +25107,13 @@
     "context": "System default",
     "reference": "",
     "comment": "date format option"
+  },
+  {
+    "term": "System locale",
+    "translation": "",
+    "context": "System locale",
+    "reference": "",
+    "comment": "settings section title for the system-wide locale"
   },
   {
     "term": "System notification area icons",
@@ -24813,6 +25212,20 @@
     "context": "keyboard tab key name",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Tab position",
+    "translation": "",
+    "context": "Tab position",
+    "reference": "",
+    "comment": "Umbriel tab bar setting, which side of the window tabs sit on"
+  },
+  {
+    "term": "Tab style",
+    "translation": "",
+    "context": "Tab style",
+    "reference": "",
+    "comment": "Umbriel tab bar setting"
   },
   {
     "term": "Table",
@@ -25008,7 +25421,7 @@
     "translation": "",
     "context": "Tertiary",
     "reference": "",
-    "comment": "theme color role | workspace color option"
+    "comment": "avatar ring color option | theme color role | workspace color option"
   },
   {
     "term": "Tertiary Container",
@@ -25119,13 +25532,6 @@
     "term": "The Default action only overrides priority",
     "translation": "",
     "context": "The Default action only overrides priority",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "The Island holds this edge on a display this bar covers, so the bar stays hidden there",
-    "translation": "",
-    "context": "The Island holds this edge on a display this bar covers, so the bar stays hidden there",
     "reference": "",
     "comment": ""
   },
@@ -25326,11 +25732,18 @@
     "comment": "window rule match, Hyprland client fullscreen state"
   },
   {
+    "term": "The symbol server sees which app crashed",
+    "translation": "",
+    "context": "The symbol server sees which app crashed",
+    "reference": "",
+    "comment": "crash dialog, tooltip of the debug symbol download button"
+  },
+  {
     "term": "Theme",
     "translation": "",
     "context": "Theme",
     "reference": "",
-    "comment": "Dux Icons tile color option, tiles take the theme colors | battery settings: plain widget colors, like other bar widgets | battery settings: theme accent indicator colors"
+    "comment": "Dux Icons tile color option, tiles take the theme colors | battery settings: theme accent indicator colors"
   },
   {
     "term": "Theme & colors",
@@ -25718,11 +26131,11 @@
     "comment": "island settings: clock shows time only | wallpaper cycling mode tab"
   },
   {
-    "term": "Time and date",
+    "term": "Time & dates",
     "translation": "",
-    "context": "Time and date",
+    "context": "Time & dates",
     "reference": "",
-    "comment": ""
+    "comment": "locale category label, time and date formats"
   },
   {
     "term": "Time first",
@@ -25730,6 +26143,27 @@
     "context": "Time first",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Time format",
+    "translation": "",
+    "context": "Time format",
+    "reference": "",
+    "comment": "time format setting label"
+  },
+  {
+    "term": "Time zone",
+    "translation": "",
+    "context": "Time zone",
+    "reference": "",
+    "comment": "settings row label, system time zone"
+  },
+  {
+    "term": "Time zone and system clock",
+    "translation": "",
+    "context": "Time zone and system clock",
+    "reference": "",
+    "comment": "settings sidebar hint for the date and time page"
   },
   {
     "term": "Timed Out",
@@ -25835,6 +26269,13 @@
     "context": "Title template",
     "reference": "",
     "comment": "notification rule island summary settings"
+  },
+  {
+    "term": "Titles",
+    "translation": "",
+    "context": "Titles",
+    "reference": "",
+    "comment": "Umbriel tab style, tabs show window titles"
   },
   {
     "term": "To Full",
@@ -26248,6 +26689,20 @@
     "context": "Turn off a widget to use the bar scroll action over it",
     "reference": "",
     "comment": "bar widget scroll section subtitle"
+  },
+  {
+    "term": "Turn off automatic time to change manually",
+    "translation": "",
+    "context": "Turn off automatic time to change manually",
+    "reference": "",
+    "comment": "manual date and time row note while NTP sync is on"
+  },
+  {
+    "term": "Turn off automatic time zone to change manually",
+    "translation": "",
+    "context": "Turn off automatic time zone to change manually",
+    "reference": "",
+    "comment": "time zone row note while the automatic time zone is on"
   },
   {
     "term": "Turn off displays after",
@@ -26873,13 +27328,6 @@
     "comment": "switch the shell theme to the dynamic palette"
   },
   {
-    "term": "Use IP Location",
-    "translation": "",
-    "context": "Use IP Location",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Use Monospace Font",
     "translation": "",
     "context": "Use Monospace Font",
@@ -27041,6 +27489,13 @@
     "comment": "Dux Forge color editor"
   },
   {
+    "term": "Used for weather, night mode, and timezones",
+    "translation": "",
+    "context": "Used for weather, night mode, and timezones",
+    "reference": "",
+    "comment": "greeter location page subtitle, what the location is used for"
+  },
+  {
     "term": "Used once",
     "translation": "",
     "context": "Used once",
@@ -27122,21 +27577,14 @@
     "translation": "",
     "context": "Username",
     "reference": "",
-    "comment": "text field label for network, vpn and account forms"
+    "comment": "text field label for network, vpn and account forms | user account form field"
   },
   {
     "term": "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.",
     "translation": "",
     "context": "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.",
     "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "Users",
-    "translation": "",
-    "context": "Users",
-    "reference": "",
-    "comment": "hint under the accounts settings sidebar entry"
+    "comment": "invalid username error"
   },
   {
     "term": "Users & accounts",
@@ -27146,11 +27594,11 @@
     "comment": "settings sidebar category"
   },
   {
-    "term": "Uses sunrise/sunset times based on your location.",
+    "term": "Uses the location from Region",
     "translation": "",
-    "context": "Uses sunrise/sunset times based on your location.",
+    "context": "Uses the location from Region",
     "reference": "",
-    "comment": ""
+    "comment": "location override toggle description while it is off"
   },
   {
     "term": "Uses your wallpaper, fonts and lock screen settings.",
@@ -27158,13 +27606,6 @@
     "context": "Uses your wallpaper, fonts and lock screen settings.",
     "reference": "",
     "comment": "login screen appearance"
-  },
-  {
-    "term": "Using shared settings from Gamma Control",
-    "translation": "",
-    "context": "Using shared settings from Gamma Control",
-    "reference": "",
-    "comment": ""
   },
   {
     "term": "Utilities",
@@ -27615,6 +28056,13 @@
     "comment": ""
   },
   {
+    "term": "Wallpaper in workspace previews",
+    "translation": "",
+    "context": "Wallpaper in workspace previews",
+    "reference": "",
+    "comment": "Umbriel overview toggle"
+  },
+  {
     "term": "Wallpaper layer",
     "translation": "",
     "context": "Wallpaper layer",
@@ -27760,6 +28208,20 @@
     "context": "When locked",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "When needed",
+    "translation": "",
+    "context": "When needed",
+    "reference": "",
+    "comment": "Umbriel center focused column option, only when the column does not fit next to the previous one"
+  },
+  {
+    "term": "Where are you?",
+    "translation": "",
+    "context": "Where are you?",
+    "reference": "",
+    "comment": "greeter location page title"
   },
   {
     "term": "Which PAM service the lock screen uses to authenticate",
@@ -28014,11 +28476,11 @@
     "comment": "noun, weather wind speed metric label"
   },
   {
-    "term": "Wind speed in m/s",
+    "term": "Wind speed",
     "translation": "",
-    "context": "Wind speed in m/s",
+    "context": "Wind speed",
     "reference": "",
-    "comment": ""
+    "comment": "wind speed unit setting label"
   },
   {
     "term": "Window",
@@ -28089,6 +28551,41 @@
     "context": "Window rules",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Window shadows",
+    "translation": "",
+    "context": "Window shadows",
+    "reference": "",
+    "comment": "Umbriel toggle, drop shadows around windows"
+  },
+  {
+    "term": "Window spread",
+    "translation": "",
+    "context": "Window spread",
+    "reference": "",
+    "comment": "Umbriel hot corner action, an overview of windows in one flat grid"
+  },
+  {
+    "term": "Window spread shows all displays",
+    "translation": "",
+    "context": "Window spread shows all displays",
+    "reference": "",
+    "comment": "Umbriel toggle, the window spread is an overview of windows in one flat grid"
+  },
+  {
+    "term": "Window spread shows all workspaces",
+    "translation": "",
+    "context": "Window spread shows all workspaces",
+    "reference": "",
+    "comment": "Umbriel toggle, the window spread is an overview of windows in one flat grid"
+  },
+  {
+    "term": "Window tabs",
+    "translation": "",
+    "context": "Window tabs",
+    "reference": "",
+    "comment": "Umbriel settings card title, tabbed window groups"
   },
   {
     "term": "Windows",
@@ -28187,13 +28684,6 @@
     "context": "Working directory",
     "reference": "",
     "comment": "the folder a process runs in"
-  },
-  {
-    "term": "Working...",
-    "translation": "",
-    "context": "Working...",
-    "reference": "",
-    "comment": "create user button text while the operation runs"
   },
   {
     "term": "Works here",
@@ -28375,7 +28865,7 @@
     "translation": "",
     "context": "Yes",
     "reference": "",
-    "comment": "Yes"
+    "comment": "Yes | the user is logged in"
   },
   {
     "term": "Yesterday",
@@ -28427,11 +28917,25 @@
     "comment": "notification center empty state, no notifications left to read"
   },
   {
+    "term": "Your account",
+    "translation": "",
+    "context": "Your account",
+    "reference": "",
+    "comment": "row on the users page that opens the signed-in user's own account"
+  },
+  {
     "term": "Your compositor does not support ext-background blur",
     "translation": "",
     "context": "Your compositor does not support ext-background blur",
     "reference": "",
     "comment": ""
+  },
+  {
+    "term": "Your config.toml overrides DMS animation settings: %1",
+    "translation": "",
+    "context": "Your config.toml overrides DMS animation settings: %1",
+    "reference": "",
+    "comment": "warning listing tables in Umbriel's config.toml that override DMS-generated animation settings"
   },
   {
     "term": "Your config.toml overrides DMS cursor settings: %1",
@@ -28627,7 +29131,7 @@
     "translation": "",
     "context": "e.g. alice",
     "reference": "",
-    "comment": ""
+    "comment": "username field placeholder"
   },
   {
     "term": "e.g., firefox, kitty --title foo",

@@ -104,7 +104,6 @@ CcListRow {
         buttonSize: Theme.buttonHeightXS
         iconSize: Theme.iconSizeMedium
         iconName: "edit"
-        tooltipText: I18n.tr("Edit")
         Accessible.name: I18n.tr("Edit")
         iconColor: root.contentColor
         onClicked: root.editRequested()
@@ -200,7 +199,7 @@ CcListRow {
                 placeholderText: I18n.tr("Password")
                 echoMode: TextInput.Password
                 showPasswordToggle: true
-                normalBorderColor: root.hasError ? Theme.error : Theme.outlineMedium
+                isError: root.hasError
             }
 
             DButton {

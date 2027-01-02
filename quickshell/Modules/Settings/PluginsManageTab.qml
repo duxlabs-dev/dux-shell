@@ -41,10 +41,26 @@ FocusScope {
     SettingsPage {
         id: mainColumn
 
+        // Without registries the policy would leave this page empty
         SettingsDeferred {
+            when: AdminPolicy.disableUserPlugins && !(DMSService.dmsAvailable && DMSService.apiVersion >= 29)
+
+            SettingsCard {
+                SettingsRow {
+                    iconName: "info"
+                    title: I18n.tr("Plugins")
+                    subtitle: I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value")
+                }
+            }
+        }
+
+        SettingsDeferred {
+            when: !AdminPolicy.disableUserPlugins
+
             SettingsCard {
                 iconName: "folder"
                 title: I18n.tr("Directory", "plugin settings card title, folder where plugins are placed")
+                description: I18n.tr("Place plugin directories here. Each plugin should have a %1 manifest file.", "plugin directory note, %1 is the manifest file name").arg("plugin.json")
                 settingKey: "pluginDirectory"
                 tags: ["plugins", "directory", "folder", "path"]
 
@@ -56,17 +72,6 @@ FocusScope {
                         isMonospace: true
                         width: parent.width
                         elide: Text.ElideMiddle
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        text: I18n.tr("Place plugin directories here. Each plugin should have a %1 manifest file.", "plugin directory note, %1 is the manifest file name").arg("plugin.json")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        width: parent.width
                         horizontalAlignment: Text.AlignLeft
                     }
                 }
@@ -111,19 +116,9 @@ FocusScope {
             SettingsCard {
                 iconName: "cloud_download"
                 title: I18n.tr("Registries", "plugin settings card title, plugin registry sources")
+                description: I18n.tr("Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.")
                 settingKey: "pluginRegistries"
                 tags: ["plugins", "registry", "registries", "sources", "git", "themes"]
-
-                SettingsRow {
-                    body: StyledText {
-                        text: I18n.tr("Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
-                        width: parent.width
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
 
                 SettingsRow {
                     visible: root.registryError !== ""

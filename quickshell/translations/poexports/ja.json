@@ -83,6 +83,9 @@
   "%1 classes": {
     "%1 classes": "%1 クラス"
   },
+  "%1 closed unexpectedly": {
+    "%1 closed unexpectedly": ""
+  },
   "%1 connected": {
     "%1 connected": "%1 件接続"
   },
@@ -238,9 +241,6 @@
   },
   "%1 packages will be installed via %2.": {
     "%1 packages will be installed via %2.": "%2 で %1 個のパッケージをインストールします。"
-  },
-  "%1 position": {
-    "%1 position": "%1 の位置"
   },
   "%1 printer": {
     "%1 printer": "%1 台のプリンター"
@@ -479,6 +479,9 @@
   "Accessibility": {
     "Accessibility": "アクセシビリティ"
   },
+  "Account type": {
+    "Account type": ""
+  },
   "Accounts": {
     "Accounts": "アカウント"
   },
@@ -562,12 +565,6 @@
   },
   "Add": {
     "Add": "追加"
-  },
-  "Add \"%1\" to the %2 group?": {
-    "Add \"%1\" to the %2 group?": "\"%1\" を %2 グループに追加しますか？"
-  },
-  "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": {
-    "Add \"%1\" to the %2 group? They must log out and back in, then run %3 to publish their login-screen theme.": "「%1」を %2 グループに追加しますか？ログアウトして再度ログインし、%3 を実行してログイン画面のテーマを反映する必要があります。"
   },
   "Add Desktop Widget": {
     "Add Desktop Widget": "デスクトップウィジェットを追加"
@@ -677,17 +674,20 @@
   "Adds concave curves where the bar meets the screen edge": {
     "Adds concave curves where the bar meets the screen edge": "バーが画面の端に接する箇所に内側へ丸みを付けます"
   },
+  "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": {
+    "Adds function names and source lines to crash reports. The symbol server sees which programs and libraries the report is about.": ""
+  },
   "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": {
     "Adds the DMS colors to Zen and Material Fox profiles and turns on userChrome. Restart the browser to apply": "Zen と Material Fox のプロファイルに DMS の配色を追加し、userChrome を有効にします。適用するにはブラウザーを再起動してください"
   },
   "Adds them to the %1 group so they can run %2": {
     "Adds them to the %1 group so they can run %2": "ユーザーを %2 の実行に必要な %1 グループに追加します"
   },
-  "Adds them to the %1 group so they can use sudo": {
-    "Adds them to the %1 group so they can use sudo": "sudo を使用できるように %1 グループへ追加します"
-  },
   "Adjustment": {
     "Adjustment": "調整値"
+  },
+  "Administrator": {
+    "Administrator": ""
   },
   "Administrator access is required. Press Apply changes in Settings → Greeter.": {
     "Administrator access is required. Press Apply changes in Settings → Greeter.": "管理者権限が必要です。「設定」→「Greeter」で「変更を適用」を押してください。"
@@ -758,6 +758,9 @@
   "All interfaces": {
     "All interfaces": "すべてのインターフェース"
   },
+  "All open applications will be closed. Save your work first.": {
+    "All open applications will be closed. Save your work first.": ""
+  },
   "All plugins": {
     "All plugins": "すべてのプラグイン"
   },
@@ -784,9 +787,6 @@
   },
   "Allow critical": {
     "Allow critical": "緊急通知を許可"
-  },
-  "Allow greeter access?": {
-    "Allow greeter access?": "Greeter アクセスを許可しますか？"
   },
   "Allow greeter login access": {
     "Allow greeter login access": "Greeter ログインアクセスを許可"
@@ -838,6 +838,9 @@
   },
   "Alternative (OR)": {
     "Alternative (OR)": "代替方式（OR）"
+  },
+  "Always": {
+    "Always": ""
   },
   "Always here": {
     "Always here": "常にこのアイランド"
@@ -968,8 +971,17 @@
   "Applications": {
     "Applications": "アプリ"
   },
+  "Applies after the next login": {
+    "Applies after the next login": ""
+  },
   "Applies the saved profile that matches the connected displays": {
     "Applies the saved profile that matches the connected displays": "接続されている画面と一致する保存済みプロファイルを適用します"
+  },
+  "Applies to all bar clocks": {
+    "Applies to all bar clocks": ""
+  },
+  "Applies to new sessions": {
+    "Applies to new sessions": ""
   },
   "Apply": {
     "Apply": "適用"
@@ -1066,6 +1078,9 @@
   },
   "At least one group must remain selected": {
     "At least one group must remain selected": "少なくとも 1 つのグループを選択した状態にしてください"
+  },
+  "At least one option must remain enabled": {
+    "At least one option must remain enabled": ""
   },
   "At least one output must remain enabled": {
     "At least one output must remain enabled": "少なくとも 1 つの画面出力を有効にしておく必要があります"
@@ -1177,9 +1192,6 @@
   },
   "Auto height": {
     "Auto height": "高さを自動調整"
-  },
-  "Auto location": {
-    "Auto location": "位置を自動取得"
   },
   "Auto mode is on. Manual profile selection is disabled.": {
     "Auto mode is on. Manual profile selection is disabled.": "自動モードがオンになっています。手動プロファイル選択は無効になっています。"
@@ -1349,17 +1361,11 @@
   "Bar %1": {
     "Bar %1": "バー %1"
   },
-  "Bar format": {
-    "Bar format": "バーの表示形式"
-  },
   "Bar inset padding": {
     "Bar inset padding": "バーの内側の余白"
   },
   "Bar size": {
     "Bar size": "バーの大きさ"
-  },
-  "Bar visibility": {
-    "Bar visibility": "バーの表示"
   },
   "Bar widget background behind the compact face": {
     "Bar widget background behind the compact face": "コンパクト表示の背後にバーのウィジェット背景を表示します"
@@ -1459,6 +1465,9 @@
   },
   "Bluetooth": {
     "Bluetooth": "Bluetooth"
+  },
+  "Bluetooth is off": {
+    "Bluetooth is off": ""
   },
   "Bluetooth media controls": {
     "Bluetooth media controls": "Bluetooth のメディア操作"
@@ -1643,6 +1652,9 @@
   "Button color": {
     "Button color": "ボタンの色"
   },
+  "Button position": {
+    "Button position": ""
+  },
   "CA certificate": {
     "CA certificate": "CA 証明書"
   },
@@ -1688,6 +1700,9 @@
   "Calendar backend": {
     "Calendar backend": "カレンダーのバックエンド"
   },
+  "Calendar backend, default task list": {
+    "Calendar backend, default task list": ""
+  },
   "Calls / Headset": {
     "Calls / Headset": "通話／ヘッドセット"
   },
@@ -1715,8 +1730,17 @@
   "Cannot delete the only administrator": {
     "Cannot delete the only administrator": "唯一の管理者は削除できません"
   },
+  "Cannot delete your own account": {
+    "Cannot delete your own account": ""
+  },
   "Cannot disable the only output": {
     "Cannot disable the only output": "唯一の画面出力を無効にすることはできません"
+  },
+  "Cannot lock the only administrator": {
+    "Cannot lock the only administrator": ""
+  },
+  "Cannot lock your own account": {
+    "Cannot lock your own account": ""
   },
   "Cannot open trash: '%1' is not installed": {
     "Cannot open trash: '%1' is not installed": "ゴミ箱を開けません：'%1' がインストールされていません"
@@ -1787,6 +1811,9 @@
   "Center dragged windows": {
     "Center dragged windows": "ドラッグしたウィンドウの中央をカーソル位置に合わせる"
   },
+  "Center focused column": {
+    "Center focused column": ""
+  },
   "Center on pin": {
     "Center on pin": "ピンを中央に表示"
   },
@@ -1807,6 +1834,9 @@
   },
   "Change firewall default?": {
     "Change firewall default?": "ファイアウォールの既定の動作を変更しますか？"
+  },
+  "Change password": {
+    "Change password": ""
   },
   "Change shape": {
     "Change shape": "形状を変更"
@@ -2096,9 +2126,6 @@
   "Clock": {
     "Clock": "時計"
   },
-  "Clock format, calendar": {
-    "Clock format, calendar": "時計の表示形式、カレンダー"
-  },
   "Clock style": {
     "Clock style": "時計のスタイル"
   },
@@ -2122,6 +2149,9 @@
   },
   "Close Window": {
     "Close Window": "ウィンドウを閉じる"
+  },
+  "Close and mute app": {
+    "Close and mute app": ""
   },
   "Close on window focus": {
     "Close on window focus": "ウィンドウにフォーカスが移ったときに閉じる"
@@ -2495,6 +2525,15 @@
   "Cosine": {
     "Cosine": "コサイン"
   },
+  "Could not change date and time settings": {
+    "Could not change date and time settings": ""
+  },
+  "Could not change the system locale": {
+    "Could not change the system locale": ""
+  },
+  "Could not change the time zone automatically": {
+    "Could not change the time zone automatically": ""
+  },
   "Could not read the firewall rules: %1": {
     "Could not read the firewall rules: %1": "ファイアウォールのルールを読み込めませんでした：%1"
   },
@@ -2521,6 +2560,12 @@
   },
   "Cover art": {
     "Cover art": "カバーアート"
+  },
+  "Crashed apps": {
+    "Crashed apps": ""
+  },
+  "Crashes are not shown": {
+    "Crashes are not shown": ""
   },
   "Create a new %1 session (^N)": {
     "Create a new %1 session (^N)": "新しい %1 セッションを作成（^N）"
@@ -2563,6 +2608,9 @@
   },
   "Ctrl+%1 is used for password editing": {
     "Ctrl+%1 is used for password editing": "Ctrl+%1 はパスワードの編集に使用されています"
+  },
+  "Currency": {
+    "Currency": ""
   },
   "Current": {
     "Current": "現在"
@@ -2813,6 +2861,9 @@
   "Day": {
     "Day": "日"
   },
+  "Day and month names": {
+    "Day and month names": ""
+  },
   "Day date": {
     "Day date": "曜日、日"
   },
@@ -2848,9 +2899,6 @@
   },
   "Default apps": {
     "Default apps": "既定のアプリ"
-  },
-  "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": {
-    "Default leaves it to niri, which floats dialogs and fixed-size windows and tiles the rest": "「既定」は niri に任せます。ダイアログと大きさ固定のウィンドウはフローティング表示にし、その他はタイリングします"
   },
   "Default selected action": {
     "Default selected action": "既定で選択するアクション"
@@ -2951,6 +2999,9 @@
   "Details for \"%1": {
     "Details for \"%1\"": "\"%1\" の詳細"
   },
+  "Detect location automatically": {
+    "Detect location automatically": ""
+  },
   "Device": {
     "Device": "デバイス"
   },
@@ -2986,6 +3037,9 @@
   },
   "Dim": {
     "Dim": "暗い"
+  },
+  "Dim unfocused windows": {
+    "Dim unfocused windows": ""
   },
   "Direction": {
     "Direction": "方向"
@@ -3049,12 +3103,6 @@
   },
   "Disabled by Auto": {
     "Disabled by Auto": "「自動」が有効なため無効になっています"
-  },
-  "Disabled by Click through": {
-    "Disabled by Click through": "「クリックの透過」が有効なため無効になっています"
-  },
-  "Disabled by Connected popouts": {
-    "Disabled by Connected popouts": "「連結したポップアウト」によって無効になっています"
   },
   "Disabled by Frame Mode": {
     "Disabled by Frame Mode": "フレームモードにより無効化"
@@ -3133,6 +3181,9 @@
   },
   "Display assignment conflict": {
     "Display assignment conflict": "画面の割り当てが競合しています"
+  },
+  "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": {
+    "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)": ""
   },
   "Display brightness control": {
     "Display brightness control": "画面の明るさを調整"
@@ -3253,6 +3304,12 @@
   },
   "Download": {
     "Download": "ダウンロード"
+  },
+  "Download debug symbols": {
+    "Download debug symbols": ""
+  },
+  "Downloading debug symbols...": {
+    "Downloading debug symbols...": ""
   },
   "Drag": {
     "Drag": "ドラッグ"
@@ -3779,6 +3836,9 @@
   "Failed to disconnect": {
     "Failed to disconnect": "切断できませんでした"
   },
+  "Failed to download debug symbols": {
+    "Failed to download debug symbols": ""
+  },
   "Failed to duplicate %1": {
     "Failed to duplicate %1": "%1 を複製できませんでした"
   },
@@ -3971,6 +4031,9 @@
   "Failed to switch port": {
     "Failed to switch port": "ポートを切り替えられませんでした"
   },
+  "Failed to toggle Wi-Fi": {
+    "Failed to toggle Wi-Fi": ""
+  },
   "Failed to toggle airplane mode": {
     "Failed to toggle airplane mode": "機内モードを切り替えられませんでした"
   },
@@ -3994,6 +4057,9 @@
   },
   "Failed to update connectivity checking": {
     "Failed to update connectivity checking": "接続確認の設定を更新できませんでした"
+  },
+  "Failed to update groups": {
+    "Failed to update groups": ""
   },
   "Failed to write autostart entry": {
     "Failed to write autostart entry": "自動起動エントリの書き込みに失敗しました"
@@ -4184,8 +4250,14 @@
   "Floating": {
     "Floating": "フローティング"
   },
+  "Floating Height": {
+    "Floating Height": ""
+  },
   "Floating Position": {
     "Floating Position": "フローティングウィンドウの位置"
+  },
+  "Floating Width": {
+    "Floating Width": ""
   },
   "Floating windows": {
     "Floating windows": "フローティングウィンドウ"
@@ -4231,6 +4303,9 @@
   },
   "Focus window": {
     "Focus window": "ウィンドウにフォーカス"
+  },
+  "Focus windows that ask for attention": {
+    "Focus windows that ask for attention": ""
   },
   "Focused": {
     "Focused": "フォーカス中"
@@ -4279,6 +4354,9 @@
   },
   "Follow playback": {
     "Follow playback": "再生に追従"
+  },
+  "Follow region": {
+    "Follow region": ""
   },
   "Follow wallpaper": {
     "Follow wallpaper": "壁紙に合わせる"
@@ -4405,6 +4483,9 @@
   },
   "Full day & month": {
     "Full day & month": "曜日と月の正式名称、日付"
+  },
+  "Full trace": {
+    "Full trace": ""
   },
   "Full with year": {
     "Full with year": "年を含む完全な日付"
@@ -4555,12 +4636,6 @@
   },
   "Governor": {
     "Governor": "ガバナー"
-  },
-  "Grant": {
-    "Grant": "付与"
-  },
-  "Grant administrator privileges": {
-    "Grant administrator privileges": "管理者権限を付与"
   },
   "Grant permission": {
     "Grant permission": "権限を付与"
@@ -4841,6 +4916,9 @@
   "Home compact": {
     "Home compact": "ホームのコンパクト表示"
   },
+  "Home directory": {
+    "Home directory": ""
+  },
   "Horizontal": {
     "Horizontal": "横"
   },
@@ -5061,9 +5139,6 @@
   "Image viewer": {
     "Image viewer": "画像ビューアー"
   },
-  "Imperial units": {
-    "Imperial units": "ヤード・ポンド法の単位"
-  },
   "Import": {
     "Import": "インポート"
   },
@@ -5123,6 +5198,9 @@
   },
   "Index scale": {
     "Index scale": ""
+  },
+  "Indicator": {
+    "Indicator": ""
   },
   "Indicator style": {
     "Indicator style": "インジケーターのスタイル"
@@ -5355,6 +5433,9 @@
   "Isolate displays": {
     "Isolate displays": "画面を分離"
   },
+  "Issue tracker": {
+    "Issue tracker": ""
+  },
   "It runs in a terminal; restart it from there.": {
     "It runs in a terminal; restart it from there.": "端末で実行されているため、その端末から再起動してください。"
   },
@@ -5390,6 +5471,9 @@
   },
   "Keep fullscreen on close": {
     "Keep fullscreen on close": "閉じた後も全画面表示を維持"
+  },
+  "Keep home directory": {
+    "Keep home directory": ""
   },
   "Keep in Bar": {
     "Keep in Bar": "バーに残す"
@@ -5478,8 +5562,11 @@
   "Language": {
     "Language": "言語"
   },
-  "Language, time and date locale": {
-    "Language, time and date locale": "言語、時刻、日付のロケール"
+  "Language priority": {
+    "Language priority": ""
+  },
+  "Language, formats and units": {
+    "Language, formats and units": ""
   },
   "Lap detected": {
     "Lap detected": "膝の上で使用中"
@@ -5796,9 +5883,6 @@
   "Lock screen content": {
     "Lock screen content": "ロック画面の表示内容"
   },
-  "Lock screen format": {
-    "Lock screen format": "ロック画面の表示形式"
-  },
   "Locked": {
     "Locked": "ロック済み"
   },
@@ -5810,6 +5894,12 @@
   },
   "Log out": {
     "Log out": "ログアウト"
+  },
+  "Log out now?": {
+    "Log out now?": ""
+  },
+  "Logged in": {
+    "Logged in": ""
   },
   "Login screen appearance and authentication": {
     "Login screen appearance and authentication": "ログイン画面の外観と認証"
@@ -5910,9 +6000,6 @@
   "Major page faults": {
     "Major page faults": "メジャーページフォルト"
   },
-  "Make admin": {
-    "Make admin": "管理者にする"
-  },
   "Manage Registries": {
     "Manage Registries": "レジストリを管理"
   },
@@ -5931,8 +6018,8 @@
   "Managed by administrator policy": {
     "Managed by administrator policy": "管理者のポリシーによって管理されています"
   },
-  "Managed by the primary PAM source": {
-    "Managed by the primary PAM source": "プライマリの PAM 認証元で管理されています"
+  "Managed by another service": {
+    "Managed by another service": ""
   },
   "Managed files": {
     "Managed files": "管理対象ファイル"
@@ -5945,9 +6032,6 @@
   },
   "Manual": {
     "Manual": "手動"
-  },
-  "Manual Coordinates": {
-    "Manual Coordinates": "手動座標"
   },
   "Manual Gaps": {
     "Manual Gaps": "手動余白"
@@ -6128,6 +6212,9 @@
   },
   "Mean PM2.5 of the past 24 hours in µg/m³": {
     "Mean PM2.5 of the past 24 hours in µg/m³": ""
+  },
+  "Measurement": {
+    "Measurement": ""
   },
   "Media / Launcher": {
     "Media / Launcher": "メディア／ランチャー"
@@ -6471,6 +6558,9 @@
   "Name format": {
     "Name format": "名前の形式"
   },
+  "Name, password, login, groups": {
+    "Name, password, login, groups": ""
+  },
   "Named workspaces and scratchpads": {
     "Named workspaces and scratchpads": "名前付きワークスペースとスクラッチパッド"
   },
@@ -6491,9 +6581,6 @@
   },
   "Needs": {
     "Needs": "必要なプログラム"
-  },
-  "Needs Plugin activities on and the workspace source shown": {
-    "Needs Plugin activities on and the workspace source shown": "プラグインのアクティビティをオンにし、ワークスペースの情報源を表示する必要があります"
   },
   "Network": {
     "Network": "ネットワーク"
@@ -6528,9 +6615,6 @@
   "New Window Rule": {
     "New Window Rule": "新しいウィンドウルール"
   },
-  "New York, NY": {
-    "New York, NY": "New York, NY"
-  },
   "New distributions": {
     "New distributions": "新しい対応ディストリビューション"
   },
@@ -6555,6 +6639,9 @@
   "New windows": {
     "New windows": "新しいウィンドウ"
   },
+  "New windows become master": {
+    "New windows become master": ""
+  },
   "New windows on top of the stack": {
     "New windows on top of the stack": "新しいウィンドウをスタックの先頭に配置"
   },
@@ -6578,6 +6665,9 @@
   },
   "Next input method": {
     "Next input method": "次の入力メソッド"
+  },
+  "Next month": {
+    "Next month": ""
   },
   "Next page": {
     "Next page": "次のページ"
@@ -6705,11 +6795,17 @@
   "No configurable settings": {
     "No configurable settings": "設定可能な項目はありません"
   },
+  "No crashes": {
+    "No crashes": ""
+  },
   "No cursor theme found there": {
     "No cursor theme found there": "選択した場所にカーソルテーマが見つかりませんでした"
   },
   "No custom theme file": {
     "No custom theme file": "カスタムテーマファイルなし"
+  },
+  "No debug symbols found": {
+    "No debug symbols found": ""
   },
   "No devices": {
     "No devices": "機器なし"
@@ -6800,6 +6896,9 @@
   },
   "No launcher plugins installed.": {
     "No launcher plugins installed.": "ランチャープラグインはインストールされていません。"
+  },
+  "No location set": {
+    "No location set": ""
   },
   "No match criteria": {
     "No match criteria": "一致条件なし"
@@ -7044,6 +7143,9 @@
   "Not supported in Settings": {
     "Not supported in Settings": "設定ではサポートされていません"
   },
+  "Not synced": {
+    "Not synced": ""
+  },
   "Notch": {
     "Notch": "ノッチ"
   },
@@ -7082,9 +7184,6 @@
   },
   "Notifies when today's screen time passes the limit": {
     "Notifies when today's screen time passes the limit": "今日のスクリーンタイムが上限を超えると通知します"
-  },
-  "Notifies when today's use of this app passes the limit": {
-    "Notifies when today's use of this app passes the limit": "今日のこのアプリの利用時間が上限を超えると通知します"
   },
   "Notify at most": {
     "Notify at most": "通知の最大頻度"
@@ -7173,8 +7272,17 @@
   "On change shows the song title for a moment when the track changes": {
     "On change shows the song title for a moment when the track changes": "「変更時」は曲が切り替わったときにタイトルを短時間表示します"
   },
+  "On every app that does not draw its own": {
+    "On every app that does not draw its own": ""
+  },
+  "On every app, even ones that draw their own": {
+    "On every app, even ones that draw their own": ""
+  },
   "On indefinitely": {
     "On indefinitely": "無期限にオン"
+  },
+  "On request": {
+    "On request": ""
   },
   "On-demand": {
     "On-demand": "オンデマンド"
@@ -7206,6 +7314,9 @@
   "Only in groups": {
     "Only in groups": "グループ内のみ"
   },
+  "Only on apps that ask for one": {
+    "Only on apps that ask for one": ""
+  },
   "Only on battery": {
     "Only on battery": "バッテリー駆動時のみ"
   },
@@ -7226,6 +7337,9 @@
   },
   "Opacity": {
     "Opacity": "不透明度"
+  },
+  "Opacity while dragging": {
+    "Opacity while dragging": ""
   },
   "Opaque": {
     "Opaque": "不透明"
@@ -7443,9 +7557,6 @@
   "Overlay": {
     "Overlay": "オーバーレイ"
   },
-  "Overlay placement passes empty strip input through to windows": {
-    "Overlay placement passes empty strip input through to windows": "オーバーレイ配置では空きスペースへの入力がウィンドウに伝わります"
-  },
   "Overridden by config": {
     "Overridden by config": "設定で上書きされています"
   },
@@ -7463,6 +7574,9 @@
   },
   "Override global window opacity": {
     "Override global window opacity": "ウィンドウの不透明度を個別に設定"
+  },
+  "Override location": {
+    "Override location": ""
   },
   "Override window radius": {
     "Override window radius": "ウィンドウの角の丸みを上書き"
@@ -7563,6 +7677,9 @@
   "Panel width (columns)": {
     "Panel width (columns)": "パネルの幅（列数）"
   },
+  "Paper size": {
+    "Paper size": ""
+  },
   "Parabolic": {
     "Parabolic": "放物線"
   },
@@ -7598,9 +7715,6 @@
   },
   "Password must be 8 to 63 characters, or a 64-digit hex key.": {
     "Password must be 8 to 63 characters, or a 64-digit hex key.": "パスワードは 8 ～ 63 文字、または 64 桁の 16 進数キーにしてください。"
-  },
-  "Password set": {
-    "Password set": "パスワードを設定しました"
   },
   "Password updated": {
     "Password updated": "パスワードを更新しました"
@@ -7730,6 +7844,9 @@
   },
   "Picking a color needs the dms command.": {
     "Picking a color needs the dms command.": "色を選択するには dms コマンドが必要です。"
+  },
+  "Picks the time zone from your location": {
+    "Picks the time zone from your location": ""
   },
   "Pill": {
     "Pill": "ピル"
@@ -8088,8 +8205,14 @@
   "Previous input method": {
     "Previous input method": "前の入力メソッド"
   },
+  "Previous month": {
+    "Previous month": ""
+  },
   "Previous page": {
     "Previous page": "前のページ"
+  },
+  "Previous workspace": {
+    "Previous workspace": ""
   },
   "Primary": {
     "Primary": "プライマリ"
@@ -8241,9 +8364,6 @@
   "QtMultimedia is not available": {
     "QtMultimedia is not available": "QtMultimedia は利用できません"
   },
-  "QtMultimedia is not available - video screensaver requires qt multimedia services": {
-    "QtMultimedia is not available - video screensaver requires qt multimedia services": "QtMultimedia を利用できません。動画スクリーンセーバーには Qt Multimedia が必要です"
-  },
   "Quality": {
     "Quality": "品質"
   },
@@ -8373,6 +8493,9 @@
   "Recent Colors": {
     "Recent Colors": "最近の色"
   },
+  "Recent crashes": {
+    "Recent crashes": ""
+  },
   "Recently used apps": {
     "Recently used apps": "最近使用したアプリ"
   },
@@ -8417,6 +8540,9 @@
   },
   "Regex": {
     "Regex": "正規表現"
+  },
+  "Region": {
+    "Region": ""
   },
   "Registries": {
     "Registries": "レジストリ"
@@ -8490,17 +8616,11 @@
   "Remove": {
     "Remove": "削除"
   },
-  "Remove \"%1\" from the %2 group?": {
-    "Remove \"%1\" from the %2 group?": "\"%1\" を %2 グループから削除しますか？"
-  },
   "Remove '%1' from your icon folder?": {
     "Remove '%1' from your icon folder?": "アイコンフォルダーから「%1」を削除しますか？"
   },
   "Remove Shortcut?": {
     "Remove Shortcut?": "ショートカットを削除しますか？"
-  },
-  "Remove admin": {
-    "Remove admin": "管理者から外す"
   },
   "Remove all autostart entries?": {
     "Remove all autostart entries?": "すべての自動起動項目を削除しますか？"
@@ -8523,12 +8643,6 @@
   "Remove from recent colors": {
     "Remove from recent colors": "最近使用した色から削除"
   },
-  "Remove greeter access?": {
-    "Remove greeter access?": "Greeter アクセスを削除しますか？"
-  },
-  "Remove greeter login access": {
-    "Remove greeter login access": "Greeter ログインアクセスを削除"
-  },
   "Remove icon theme": {
     "Remove icon theme": "アイコンテーマを削除"
   },
@@ -8546,6 +8660,9 @@
   },
   "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": {
     "Remove the shortcut %1? An unbind entry will be saved to %2 so it stays removed across DMS updates.": "ショートカット %1 を削除しますか？DMS のアップデート後も削除状態を維持するため、%2 に割り当て解除の項目が保存されます。"
+  },
+  "Remove these output blocks from your niri config, they override the settings here: %1": {
+    "Remove these output blocks from your niri config, they override the settings here: %1": ""
   },
   "Remove upvote": {
     "Remove upvote": "投票を取り消す"
@@ -8570,6 +8687,9 @@
   },
   "Rendering": {
     "Rendering": "レンダリング"
+  },
+  "Reopen": {
+    "Reopen": ""
   },
   "Reopen panel after update": {
     "Reopen panel after update": "更新後にパネルを開き直す"
@@ -8639,9 +8759,6 @@
   },
   "Requires night mode support": {
     "Requires night mode support": "ナイトモード対応が必要"
-  },
-  "Requires remembering the last user and session. Enable those options first.": {
-    "Requires remembering the last user and session. Enable those options first.": "最後のユーザーとセッションの記憶が必要です。先にそれらのオプションを有効にしてください。"
   },
   "Requires restart": {
     "Requires restart": "再起動が必要です"
@@ -8909,6 +9026,9 @@
   },
   "SW": {
     "SW": "南西"
+  },
+  "Same as language": {
+    "Same as language": ""
   },
   "Same as workspace change": {
     "Same as workspace change": "ワークスペース切り替え時と同様"
@@ -9273,9 +9393,6 @@
   "Separate appearance": {
     "Separate appearance": "外観を個別に設定"
   },
-  "Separate appearance for unfocused displays is not supported on this compositor.": {
-    "Separate appearance for unfocused displays is not supported on this compositor.": "フォーカスされていない画面の外観を個別に設定する機能は、このコンポジターではサポートされていません。"
-  },
   "Separate light and dark": {
     "Separate light and dark": "ライトモードとダークモードを個別に設定"
   },
@@ -9333,11 +9450,29 @@
   "Set custom names for your audio output devices": {
     "Set custom names for your audio output devices": "音声出力機器にカスタム名を設定"
   },
+  "Set date and time": {
+    "Set date and time": ""
+  },
+  "Set date and time manually": {
+    "Set date and time manually": ""
+  },
+  "Set in your %1": {
+    "Set in your %1": ""
+  },
   "Set notification rules": {
     "Set notification rules": "通知ルールを設定"
   },
   "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": {
     "Set one of these environment variables, then restart the shell:\n%1\n\nOnly %2 requires %3 to be installed.": "次のいずれかの環境変数を設定し、シェルを再起動してください。\n%1\n\n%3 のインストールが必要なのは %2 のみです。"
+  },
+  "Set time": {
+    "Set time": ""
+  },
+  "Set time automatically": {
+    "Set time automatically": ""
+  },
+  "Set time zone automatically": {
+    "Set time zone automatically": ""
   },
   "Set up": {
     "Set up": "セットアップ"
@@ -9390,9 +9525,6 @@
   "Shapes use the %1 theme's colors": {
     "Shapes use the %1 theme's colors": "図形は %1 テーマの色を使用します"
   },
-  "Share gamma control settings": {
-    "Share gamma control settings": "ガンマ調整設定を共有"
-  },
   "Share input state": {
     "Share input state": "入力状態を共有"
   },
@@ -9413,6 +9545,9 @@
   },
   "Shell animations": {
     "Shell animations": "シェルのアニメーション"
+  },
+  "Shell format": {
+    "Shell format": ""
   },
   "Shift+Enter to copy": {
     "Shift+Enter to copy": "Shift+Enter でコピー"
@@ -9495,6 +9630,9 @@
   "Show Saved Items": {
     "Show Saved Items": "保存済み項目を表示"
   },
+  "Show a dialog when an app crashes": {
+    "Show a dialog when an app crashes": ""
+  },
   "Show a second time zone beside the clock, or more time zones on hover.": {
     "Show a second time zone beside the clock, or more time zones on hover.": "時計の横に第２タイムゾーンを表示したり、ポインターを重ねたときにさらにタイムゾーンを表示したりできます。"
   },
@@ -9528,17 +9666,26 @@
   "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": {
     "Show blurred wallpaper instead of a solid background. Disable for OLED burn-in protection.": "単色の背景の代わりにぼかした壁紙を表示します。OLED の焼き付きを防ぐには無効にしてください。"
   },
+  "Show brightness OSD for external changes": {
+    "Show brightness OSD for external changes": ""
+  },
   "Show charge rate": {
     "Show charge rate": "充電電力を表示"
   },
   "Show city": {
     "Show city": "都市名を表示"
   },
+  "Show close buttons": {
+    "Show close buttons": ""
+  },
   "Show compositor": {
     "Show compositor": "コンポジター名を表示"
   },
   "Show date": {
     "Show date": "日付を表示"
+  },
+  "Show desktop": {
+    "Show desktop": ""
   },
   "Show device": {
     "Show device": "機器を表示"
@@ -9587,6 +9734,9 @@
   },
   "Show input method info on switch": {
     "Show input method info on switch": "切り替え時に入力メソッドの情報を表示"
+  },
+  "Show less": {
+    "Show less": ""
   },
   "Show lock": {
     "Show lock": "ロックを表示"
@@ -9701,6 +9851,9 @@
   },
   "Show window title": {
     "Show window title": "ウィンドウのタイトルを表示"
+  },
+  "Show window titles": {
+    "Show window titles": ""
   },
   "Show workspace changes in the island instead of the regular OSD": {
     "Show workspace changes in the island instead of the regular OSD": "通常の OSD の代わりにアイランドでワークスペースの切り替えを表示します"
@@ -9828,6 +9981,9 @@
   "Snap": {
     "Snap": "スナップ"
   },
+  "Snap to screen edges": {
+    "Snap to screen edges": ""
+  },
   "Snooze": {
     "Snooze": "スヌーズ"
   },
@@ -9945,6 +10101,9 @@
   "Split direction stays fixed when the container resizes": {
     "Split direction stays fixed when the container resizes": "コンテナの大きさが変わっても分割方向を維持します"
   },
+  "Split toward cursor": {
+    "Split toward cursor": ""
+  },
   "Spool Area Full": {
     "Spool Area Full": "スプール領域がいっぱいです"
   },
@@ -9992,6 +10151,9 @@
   },
   "Stacked": {
     "Stacked": "スタック"
+  },
+  "Stacking": {
+    "Stacking": ""
   },
   "Stamp": {
     "Stamp": "ナンバースタンプ"
@@ -10260,6 +10422,9 @@
   "Sync with portal": {
     "Sync with portal": "ポータルと同期"
   },
+  "Synced with time server": {
+    "Synced with time server": ""
+  },
   "Synchronized": {
     "Synchronized": "同期済み"
   },
@@ -10283,6 +10448,9 @@
   },
   "System default": {
     "System default": "システムの既定"
+  },
+  "System locale": {
+    "System locale": ""
   },
   "System notification area icons": {
     "System notification area icons": "システム通知エリアアイコン"
@@ -10322,6 +10490,12 @@
   },
   "Tab": {
     "Tab": "タブ"
+  },
+  "Tab position": {
+    "Tab position": ""
+  },
+  "Tab style": {
+    "Tab style": ""
   },
   "Table": {
     "Table": "テーブル"
@@ -10449,9 +10623,6 @@
   "The Default action only overrides priority": {
     "The Default action only overrides priority": "「既定」のアクションは優先度のみ上書きします"
   },
-  "The Island holds this edge on a display this bar covers, so the bar stays hidden there": {
-    "The Island holds this edge on a display this bar covers, so the bar stays hidden there": "このバーの対象の画面でアイランドがこの辺を使用しているため、バーは非表示になります"
-  },
   "The Island takes its place on this bar": {
     "The Island takes its place on this bar": "このバーではアイランドに置き換えられます"
   },
@@ -10535,6 +10706,9 @@
   },
   "The state the app believes it is in": {
     "The state the app believes it is in": "アプリが認識している状態"
+  },
+  "The symbol server sees which app crashed": {
+    "The symbol server sees which app crashed": ""
   },
   "Theme": {
     "Theme": "テーマ"
@@ -10704,11 +10878,20 @@
   "Time": {
     "Time": "時刻"
   },
-  "Time and date": {
-    "Time and date": "日付と時刻"
+  "Time & dates": {
+    "Time & dates": ""
   },
   "Time first": {
     "Time first": "時刻を先に表示"
+  },
+  "Time format": {
+    "Time format": ""
+  },
+  "Time zone": {
+    "Time zone": ""
+  },
+  "Time zone and system clock": {
+    "Time zone and system clock": ""
   },
   "Timed Out": {
     "Timed Out": "タイムアウト"
@@ -10754,6 +10937,9 @@
   },
   "Title template": {
     "Title template": "タイトルのテンプレート"
+  },
+  "Titles": {
+    "Titles": ""
   },
   "To Full": {
     "To Full": "満充電まで"
@@ -10928,6 +11114,12 @@
   },
   "Turn off a widget to use the bar scroll action over it": {
     "Turn off a widget to use the bar scroll action over it": "ウィジェットの設定をオフにすると、その上でバーのスクロール操作が使えるようになります"
+  },
+  "Turn off automatic time to change manually": {
+    "Turn off automatic time to change manually": ""
+  },
+  "Turn off automatic time zone to change manually": {
+    "Turn off automatic time zone to change manually": ""
   },
   "Turn off displays after": {
     "Turn off displays after": "画面をオフにするまでの時間"
@@ -11187,9 +11379,6 @@
   "Use Dynamic": {
     "Use Dynamic": "動的テーマを使用"
   },
-  "Use IP Location": {
-    "Use IP Location": "IP アドレスに基づく位置情報を使用"
-  },
   "Use Monospace Font": {
     "Use Monospace Font": "等幅フォントを使用"
   },
@@ -11259,6 +11448,9 @@
   "Used %1 times": {
     "Used %1 times": "%1 回使用"
   },
+  "Used for weather, night mode, and timezones": {
+    "Used for weather, night mode, and timezones": ""
+  },
   "Used once": {
     "Used once": "1 回使用"
   },
@@ -11298,20 +11490,14 @@
   "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": {
     "Username must start with a lowercase letter or underscore and contain only lowercase letters, digits, hyphens, or underscores.": "ユーザー名は小文字またはアンダースコアで始め、小文字、数字、ハイフン、アンダースコアだけを含める必要があります。"
   },
-  "Users": {
-    "Users": "ユーザー"
-  },
   "Users & accounts": {
     "Users & accounts": "ユーザーとアカウント"
   },
-  "Uses sunrise/sunset times based on your location.": {
-    "Uses sunrise/sunset times based on your location.": "位置情報に基づく日の出・日の入りの時刻を使用します。"
+  "Uses the location from Region": {
+    "Uses the location from Region": ""
   },
   "Uses your wallpaper, fonts and lock screen settings.": {
     "Uses your wallpaper, fonts and lock screen settings.": "壁紙、フォント、ロック画面の設定を使用します。"
-  },
-  "Using shared settings from Gamma Control": {
-    "Using shared settings from Gamma Control": "Gamma Control の共有設定を使用中"
   },
   "Utilities": {
     "Utilities": "ユーティリティ"
@@ -11499,6 +11685,9 @@
   "Wallpaper fill mode": {
     "Wallpaper fill mode": "壁紙の表示方法"
   },
+  "Wallpaper in workspace previews": {
+    "Wallpaper in workspace previews": ""
+  },
   "Wallpaper layer": {
     "Wallpaper layer": "壁紙レイヤー"
   },
@@ -11561,6 +11750,12 @@
   },
   "When locked": {
     "When locked": "ロック時"
+  },
+  "When needed": {
+    "When needed": ""
+  },
+  "Where are you?": {
+    "Where are you?": ""
   },
   "Which PAM service the lock screen uses to authenticate": {
     "Which PAM service the lock screen uses to authenticate": "ロック画面の認証に使用する PAM サービス"
@@ -11670,8 +11865,8 @@
   "Wind": {
     "Wind": "風速"
   },
-  "Wind speed in m/s": {
-    "Wind speed in m/s": "風速を m/s で表示"
+  "Wind speed": {
+    "Wind speed": ""
   },
   "Window": {
     "Window": "ウィンドウ"
@@ -11702,6 +11897,21 @@
   },
   "Window rules": {
     "Window rules": "ウィンドウルール"
+  },
+  "Window shadows": {
+    "Window shadows": ""
+  },
+  "Window spread": {
+    "Window spread": ""
+  },
+  "Window spread shows all displays": {
+    "Window spread shows all displays": ""
+  },
+  "Window spread shows all workspaces": {
+    "Window spread shows all workspaces": ""
+  },
+  "Window tabs": {
+    "Window tabs": ""
   },
   "Windows": {
     "Windows": "ウィンドウ"
@@ -11744,9 +11954,6 @@
   },
   "Working directory": {
     "Working directory": "作業ディレクトリ"
-  },
-  "Working...": {
-    "Working...": "処理中…"
   },
   "Works here": {
     "Works here": "この環境に対応"
@@ -11844,8 +12051,14 @@
   "You're all caught up": {
     "You're all caught up": "未読の通知はありません"
   },
+  "Your account": {
+    "Your account": ""
+  },
   "Your compositor does not support ext-background blur": {
     "Your compositor does not support ext-background blur": "コンポジターは ext-background blur に対応していません"
+  },
+  "Your config.toml overrides DMS animation settings: %1": {
+    "Your config.toml overrides DMS animation settings: %1": ""
   },
   "Your config.toml overrides DMS cursor settings: %1": {
     "Your config.toml overrides DMS cursor settings: %1": ""

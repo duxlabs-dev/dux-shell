@@ -47,7 +47,7 @@ Item {
         DActionButton {
             Keys.forwardTo: [actions.modal.modalFocusScope]
             iconName: "settings"
-            tooltipText: I18n.tr("Settings")
+            Accessible.name: I18n.tr("Settings")
             onClicked: actions.modal.openSettings()
         }
 
@@ -65,7 +65,7 @@ Item {
             Keys.forwardTo: [actions.modal.modalFocusScope]
             visible: !actions.modal.popout || actions.modal.clipboardUnavailable
             iconName: "close"
-            tooltipText: I18n.tr("Close")
+            Accessible.name: I18n.tr("Close")
             onClicked: actions.modal.hide()
         }
     }

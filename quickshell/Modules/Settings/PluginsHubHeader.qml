@@ -389,6 +389,24 @@ Column {
     }
 
     SettingsCard {
+        visible: AdminPolicy.disableUserPlugins
+
+        SettingsRow {
+            iconName: "info"
+            title: I18n.tr("Plugins")
+            subtitle: I18n.tr("Managed by administrator policy", "settings note: the administrator lock policy sets this value")
+
+            // The other ways to the registries are hidden while no plugin is listed
+            DButton {
+                visible: root.plugins.length === 0
+                text: I18n.tr("Manage Registries", "plugin registry management")
+                variant: "tonal"
+                onClicked: keyboard => root.parentModal?.navigateTo("plugins_manage", keyboard)
+            }
+        }
+    }
+
+    SettingsCard {
         settingKey: "pluginsIncompatible"
         visible: root.incompatiblePlugins.length > 0
 
@@ -511,7 +529,7 @@ Column {
         color: SettingsMetrics.rowColor
         width: parent.width
         implicitHeight: storeContent.implicitHeight + pad * 2
-        visible: root.plugins.length === 0
+        visible: root.plugins.length === 0 && !AdminPolicy.disableUserPlugins
         pad: Theme.spacingL
 
         ColumnLayout {
@@ -589,7 +607,7 @@ Column {
                 maximumWidth: parent.width
                 expanded: filterMenu.menuVisible
                 tooltipText: root.filterOptions[(root.filterIndex + 1) % root.filterKeys.length]
-                menuTooltipText: I18n.tr("Filter")
+                menuAccessibleName: I18n.tr("Filter")
                 onClicked: root.setFilter((root.filterIndex + 1) % root.filterKeys.length)
                 onMenuClicked: {
                     filterMenu.currentValue = root.filterOptions[root.filterIndex];
@@ -616,7 +634,7 @@ Column {
                 maximumWidth: parent.width
                 expanded: sortMenu.menuVisible
                 tooltipText: root.sortOptions[(root.sortIndex + 1) % root.sortKeys.length]
-                menuTooltipText: I18n.tr("Sort by")
+                menuAccessibleName: I18n.tr("Sort by")
                 Accessible.description: [root.sortOptions[root.sortIndex], root.descending ? I18n.tr("Descending") : I18n.tr("Ascending")].join(" · ")
                 onClicked: root.setSort((root.sortIndex + 1) % root.sortKeys.length)
                 onMenuClicked: {
@@ -867,7 +885,7 @@ Column {
     }
 
     SettingsFabBar {
-        shown: root.plugins.length > 0 && DMSService.dmsAvailable
+        shown: root.plugins.length > 0 && DMSService.dmsAvailable && !AdminPolicy.disableUserPlugins
 
         DFab {
             text: I18n.tr("Browse")

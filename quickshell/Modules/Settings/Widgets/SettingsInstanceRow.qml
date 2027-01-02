@@ -49,7 +49,7 @@ SettingsRow {
         visible: root.renameVisible
         enabled: root.renameEnabled
         iconName: "edit"
-        tooltipText: I18n.tr("Rename")
+        Accessible.name: I18n.tr("Rename")
         onClicked: root.renameRequested()
     }
 

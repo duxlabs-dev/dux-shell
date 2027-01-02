@@ -63,6 +63,8 @@ Item {
     readonly property bool greeterBinaryExists: GreeterService.binaryExists
     readonly property bool greeterEnabled: GreeterService.enabled
     readonly property bool busy: greeterSyncRunning || greeterInstallActionRunning
+    readonly property string rememberOffLabels: [!SettingsData.greeterRememberLastSession && I18n.tr("Remember last session"), !SettingsData.greeterRememberLastUser && I18n.tr("Remember last user")].filter(Boolean).join(", ")
+    readonly property string autoLoginBlocked: rememberOffLabels === "" ? "" : SettingsReason.requires(rememberOffLabels)
 
     readonly property string greeterState: {
         if (!greeterBinaryExists)
@@ -288,8 +290,7 @@ Item {
                     monospace: true
                     maxHeight: SettingsMetrics.noteMaxHeight
                     text: root.greeterStatusOutput
-                    tint: root.greeterStatusRunning ? Theme.surfaceVariantText : Theme.surfaceText
-                    tintBackground: SettingsMetrics.controlColor
+                    severity: "info"
                 }
             }
         }
@@ -362,12 +363,9 @@ Item {
         SettingsDeferred {
             SettingsCard {
                 title: I18n.tr("Appearance")
+                description: I18n.tr("Uses your wallpaper, fonts and lock screen settings.", "login screen appearance")
                 settingKey: "greeterAppearance"
                 tags: ["greeter", "login", "sync", "theme", "wallpaper"]
-
-                SettingsRow {
-                    subtitle: I18n.tr("Uses your wallpaper, fonts and lock screen settings.", "login screen appearance")
-                }
 
                 SettingsNavRow {
                     title: SettingsTabs.page("personalization")?.text ?? ""
@@ -410,9 +408,10 @@ Item {
                     settingKey: "greeterAutoLogin"
                     tags: ["greeter", "autologin", "login", "startup", "password"]
                     text: I18n.tr("Auto-login on startup")
-                    description: SettingsData.greeterRememberLastUser && SettingsData.greeterRememberLastSession ? I18n.tr("Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.") : I18n.tr("Requires remembering the last user and session. Enable those options first.")
+                    description: root.autoLoginBlocked || I18n.tr("Skip the greeter password after boot until you sign out. Lock screen unlock is unchanged. Takes effect on the next reboot after sync.")
                     checked: SettingsData.greeterAutoLogin
-                    enabled: SettingsData.greeterRememberLastUser && SettingsData.greeterRememberLastSession
+                    // stays usable while on, so it can be turned off
+                    disabledReason: SettingsData.greeterAutoLogin ? "" : root.autoLoginBlocked
                     onToggled: checked => SettingsData.set("greeterAutoLogin", checked)
                 }
             }
@@ -423,18 +422,8 @@ Item {
                 width: parent.width
                 iconName: "extension"
                 title: I18n.tr("Dependencies & documentation")
+                description: I18n.tr("Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).", "greeter requirements note, %1 and %2 are package names, %3 a group name, %4 and %5 PAM modules").arg("greetd").arg("dms-greeter").arg("greeter").arg("fprintd/pam_fprintd").arg("pam_u2f")
                 settingKey: "greeterDeps"
-
-                SettingsRow {
-                    body: StyledText {
-                        text: I18n.tr("Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).", "greeter requirements note, %1 and %2 are package names, %3 a group name, %4 and %5 PAM modules").arg("greetd").arg("dms-greeter").arg("greeter").arg("fprintd/pam_fprintd").arg("pam_u2f")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        horizontalAlignment: Text.AlignLeft
-                    }
-                }
 
                 SettingsRow {
                     body: StyledText {
@@ -460,6 +449,8 @@ Item {
         }
 
         SettingsAdvancedSection {
+            visible: GreeterService.binaryExists
+
             SettingsDeferred {
                 SettingsCard {
                     width: parent.width
@@ -473,7 +464,7 @@ Item {
                         title: I18n.tr("Run full sync", "greeter advanced action")
                         subtitle: I18n.tr("Re-applies the greetd command, permissions and PAM authentication. Needs administrator access.", "greeter advanced action")
                         clickable: true
-                        enabled: root.greeterBinaryExists && !root.busy
+                        enabled: !root.busy
                         onClicked: GreeterService.sync()
                     }
 
@@ -481,7 +472,7 @@ Item {
                         iconName: "fact_check"
                         title: I18n.tr("Check status", "greeter settings button, runs dms-greeter status")
                         clickable: true
-                        enabled: root.greeterBinaryExists && !root.greeterStatusRunning
+                        enabled: !root.greeterStatusRunning
                         onClicked: root.runGreeterStatus()
                     }
 
@@ -492,7 +483,7 @@ Item {
                         subtitle: I18n.tr("Stops syncing your DMS settings to the greeter. Set up links them again.", "greeter advanced action")
                         visible: GreeterService.slotState !== ""
                         clickable: true
-                        enabled: root.greeterBinaryExists && !root.busy
+                        enabled: !root.busy
                         onClicked: root.promptUnlink()
                     }
                 }

@@ -20,13 +20,13 @@ FocusScope {
             text: "Quick Notes Settings"
             font.pixelSize: 18
             font.weight: Theme.fontWeightMedium
-            color: "#FFFFFF"
+            color: Theme.surfaceText
         }
 
         Text {
             text: "Demonstrates the plugin state API — notes are stored in a separate state file (quickNotesExample_state.json) rather than plugin_settings.json."
             font.pixelSize: 14
-            color: "#CCFFFFFF"
+            color: Theme.surfaceVariantText
             wrapMode: Text.WordWrap
             width: parent.width - 32
         }
@@ -34,7 +34,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -45,7 +45,7 @@ FocusScope {
                 text: "Trigger Configuration"
                 font.pixelSize: 16
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Row {
@@ -56,7 +56,7 @@ FocusScope {
                 Text {
                     text: "Trigger:"
                     font.pixelSize: 14
-                    color: "#FFFFFF"
+                    color: Theme.surfaceText
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -66,8 +66,6 @@ FocusScope {
                     height: 40
                     text: loadSettings("trigger", "n")
                     placeholderText: "n"
-                    backgroundColor: "#30FFFFFF"
-                    textColor: "#FFFFFF"
 
                     onTextEdited: {
                         saveSettings("trigger", text.trim() || "n");
@@ -79,7 +77,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -90,7 +88,7 @@ FocusScope {
                 text: "Storage"
                 font.pixelSize: 16
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Row {
@@ -99,7 +97,7 @@ FocusScope {
                 Text {
                     text: "Max notes:"
                     font.pixelSize: 14
-                    color: "#FFFFFF"
+                    color: Theme.surfaceText
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -109,8 +107,6 @@ FocusScope {
                     height: 40
                     text: loadSettings("maxNotes", 50).toString()
                     placeholderText: "50"
-                    backgroundColor: "#30FFFFFF"
-                    textColor: "#FFFFFF"
 
                     onTextEdited: {
                         const val = parseInt(text);
@@ -126,14 +122,14 @@ FocusScope {
                     return "Currently storing " + count + " note(s)";
                 }
                 font.pixelSize: 12
-                color: "#AAFFFFFF"
+                color: Theme.surfaceVariantText
             }
 
             Rectangle {
                 width: clearRow.implicitWidth + 24
                 height: clearRow.implicitHeight + 16
                 radius: 8
-                color: clearMouseArea.containsMouse ? "#40FF5252" : "#30FF5252"
+                color: clearMouseArea.containsMouse ? Theme.withAlpha(Theme.error, 0.25) : Theme.withAlpha(Theme.error, 0.19)
 
                 Row {
                     id: clearRow
@@ -149,7 +145,7 @@ FocusScope {
                     Text {
                         text: "Clear all notes"
                         font.pixelSize: 14
-                        color: "#FF5252"
+                        color: Theme.error
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -171,7 +167,7 @@ FocusScope {
         Rectangle {
             width: parent.width - 32
             height: 1
-            color: "#30FFFFFF"
+            color: Theme.outlineVariant
         }
 
         Column {
@@ -182,7 +178,7 @@ FocusScope {
                 text: "API Usage (for plugin developers):"
                 font.pixelSize: 14
                 font.weight: Theme.fontWeightMedium
-                color: "#FFFFFF"
+                color: Theme.surfaceText
             }
 
             Column {
@@ -193,53 +189,53 @@ FocusScope {
                 Text {
                     text: "• pluginService.savePluginState(id, key, value)"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                     font.family: "monospace"
                 }
 
                 Text {
                     text: "  Writes to ~/.local/state/.../id_state.json"
                     font.pixelSize: 11
-                    color: "#AAFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "• pluginService.loadPluginState(id, key, default)"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                     font.family: "monospace"
                 }
 
                 Text {
                     text: "  Reads from the per-plugin state file"
                     font.pixelSize: 11
-                    color: "#AAFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "• pluginService.clearPluginState(id)"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                     font.family: "monospace"
                 }
 
                 Text {
                     text: "  Clears all state for a plugin"
                     font.pixelSize: 11
-                    color: "#AAFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
 
                 Text {
                     text: "• pluginService.removePluginStateKey(id, key)"
                     font.pixelSize: 12
-                    color: "#CCFFFFFF"
+                    color: Theme.surfaceVariantText
                     font.family: "monospace"
                 }
 
                 Text {
                     text: "  Removes a single key from plugin state"
                     font.pixelSize: 11
-                    color: "#AAFFFFFF"
+                    color: Theme.surfaceVariantText
                 }
             }
         }

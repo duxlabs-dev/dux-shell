@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Common
+import qs.Modules.DBar
 import qs.Modules.Plugins
 import qs.Services
 import qs.DCommon.Widgets
@@ -36,7 +37,7 @@ BasePill {
                 id: icon
 
                 name: DMSNetworkService.vpnIcon
-                filled: DMSNetworkService.connected
+                filled: true
                 size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                 color: DMSNetworkService.connected ? Theme.widgetActiveIconColor : Theme.widgetIconColor
                 opacity: DMSNetworkService.isBusy ? 0.5 : 1.0
@@ -57,24 +58,19 @@ BasePill {
         id: tooltip
         pill: root
         anchorItem: clickArea
-        blocked: root.barConfig?.hoverPopouts ?? false
+        blocked: SettingsData.barOpensPopoutsOnHover(root.barConfig)
         text: root.tooltipText
     }
 
-    MouseArea {
+    BarPillMouseArea {
         id: clickArea
-
-        x: -root.leftMargin
-        y: -root.topMargin
-        width: root.width + root.leftMargin + root.rightMargin
-        height: root.height + root.topMargin + root.bottomMargin
+        pill: root
         hoverEnabled: true
         cursorShape: DMSNetworkService.isBusy ? Qt.BusyCursor : Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         enabled: !DMSNetworkService.isBusy || DMSNetworkService.vpnConnecting
         onPressed: event => {
             tooltip.suppress();
-            root.triggerRipple(this, event.x, event.y);
             switch (event.button) {
             case Qt.RightButton:
                 DMSNetworkService.toggleVpn();
