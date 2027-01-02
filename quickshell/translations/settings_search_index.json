@@ -15706,7 +15706,11 @@
     "category": "App theming",
     "keywords": [
       "gtk",
+      "platform",
       "qt",
+      "qt5ct",
+      "qt6ct",
+      "qtengine",
       "theming"
     ],
     "parentLabel": "Appearance",

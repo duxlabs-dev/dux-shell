@@ -614,6 +614,9 @@ var LOCAL_SPEC = {
     qmlCacheEnabled: {
         def: true
     },
+    qtPlatformTheme: {
+        def: ""
+    },
     renderControlEnabled: {
         def: true
     },
