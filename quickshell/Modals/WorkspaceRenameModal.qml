@@ -40,6 +40,8 @@ DFloatingWindow {
             return NiriService.workspaces[NiriService.focusedWorkspaceId]?.name ?? "";
         if (CompositorService.isHyprland)
             return HyprlandService.focusedWorkspaceName();
+        if (CompositorService.usesI3Tree)
+            return CompositorService.i3FocusedWorkspaceName();
         return "";
     }
 
@@ -48,6 +50,8 @@ DFloatingWindow {
             NiriService.renameWorkspace(name);
         } else if (CompositorService.isHyprland) {
             HyprlandService.renameWorkspace(name);
+        } else if (CompositorService.usesI3Tree) {
+            CompositorService.renameI3Workspace(name);
         } else {
             log.warn("rename not supported for this compositor");
         }

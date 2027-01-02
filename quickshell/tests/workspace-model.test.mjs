@@ -384,6 +384,18 @@ test("i3 windows match numbered and named workspaces for app icons", () => {
     assert.deepEqual(plain(model.i3WindowsOnWorkspace(windows, { id: 3 })), []);
 });
 
+test("i3 workspace rename preserves the workspace number in the modal", () => {
+    const numbered = { number: 6, name: "6:ONE!" };
+    assert.equal(model.i3FocusedWorkspaceName(numbered), "ONE!");
+    assert.equal(model.i3RenameWorkspaceName(numbered, "TWO"), "6:TWO");
+    const unnamed = { number: 6, name: "6" };
+    assert.equal(model.i3FocusedWorkspaceName(unnamed), "");
+    assert.equal(model.i3RenameWorkspaceName(unnamed, "work"), "6:work");
+    const named = { number: -1, name: "chat" };
+    assert.equal(model.i3FocusedWorkspaceName(named), "chat");
+    assert.equal(model.i3RenameWorkspaceName(named, "notes"), "notes");
+});
+
 test("i3 scroll order, active workspace, focus and windows", () => {
     const raw = i3("twoScreens");
     assert.deepEqual(pick(model.i3ScrollWorkspaces(raw, "HDMI-A-1", false), "id"), ["notes", "chat", 2]);

@@ -694,6 +694,24 @@ function i3WorkspaceKey(ws) {
     return "s:" + String(ws.name ?? "");
 }
 
+function i3FocusedWorkspaceName(ws) {
+    if (!ws)
+        return "";
+    const number = i3WorkspaceNumber(ws);
+    const name = ws.name ?? "";
+    if (number !== -1 && name === String(number))
+        return "";
+    return i3StripNumber(number, name);
+}
+
+function i3RenameWorkspaceName(ws, name) {
+    if (!ws)
+        return "";
+    const number = i3WorkspaceNumber(ws);
+    const value = String(name ?? "");
+    return number !== -1 ? `${number}:${value}` : value;
+}
+
 function i3WindowsOnWorkspace(windows, workspace) {
     const key = i3WorkspaceKey(workspace);
     if (!key)

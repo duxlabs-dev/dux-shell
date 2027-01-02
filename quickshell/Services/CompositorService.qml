@@ -1978,6 +1978,26 @@ Singleton {
         return String(name ?? "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
     }
 
+    function focusedI3Workspace() {
+        return I3.workspaces?.values?.find(ws => ws.focused === true) ?? null;
+    }
+
+    function i3FocusedWorkspaceName() {
+        return WorkspaceModel.i3FocusedWorkspaceName(focusedI3Workspace());
+    }
+
+    function renameI3Workspace(name) {
+        const ws = focusedI3Workspace();
+        if (!ws)
+            return false;
+        try {
+            I3.dispatch(`rename workspace to "${escapeSwayWorkspaceName(WorkspaceModel.i3RenameWorkspaceName(ws, name))}"`);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function dispatchSwayWorkspace(ws) {
         if (!ws)
             return;
