@@ -49,6 +49,7 @@ Item {
                 tags: ["dock", "layout", "compact", "taskbar", "alignment"]
 
                 SettingsButtonGroupRow {
+                    settingKey: "dockMode"
                     resetStore: dock
                     resetKeys: ["mode"]
                     text: I18n.tr("Style")
@@ -62,6 +63,7 @@ Item {
                 }
 
                 SettingsButtonGroupRow {
+                    settingKey: "dockTaskbarAlign"
                     resetStore: dock
                     resetKeys: ["taskbarAlign"]
                     readonly property var alignments: ["start", "center", "end"]

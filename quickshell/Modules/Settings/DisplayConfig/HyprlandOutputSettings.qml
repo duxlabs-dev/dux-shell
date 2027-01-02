@@ -74,6 +74,7 @@ SettingsCard {
         readonly property var cmValues: ["auto", "wide", "dcip3", "dp3", "adobe", "edid", "hdr", "hdredid"]
         readonly property var supportedCmValues: cmValues.filter(cm => cm === root.colorManagement || DisplayConfigState.hyprlandCmAllowed(cm, root.caps))
 
+        settingKey: "displayHyprlandColorGamut"
         text: I18n.tr("Color gamut")
         enabled: !root.isDisabled
         description: supportedCmValues.length < cmValues.length ? I18n.tr("Modes this display does not report support for are hidden") : ""
@@ -117,6 +118,7 @@ SettingsCard {
         readonly property var eotfValues: ["", "auto", "srgb", "gamma22"]
         readonly property var eotfLabels: [I18n.tr("Default"), I18n.tr("Auto"), "sRGB", "Gamma 2.2"]
 
+        settingKey: "displayHyprlandSdrEotf"
         visible: !root.isHdrMode
         text: I18n.tr("SDR transfer function")
         enabled: !root.isDisabled
@@ -140,6 +142,7 @@ SettingsCard {
     }
 
     SettingsRow {
+        settingKey: "displayHyprlandHdrToneMapping"
         visible: root.isHdrMode
         title: I18n.tr("HDR tone mapping")
         enabled: !root.isDisabled && root.hdrCapable

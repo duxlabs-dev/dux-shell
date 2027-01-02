@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from extract_translations import STR_DQ, STR_SQ, TR_REAL_CONTEXT_PATTERNS, decode_string_literal
-from settings_conditions import SHARED_PART, Conditions, fold
+from settings_conditions import OPTION_ROWS, SHARED_PART, Conditions, fold
 
 ABBREVIATIONS = {
     "on-screen displays": ["osd"],
@@ -795,13 +795,16 @@ def generate_hub_entries(hubs):
     return entries
 
 
+def needs_subject(leaf):
+    """Whether the page shows one widget, folder, network or profile that another page picks. Search can't open it."""
+    return leaf["dynamicTitle"] or leaf["tabIndex"] in UNSEARCHABLE_TABS or '"searchable": false' in leaf["own"]
+
+
 def generate_tab_entries(leaves):
     entries = []
     for leaf in leaves:
         label = leaf["label"] or ""
-        if leaf["children"] or leaf["dynamicTitle"] or not (label or leaf["runtimeLabel"]) or leaf["tabIndex"] in UNSEARCHABLE_TABS:
-            continue
-        if '"searchable": false' in leaf["own"]:
+        if leaf["children"] or needs_subject(leaf) or not (label or leaf["runtimeLabel"]):
             continue
 
         category, parent_label = leaf_category(leaf)
@@ -825,7 +828,33 @@ def generate_tab_entries(leaves):
     return entries
 
 
-def extract_settings_index(root_dir, tab_meta, hub_meta, conditions):
+def shared_option_rows(qml_file, cards, conditions):
+    """Entries for the rows a page shares with bar widget options. They have no settingKey, so a result opens the card around them."""
+    cards = {card["section"]: card for card in cards}
+    entries = []
+    for label, (condition, target) in conditions.of_options(qml_file, OPTION_LABEL_PATTERN, OPTION_ROWS).items():
+        card = cards.get(target)
+        if not card or condition == "false":
+            continue
+        entry = {
+            "section": target + re.sub(r"\W", "", label.title()),
+            "label": label,
+            "tabIndex": card["tabIndex"],
+            "category": card["category"],
+            "keywords": [],
+            "parentLabel": card.get("parentLabel"),
+            "card": card["label"],
+            "target": target,
+        }
+        if "labelContext" in card:
+            entry["cardContext"] = card["labelContext"]
+        if condition != "true":
+            entry["conditionKey"] = condition
+        entries.append(entry)
+    return entries
+
+
+def extract_settings_index(root_dir, tab_meta, hub_meta, conditions, subject_tabs):
     settings_dir = Path(root_dir) / "Modules" / "Settings"
     wrappers = load_wrapper_components(root_dir)
     all_entries = []
@@ -834,11 +863,15 @@ def extract_settings_index(root_dir, tab_meta, hub_meta, conditions):
     for qml_file in sorted(settings_dir.glob("*.qml")):
         if qml_file.name not in TAB_INDEX_MAP and qml_file.name not in FILE_PAGE_MAP:
             continue
+        # Its options are found through what they belong to
+        if qml_file.name not in PAGE_CONDITIONS and TAB_INDEX_MAP.get(qml_file.name) in subject_tabs:
+            continue
 
         with open(qml_file, "r", encoding="utf-8") as f:
             content = inline_shared_cards(root_dir, f.read())
 
         entries = find_settings_components(content, qml_file.name, wrappers, tab_meta, hub_meta, lambda key: fold(f"({PAGE_CONDITIONS.get(qml_file.name, 'true')}) && ({conditions.of_setting(qml_file, key)})"))
+        entries += shared_option_rows(qml_file, entries, conditions)
         for entry in entries:
             key = entry["section"]
             if key not in seen_keys:
@@ -895,13 +928,14 @@ OPTION_LABEL_PATTERN = re.compile(r'\b(?:text|title):\s*I18n\.tr\("((?:[^"\\]|\\
 def extract_bar_widget_option_labels(root_dir, conditions):
     options_dir = Path(root_dir) / "Modules" / "Settings" / "BarWidgetOptions"
     entries = []
-    for qml_file in sorted(options_dir.glob("*Options.qml")):
+    # The page itself holds the options every widget has
+    for qml_file in [*sorted(options_dir.glob("*Options.qml")), options_dir.parent / "BarWidgetTab.qml"]:
         content = inline_shared_cards(root_dir, qml_file.read_text(encoding="utf-8"))
         condition_of = conditions.of_options(qml_file, OPTION_LABEL_PATTERN)
         labels = []
         for match in OPTION_LABEL_PATTERN.finditer(content):
             label = match.group(1)
-            condition = condition_of[label]
+            condition, target = condition_of[label]
             if not label or label in labels or condition == "false":
                 continue
             labels.append(label)
@@ -913,6 +947,8 @@ def extract_bar_widget_option_labels(root_dir, conditions):
                 "runtimeType": "barWidgetOption",
                 "optionFile": qml_file.name,
             }
+            if target:
+                entry["target"] = target
             if condition != "true":
                 entry["conditionKey"] = condition
             entries.append(entry)
@@ -988,8 +1024,8 @@ def validate(all_entries, leaves, hubs, sidebar_file, root_dir, conditions):
             value = entry.get(field)
             if value and value not in known_labels:
                 errors.append(f"{entry['section']}: {field} '{value}' is not a catalog term")
-        if entry.get("selects") not in (None, "bar", "dock"):
-            errors.append(f"{entry['section']}: its condition reads both a bar and a dock")
+        if entry.get("selects") not in (None, "bar", "dock", "widget"):
+            errors.append(f"{entry['section']}: its condition reads more than one of bar, dock and widget")
 
     errors = sorted(set(errors)) + conditions.errors()
     if not errors:
@@ -1011,7 +1047,8 @@ def main():
     tab_meta = build_tab_meta(leaves)
     hub_meta = build_hub_meta(hubs)
     conditions = Conditions(root_dir)
-    settings_entries = extract_settings_index(root_dir, tab_meta, hub_meta, conditions)
+    subject_tabs = {leaf["tabIndex"] for leaf in leaves if needs_subject(leaf)}
+    settings_entries = extract_settings_index(root_dir, tab_meta, hub_meta, conditions, subject_tabs)
     tab_entries = generate_tab_entries(leaves) + generate_hub_entries(hubs)
 
     option_entries = extract_bar_widget_option_labels(root_dir, conditions)

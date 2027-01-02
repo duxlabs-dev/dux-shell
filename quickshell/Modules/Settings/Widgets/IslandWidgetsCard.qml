@@ -24,15 +24,6 @@ Column {
         return [config?.scrollXBehavior ?? "focusWindow", config?.scrollYBehavior ?? "workspace"];
     }
 
-    readonly property IslandWidgetOptionsStore workspaceStore: IslandWidgetOptionsStore {
-        barId: root.store.barId
-        widgetType: "workspaceSwitcher"
-    }
-    readonly property IslandWidgetOptionsStore trayStore: IslandWidgetOptionsStore {
-        barId: root.store.barId
-        widgetType: "systemTray"
-    }
-
     width: parent?.width ?? 0
     spacing: SettingsMetrics.cardGap
 
@@ -46,17 +37,17 @@ Column {
         visible: !root.hosted || root.workspacesOn
 
         WorkspaceListRows {
-            page: root.workspaceStore
+            page: root.store.workspaceOptions
             blockedReason: root.workspacesBlocked
         }
 
         WorkspaceMinimumRow {
-            page: root.workspaceStore
+            page: root.store.workspaceOptions
             blockedReason: root.workspacesBlocked
         }
 
         WorkspaceSwitchRows {
-            page: root.workspaceStore
+            page: root.store.workspaceOptions
             blockedReason: root.workspacesBlocked
             scrollBlockedReason: root.scrollActions.includes("workspace") ? "" : root.workspacesBlocked
             reverseBlockedReason: root.scrollActions.includes("focusWindow") ? "" : scrollBlockedReason
@@ -73,7 +64,7 @@ Column {
         visible: !root.hosted || root.trayOn
 
         TrayOverflowRows {
-            page: root.trayStore
+            page: root.store.trayOptions
             blockedReason: root.trayBlocked
         }
     }

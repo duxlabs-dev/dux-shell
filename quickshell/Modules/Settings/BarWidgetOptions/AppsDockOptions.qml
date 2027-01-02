@@ -11,7 +11,7 @@ Column {
 
     property var page: null
 
-    readonly property bool dockHosted: page?.dockHosted ?? false
+    readonly property bool dockHosted: page.dockHosted
     readonly property var apps: page.appStore
 
     Component.onCompleted: TrashService.detectFileManagers()
@@ -39,10 +39,7 @@ Column {
         const override = root.apps.get("launcherLogoColorOverride");
         return root.apps.get("launcherEnabled") && root.apps.get("launcherLogoMode") !== "apps" && override !== "" && override !== "primary" && override !== "surface";
     }
-    readonly property bool launcherLogoAdjustable: {
-        const mode = root.apps.get("launcherLogoMode");
-        return root.apps.get("launcherEnabled") && mode !== "apps" && mode !== "dank" && root.apps.get("launcherLogoColorOverride") !== "";
-    }
+    readonly property bool launcherLogoAdjustable: root.apps.get("launcherEnabled") && !["apps", "dank"].includes(root.apps.get("launcherLogoMode")) && root.apps.get("launcherLogoColorOverride") !== ""
     readonly property bool runningAppsListed: !root.dockHosted || root.apps.get("showRunningApps")
 
     width: parent?.width ?? 0

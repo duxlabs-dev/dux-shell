@@ -187,8 +187,7 @@
     "keywords": [
       "configuration",
       "multiple",
-      "name",
-      "remove"
+      "name"
     ],
     "page": "dankbar",
     "icon": "dashboard",
@@ -197,6 +196,7 @@
       "bar",
       "enable",
       "panel",
+      "remove",
       "statusbar",
       "taskbar",
       "topbar"
@@ -486,7 +486,6 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "fixed",
       "square"
     ],
@@ -494,6 +493,7 @@
     "conditionKey": "fixedRadius",
     "card": "Corners",
     "context": [
+      "corner",
       "corners",
       "radius",
       "round",
@@ -505,13 +505,12 @@
     "label": "Corner radius",
     "tabIndex": -1,
     "category": "Interface style",
-    "keywords": [
-      "corner"
-    ],
+    "keywords": [],
     "page": "theme_surfaces",
     "conditionKey": "screenCornerRadius",
     "card": "Rounded screen corners",
     "context": [
+      "corner",
       "corners",
       "radius",
       "round",
@@ -525,13 +524,13 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "fixed",
       "square"
     ],
     "page": "theme_surfaces",
     "card": "Corners",
     "context": [
+      "corner",
       "corners",
       "material",
       "radius",
@@ -546,12 +545,12 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "fixed",
       "square"
     ],
     "page": "theme_surfaces",
     "context": [
+      "corner",
       "corners",
       "material",
       "radius",
@@ -754,8 +753,7 @@
     "tabIndex": -1,
     "category": "Dock",
     "keywords": [
-      "configuration",
-      "remove"
+      "configuration"
     ],
     "page": "dock",
     "icon": "dock_to_bottom",
@@ -764,6 +762,7 @@
       "dock",
       "enable",
       "panel",
+      "remove",
       "show",
       "taskbar"
     ]
@@ -1464,13 +1463,12 @@
     "label": "Over fullscreen",
     "tabIndex": -1,
     "category": "Interface style",
-    "keywords": [
-      "corner"
-    ],
+    "keywords": [],
     "page": "theme_surfaces",
     "conditionKey": "screenCornerRadius",
     "card": "Rounded screen corners",
     "context": [
+      "corner",
       "fullscreen",
       "overlay",
       "screen"
@@ -1501,7 +1499,6 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "link",
       "match",
       "menu"
@@ -1511,6 +1508,7 @@
     "card": "Corners",
     "context": [
       "compositor",
+      "corner",
       "follow",
       "hyprland",
       "mango",
@@ -1732,7 +1730,6 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "square"
     ],
     "page": "theme_surfaces",
@@ -1740,6 +1737,7 @@
     "conditionKey": "radiusStrength",
     "card": "Corners",
     "context": [
+      "corner",
       "radius",
       "rounded",
       "strength"
@@ -1853,12 +1851,11 @@
     "label": "Rounded screen corners",
     "tabIndex": -1,
     "category": "Interface style",
-    "keywords": [
-      "corner"
-    ],
+    "keywords": [],
     "page": "theme_surfaces",
     "card": "Corners",
     "context": [
+      "corner",
       "corners",
       "edge",
       "monitor",
@@ -2171,7 +2168,6 @@
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
-      "corner",
       "foreground",
       "frosted",
       "layers"
@@ -2180,6 +2176,7 @@
     "context": [
       "background",
       "blur",
+      "corner",
       "elevation",
       "glass",
       "modal",
@@ -2687,7 +2684,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "tune",
-    "description": "Gap between the bar and its popouts follows edge spacing",
     "conditionKey": "barAdvanced",
     "context": [
       "bar",
@@ -2720,6 +2716,23 @@
       "center",
       "launcher"
     ]
+  },
+  {
+    "section": "barPopupGapsAuto",
+    "label": "Auto popup gaps",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "description": "Gap between the bar and its popouts follows edge spacing",
+    "conditionKey": "barPopupGapsAuto",
+    "card": "Advanced",
+    "context": [
+      "auto",
+      "gaps",
+      "popup"
+    ],
+    "selects": "bar"
   },
   {
     "section": "barAutoHide",
@@ -3226,6 +3239,22 @@
     ]
   },
   {
+    "section": "barPopupGapsManual",
+    "label": "Gap size",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barPopupGapsManual",
+    "card": "Advanced",
+    "context": [
+      "gaps",
+      "popup",
+      "size"
+    ],
+    "selects": "bar"
+  },
+  {
     "section": "_tab_3",
     "label": "General",
     "tabIndex": 3,
@@ -3316,6 +3345,17 @@
       "hide",
       "workspace"
     ],
+    "selects": "bar"
+  },
+  {
+    "section": "barScrollXBehavior",
+    "label": "Horizontal",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barScrollXBehavior",
+    "card": "Scroll wheel",
     "selects": "bar"
   },
   {
@@ -3611,6 +3651,17 @@
       "osd",
       "popup"
     ],
+    "selects": "bar"
+  },
+  {
+    "section": "barHoverPopoutDelay",
+    "label": "Open delay",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barHoverPopoutDelay",
+    "card": "Hover popouts",
     "selects": "bar"
   },
   {
@@ -4168,13 +4219,13 @@
     "tabIndex": 3,
     "category": "General",
     "keywords": [
-      "auto",
       "playback"
     ],
     "parentLabel": "Bar",
     "conditionKey": "islandInteraction",
     "card": "Behavior",
     "context": [
+      "auto",
       "compact",
       "island",
       "media",
@@ -4260,6 +4311,17 @@
       "island",
       "popup"
     ],
+    "selects": "bar"
+  },
+  {
+    "section": "barScrollYBehavior",
+    "label": "Vertical",
+    "tabIndex": 3,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barScrollXBehavior",
+    "card": "Scroll wheel",
     "selects": "bar"
   },
   {
@@ -4391,6 +4453,17 @@
       "workspace"
     ],
     "selects": "bar"
+  },
+  {
+    "section": "dockTaskbarAlign",
+    "label": "Alignment",
+    "tabIndex": 5,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
+    "card": "Layout",
+    "selects": "dock"
   },
   {
     "section": "dockAutoHide",
@@ -4580,6 +4653,17 @@
     "selects": "dock"
   },
   {
+    "section": "dockMode",
+    "label": "Style",
+    "tabIndex": 5,
+    "category": "General",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
+    "card": "Layout",
+    "selects": "dock"
+  },
+  {
     "section": "dockAutoHideCard",
     "label": "Visibility",
     "tabIndex": 5,
@@ -4705,6 +4789,18 @@
     "selects": "bar"
   },
   {
+    "section": "islandTrayAutoOverflow",
+    "label": "Auto overflow",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "System tray",
+    "target": "islandTray",
+    "conditionKey": "islandInteraction",
+    "selects": "bar"
+  },
+  {
     "section": "barNoBackground",
     "label": "Background",
     "tabIndex": 6,
@@ -4816,7 +4912,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "corner",
       "end",
       "frame",
       "inset"
@@ -4827,6 +4922,7 @@
     "card": "Frame",
     "context": [
       "bar",
+      "corner",
       "edge",
       "padding",
       "panel",
@@ -4928,6 +5024,38 @@
       "colour",
       "compact",
       "island"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "barBorderColor",
+    "label": "Color",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barBorderColor",
+    "card": "Border",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "barWidgetOutlineColor",
+    "label": "Color",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barWidgetOutlineColor",
+    "card": "Widget outline",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
     ],
     "selects": "bar"
   },
@@ -5034,6 +5162,23 @@
     ]
   },
   {
+    "section": "barGothCornerRadius",
+    "label": "Custom radius",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "goth"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "barGothCornerRadius",
+    "card": "Surface",
+    "context": [
+      "corners",
+      "radius"
+    ],
+    "selects": "bar"
+  },
+  {
     "section": "islandGothCornerRadius",
     "label": "Custom radius",
     "tabIndex": 6,
@@ -5052,6 +5197,27 @@
       "island",
       "radius",
       "size"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "barEdgeSpacing",
+    "label": "Edge spacing",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "margin",
+      "margins"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "barEdgeSpacing",
+    "card": "Size & spacing",
+    "context": [
+      "edge",
+      "gap",
+      "gaps",
+      "padding",
+      "spacing"
     ],
     "selects": "bar"
   },
@@ -5093,6 +5259,30 @@
     "selects": "bar"
   },
   {
+    "section": "islandWorkspacesFillGaps",
+    "label": "Fill gaps",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesFillGaps",
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspacesFollowDisplayFocus",
+    "label": "Follow display focus",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesFollowDisplayFocus",
+    "selects": "bar"
+  },
+  {
     "section": "barFontScale",
     "label": "Font scale",
     "tabIndex": 6,
@@ -5115,7 +5305,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "corner",
       "frame",
       "match",
       "rounding"
@@ -5125,6 +5314,7 @@
     "conditionKey": "frameEnabled",
     "context": [
       "border",
+      "corner",
       "follow",
       "radius",
       "strength",
@@ -5137,8 +5327,7 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "satellite",
-      "spacing"
+      "satellite"
     ],
     "parentLabel": "Bar",
     "conditionKey": "islandSatelliteGap",
@@ -5146,6 +5335,7 @@
     "context": [
       "gap",
       "island",
+      "spacing",
       "widgets"
     ],
     "selects": "bar"
@@ -5210,7 +5400,7 @@
       "shrink"
     ],
     "parentLabel": "Bar",
-    "conditionKey": "barLengthMode",
+    "conditionKey": "barEdgeSpacing",
     "card": "Size & spacing",
     "context": [
       "bar",
@@ -5345,6 +5535,28 @@
     ]
   },
   {
+    "section": "barInsetPadding",
+    "label": "Inset padding",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "end",
+      "inset"
+    ],
+    "parentLabel": "Bar",
+    "description": "Gap between the bar ends and the outermost widgets",
+    "conditionKey": "barInsetPadding",
+    "card": "Size & spacing",
+    "context": [
+      "bar",
+      "corner",
+      "edge",
+      "gap",
+      "padding"
+    ],
+    "selects": "bar"
+  },
+  {
     "section": "barLengthPadding",
     "label": "Length padding",
     "tabIndex": 6,
@@ -5363,6 +5575,18 @@
       "padding",
       "size"
     ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandTrayMaxVisible",
+    "label": "Max visible",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "System tray",
+    "target": "islandTray",
+    "conditionKey": "islandTrayMaxVisible",
     "selects": "bar"
   },
   {
@@ -5398,22 +5622,89 @@
     "selects": "bar"
   },
   {
+    "section": "islandWorkspacesMinimumWorkspaces",
+    "label": "Minimum workspaces",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandInteraction",
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspacesMoveWorkspaceToThisDisplay",
+    "label": "Move workspace to this display",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesMoveWorkspaceToThisDisplay",
+    "selects": "bar"
+  },
+  {
+    "section": "barBorderOpacity",
+    "label": "Opacity",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barBorderColor",
+    "card": "Border",
+    "selects": "bar"
+  },
+  {
     "section": "barOpacity",
     "label": "Opacity",
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "interface",
       "override"
     ],
     "parentLabel": "Bar",
     "conditionKey": "barSurfaceColor",
     "card": "Surface",
     "context": [
+      "interface",
       "island",
       "opacity",
       "style",
       "transparency"
+    ],
+    "selects": "bar"
+  },
+  {
+    "section": "barWidgetOutlineOpacity",
+    "label": "Opacity",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barWidgetOutlineColor",
+    "card": "Widget outline",
+    "selects": "bar"
+  },
+  {
+    "section": "barWidgetTransparency",
+    "label": "Opacity",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "foreground",
+      "override"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "barWidgetTransparency",
+    "card": "Widgets",
+    "context": [
+      "interface",
+      "opacity",
+      "style",
+      "transparency",
+      "widget"
     ],
     "selects": "bar"
   },
@@ -5424,13 +5715,13 @@
     "category": "Appearance",
     "keywords": [
       "frame",
-      "interface",
       "override"
     ],
     "parentLabel": "Bar",
     "conditionKey": "frameSurfaceColor",
     "card": "Frame",
     "context": [
+      "interface",
       "opacity",
       "style",
       "transparency"
@@ -5442,7 +5733,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "interface",
       "override",
       "satellite"
     ],
@@ -5452,6 +5742,7 @@
     "context": [
       "background",
       "blur",
+      "interface",
       "island",
       "opacity",
       "style",
@@ -5465,7 +5756,6 @@
     "tabIndex": 6,
     "category": "Appearance",
     "keywords": [
-      "corner",
       "frame",
       "match",
       "rounding"
@@ -5475,11 +5765,30 @@
     "card": "Frame",
     "context": [
       "border",
+      "corner",
       "follow",
       "radius",
       "strength",
       "window"
     ]
+  },
+  {
+    "section": "barWidgetPadding",
+    "label": "Padding",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barMaximizeWidgetIcons",
+    "card": "Widgets",
+    "context": [
+      "compact",
+      "padding",
+      "remove",
+      "spacing",
+      "widget"
+    ],
+    "selects": "bar"
   },
   {
     "section": "islandPalette",
@@ -5578,6 +5887,18 @@
     "selects": "bar"
   },
   {
+    "section": "islandWorkspacesReverseScrollDirection",
+    "label": "Reverse scroll direction",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandInteraction",
+    "selects": "bar"
+  },
+  {
     "section": "islandSatellites",
     "label": "Satellites",
     "tabIndex": 6,
@@ -5613,6 +5934,42 @@
       "island",
       "widgets"
     ],
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspacesShowAllTags",
+    "label": "Show all tags",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesShowAllTags",
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspacesShowOccupiedOnly",
+    "label": "Show occupied only",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesShowOccupiedOnly",
+    "selects": "bar"
+  },
+  {
+    "section": "islandWorkspacesShowScratchpads",
+    "label": "Show scratchpads",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "card": "Workspace switcher",
+    "target": "islandWorkspaces",
+    "conditionKey": "islandWorkspacesShowScratchpads",
     "selects": "bar"
   },
   {
@@ -5666,12 +6023,10 @@
       "inset",
       "length",
       "margin",
-      "margins",
-      "spacing"
+      "margins"
     ],
     "parentLabel": "Bar",
     "icon": "space_bar",
-    "description": "Gap between the bar ends and the outermost widgets",
     "conditionKey": "barAdvanced",
     "context": [
       "font",
@@ -5680,7 +6035,8 @@
       "icon",
       "padding",
       "scale",
-      "size"
+      "size",
+      "spacing"
     ],
     "selects": "bar"
   },
@@ -5735,6 +6091,27 @@
     "selects": "bar"
   },
   {
+    "section": "barInsetPaddingSyncAll",
+    "label": "Sync inset padding",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [
+      "all",
+      "global",
+      "inset"
+    ],
+    "parentLabel": "Bar",
+    "conditionKey": "barInsetPaddingSyncAll",
+    "card": "Size & spacing",
+    "context": [
+      "bar",
+      "edge",
+      "padding",
+      "sync"
+    ],
+    "selects": "bar"
+  },
+  {
     "section": "islandTray",
     "label": "System tray",
     "tabIndex": 6,
@@ -5772,6 +6149,28 @@
       "text",
       "widget"
     ]
+  },
+  {
+    "section": "barBorderThickness",
+    "label": "Thickness",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barBorderColor",
+    "card": "Border",
+    "selects": "bar"
+  },
+  {
+    "section": "barWidgetOutlineThickness",
+    "label": "Thickness",
+    "tabIndex": 6,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Bar",
+    "conditionKey": "barWidgetOutlineColor",
+    "card": "Widget outline",
+    "selects": "bar"
   },
   {
     "section": "frameThickness",
@@ -5883,7 +6282,6 @@
     ],
     "parentLabel": "Bar",
     "icon": "widgets",
-    "description": "Opacity",
     "conditionKey": "barWidgetStyle",
     "context": [
       "components",
@@ -7322,6 +7720,40 @@
     ]
   },
   {
+    "section": "lockScreenInactiveColor",
+    "label": "Inactive display color",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [
+      "oled"
+    ],
+    "parentLabel": "Security",
+    "conditionKey": "lockScreenBlurInactiveBackground",
+    "card": "Displays",
+    "context": [
+      "color",
+      "colour",
+      "display",
+      "hue",
+      "inactive",
+      "lock",
+      "monitor",
+      "output",
+      "screen",
+      "tint"
+    ]
+  },
+  {
+    "section": "lockScreenSecurityKeyShortcut",
+    "label": "Key combination",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [],
+    "parentLabel": "Security",
+    "conditionKey": "lockScreenSecurityKeyShortcut",
+    "card": "Authentication"
+  },
+  {
     "section": "lockAtStartup",
     "label": "Lock at startup",
     "tabIndex": 11,
@@ -7373,6 +7805,16 @@
     ],
     "parentLabel": "Security",
     "description": "Layout, authentication, screensaver"
+  },
+  {
+    "section": "lockScreenVideoPath",
+    "label": "Path",
+    "tabIndex": 11,
+    "category": "Lock screen",
+    "keywords": [],
+    "parentLabel": "Security",
+    "conditionKey": "lockScreenVideoPath",
+    "card": "Video screensaver"
   },
   {
     "section": "lockScreenVideoEnabled",
@@ -8089,6 +8531,26 @@
     ]
   },
   {
+    "section": "audioWheelScrollAmount",
+    "label": "Volume step",
+    "tabIndex": 16,
+    "category": "Media player",
+    "keywords": [
+      "loudness",
+      "speaker",
+      "step",
+      "wheel"
+    ],
+    "parentLabel": "Sound & media",
+    "card": "General",
+    "context": [
+      "audio",
+      "scroll",
+      "sound",
+      "volume"
+    ]
+  },
+  {
     "section": "_hub_notifications",
     "label": "Notifications",
     "tabIndex": 17,
@@ -8301,12 +8763,12 @@
     "category": "On-screen displays",
     "keywords": [
       "ambient",
-      "auto",
       "brightnessctl",
       "clight",
       "wluma"
     ],
     "context": [
+      "auto",
       "brightness",
       "external",
       "osd"
@@ -8343,7 +8805,6 @@
     "category": "On-screen displays",
     "keywords": [
       "ambient",
-      "auto",
       "backlight",
       "brightnessctl",
       "clight",
@@ -8352,6 +8813,7 @@
     "description": "Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)",
     "conditionKey": "osdBrightnessExternalEnabled",
     "context": [
+      "auto",
       "bright",
       "brightness",
       "dim",
@@ -8494,6 +8956,25 @@
     "context": [
       "startup"
     ]
+  },
+  {
+    "section": "systemUpdaterCustomInterval",
+    "label": "Custom interval in minutes (minimum 5)",
+    "tabIndex": 20,
+    "category": "Software updates",
+    "keywords": [],
+    "parentLabel": "System & integrations",
+    "conditionKey": "systemUpdaterCustomInterval"
+  },
+  {
+    "section": "updaterCustomCommand",
+    "label": "Custom update command",
+    "tabIndex": 20,
+    "category": "Software updates",
+    "keywords": [],
+    "parentLabel": "System & integrations",
+    "conditionKey": "updaterCustomCommand",
+    "card": "Advanced"
   },
   {
     "section": "softwareUpdatesShell",
@@ -8660,6 +9141,16 @@
     "keywords": [],
     "parentLabel": "System & integrations",
     "description": "DMS and system updates"
+  },
+  {
+    "section": "updaterTerminalAdditionalParams",
+    "label": "Terminal additional parameters",
+    "tabIndex": 20,
+    "category": "Software updates",
+    "keywords": [],
+    "parentLabel": "System & integrations",
+    "conditionKey": "updaterCustomCommand",
+    "card": "Advanced"
   },
   {
     "section": "systemUpdaterCustomCommand",
@@ -9096,12 +9587,15 @@
     ]
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:24",
+    "section": "barWidgetOption:AppsDockOptions.qml:18",
     "label": "Active color",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects",
+    "conditionKey": "appsDockOptions18",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:46",
@@ -9109,7 +9603,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityColors"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:47",
@@ -9117,7 +9612,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityIconMotion",
+    "conditionKey": "islandOptions47",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:57",
@@ -9125,7 +9623,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySourceOverrides",
+    "conditionKey": "islandOptions57",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:55",
@@ -9133,7 +9634,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySourceOverrides",
+    "conditionKey": "islandOptions57",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:5",
@@ -9141,7 +9645,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:3",
@@ -9149,7 +9656,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions3",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:12",
@@ -9157,7 +9667,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClockTooltipTimezones"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:4",
@@ -9165,7 +9676,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
+    "optionFile": "KeyboardLayoutOptions.qml",
+    "target": "barWidgetKeyboardLayoutOverrides"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:10",
@@ -9173,7 +9685,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:1",
@@ -9181,7 +9694,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "PrivacyOptions.qml"
+    "optionFile": "PrivacyOptions.qml",
+    "target": "barWidgetPrivacy"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:41",
@@ -9189,7 +9703,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityAppearance"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:3",
@@ -9197,7 +9712,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitorAppearance"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:9",
@@ -9205,7 +9721,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusicArtworkShape",
+    "conditionKey": "musicOptions9",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:10",
@@ -9213,7 +9732,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusicVisualizer",
+    "conditionKey": "musicOptions9",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:18",
@@ -9221,7 +9743,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetTray",
+    "conditionKey": "islandOptions18",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:7",
@@ -9229,7 +9754,19 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray"
+  },
+  {
+    "section": "barWidgetOption:BarWidgetTab.qml:3",
+    "label": "Background",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BarWidgetTab.qml",
+    "target": "barWidgetGeneral",
+    "conditionKey": "barWidgetTab3",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:7",
@@ -9237,7 +9774,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetWidgetBackground"
   },
   {
     "section": "_tab_22",
@@ -9262,7 +9800,9 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:20",
@@ -9270,15 +9810,19 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetInteraction"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:16",
+    "section": "barWidgetOption:AppsDockOptions.qml:13",
     "label": "Brightness",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:5",
@@ -9286,7 +9830,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton",
+    "conditionKey": "launcherButtonOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:4",
@@ -9295,7 +9842,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions4"
+    "target": "islandWidgetHomeBrightnessDisplay",
+    "conditionKey": "islandOptions4",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:3",
@@ -9303,7 +9852,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "PrivacyOptions.qml"
+    "optionFile": "PrivacyOptions.qml",
+    "target": "barWidgetPrivacy"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:64",
@@ -9312,6 +9862,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetChargingPulse",
     "conditionKey": "batteryAutoPowerSaver"
   },
   {
@@ -9320,7 +9871,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetNotificationBadgeClearOnOpen"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:7",
@@ -9328,7 +9880,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:59",
@@ -9336,7 +9889,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySourceOverrides",
+    "conditionKey": "islandOptions57",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:24",
@@ -9344,7 +9900,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteClipboard"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:2",
@@ -9352,7 +9909,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivities"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:43",
@@ -9360,7 +9918,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetCompactColor"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:58",
@@ -9368,7 +9927,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySourceOverrides",
+    "conditionKey": "islandOptions57",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:1",
@@ -9377,15 +9939,19 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
+    "target": "batteryColorMode",
     "conditionKey": "batteryOptions1"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:14",
+    "section": "barWidgetOption:AppsDockOptions.qml:11",
     "label": "Color override",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions11",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:3",
@@ -9393,15 +9959,19 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton",
+    "conditionKey": "launcherButtonOptions3",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:23",
+    "section": "barWidgetOption:AppsDockOptions.qml:17",
     "label": "Colorize active",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:3",
@@ -9409,7 +9979,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:1",
@@ -9417,7 +9988,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDock",
+    "conditionKey": "appsDockOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:1",
@@ -9425,7 +9999,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:1",
@@ -9433,7 +10008,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
+    "optionFile": "KeyboardLayoutOptions.qml",
+    "target": "barWidgetKeyboardLayout",
+    "conditionKey": "keyboardLayoutOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:1",
@@ -9441,15 +10019,21 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
+    "optionFile": "RunningAppsOptions.qml",
+    "target": "barWidgetRunningApps",
+    "conditionKey": "runningAppsOptions1",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:17",
+    "section": "barWidgetOption:AppsDockOptions.qml:14",
     "label": "Contrast",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:6",
@@ -9457,7 +10041,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton",
+    "conditionKey": "launcherButtonOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:22",
@@ -9465,7 +10052,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteControlCenter"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:8",
@@ -9473,7 +10061,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions8",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:4",
@@ -9481,7 +10072,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
+    "optionFile": "RunningAppsOptions.qml",
+    "target": "barWidgetRunningApps"
   },
   {
     "section": "barWidgetOption:AppsDockOptions.qml:2",
@@ -9490,15 +10082,20 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "AppsDockOptions.qml",
-    "conditionKey": "appsDockOptions2"
+    "target": "barWidgetAppsDock",
+    "conditionKey": "appsDockOptions2",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:13",
+    "section": "barWidgetOption:AppsDockOptions.qml:10",
     "label": "Custom",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions10",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:2",
@@ -9506,15 +10103,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:20",
-    "label": "Custom command",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton",
+    "conditionKey": "launcherButtonOptions2",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:8",
@@ -9522,7 +10114,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock",
+    "conditionKey": "clockOptions8",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:26",
@@ -9530,7 +10125,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteDash"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:35",
@@ -9538,7 +10134,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetDashDefaultTab"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:34",
@@ -9546,7 +10143,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetDashTabs"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:9",
@@ -9554,7 +10152,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "clockDateFormat"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:12",
@@ -9562,7 +10161,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryOptions12",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:14",
@@ -9571,7 +10173,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions14",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:16",
@@ -9580,6 +10184,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced",
     "conditionKey": "blurredWallpaperLayer"
   },
   {
@@ -9588,7 +10193,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusicTitleDuration",
+    "conditionKey": "musicOptions12",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:5",
@@ -9596,7 +10204,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatteryDevices"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:1",
@@ -9604,7 +10213,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitor"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:65",
@@ -9612,7 +10222,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetNotificationExpand"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:44",
@@ -9620,7 +10231,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetExpandedColor"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:45",
@@ -9628,7 +10240,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetExpandedOpacity"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:30",
@@ -9636,7 +10249,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetInteractionMode"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:11",
@@ -9645,7 +10259,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "displayHyprland10Bit"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions11",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:18",
@@ -9654,6 +10270,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings",
     "conditionKey": "displayHyprland10Bit"
   },
   {
@@ -9663,7 +10280,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions14"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions14",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:21",
@@ -9672,7 +10291,8 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "islandOptions14"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions21"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:1",
@@ -9680,7 +10300,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:11",
@@ -9689,15 +10310,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:4",
-    "label": "Group by app",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions14",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:2",
@@ -9705,7 +10320,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
+    "optionFile": "RunningAppsOptions.qml",
+    "target": "barWidgetRunningApps"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:12",
@@ -9714,7 +10330,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions12",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:54",
@@ -9722,7 +10340,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetExcludedSources",
+    "conditionKey": "islandOptions54",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:33",
@@ -9730,7 +10351,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetHoverCloseDelay",
+    "conditionKey": "islandOptions33",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:NotificationButtonOptions.qml:1",
@@ -9738,7 +10362,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "NotificationButtonOptions.qml"
+    "optionFile": "NotificationButtonOptions.qml",
+    "target": "barWidgetNotificationButton"
   },
   {
     "section": "barWidgetOption:SystemUpdateOptions.qml:1",
@@ -9746,7 +10371,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemUpdateOptions.qml"
+    "optionFile": "SystemUpdateOptions.qml",
+    "target": "barWidgetSystemUpdate"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:13",
@@ -9755,7 +10381,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions14",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:1",
@@ -9763,7 +10391,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivities"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:31",
@@ -9771,15 +10400,21 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetInteraction",
+    "conditionKey": "islandOptions33",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:12",
+    "section": "barWidgetOption:AppsDockOptions.qml:9",
     "label": "Icon",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions9",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:1",
@@ -9787,7 +10422,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:49",
@@ -9795,7 +10431,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityIconMotionIntensity",
+    "conditionKey": "islandOptions49",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:48",
@@ -9803,15 +10442,19 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityIconMotionDuration",
+    "conditionKey": "islandOptions48",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:26",
+    "section": "barWidgetOption:AppsDockOptions.qml:20",
     "label": "Icon size",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:9",
@@ -9820,7 +10463,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions14",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:3",
@@ -9828,7 +10473,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:5",
@@ -9836,15 +10482,17 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:22",
+    "section": "barWidgetOption:AppsDockOptions.qml:16",
     "label": "Indicators",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:ControlCenterOptions.qml:2",
@@ -9852,7 +10500,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ControlCenterOptions.qml"
+    "optionFile": "ControlCenterOptions.qml",
+    "target": "barWidgetControlCenter"
   },
   {
     "section": "islandHomeLayout",
@@ -9889,7 +10538,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetMediaClockVisible"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:5",
@@ -9897,7 +10547,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitorAppearance"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:5",
@@ -9905,7 +10556,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock",
+    "conditionKey": "clockOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:3",
@@ -9913,7 +10567,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
+    "optionFile": "KeyboardLayoutOptions.qml",
+    "target": "barWidgetKeyboardLayoutOverrides"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:21",
@@ -9921,15 +10576,17 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteLauncher"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:10",
+    "section": "barWidgetOption:AppsDockOptions.qml:7",
     "label": "Launcher button",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:50",
@@ -9937,7 +10594,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetLiveActivities"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:4",
@@ -9945,7 +10603,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBattery"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:38",
@@ -9954,7 +10613,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions38"
+    "target": "islandWidgetMediaLyrics",
+    "conditionKey": "islandOptions38",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:4",
@@ -9963,15 +10624,18 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "MusicOptions.qml",
-    "conditionKey": "islandOptions38"
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions4",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:25",
+    "section": "barWidgetOption:AppsDockOptions.qml:19",
     "label": "Magnification",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:8",
@@ -9980,23 +10644,27 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions14",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:7",
+    "section": "barWidgetOption:AppsDockOptions.qml:4",
     "label": "Max pinned apps",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockOverflow"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:8",
+    "section": "barWidgetOption:AppsDockOptions.qml:5",
     "label": "Max running apps",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockOverflow"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:19",
@@ -10004,7 +10672,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetTray",
+    "conditionKey": "islandOptions19",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:8",
@@ -10012,7 +10683,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray",
+    "conditionKey": "systemTrayOptions8",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:13",
@@ -10020,7 +10694,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusicTitleWidth",
+    "conditionKey": "musicOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:27",
@@ -10028,7 +10705,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteMedia"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:15",
@@ -10036,7 +10714,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:2",
@@ -10044,7 +10723,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "PrivacyOptions.qml"
+    "optionFile": "PrivacyOptions.qml",
+    "target": "barWidgetPrivacy"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:13",
@@ -10052,7 +10732,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:20",
@@ -10060,7 +10743,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:67",
@@ -10068,7 +10752,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetMotion"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:15",
@@ -10077,7 +10762,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "displayHyprland10Bit"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions15",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:22",
@@ -10086,7 +10773,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "displayHyprland10Bit"
+    "target": "workspaceAdvanced",
+    "conditionKey": "workspaceSwitcherOptions22",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:6",
@@ -10094,7 +10783,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions6",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:5",
@@ -10102,7 +10794,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
+    "optionFile": "KeyboardLayoutOptions.qml",
+    "target": "barWidgetKeyboardLayoutOverrides",
+    "conditionKey": "keyboardLayoutOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:13",
@@ -10110,7 +10805,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClockTooltipTimezones",
+    "conditionKey": "clockOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:23",
@@ -10118,7 +10816,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteNotificationCenter"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:6",
@@ -10126,7 +10825,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:60",
@@ -10134,7 +10834,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetNotifications"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:7",
@@ -10142,7 +10843,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryOptions7",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:32",
@@ -10150,15 +10854,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:19",
-    "label": "Open with",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetHoverOpenDelay",
+    "conditionKey": "islandOptions33",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:2",
@@ -10166,15 +10865,28 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:6",
+    "section": "barWidgetOption:AppsDockOptions.qml:3",
     "label": "Overflow",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockOverflow"
+  },
+  {
+    "section": "barWidgetOption:BarWidgetTab.qml:2",
+    "label": "Overflow priority",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BarWidgetTab.qml",
+    "target": "barWidgetGeneral",
+    "conditionKey": "barWidgetTab2",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:4",
@@ -10182,7 +10894,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:56",
@@ -10190,7 +10903,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySourceOverrides",
+    "conditionKey": "islandOptions57",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:53",
@@ -10198,7 +10914,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitySlotLimit",
+    "conditionKey": "islandOptions54",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:42",
@@ -10206,7 +10925,21 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetPillShape",
+    "conditionKey": "islandOptions42",
+    "selects": "widget"
+  },
+  {
+    "section": "barWidgetOption:BarWidgetTab.qml:1",
+    "label": "Placement",
+    "tabIndex": 22,
+    "keywords": [],
+    "runtimeType": "barWidgetOption",
+    "optionFile": "BarWidgetTab.qml",
+    "target": "barWidgetGeneral",
+    "conditionKey": "barWidgetTab1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:37",
@@ -10214,7 +10947,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetMediaControls"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:51",
@@ -10222,7 +10956,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivitiesEnabled"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:13",
@@ -10231,6 +10966,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
+    "target": "batteryPopout",
     "conditionKey": "batteryOptions13"
   },
   {
@@ -10239,7 +10975,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitorAppearance"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:25",
@@ -10247,7 +10984,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRoutePowerMenu"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:15",
@@ -10256,6 +10994,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
+    "target": "batteryPopoutPowerStyle",
     "conditionKey": "batteryOptions15"
   },
   {
@@ -10264,7 +11003,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetActivityDuration",
+    "conditionKey": "islandOptions54",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:10",
@@ -10272,7 +11014,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:16",
@@ -10280,7 +11023,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:23",
@@ -10288,7 +11034,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced"
   },
   {
     "section": "barWidgetOption:PrivacyOptions.qml:4",
@@ -10296,7 +11043,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "PrivacyOptions.qml"
+    "optionFile": "PrivacyOptions.qml",
+    "target": "barWidgetPrivacy"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:39",
@@ -10305,7 +11053,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions38"
+    "target": "islandWidgetMediaScrollLyrics",
+    "conditionKey": "islandOptions39",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:7",
@@ -10313,7 +11063,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions7",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:2",
@@ -10322,7 +11075,8 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
-    "conditionKey": "islandOptions4"
+    "target": "barWidgetBattery",
+    "conditionKey": "batteryOptions2"
   },
   {
     "section": "barWidgetOption:ControlCenterOptions.qml:1",
@@ -10330,7 +11084,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ControlCenterOptions.qml"
+    "optionFile": "ControlCenterOptions.qml",
+    "target": "barWidgetControlCenterInteraction"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:14",
@@ -10338,7 +11093,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions8",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:5",
@@ -10346,7 +11104,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "RunningAppsOptions.qml"
+    "optionFile": "RunningAppsOptions.qml",
+    "target": "barWidgetRunningApps"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:15",
@@ -10354,7 +11113,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:4",
@@ -10362,15 +11122,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:5",
-    "label": "Separate pinned and running apps",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:3",
@@ -10378,7 +11131,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBattery"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:2",
@@ -10386,7 +11140,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitor",
+    "conditionKey": "systemMonitorOptions2",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:InputMethodOptions.qml:2",
@@ -10394,15 +11151,19 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "InputMethodOptions.qml"
+    "optionFile": "InputMethodOptions.qml",
+    "target": "barWidgetInputMethod",
+    "conditionKey": "inputMethodOptions2",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:11",
+    "section": "barWidgetOption:AppsDockOptions.qml:8",
     "label": "Show",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:17",
@@ -10411,7 +11172,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "mangoLayoutGapsMode"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions17",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:24",
@@ -10420,6 +11183,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceAdvanced",
     "conditionKey": "mangoLayoutGapsMode"
   },
   {
@@ -10428,7 +11192,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "FocusedWindowOptions.qml"
+    "optionFile": "FocusedWindowOptions.qml",
+    "target": "barWidgetFocusedWindow",
+    "conditionKey": "runningAppsOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:7",
@@ -10437,15 +11204,19 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "workspaceSwitcherOptions14"
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions7"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:9",
+    "section": "barWidgetOption:AppsDockOptions.qml:6",
     "label": "Show badge",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockOverflow",
+    "conditionKey": "appsDockOptions6",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:9",
@@ -10453,7 +11224,9 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:10",
@@ -10461,7 +11234,9 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:3",
@@ -10469,7 +11244,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "FocusedWindowOptions.qml"
+    "optionFile": "FocusedWindowOptions.qml",
+    "target": "barWidgetFocusedWindow",
+    "conditionKey": "runningAppsOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:InputMethodOptions.qml:3",
@@ -10477,7 +11255,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "InputMethodOptions.qml"
+    "optionFile": "InputMethodOptions.qml",
+    "target": "barWidgetInputMethod"
   },
   {
     "section": "barWidgetOption:KeyboardLayoutOptions.qml:2",
@@ -10485,7 +11264,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml"
+    "optionFile": "KeyboardLayoutOptions.qml",
+    "target": "barWidgetKeyboardLayout"
   },
   {
     "section": "barWidgetOption:InputMethodOptions.qml:1",
@@ -10493,7 +11273,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "InputMethodOptions.qml"
+    "optionFile": "InputMethodOptions.qml",
+    "target": "barWidgetInputMethod"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:10",
@@ -10502,7 +11283,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions10"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions10",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:17",
@@ -10511,7 +11294,8 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "islandOptions10"
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions17"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:6",
@@ -10519,7 +11303,9 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:8",
@@ -10527,15 +11313,9 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "BatteryOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:3",
-    "label": "Show running apps",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "BatteryOptions.qml",
+    "target": "barWidgetBatterySystem",
+    "conditionKey": "batteryAutoPowerSaver"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:12",
@@ -10544,7 +11324,9 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
-    "conditionKey": "islandOptions12"
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions12",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:19",
@@ -10553,7 +11335,8 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "WorkspaceSwitcherOptions.qml",
-    "conditionKey": "islandOptions12"
+    "target": "workspaceSettings",
+    "conditionKey": "workspaceSwitcherOptions19"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:3",
@@ -10561,7 +11344,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClock"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:2",
@@ -10569,7 +11353,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "FocusedWindowOptions.qml"
+    "optionFile": "FocusedWindowOptions.qml",
+    "target": "barWidgetFocusedWindow",
+    "conditionKey": "runningAppsOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:2",
@@ -10577,7 +11364,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray"
   },
   {
     "section": "barWidgetOption:FocusedWindowOptions.qml:4",
@@ -10585,7 +11373,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "FocusedWindowOptions.qml"
+    "optionFile": "FocusedWindowOptions.qml",
+    "target": "barWidgetFocusedWindow",
+    "conditionKey": "runningAppsOptions1",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:6",
@@ -10593,7 +11384,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetHomeCompactTight"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:2",
@@ -10601,15 +11393,21 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions3",
+    "selects": "widget"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:15",
+    "section": "barWidgetOption:AppsDockOptions.qml:12",
     "label": "Size offset",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "dockLauncher",
+    "conditionKey": "appsDockOptions11",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:LauncherButtonOptions.qml:4",
@@ -10617,7 +11415,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "LauncherButtonOptions.qml"
+    "optionFile": "LauncherButtonOptions.qml",
+    "target": "barWidgetLauncherButton",
+    "conditionKey": "launcherButtonOptions3",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:MusicOptions.qml:6",
@@ -10625,7 +11426,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic",
+    "conditionKey": "musicOptions7",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemUpdateOptions.qml:2",
@@ -10633,15 +11437,17 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemUpdateOptions.qml"
+    "optionFile": "SystemUpdateOptions.qml",
+    "target": "barWidgetSystemUpdate"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:27",
+    "section": "barWidgetOption:AppsDockOptions.qml:21",
     "label": "Spacing",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:68",
@@ -10649,7 +11455,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetSpringPreset"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:70",
@@ -10657,7 +11464,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetSpringDamping"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:71",
@@ -10665,7 +11473,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetSpringMass"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:69",
@@ -10673,7 +11482,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetSpringStiffness"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:5",
@@ -10681,7 +11491,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetHomeStatusContent",
+    "conditionKey": "islandOptions5",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:BatteryOptions.qml:14",
@@ -10690,6 +11503,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "BatteryOptions.qml",
+    "target": "batteryPopoutStyle",
     "conditionKey": "batteryOptions14"
   },
   {
@@ -10698,7 +11512,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusic"
   },
   {
     "section": "barWidgetOption:SystemMonitorOptions.qml:4",
@@ -10706,7 +11521,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemMonitorOptions.qml"
+    "optionFile": "SystemMonitorOptions.qml",
+    "target": "barWidgetSystemMonitorAppearance"
   },
   {
     "section": "barWidgetOption:WorkspaceSwitcherOptions.qml:2",
@@ -10714,7 +11530,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "WorkspaceSwitcherOptions.qml"
+    "optionFile": "WorkspaceSwitcherOptions.qml",
+    "target": "workspaceSettings"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:40",
@@ -10722,7 +11539,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetMediaAutoSwitch"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:9",
@@ -10730,7 +11548,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetTray",
+    "conditionKey": "islandOptions18",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:5",
@@ -10739,6 +11560,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray",
     "conditionKey": "systemTrayOptions5"
   },
   {
@@ -10748,6 +11570,7 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray",
     "conditionKey": "systemTrayOptions5"
   },
   {
@@ -10756,7 +11579,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "MusicOptions.qml"
+    "optionFile": "MusicOptions.qml",
+    "target": "barWidgetMusicTitle",
+    "conditionKey": "musicOptions11",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:ClockOptions.qml:11",
@@ -10764,15 +11590,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml"
-  },
-  {
-    "section": "barWidgetOption:AppsDockOptions.qml:18",
-    "label": "Trash",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "ClockOptions.qml",
+    "target": "barWidgetClockTooltipTimezones"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:4",
@@ -10780,7 +11599,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "trayIconTint"
   },
   {
     "section": "barWidgetOption:SystemTrayOptions.qml:1",
@@ -10788,7 +11608,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "SystemTrayOptions.qml"
+    "optionFile": "SystemTrayOptions.qml",
+    "target": "barWidgetTray"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:62",
@@ -10796,7 +11617,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetSystemOsd"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:61",
@@ -10804,15 +11626,17 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetNotificationPopups"
   },
   {
-    "section": "barWidgetOption:AppsDockOptions.qml:21",
+    "section": "barWidgetOption:AppsDockOptions.qml:15",
     "label": "Visual effects",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "AppsDockOptions.qml"
+    "optionFile": "AppsDockOptions.qml",
+    "target": "barWidgetAppsDockEffects"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:3",
@@ -10820,7 +11644,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetHomeVolumeDisplay",
+    "conditionKey": "islandOptions3",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:29",
@@ -10828,7 +11655,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteWallpaper"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:28",
@@ -10836,7 +11664,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetRouteWeather"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:63",
@@ -10844,7 +11673,8 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetWorkspaceOsd"
   },
   {
     "section": "barWidgetOption:IslandOptions.qml:8",
@@ -10852,7 +11682,10 @@
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml"
+    "optionFile": "IslandOptions.qml",
+    "target": "islandWidgetWorkspaces",
+    "conditionKey": "islandOptions13",
+    "selects": "widget"
   },
   {
     "section": "barWidgetOption:RunningAppsOptions.qml:3",
@@ -10861,7 +11694,8 @@
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "RunningAppsOptions.qml",
-    "conditionKey": "appsDockOptions2"
+    "target": "barWidgetRunningApps",
+    "conditionKey": "runningAppsOptions3"
   },
   {
     "section": "clipboardAdvanced",
@@ -10898,12 +11732,12 @@
     "tabIndex": 23,
     "category": "Clipboard",
     "keywords": [
-      "auto",
       "days"
     ],
     "parentLabel": "System & integrations",
     "card": "History",
     "context": [
+      "auto",
       "clear",
       "clipboard"
     ]
@@ -11182,6 +12016,51 @@
     "card": "Compositor"
   },
   {
+    "section": "displayOutputColorProfile",
+    "label": "Color Profile",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ]
+  },
+  {
+    "section": "displayOutputColorTemperature",
+    "label": "Color Temperature",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [
+      "celsius",
+      "fahrenheit",
+      "temp"
+    ],
+    "parentLabel": "Displays",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ]
+  },
+  {
+    "section": "displayHyprlandColorGamut",
+    "label": "Color gamut",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "conditionKey": "displayHyprland10Bit",
+    "card": "Compositor",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ]
+  },
+  {
     "section": "_tab_24",
     "label": "Configuration",
     "tabIndex": 24,
@@ -11226,6 +12105,16 @@
     "card": "Compositor"
   },
   {
+    "section": "displayHyprlandHdrToneMapping",
+    "label": "HDR tone mapping",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "conditionKey": "displayHyprland10Bit",
+    "card": "Compositor"
+  },
+  {
     "section": "displayNiriHotCorners",
     "label": "Hot corners",
     "tabIndex": 24,
@@ -11248,6 +12137,17 @@
     "category": "Configuration",
     "keywords": [],
     "parentLabel": "Displays",
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
+  },
+  {
+    "section": "displayNiriMaxBpc",
+    "label": "Max bits per channel",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "description": "Lower only if a mode fails for lack of bandwidth",
     "conditionKey": "blurredWallpaperLayer",
     "card": "Compositor"
   },
@@ -11296,6 +12196,16 @@
     "parentLabel": "Displays"
   },
   {
+    "section": "displayHyprlandSdrEotf",
+    "label": "SDR transfer function",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "conditionKey": "displayHyprland10Bit",
+    "card": "Compositor"
+  },
+  {
     "section": "displayOutputScale",
     "label": "Scale",
     "tabIndex": 24,
@@ -11323,6 +12233,38 @@
     "parentLabel": "Displays"
   },
   {
+    "section": "displayNiriDrmLease",
+    "label": "VR headset (DRM lease)",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "description": "Offers this monitor to VR apps instead of using it as a desktop display. Only needed when the headset isn't detected automatically.",
+    "conditionKey": "blurredWallpaperLayer",
+    "card": "Compositor"
+  },
+  {
+    "section": "displayOutputVrr",
+    "label": "Variable refresh rate",
+    "tabIndex": 24,
+    "category": "Configuration",
+    "keywords": [],
+    "parentLabel": "Displays"
+  },
+  {
+    "section": "nightModeAutoEnabled",
+    "label": "Automatic control",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "conditionKey": "nightModeAutoEnabled",
+    "context": [
+      "gamma",
+      "night"
+    ]
+  },
+  {
     "section": "displayContrast",
     "label": "Contrast",
     "tabIndex": 25,
@@ -11346,7 +12288,6 @@
     "keywords": [
       "celsius",
       "fahrenheit",
-      "gamma",
       "kelvin",
       "temp"
     ],
@@ -11355,8 +12296,20 @@
     "context": [
       "color",
       "day",
+      "gamma",
       "temperature"
     ]
+  },
+  {
+    "section": "nightModeExcludedApps",
+    "label": "Excluded apps",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "description": "Pause night mode while one of these apps has focus",
+    "conditionKey": "nightModeAutoEnabled",
+    "card": "Night mode exceptions"
   },
   {
     "section": "nightModeExcludeFullscreen",
@@ -11366,7 +12319,7 @@
     "keywords": [],
     "parentLabel": "Displays",
     "description": "Pause night mode while a fullscreen window has focus",
-    "conditionKey": "nightModeExcludeFullscreen",
+    "conditionKey": "nightModeAutoEnabled",
     "card": "Night mode exceptions"
   },
   {
@@ -11377,7 +12330,6 @@
     "keywords": [
       "blue light",
       "color temperature",
-      "gamma",
       "night light",
       "redshift",
       "washed out"
@@ -11387,6 +12339,7 @@
     "context": [
       "brightness",
       "display",
+      "gamma",
       "panel"
     ]
   },
@@ -11406,6 +12359,29 @@
     "description": "Night mode, gamma, contrast"
   },
   {
+    "section": "nightModeAutoMode",
+    "label": "Mode",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [],
+    "parentLabel": "Displays",
+    "conditionKey": "nightModeAutoMode",
+    "context": [
+      "gamma",
+      "location",
+      "night",
+      "time"
+    ]
+  },
+  {
+    "section": "nightModeEnabled",
+    "label": "Night mode",
+    "tabIndex": 25,
+    "category": "Gamma control",
+    "keywords": [],
+    "parentLabel": "Displays"
+  },
+  {
     "section": "nightModeExceptions",
     "label": "Night mode exceptions",
     "tabIndex": 25,
@@ -11413,16 +12389,15 @@
     "keywords": [
       "exceptions",
       "exclude",
-      "gamma",
       "ignore"
     ],
     "parentLabel": "Displays",
     "icon": "settings_night_sight",
-    "description": "Pause night mode while one of these apps has focus",
-    "conditionKey": "nightModeExcludeFullscreen",
+    "conditionKey": "nightModeAutoEnabled",
     "context": [
       "app",
       "fullscreen",
+      "gamma",
       "media",
       "mode",
       "night"
@@ -11437,15 +12412,15 @@
       "blue light",
       "celsius",
       "fahrenheit",
-      "gamma",
       "kelvin",
       "temp",
       "warm"
     ],
     "parentLabel": "Displays",
-    "conditionKey": "nightModeExcludeFullscreen",
+    "conditionKey": "nightModeAutoEnabled",
     "context": [
       "color",
+      "gamma",
       "night",
       "temperature"
     ]
@@ -11455,14 +12430,13 @@
     "label": "Transition duration",
     "tabIndex": 25,
     "category": "Gamma control",
-    "keywords": [
-      "gamma"
-    ],
+    "keywords": [],
     "parentLabel": "Displays",
     "conditionKey": "nightModeTransitionMinutes",
     "context": [
       "duration",
       "fade",
+      "gamma",
       "night",
       "transition"
     ]
@@ -11480,6 +12454,14 @@
     ],
     "parentLabel": "Displays",
     "description": "Which displays show the dock, popups, OSDs and wallpaper"
+  },
+  {
+    "section": "displayWidgetsNameMode",
+    "label": "Name format",
+    "tabIndex": 26,
+    "category": "Display assignment",
+    "keywords": [],
+    "parentLabel": "Displays"
   },
   {
     "section": "_hub_desktop_widgets",
@@ -11758,7 +12740,6 @@
     "tabIndex": 30,
     "category": "Region",
     "keywords": [
-      "auto",
       "city",
       "coordinates",
       "gps",
@@ -11769,6 +12750,7 @@
     "parentLabel": "Date, time & region",
     "icon": "location_on",
     "context": [
+      "auto",
       "location",
       "night",
       "weather"
@@ -12100,6 +13082,17 @@
     ]
   },
   {
+    "section": "muxCustomCommand",
+    "label": "Custom command",
+    "tabIndex": 32,
+    "category": "Multiplexers",
+    "keywords": [],
+    "parentLabel": "System & integrations",
+    "description": "The custom command used when attaching to sessions (receives the session name as the first argument)",
+    "conditionKey": "muxCustomCommand",
+    "card": "Terminal"
+  },
+  {
     "section": "muxGeneral",
     "label": "General",
     "tabIndex": 32,
@@ -12159,7 +13152,6 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "desktop_windows",
-    "description": "The custom command used when attaching to sessions (receives the session name as the first argument)",
     "context": [
       "command",
       "custom",
@@ -12200,6 +13192,38 @@
     ]
   },
   {
+    "section": "defaultAppArchiveManager",
+    "label": "Archive manager",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "archive",
+      "compress",
+      "tar",
+      "zip"
+    ],
+    "parentLabel": "Applications",
+    "card": "Utilities"
+  },
+  {
+    "section": "defaultAppCalendar",
+    "label": "Calendar",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "calendar",
+      "events",
+      "month",
+      "year"
+    ],
+    "parentLabel": "Applications",
+    "card": "Utilities",
+    "context": [
+      "date",
+      "day"
+    ]
+  },
+  {
     "section": "_tab_34",
     "label": "Default apps",
     "tabIndex": 34,
@@ -12235,6 +13259,34 @@
     ]
   },
   {
+    "section": "defaultAppFileManager",
+    "label": "File manager",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "directory",
+      "file",
+      "manager",
+      "sftp"
+    ],
+    "parentLabel": "Applications",
+    "card": "Utilities"
+  },
+  {
+    "section": "defaultAppImageViewer",
+    "label": "Image viewer",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "viewer"
+    ],
+    "parentLabel": "Applications",
+    "card": "Multimedia",
+    "context": [
+      "image"
+    ]
+  },
+  {
     "section": "defaultAppsInternet",
     "label": "Internet",
     "tabIndex": 34,
@@ -12247,6 +13299,34 @@
     ],
     "parentLabel": "Applications",
     "icon": "public"
+  },
+  {
+    "section": "defaultAppMail",
+    "label": "Mail",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "email",
+      "mail",
+      "mailto"
+    ],
+    "parentLabel": "Applications",
+    "card": "Internet"
+  },
+  {
+    "section": "defaultAppMaps",
+    "label": "Maps",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "geo",
+      "maps"
+    ],
+    "parentLabel": "Applications",
+    "card": "Internet",
+    "context": [
+      "location"
+    ]
   },
   {
     "section": "defaultAppsMultimedia",
@@ -12266,6 +13346,92 @@
     ]
   },
   {
+    "section": "defaultAppMusicPlayer",
+    "label": "Music player",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "player"
+    ],
+    "parentLabel": "Applications",
+    "card": "Multimedia",
+    "context": [
+      "audio",
+      "music"
+    ]
+  },
+  {
+    "section": "defaultAppPdfReader",
+    "label": "PDF reader",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "pdf",
+      "reader"
+    ],
+    "parentLabel": "Applications",
+    "card": "Documents"
+  },
+  {
+    "section": "defaultAppPresentation",
+    "label": "Presentation",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "office",
+      "powerpoint",
+      "ppt",
+      "presentation",
+      "slides"
+    ],
+    "parentLabel": "Applications",
+    "card": "Documents"
+  },
+  {
+    "section": "defaultAppSpreadsheet",
+    "label": "Spreadsheet",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "calc",
+      "csv",
+      "excel",
+      "office",
+      "spreadsheet"
+    ],
+    "parentLabel": "Applications",
+    "card": "Documents"
+  },
+  {
+    "section": "defaultAppTerminal",
+    "label": "Terminal",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "console",
+      "xdg-terminal-exec"
+    ],
+    "parentLabel": "Applications",
+    "card": "Utilities",
+    "context": [
+      "terminal"
+    ]
+  },
+  {
+    "section": "defaultAppTextEditor",
+    "label": "Text editor",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "editor"
+    ],
+    "parentLabel": "Applications",
+    "card": "Documents",
+    "context": [
+      "text"
+    ]
+  },
+  {
     "section": "defaultAppsUtilities",
     "label": "Utilities",
     "tabIndex": 34,
@@ -12282,6 +13448,48 @@
     "context": [
       "terminal"
     ]
+  },
+  {
+    "section": "defaultAppVideoPlayer",
+    "label": "Video player",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "player",
+      "video"
+    ],
+    "parentLabel": "Applications",
+    "card": "Multimedia"
+  },
+  {
+    "section": "defaultAppWebBrowser",
+    "label": "Web browser",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "browser",
+      "html",
+      "internet",
+      "links",
+      "web"
+    ],
+    "parentLabel": "Applications",
+    "card": "Internet"
+  },
+  {
+    "section": "defaultAppWordProcessor",
+    "label": "Word processor",
+    "tabIndex": 34,
+    "category": "Default apps",
+    "keywords": [
+      "docs",
+      "document",
+      "office",
+      "word",
+      "writer"
+    ],
+    "parentLabel": "Applications",
+    "card": "Documents"
   },
   {
     "section": "autostartAddEntry",
@@ -13616,13 +14824,13 @@
     "tabIndex": 37,
     "category": "System & integrations",
     "keywords": [
-      "corner",
       "snap",
       "stacking"
     ],
     "conditionKey": "umbrielTitleBarAlign",
     "card": "Tiling layout",
     "context": [
+      "corner",
       "drag",
       "edge",
       "umbriel"
@@ -14397,6 +15605,15 @@
     ]
   },
   {
+    "section": "wifiDeviceOverride",
+    "label": "Device",
+    "tabIndex": 40,
+    "category": "Wi-Fi",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "wifiDeviceOverride"
+  },
+  {
     "section": "networkSavedWifi",
     "label": "Saved networks",
     "tabIndex": 40,
@@ -14447,6 +15664,14 @@
       "network",
       "wifi"
     ]
+  },
+  {
+    "section": "wifiEnabled",
+    "label": "Wi-Fi",
+    "tabIndex": 40,
+    "category": "Wi-Fi",
+    "keywords": [],
+    "parentLabel": "Network"
   },
   {
     "section": "_tab_41",
@@ -14842,12 +16067,12 @@
     "category": "Dashboard",
     "keywords": [
       "dashboard",
-      "navigation",
-      "spacing"
+      "navigation"
     ],
     "parentLabel": "Bar",
     "card": "Tabs",
     "context": [
+      "spacing",
       "tabs"
     ]
   },
@@ -15528,6 +16753,26 @@
     "description": "Layouts, repeat rate, num lock"
   },
   {
+    "section": "keyboardKeymapFile",
+    "label": "Keymap file",
+    "tabIndex": 45,
+    "category": "Keyboard",
+    "keywords": [],
+    "parentLabel": "Input",
+    "description": "Absolute or ~/ path to a .xkb keymap file. Overrides layouts/variants above.",
+    "conditionKey": "keyboardKeymapFile",
+    "card": "Layouts"
+  },
+  {
+    "section": "keyboardLayouts",
+    "label": "Layouts",
+    "tabIndex": 45,
+    "category": "Keyboard",
+    "keywords": [],
+    "parentLabel": "Input",
+    "description": "Comma-separated list of layout names. Leave empty to use the system keyboard settings."
+  },
+  {
     "section": "keyboardLayoutsSettings",
     "label": "Layouts",
     "tabIndex": 45,
@@ -15539,11 +16784,19 @@
     ],
     "parentLabel": "Input",
     "icon": "keyboard",
-    "description": "Comma-separated list of layout names. Leave empty to use the system keyboard settings.",
     "context": [
       "input",
       "layout"
     ]
+  },
+  {
+    "section": "keyboardModel",
+    "label": "Model",
+    "tabIndex": 45,
+    "category": "Keyboard",
+    "keywords": [],
+    "parentLabel": "Input",
+    "card": "Layouts"
   },
   {
     "section": "keyboardNumlock",
@@ -15624,6 +16877,25 @@
       "layout",
       "switch"
     ]
+  },
+  {
+    "section": "keyboardVariants",
+    "label": "Variant",
+    "tabIndex": 45,
+    "category": "Keyboard",
+    "keywords": [],
+    "parentLabel": "Input",
+    "card": "Layouts"
+  },
+  {
+    "section": "keyboardXkbOptions",
+    "label": "XKB options",
+    "tabIndex": 45,
+    "category": "Keyboard",
+    "keywords": [],
+    "parentLabel": "Input",
+    "description": "Advanced comma-separated libxkbcommon options.",
+    "card": "Layouts"
   },
   {
     "section": "_tab_47",
@@ -15814,6 +17086,26 @@
     ]
   },
   {
+    "section": "matugenTemplateNeovimDarkHarmony",
+    "label": "Dark mode harmony",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "neovim",
+      "template"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "generateThemeAtStartup",
+    "card": "Matugen templates",
+    "context": [
+      "dark mode",
+      "matugen",
+      "night",
+      "terminal",
+      "tint"
+    ]
+  },
+  {
     "section": "matugenTemplateEmacs",
     "label": "Emacs",
     "tabIndex": 50,
@@ -15971,6 +17263,17 @@
     ]
   },
   {
+    "section": "terminalPaletteIntensity",
+    "label": "Intensity",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [],
+    "parentLabel": "Appearance",
+    "description": "How far terminal colors shift toward the wallpaper color",
+    "conditionKey": "terminalPaletteIntensity",
+    "card": "Portal & terminals"
+  },
+  {
     "section": "matugenTemplateKcolorscheme",
     "label": "KColorScheme",
     "tabIndex": 50,
@@ -15985,6 +17288,45 @@
     "card": "Matugen templates",
     "context": [
       "matugen"
+    ]
+  },
+  {
+    "section": "matugenTemplateNeovimLightBase",
+    "label": "Light mode base",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "light mode",
+      "neovim",
+      "template"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "generateThemeAtStartup",
+    "card": "Matugen templates",
+    "context": [
+      "day",
+      "matugen",
+      "terminal"
+    ]
+  },
+  {
+    "section": "matugenTemplateNeovimLightHarmony",
+    "label": "Light mode harmony",
+    "tabIndex": 50,
+    "category": "App theming",
+    "keywords": [
+      "light mode",
+      "neovim",
+      "template"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "generateThemeAtStartup",
+    "card": "Matugen templates",
+    "context": [
+      "day",
+      "matugen",
+      "terminal",
+      "tint"
     ]
   },
   {
@@ -16035,7 +17377,6 @@
       "alacritty",
       "foot",
       "ghostty",
-      "interface",
       "kitty",
       "override"
     ],
@@ -16044,6 +17385,7 @@
     "card": "Portal & terminals",
     "context": [
       "background",
+      "interface",
       "opacity",
       "style",
       "terminal",
@@ -16061,7 +17403,6 @@
     ],
     "parentLabel": "Appearance",
     "icon": "apps",
-    "description": "How far terminal colors shift toward the wallpaper color",
     "context": [
       "dark",
       "terminal"
@@ -16859,6 +18200,20 @@
     ]
   },
   {
+    "section": "m3ElevationCustomColor",
+    "label": "Custom color",
+    "tabIndex": 53,
+    "category": "Shadows",
+    "keywords": [],
+    "parentLabel": "Interface style",
+    "conditionKey": "m3ElevationCustomColor",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ]
+  },
+  {
     "section": "barShadowDirectionManual",
     "label": "Direction",
     "tabIndex": 53,
@@ -16878,6 +18233,22 @@
     "parentLabel": "Interface style",
     "conditionKey": "barShadowColor",
     "card": "Bar",
+    "selects": "bar"
+  },
+  {
+    "section": "barShadowIntensity",
+    "label": "Intensity",
+    "tabIndex": 53,
+    "category": "Shadows",
+    "keywords": [],
+    "parentLabel": "Interface style",
+    "conditionKey": "barShadowColor",
+    "card": "Bar",
+    "context": [
+      "blur",
+      "radius",
+      "shadow"
+    ],
     "selects": "bar"
   },
   {
@@ -16955,6 +18326,17 @@
     ]
   },
   {
+    "section": "barShadowOpacity",
+    "label": "Opacity",
+    "tabIndex": 53,
+    "category": "Shadows",
+    "keywords": [],
+    "parentLabel": "Interface style",
+    "conditionKey": "barShadowColor",
+    "card": "Bar",
+    "selects": "bar"
+  },
+  {
     "section": "m3ElevationOpacity",
     "label": "Opacity",
     "tabIndex": 53,
@@ -16968,6 +18350,21 @@
       "opacity",
       "shadow",
       "transparency"
+    ]
+  },
+  {
+    "section": "barShadowOverride",
+    "label": "Override",
+    "tabIndex": 53,
+    "category": "Shadows",
+    "keywords": [],
+    "parentLabel": "Interface style",
+    "conditionKey": "barShadow",
+    "card": "Bar",
+    "context": [
+      "custom",
+      "override",
+      "shadow"
     ]
   },
   {
@@ -17019,21 +18416,6 @@
       "material",
       "opacity",
       "shadow"
-    ]
-  },
-  {
-    "section": "barWidgetGeneral",
-    "label": "Widget settings",
-    "tabIndex": 54,
-    "category": "Widget settings",
-    "keywords": [
-      "transparent"
-    ],
-    "parentLabel": "Bar",
-    "context": [
-      "background",
-      "pill",
-      "widget"
     ]
   },
   {
@@ -17220,8 +18602,7 @@
     "tabIndex": 57,
     "category": "Apps & widgets",
     "keywords": [
-      "apps",
-      "remove"
+      "apps"
     ],
     "parentLabel": "Dock",
     "icon": "widgets",
@@ -17232,7 +18613,38 @@
       "dock",
       "modules",
       "order",
+      "remove",
       "widgets"
+    ],
+    "selects": "dock"
+  },
+  {
+    "section": "dockWidgetExpansion",
+    "label": "Open widgets",
+    "tabIndex": 57,
+    "category": "Apps & widgets",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockPlacement",
+    "context": [
+      "components",
+      "modules"
+    ],
+    "selects": "dock"
+  },
+  {
+    "section": "dockActiveColor",
+    "label": "Active color",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockActiveColor",
+    "card": "Visual effects",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
     ],
     "selects": "dock"
   },
@@ -17288,6 +18700,33 @@
     "selects": "dock"
   },
   {
+    "section": "dockBorderColor",
+    "label": "Color",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockBorderColor",
+    "card": "Border",
+    "context": [
+      "colour",
+      "hue",
+      "tint"
+    ],
+    "selects": "dock"
+  },
+  {
+    "section": "dockColorizeActive",
+    "label": "Colorize active",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockActiveColor",
+    "card": "Visual effects",
+    "selects": "dock"
+  },
+  {
     "section": "dockIconSize",
     "label": "Icon size",
     "tabIndex": 58,
@@ -17302,6 +18741,28 @@
       "scale",
       "size"
     ],
+    "selects": "dock"
+  },
+  {
+    "section": "dockIndicatorStyle",
+    "label": "Indicator style",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockActiveColor",
+    "card": "Visual effects",
+    "selects": "dock"
+  },
+  {
+    "section": "dockIndicators",
+    "label": "Indicators",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockActiveColor",
+    "card": "Visual effects",
     "selects": "dock"
   },
   {
@@ -17343,12 +18804,22 @@
     "selects": "dock"
   },
   {
+    "section": "dockBorderOpacity",
+    "label": "Opacity",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockBorderColor",
+    "card": "Border",
+    "selects": "dock"
+  },
+  {
     "section": "dockOpacity",
     "label": "Opacity",
     "tabIndex": 58,
     "category": "Appearance",
     "keywords": [
-      "interface",
       "override"
     ],
     "parentLabel": "Dock",
@@ -17356,6 +18827,7 @@
     "card": "Surface",
     "context": [
       "dock",
+      "interface",
       "opacity",
       "style",
       "transparency"
@@ -17367,15 +18839,14 @@
     "label": "Padding",
     "tabIndex": 58,
     "category": "Appearance",
-    "keywords": [
-      "spacing"
-    ],
+    "keywords": [],
     "parentLabel": "Dock",
     "conditionKey": "dockPlacement",
     "card": "Size",
     "context": [
       "dock",
-      "padding"
+      "padding",
+      "spacing"
     ],
     "selects": "dock"
   },
@@ -17423,8 +18894,7 @@
     "tabIndex": 58,
     "category": "Appearance",
     "keywords": [
-      "margin",
-      "spacing"
+      "margin"
     ],
     "parentLabel": "Dock",
     "icon": "photo_size_select_large",
@@ -17434,6 +18904,7 @@
       "icon",
       "padding",
       "size",
+      "spacing",
       "thickness"
     ],
     "selects": "dock"
@@ -17445,8 +18916,7 @@
     "category": "Appearance",
     "keywords": [
       "margin",
-      "margins",
-      "spacing"
+      "margins"
     ],
     "parentLabel": "Dock",
     "conditionKey": "dockPlacement",
@@ -17457,6 +18927,7 @@
       "gaps",
       "icon",
       "padding",
+      "spacing",
       "widget"
     ],
     "selects": "dock"
@@ -17503,6 +18974,17 @@
     "selects": "dock"
   },
   {
+    "section": "dockBorderThickness",
+    "label": "Thickness",
+    "tabIndex": 58,
+    "category": "Appearance",
+    "keywords": [],
+    "parentLabel": "Dock",
+    "conditionKey": "dockBorderColor",
+    "card": "Border",
+    "selects": "dock"
+  },
+  {
     "section": "dockVisualEffects",
     "label": "Visual effects",
     "tabIndex": 58,
@@ -17516,7 +18998,7 @@
     ],
     "parentLabel": "Dock",
     "icon": "auto_awesome",
-    "conditionKey": "dockVisualEffects",
+    "conditionKey": "dockActiveColor",
     "context": [
       "dock"
     ],
@@ -19392,6 +20874,21 @@
     ]
   },
   {
+    "section": "materialWallpaperPreset",
+    "label": "Style",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [
+      "shapes"
+    ],
+    "parentLabel": "Appearance",
+    "conditionKey": "materialWallpaperPreset",
+    "context": [
+      "material",
+      "preset"
+    ]
+  },
+  {
     "section": "wallpaperTransition",
     "label": "Transition",
     "tabIndex": 71,
@@ -19423,6 +20920,23 @@
       "duration",
       "speed",
       "transition"
+    ]
+  },
+  {
+    "section": "perMonitorWallpaperReset",
+    "label": "Use default wallpaper",
+    "tabIndex": 71,
+    "category": "Wallpapers",
+    "keywords": [],
+    "parentLabel": "Appearance",
+    "conditionKey": "perMonitorWallpaperReset",
+    "card": "Wallpaper",
+    "context": [
+      "background",
+      "bg",
+      "desktop",
+      "image",
+      "picture"
     ]
   },
   {
@@ -20081,6 +21595,85 @@
     ]
   },
   {
+    "section": "tailscaleAllowLanAccess",
+    "label": "Allow LAN access",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "description": "Reach local network devices while using an exit node",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Exit node"
+  },
+  {
+    "section": "tailscaleAllowIncoming",
+    "label": "Allow incoming connections",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
+    "section": "tailscaleExitNode",
+    "label": "Exit node",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess"
+  },
+  {
+    "section": "tailscaleHostname",
+    "label": "Hostname",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
+    "section": "tailscaleRunSsh",
+    "label": "Run Tailscale SSH server",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
+    "section": "tailscaleAdvertiseExitNode",
+    "label": "Run as exit node",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Exit node"
+  },
+  {
+    "section": "tailscaleStatus",
+    "label": "Status",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess"
+  },
+  {
+    "section": "tailscaleAdvertiseRoutes",
+    "label": "Subnet routes",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
     "section": "_tab_80",
     "label": "Tailscale",
     "tabIndex": 80,
@@ -20110,6 +21703,53 @@
     "context": [
       "login"
     ]
+  },
+  {
+    "section": "tailscaleAcceptDns",
+    "label": "Use Tailscale DNS settings",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
+    "section": "tailscaleAcceptRoutes",
+    "label": "Use Tailscale subnets",
+    "tabIndex": 80,
+    "category": "Tailscale",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "tailscaleAllowLanAccess",
+    "card": "Settings"
+  },
+  {
+    "section": "hotspotBand",
+    "label": "Band",
+    "tabIndex": 82,
+    "category": "Hotspot",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "hotspotBand"
+  },
+  {
+    "section": "hotspotDevice",
+    "label": "Device",
+    "tabIndex": 82,
+    "category": "Hotspot",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "hotspotBand"
+  },
+  {
+    "section": "hotspotHidden",
+    "label": "Hidden",
+    "tabIndex": 82,
+    "category": "Hotspot",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "hotspotHidden"
   },
   {
     "section": "_tab_82",
@@ -20145,6 +21785,15 @@
       "security",
       "wifi"
     ]
+  },
+  {
+    "section": "hotspotSecurity",
+    "label": "Security",
+    "tabIndex": 82,
+    "category": "Hotspot",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "hotspotHidden"
   },
   {
     "section": "_tab_84",
@@ -20231,7 +21880,6 @@
       "frame",
       "menus",
       "rows",
-      "spacing",
       "spacious"
     ],
     "context": [
@@ -20241,7 +21889,8 @@
       "dock",
       "island",
       "padding",
-      "size"
+      "size",
+      "spacing"
     ]
   },
   {
@@ -20772,6 +22421,37 @@
     "description": "Status, zones and rules"
   },
   {
+    "section": "firewallDefaultIncoming",
+    "label": "Incoming traffic",
+    "tabIndex": 92,
+    "category": "Firewall",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "firewallDefaultIncoming",
+    "card": "Defaults"
+  },
+  {
+    "section": "firewallDefaultOutgoing",
+    "label": "Outgoing traffic",
+    "tabIndex": 92,
+    "category": "Firewall",
+    "keywords": [],
+    "parentLabel": "Network",
+    "conditionKey": "firewallDefaultIncoming",
+    "card": "Defaults"
+  },
+  {
+    "section": "firewallShowAllZones",
+    "label": "Show all zones",
+    "tabIndex": 92,
+    "category": "Firewall",
+    "keywords": [],
+    "parentLabel": "Network",
+    "description": "Also list zones no interface uses",
+    "conditionKey": "firewallShowAllZones",
+    "card": "Zones"
+  },
+  {
     "section": "networkFirewall",
     "label": "Status",
     "tabIndex": 92,
@@ -20990,8 +22670,7 @@
       "archive",
       "delete",
       "install",
-      "manage",
-      "remove"
+      "manage"
     ],
     "parentLabel": "Appearance",
     "context": [
@@ -21004,6 +22683,7 @@
       "look",
       "mode",
       "preview",
+      "remove",
       "style",
       "system",
       "theme"
@@ -21168,8 +22848,7 @@
       "delete",
       "install",
       "manage",
-      "pointer",
-      "remove"
+      "pointer"
     ],
     "parentLabel": "Appearance",
     "conditionKey": "cursorHideAfterInactive",
@@ -21181,6 +22860,7 @@
       "look",
       "mouse",
       "preview",
+      "remove",
       "style",
       "theme"
     ]

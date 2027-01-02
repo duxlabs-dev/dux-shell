@@ -538,6 +538,7 @@ Item {
                     })
 
                 SettingsSliderRow {
+                    settingKey: "barHoverPopoutDelay"
                     visible: hoverPopoutsCard.checked && hoverPopoutsCard.blockedReason === ""
                     text: I18n.tr("Open delay")
                     resetStore: bar
@@ -732,6 +733,7 @@ Item {
                     }
 
                     SettingsDropdownRow {
+                        settingKey: "barScrollYBehavior"
                         text: I18n.tr("Vertical", "bar scroll wheel vertical axis label")
                         resetStore: bar
                         resetKeys: ["scrollYBehavior"]
@@ -747,6 +749,7 @@ Item {
                     }
 
                     SettingsDropdownRow {
+                        settingKey: "barScrollXBehavior"
                         text: I18n.tr("Horizontal", "bar scroll wheel horizontal axis label")
                         resetStore: bar
                         resetKeys: ["scrollXBehavior"]
@@ -1009,6 +1012,7 @@ Item {
                     }
 
                     SettingsToggleRow {
+                        settingKey: "barPopupGapsAuto"
                         text: I18n.tr("Auto popup gaps")
                         description: I18n.tr("Gap between the bar and its popouts follows edge spacing", "bar auto popup gaps toggle description")
                         tags: ["popup", "gaps", "auto"]
@@ -1020,6 +1024,7 @@ Item {
                     }
 
                     SettingsSliderRow {
+                        settingKey: "barPopupGapsManual"
                         visible: !dankBarTab.popupGapsZeroed && !(bar.selectedBarConfig?.popupGapsAuto ?? true)
                         text: I18n.tr("Gap size")
                         tags: ["popup", "gaps", "size"]

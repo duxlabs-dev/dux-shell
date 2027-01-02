@@ -146,7 +146,7 @@ Singleton {
     property string selectedUsername: ""
     property string selectedUserTitle: ""
 
-    // `where` is a SettingsData.locateBarWidget result.
+    // `where` is a place: barId, section, index.
     function selectBarWidget(widgetId, where) {
         const widget = BarWidgetCatalog.get(widgetId);
         selectedBarId = where.barId;

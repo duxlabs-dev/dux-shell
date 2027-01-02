@@ -55,7 +55,7 @@ Column {
             settingKey: "batteryColorMode"
             tags: ["battery", "color", "primary", "level", "low", "charging", "theme", "icon", "meter", "indicator", "accent", "green", "red"]
             text: I18n.tr("Color", "battery bar widget: how the battery is colored")
-            visible: (BatteryService.batteryAvailable || BatteryService.hasPeripherals) && !(root.page?.dockHosted ?? false)
+            visible: (BatteryService.batteryAvailable || BatteryService.hasPeripherals) && !root.page.dockHosted
             resetStore: root.barStore
             resetKeys: ["batteryColorMode"]
             model: [I18n.tr("Primary", "battery settings: color option, accent color, red when low, green while charging"), I18n.tr("Theme", "battery settings: theme accent indicator colors"), I18n.tr("Low and charging", "battery settings: red when low, green while charging"), I18n.tr("Level", "battery settings: charge level indicator colors")]
@@ -101,11 +101,12 @@ Column {
         title: I18n.tr("Entries", "battery bar widget: ordered list of batteries and devices shown in the bar")
 
         BatteryDeviceEditor {
+            settingKey: "barWidgetBatterySystem"
             saved: root.page.value("batteryDevices")
             devices: BatteryService.peripheralDevices
             onEntriesEdited: entries => root.page.set("batteryDevices", entries)
 
-            systemDetails: Component {
+            systemDetails: Component { // search: BatteryService.batteryAvailable
                 Column {
                     width: parent.width
                     spacing: Theme.spacingXS

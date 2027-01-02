@@ -33,6 +33,7 @@ Item {
                 iconName: "keyboard"
 
                 SettingsTextFieldRow {
+                    settingKey: "keyboardLayouts"
                     resetKeys: ["keyboardLayouts"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Layouts", "noun plural, keyboard layouts card title and field label")
@@ -83,6 +84,7 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "keyboardXkbOptions"
                     resetKeys: ["keyboardOptions"]
                     leftIconName: "tune"
                     text: I18n.tr("XKB options")
@@ -93,6 +95,7 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "keyboardVariants"
                     resetKeys: ["keyboardVariants"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Variant", "noun, xkb keyboard layout variant field label")
@@ -102,6 +105,7 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "keyboardModel"
                     resetKeys: ["keyboardModel"]
                     leftIconName: "keyboard"
                     text: I18n.tr("Model", "noun, hardware model of keyboard, display or printer")
@@ -111,6 +115,7 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "keyboardKeymapFile"
                     visible: CompositorService.isNiri || CompositorService.isHyprland
                     resetKeys: ["keyboardKeymapFile"]
                     leftIconName: "description"

@@ -505,10 +505,12 @@ Item {
         }
 
         SettingsDeferred {
-            when: root.source === "builtin"
+            when: root.source === "builtin" // search: root.materialWallpaper
 
             SettingsCard {
                 SettingsRow {
+                    settingKey: "materialWallpaperPreset"
+                    tags: ["material", "preset", "shapes"]
                     title: I18n.tr("Style")
                     subtitle: I18n.tr("Shapes use the %1 theme's colors", "Material seed card status, %1 is a theme name").arg(Theme.currentThemeLabel)
                     modified: root.materialWallpaper && root.materialPreset !== Art.defaultPreset
@@ -950,6 +952,7 @@ Item {
                 }
 
                 SettingsRow {
+                    settingKey: "perMonitorWallpaperReset"
                     visible: root.perMonitor
                     title: I18n.tr("Use default wallpaper", "inherit the global wallpaper on this display")
                     DButton {

@@ -197,12 +197,14 @@ Item {
                 tags: ["dock", "indicator", "running", "active", "colorize", "highlight"]
 
                 SettingsToggleRow {
+                    settingKey: "dockIndicators"
                     text: I18n.tr("Indicators")
                     checked: !dock.appsValue("appsDockHideIndicators")
                     onToggled: checked => dock.setAppsOption("appsDockHideIndicators", !checked)
                 }
 
                 SettingsButtonGroupRow {
+                    settingKey: "dockIndicatorStyle"
                     resetStore: dock
                     resetKeys: ["indicatorStyle"]
                     text: I18n.tr("Indicator style")
@@ -218,12 +220,14 @@ Item {
                 }
 
                 SettingsToggleRow {
+                    settingKey: "dockColorizeActive"
                     text: I18n.tr("Colorize active")
                     checked: dock.appsValue("appsDockColorizeActive")
                     onToggled: checked => dock.setAppsOption("appsDockColorizeActive", checked)
                 }
 
                 ColorDropdownRow {
+                    settingKey: "dockActiveColor"
                     resetStore: dock.apps
                     resetKeys: ["appsDockActiveColorMode"]
                     text: I18n.tr("Active color")
@@ -263,6 +267,7 @@ Item {
                 onToggled: checked => dock.setOption("borderEnabled", checked)
 
                 SettingsButtonGroupRow {
+                    settingKey: "dockBorderColor"
                     resetStore: dock
                     resetKeys: ["borderColor"]
                     readonly property var colors: ["surfaceText", "secondary", "primary"]
@@ -281,6 +286,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "dockBorderOpacity"
                     resetStore: dock
                     resetKeys: ["borderOpacity"]
                     text: I18n.tr("Opacity")
@@ -291,6 +297,7 @@ Item {
                 }
 
                 SettingsSliderRow {
+                    settingKey: "dockBorderThickness"
                     resetStore: dock
                     resetKeys: ["borderThickness"]
                     text: I18n.tr("Thickness", "slider label, border or outline width in pixels")

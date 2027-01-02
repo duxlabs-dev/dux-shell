@@ -264,6 +264,7 @@ Item {
 
             SettingsDropdownRow {
                 id: incomingRow
+                settingKey: "firewallDefaultIncoming"
                 text: I18n.tr("Incoming traffic", "firewall tab, incoming traffic coming into the local network")
                 options: [FirewallService.actionLabel("allow"), FirewallService.actionLabel("drop"), FirewallService.actionLabel("reject")]
                 optionValues: ["allow", "drop", "reject"]
@@ -280,6 +281,7 @@ Item {
 
             SettingsDropdownRow {
                 id: outgoingRow
+                settingKey: "firewallDefaultOutgoing"
                 text: I18n.tr("Outgoing traffic", "firewall tab, traffic going out from the pc to the internet")
                 options: [FirewallService.actionLabel("allow"), FirewallService.actionLabel("drop"), FirewallService.actionLabel("reject")]
                 optionValues: ["allow", "drop", "reject"]
@@ -338,6 +340,7 @@ Item {
             }
 
             SettingsToggleRow {
+                settingKey: "firewallShowAllZones"
                 text: I18n.tr("Show all zones", "firewall tab visibility setting")
                 description: I18n.tr("Also list zones no interface uses", "firewall tab visibility setting")
                 checked: root.showAllZones

@@ -50,6 +50,7 @@ Item {
                 }
 
                 SettingsTextFieldRow {
+                    settingKey: "muxCustomCommand"
                     resetKeys: ["muxCustomCommand"]
                     leftIconName: "terminal"
                     text: I18n.tr("Custom command")

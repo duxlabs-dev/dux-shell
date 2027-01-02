@@ -265,7 +265,8 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    visible: hotspotCard.showForm && hotspotCard.extended
+                    settingKey: "hotspotSecurity"
+                    visible: hotspotCard.showForm && hotspotCard.extended // search: !NetworkService.hotspotConfigured && hotspotCard.extended
                     text: I18n.tr("Security", "noun, settings page name and wifi security type label")
                     currentValue: hotspotCard.security === "sae" ? "WPA3" : (hotspotCard.security === "wpa-psk" ? "WPA2" : I18n.tr("Open", "network security type", true))
                     options: [I18n.tr("Open", "network security type", true), "WPA2", "WPA3"]
@@ -307,7 +308,8 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    visible: hotspotCard.showForm
+                    settingKey: "hotspotDevice"
+                    visible: hotspotCard.showForm // search: !NetworkService.hotspotConfigured
                     text: I18n.tr("Device", "hotspot WiFi device field label")
                     currentValue: hotspotCard.device || I18n.tr("Auto", "hotspot device or band option")
                     options: {
@@ -318,7 +320,8 @@ Item {
                 }
 
                 SettingsDropdownRow {
-                    visible: hotspotCard.showForm
+                    settingKey: "hotspotBand"
+                    visible: hotspotCard.showForm // search: !NetworkService.hotspotConfigured
                     text: I18n.tr("Band", "hotspot WiFi band field label")
                     currentValue: hotspotCard.bandLabel(hotspotCard.band)
                     options: [I18n.tr("Auto", "hotspot device or band option"), I18n.tr("2.4 GHz", "hotspot WiFi band option"), I18n.tr("5 GHz", "hotspot WiFi band option")]
@@ -353,7 +356,8 @@ Item {
                 }
 
                 SettingsToggleRow {
-                    visible: hotspotCard.showForm && hotspotCard.extended
+                    settingKey: "hotspotHidden"
+                    visible: hotspotCard.showForm && hotspotCard.extended // search: !NetworkService.hotspotConfigured && hotspotCard.extended
                     text: I18n.tr("Hidden", "adjective, wifi network with hidden name")
                     checked: hotspotCard.hidden
                     onToggled: checked => hotspotCard.hidden = checked

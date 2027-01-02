@@ -15,43 +15,43 @@ Column {
     spacing: Theme.spacingL
 
     IslandHomeCard {
-        store: widgetStore
+        store: root.widgetStore
         hosted: true
         keyPrefix: "islandWidget"
         parentModal: root.page?.parentModal ?? null
     }
 
     IslandWidgetsCard {
-        store: widgetStore
+        store: root.widgetStore
         hosted: true
         keyPrefix: "islandWidget"
     }
 
     IslandBehaviorCard {
-        store: widgetStore
+        store: root.widgetStore
         hosted: true
         docked: true
         keyPrefix: "islandWidget"
     }
 
     IslandAppearanceCard {
-        store: widgetStore
+        store: root.widgetStore
         hosted: true
         keyPrefix: "islandWidget"
     }
 
     IslandActivitiesCard {
-        store: widgetStore
+        store: root.widgetStore
         keyPrefix: "islandWidget"
     }
 
     IslandNotificationsCard {
-        store: widgetStore
+        store: root.widgetStore
         keyPrefix: "islandWidget"
     }
 
     IslandMotionCard {
-        store: widgetStore
+        store: root.widgetStore
         keyPrefix: "islandWidget"
     }
 }

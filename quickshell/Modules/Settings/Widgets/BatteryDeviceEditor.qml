@@ -17,6 +17,21 @@ SettingsReorderList {
     readonly property var rows: BatteryDevices.editorRows(saved, devices)
     readonly property var emptyRow: BatteryDevices.editorRow("", null, null)
     property string expandedId: ""
+    // The key of the system entry's options. Settings search opens what it targets by setting `expanded`
+    property string settingKey: ""
+    readonly property bool collapsible: true
+    property bool expanded: false
+
+    onExpandedChanged: {
+        if (expanded !== (expandedId === BatteryDevices.SYSTEM_ID))
+            expandedId = expanded ? BatteryDevices.SYSTEM_ID : "";
+    }
+    onExpandedIdChanged: expanded = expandedId === BatteryDevices.SYSTEM_ID
+
+    SettingsSearchRegistration {
+        target: root
+        settingKey: root.settingKey
+    }
     readonly property string lowOnlyLabel: I18n.tr("Only when low", "battery bar widget: show the entry only at or below the low threshold")
 
     signal entriesEdited(var entries)
@@ -57,6 +72,7 @@ SettingsReorderList {
         readonly property bool detailed: !system || BatteryService.batteryAvailable
 
         reorderList: root
+        highlighted: system && root.settingKey !== "" && SettingsSearchService.highlightSection === root.settingKey
         clickable: true
         title: system ? (BatteryService.batteryAvailable ? I18n.tr("Battery", "battery bar widget: the laptop battery entry") : I18n.tr("Power", "battery bar widget: power icon entry on a desktop without battery")) : entry.name || I18n.tr("Device", "battery bar widget: peripheral without a name")
         subtitle: entry.present ? "" : I18n.tr("Not connected", "battery bar widget: saved device that is not connected")

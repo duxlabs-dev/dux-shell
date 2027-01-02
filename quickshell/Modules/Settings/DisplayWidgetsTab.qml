@@ -132,6 +132,7 @@ Item {
 
                 SettingsButtonGroupRow {
                     id: displayModeGroup
+                    settingKey: "displayWidgetsNameMode"
                     readonly property bool modelMode: SettingsData.displayNameMode === "model"
                     text: I18n.tr("Name format")
                     model: [I18n.tr("Name"), I18n.tr("Model")]
