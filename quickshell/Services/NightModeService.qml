@@ -37,6 +37,16 @@ Singleton {
     property int gammaHighTemp: gammaState?.config?.HighTemp ?? 0
     property bool gammaAdjustAvailable: gammaControlAvailable && DMSService.apiVersion >= 34
 
+    // gamma_size 0 outputs are skipped by the core, so a successful enable
+    // does not mean the ramp was applied.
+    function _allOutputsGammaRefused(state) {
+        const outputs = state?.outputs ?? [];
+        const refused = state?.gammaRefused ?? [];
+        if (outputs.length === 0 || refused.length === 0)
+            return false;
+        return outputs.every(name => refused.includes(name));
+    }
+
     function _setNightModeEnabled(enabled, fromUser, onComplete) {
         if (!gammaControlAvailable) {
             if (fromUser && enabled)
@@ -61,6 +71,8 @@ Singleton {
                 return;
             }
             ToastService.dismissCategory("night-mode");
+            if (enabled && fromUser && _allOutputsGammaRefused(gammaState))
+                ToastService.showWarning(I18n.tr("Night mode failed: DMS gamma control not available"), "", "", "night-mode");
             if (onComplete)
                 onComplete(true);
         });
