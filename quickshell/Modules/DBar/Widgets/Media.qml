@@ -157,7 +157,7 @@ BasePill {
         width: root.badgeSize
         height: root.badgeSize
         radius: Theme.cornerRadiusXS
-        color: root.hasCoverArt ? "transparent" : Theme.chipSurfaceNested
+        color: root.hasCoverArt ? "transparent" : (root.notchBlackoutActive ? Theme.notchSubtleFill : Theme.chipSurfaceNested)
         visible: root.showCoverSlot
 
         Image {
@@ -178,6 +178,7 @@ BasePill {
         AudioVisualization {
             enabled: root.surfaceLive
             anchors.fill: parent
+            barColor: root.defaultAccentColor
             visible: root.visualizerEnabled
         }
 
@@ -185,7 +186,7 @@ BasePill {
             anchors.fill: parent
             name: "music_note"
             size: parent.width
-            color: Theme.primary
+            color: root.defaultAccentColor
             visible: !root.visualizerEnabled
         }
     }
@@ -211,6 +212,8 @@ BasePill {
                 return checked ? Theme.cornerRadiusFull : Theme.cornerRadiusS;
             }
             variant: "filled"
+            containerColor: root.defaultAccentColor
+            contentColor: root.defaultOnAccentColor
             round: false
         }
     }
@@ -231,7 +234,7 @@ BasePill {
             anchors.fill: parent
             name: "music_note"
             size: parent.width
-            color: Theme.primary
+            color: root.defaultAccentColor
         }
     }
 
@@ -239,13 +242,13 @@ BasePill {
         width: Theme.iconSize * root.contentScale
         height: width
         radius: Theme.cornerRadiusS
-        color: Theme.primary
+        color: root.defaultAccentColor
 
         DIcon {
             anchors.centerIn: parent
             name: "play_arrow"
             size: 14 * root.contentScale
-            color: Theme.onPrimary
+            color: root.defaultOnAccentColor
         }
     }
 
@@ -258,7 +261,7 @@ BasePill {
             anchors.centerIn: parent
             name: parent.iconName
             size: 12 * root.contentScale
-            color: Theme.widgetIconColor
+            color: root.defaultIconColor
         }
     }
 

@@ -67,7 +67,7 @@ QtObject {
         if (kind === "bar" && record)
             SettingsData.recordBarInteraction(screen, config?.id);
         const position = config?.position ?? 0;
-        const spacing = config?.spacing ?? 4;
+        const spacing = host?.effectiveSpacing ?? (config?.spacing ?? 4);
         const triggerWidth = width ?? (visual ? (isVertical ? visual.height : visual.width) : item.visualWidth ?? item.width);
         return {
             trigger: SettingsData.getPopupTriggerPosition(point, screen, thickness, triggerWidth, spacing, position, config),

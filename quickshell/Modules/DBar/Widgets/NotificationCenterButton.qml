@@ -27,14 +27,14 @@ BasePill {
                 anchors.centerIn: parent
                 name: SessionData.doNotDisturb ? "notifications_off" : "notifications"
                 size: Theme.barIconSize(root.barThickness, -Theme.spacingXS, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                color: SessionData.doNotDisturb || root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+                color: SessionData.doNotDisturb || root.isActive ? root.defaultActiveIconColor : root.defaultIconColor
             }
 
             Rectangle {
                 width: NotificationMetrics.unreadDotSize
                 height: width
                 radius: width / 2
-                color: Theme.error
+                color: root.defaultErrorColor
                 anchors.right: notifIcon.right
                 anchors.top: notifIcon.top
                 visible: root.hasUnread

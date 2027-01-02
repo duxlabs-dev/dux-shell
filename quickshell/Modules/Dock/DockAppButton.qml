@@ -232,7 +232,7 @@ Item {
         text: root.windowTitle || root.tooltipText
         elide: Text.ElideRight
         maximumLineCount: 1
-        color: Theme.surfaceText
+        color: root.dockApps?.surfaceTextColor ?? Theme.surfaceText
         font.pixelSize: Theme.fontSizeSmall
     }
 
@@ -623,7 +623,7 @@ Item {
                 sourceComponent: DIcon {
                     size: actualIconSize
                     name: "sports_esports"
-                    color: Theme.surfaceText
+                    color: root.dockApps?.surfaceTextColor ?? Theme.surfaceText
                     opacity: root.isMinimized ? 0.4 : 1
                     smoothTransform: root.iconLoadScale > 1
                 }
@@ -697,7 +697,7 @@ Item {
                         return Math.max(2, actualIconSize * 0.05);
                     }
                     radius: height / 2
-                    color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
+                    color: !appData ? "transparent" : (dotFocused ? (root.dockApps?.accentColor ?? Theme.primary) : (root.dockApps?.secondaryTextColor ?? Theme.surfaceTextSecondary))
 
                     Behavior on width {
                         enabled: root.dockApps?.surfaceContext?.live ?? true
@@ -764,7 +764,7 @@ Item {
                     }
                     height: dotFocused ? baseHeight * 3 : baseHeight
                     radius: width / 2
-                    color: !appData ? "transparent" : (dotFocused ? Theme.primary : Theme.surfaceTextSecondary)
+                    color: !appData ? "transparent" : (dotFocused ? (root.dockApps?.accentColor ?? Theme.primary) : (root.dockApps?.secondaryTextColor ?? Theme.surfaceTextSecondary))
 
                     Behavior on height {
                         enabled: root.dockApps?.surfaceContext?.live ?? true

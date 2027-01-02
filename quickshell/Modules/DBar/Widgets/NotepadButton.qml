@@ -99,7 +99,7 @@ BasePill {
                 anchors.centerIn: parent
                 name: "assignment"
                 size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+                color: root.isActive ? root.defaultActiveIconColor : root.defaultIconColor
             }
         }
     }

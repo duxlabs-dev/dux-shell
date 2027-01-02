@@ -24,6 +24,7 @@ Item {
     property real widgetThickness: 30
     property real barThickness: 48
     property real barSpacing: 4
+    property bool notchBlackoutActive: false
     property var barConfig: null
     property var blurBarWindow: null
     property string pluginId: ""
@@ -59,8 +60,13 @@ Item {
     property string pillIcon: ""
     property string pillText: ""
     property bool pillActive: false
-    property color pillIconColor: pillActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
-    property color pillTextColor: pillActive ? Theme.widgetActiveTextColor : Theme.widgetTextColor
+    property color pillIconColor: pillActive ? (notchBlackoutActive ? Theme.notchWidgetActiveIconColor : Theme.widgetActiveIconColor) : (notchBlackoutActive ? Theme.notchWidgetIconColor : Theme.widgetIconColor)
+    property color pillTextColor: pillActive ? (notchBlackoutActive ? Theme.notchWidgetActiveTextColor : Theme.widgetActiveTextColor) : (notchBlackoutActive ? Theme.notchWidgetTextColor : Theme.widgetTextColor)
+    readonly property color pillSurfaceText: notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
+    readonly property color pillSurfaceVariantText: notchBlackoutActive ? Theme.notchSurfaceVariantText : Theme.surfaceVariantText
+    readonly property color pillPrimary: notchBlackoutActive ? Theme.notchPrimary : Theme.primary
+    readonly property color pillSecondary: notchBlackoutActive ? Theme.notchSecondary : Theme.secondary
+    readonly property color pillError: notchBlackoutActive ? Theme.notchError : Theme.error
     property bool pillSpinning: false
     property Component popoutContent: null
     property real popoutWidth: 400
@@ -249,7 +255,7 @@ Item {
                     visible: pillItem.hasIcon
                     name: root.pillIcon
                     size: pillItem.effectiveIconSize
-                    color: pillItem.draggingOver ? Theme.primary : root.pillIconColor
+                    color: pillItem.draggingOver ? root.pillPrimary : root.pillIconColor
 
                     RotationAnimator on rotation {
                         from: 0
@@ -267,7 +273,7 @@ Item {
                 StyledText {
                     visible: pillItem.hasText
                     text: root.pillText
-                    color: pillItem.draggingOver ? Theme.primary : root.pillTextColor
+                    color: pillItem.draggingOver ? root.pillPrimary : root.pillTextColor
                     font.pixelSize: root.textSize
                     font.weight: Font.Medium
                     horizontalAlignment: Text.AlignHCenter
@@ -301,6 +307,7 @@ Item {
         widgetThickness: root.widgetThickness
         barThickness: root.barThickness
         barSpacing: root.barSpacing
+        notchBlackoutActive: root.notchBlackoutActive
         barConfig: root.barConfig
         blurBarWindow: root.blurBarWindow
         content: root.effectiveHorizontalPill
@@ -336,6 +343,7 @@ Item {
         widgetThickness: root.widgetThickness
         barThickness: root.barThickness
         barSpacing: root.barSpacing
+        notchBlackoutActive: root.notchBlackoutActive
         barConfig: root.barConfig
         blurBarWindow: root.blurBarWindow
         content: root.effectiveVerticalPill

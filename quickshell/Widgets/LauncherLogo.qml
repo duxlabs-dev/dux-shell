@@ -16,6 +16,8 @@ Item {
     property real size: Theme.iconSize
     property real appsIconSize: size
     property color appsIconColor: Theme.widgetIconColor
+    property color surfaceColor: Theme.surfaceText
+    property color accentColor: Theme.primary
     property string colorOverride: ""
     property real brightness: 0.5
     property real contrast: 1
@@ -32,9 +34,9 @@ Item {
     readonly property string resolvedColor: {
         switch (colorOverride) {
         case "primary":
-            return Theme.primary;
+            return accentColor;
         case "surface":
-            return Theme.surfaceText;
+            return surfaceColor;
         default:
             return colorOverride;
         }
@@ -91,11 +93,12 @@ Item {
     }
 
     SystemLogo {
+        id: systemLogo
         visible: root.resolvedMode === "os"
         anchors.centerIn: parent
         width: root.size
         height: root.size
-        colorOverride: root.resolvedColor
+        colorOverride: root.resolvedColor !== "" ? root.resolvedColor : (systemLogo.useNerdFont && root.surfaceColor !== Theme.surfaceText ? root.surfaceColor : "")
         brightnessOverride: root.brightness
         contrastOverride: root.contrast
         loadScale: root.loadScale

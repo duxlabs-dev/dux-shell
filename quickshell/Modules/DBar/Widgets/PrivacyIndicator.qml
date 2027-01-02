@@ -60,7 +60,7 @@ BasePill {
                             anchors.centerIn: parent
                             name: modelData
                             size: Theme.iconSizeSmall
-                            color: Theme.widgetIconColor
+                            color: root.defaultIconColor
                         }
                     }
                 }
@@ -86,7 +86,7 @@ BasePill {
                             return "mic";
                         }
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.microphoneActive ? Theme.error : Theme.widgetIconColor
+                        color: PrivacyService.microphoneActive ? root.defaultErrorColor : root.defaultIconColor
                         filled: PrivacyService.microphoneActive
                         anchors.centerIn: parent
                     }
@@ -101,7 +101,7 @@ BasePill {
                     DIcon {
                         name: "camera_video"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.cameraActive ? Theme.error : Theme.widgetIconColor
+                        color: PrivacyService.cameraActive ? root.defaultErrorColor : root.defaultIconColor
                         filled: PrivacyService.cameraActive
                         anchors.centerIn: parent
                     }
@@ -110,7 +110,7 @@ BasePill {
                         width: BarMetrics.indicatorDot
                         height: BarMetrics.indicatorDot
                         radius: Theme.cornerRadiusFull
-                        color: Theme.error
+                        color: root.defaultErrorColor
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.rightMargin: -Theme.spacingXXS
@@ -128,7 +128,7 @@ BasePill {
                     DIcon {
                         name: "screen_share"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.widgetIconColor
+                        color: PrivacyService.screensharingActive ? root.defaultWarningColor : root.defaultIconColor
                         filled: PrivacyService.screensharingActive
                         anchors.centerIn: parent
                     }
@@ -155,7 +155,7 @@ BasePill {
                             return "mic";
                         }
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.microphoneActive ? Theme.error : Theme.widgetIconColor
+                        color: PrivacyService.microphoneActive ? root.defaultErrorColor : root.defaultIconColor
                         filled: PrivacyService.microphoneActive
                         anchors.centerIn: parent
                     }
@@ -170,7 +170,7 @@ BasePill {
                     DIcon {
                         name: "camera_video"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.cameraActive ? Theme.error : Theme.widgetIconColor
+                        color: PrivacyService.cameraActive ? root.defaultErrorColor : root.defaultIconColor
                         filled: PrivacyService.cameraActive
                         anchors.centerIn: parent
                     }
@@ -179,7 +179,7 @@ BasePill {
                         width: BarMetrics.indicatorDot
                         height: BarMetrics.indicatorDot
                         radius: Theme.cornerRadiusFull
-                        color: Theme.error
+                        color: root.defaultErrorColor
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.rightMargin: -Theme.spacingXXS
@@ -197,7 +197,7 @@ BasePill {
                     DIcon {
                         name: "screen_share"
                         size: Theme.iconSizeSmall
-                        color: PrivacyService.screensharingActive ? Theme.warning : Theme.widgetIconColor
+                        color: PrivacyService.screensharingActive ? root.defaultWarningColor : root.defaultIconColor
                         filled: PrivacyService.screensharingActive
                         anchors.centerIn: parent
                     }
@@ -225,7 +225,7 @@ BasePill {
             anchors.centerIn: parent
             text: PrivacyService.getPrivacySummary()
             font.pixelSize: Theme.barTextSize(barThickness, barConfig?.fontScale, barConfig?.maximizeWidgetText)
-            color: root.contentColor
+            color: Theme.surfaceText
         }
 
         Rectangle {

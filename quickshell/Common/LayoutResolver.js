@@ -246,13 +246,17 @@ function resolveScreen(inputs, screen, options) {
         const place = (input, rowOffset) => {
             const config = input.config;
             const kind = isIsland(config) ? "island" : frameHosted && !config.useOverlayLayer ? "frame" : "bar";
-            const spacing = frameStyled || config.attachToScreenEdge || (input.flattened && !options.effectiveFrameEnabled) ? 0 : config.spacing ?? 4;
-            const thickness = kind === "island" ? input.islandThickness : frameStyled ? Math.round(Math.round(options.frameBarSize * (screen.scale || 1)) / (screen.scale || 1)) : input.barThickness + spacing + (config.bottomGap ?? 0);
-            const paintedThickness = thickness + (kind !== "island" && !frameStyled ? input.wingSize ?? 0 : 0);
+            const notchBlackout = !frameStyled && edge === "top" && kind !== "island" && !!input.notchBlackout && rowOffset < (options.notchHeight ?? 0);
+            const spacing = frameStyled || notchBlackout || config.attachToScreenEdge || (input.flattened && !options.effectiveFrameEnabled) ? 0 : config.spacing ?? 4;
+            const barThickness = notchBlackout && input.notchBlackoutThickness > 0 ? input.notchBlackoutThickness : input.barThickness;
+            const wingSize = notchBlackout && input.notchBlackoutWingSize !== undefined ? input.notchBlackoutWingSize : (input.wingSize ?? 0);
+            const popupThickness = notchBlackout && input.notchBlackoutThickness > 0 ? input.notchBlackoutThickness : input.popupThickness;
+            const thickness = kind === "island" ? input.islandThickness : frameStyled ? Math.round(Math.round(options.frameBarSize * (screen.scale || 1)) / (screen.scale || 1)) : barThickness + spacing + (config.bottomGap ?? 0);
+            const paintedThickness = thickness + (kind !== "island" && !frameStyled ? wingSize : 0);
             const reserves = kind === "island" ? !(input.islandFloating ?? config.islandFloating) : config.visible !== false && (!config.autoHide || frameStyled);
             const reserved = kind === "island" ? Math.min(thickness, input.islandReserve) : thickness;
             // Keeps windows below the notch even when the bar is thinner.
-            const floor = edge === "top" && kind !== "island" && reserves && config.avoidNotch !== false && rowOffset < (options.notchHeight ?? 0) ? Math.ceil(options.notchHeight) : 0;
+            const floor = edge === "top" && kind !== "island" && reserves && (config.avoidNotch !== false || notchBlackout) && rowOffset < (options.notchHeight ?? 0) ? Math.ceil(options.notchHeight) : 0;
             const contribution = reserves ? Math.max(0, Math.max(rowOffset + reserved, floor) - reservation) : 0;
             notchFloor = Math.max(notchFloor, floor);
             instances.push({
@@ -267,6 +271,9 @@ function resolveScreen(inputs, screen, options) {
                 rowThickness: paintedThickness,
                 rowOffset,
                 spacing,
+                notchBlackout,
+                wingSize,
+                popupThickness,
                 reservation: contribution,
                 notchFloor: floor
             });
@@ -380,9 +387,10 @@ function adjacentInfo(layout, config, defaults, includeAutoHide) {
                 return sum + instance.rowThickness;
             if (other.visible === false || (other.autoHide && !includeAutoHide))
                 return sum;
-            const spacing = option(other, "spacing", defaults, 4);
+            const spacing = instance.notchBlackout ? 0 : option(other, "spacing", defaults, 4);
             const gap = option(other, "popupGapsAuto", defaults, true) ? Math.max(4, spacing) : option(other, "popupGapsManual", defaults, 4);
-            return sum + input.popupThickness + spacing + Math.max(-gap, layout.frameStyled ? 0 : other.bottomGap ?? 0) + gap;
+            const popupThickness = instance.popupThickness ?? input.popupThickness;
+            return sum + popupThickness + spacing + Math.max(-gap, layout.frameStyled ? 0 : other.bottomGap ?? 0) + gap;
         }, 0);
     }
     return result;

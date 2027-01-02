@@ -62,7 +62,7 @@ BasePill {
                 DIcon {
                     name: "keyboard"
                     size: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: root.defaultIconColor
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: root.showIcon
                 }
@@ -85,7 +85,7 @@ BasePill {
                 DIcon {
                     name: "keyboard"
                     size: Theme.barIconSize(root.barThickness, undefined, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: root.defaultIconColor
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.showIcon
                 }

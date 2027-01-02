@@ -109,6 +109,7 @@ Item {
             sectionSpacing: root.inOverflow ? 0 : root.sectionContext.widgetSpacing
             segmentRole: root.inOverflow ? "solo" : root.sectionContext.roleAt(root.occurrenceOrder)
             blurBarWindow: root.inOverflow ? null : root.sectionContext.blurBarWindow
+            notchBlackoutActive: !root.inOverflow && root.sectionContext.notchBlackoutActive
             isLeftBarEdge: !root.inOverflow && !isInColumn && section === "left" && root.sectionContext.edgeIsScreenEdge
             isRightBarEdge: !root.inOverflow && !isInColumn && section === "right" && root.sectionContext.edgeIsScreenEdge
             isTopBarEdge: !root.inOverflow && isInColumn && section === "left" && root.sectionContext.edgeIsScreenEdge

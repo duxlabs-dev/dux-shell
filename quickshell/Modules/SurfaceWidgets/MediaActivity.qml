@@ -14,6 +14,7 @@ BasePill {
         MediaActivityFace {
             mediaModel: source
             widgetData: root.widgetData
+            foreground: root.notchBlackoutActive ? Theme.notchSurfaceText : Theme.surfaceText
             dense: true
             isVertical: root.isVerticalOrientation
             contentScale: root.surfaceContext?.kind === "dock" ? root.widgetThickness / 40 : 1

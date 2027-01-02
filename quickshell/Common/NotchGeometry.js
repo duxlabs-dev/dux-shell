@@ -8,6 +8,7 @@ const panels = [
         height: 1964,
         notchWidth: 368,
         notchHeight: 63,
+        notchRows: 74,
         bottomRadius: 20,
         joinRadius: 10
     },
@@ -16,6 +17,7 @@ const panels = [
         height: 2234,
         notchWidth: 368,
         notchHeight: 63,
+        notchRows: 74,
         bottomRadius: 20,
         joinRadius: 10
     },
@@ -24,6 +26,7 @@ const panels = [
         height: 1664,
         notchWidth: 310,
         notchHeight: 58,
+        notchRows: 64,
         bottomRadius: 20,
         joinRadius: 9
     },
@@ -32,6 +35,7 @@ const panels = [
         height: 1864,
         notchWidth: 308,
         notchHeight: 55,
+        notchRows: 64,
         bottomRadius: 17,
         joinRadius: 9
     }
@@ -62,6 +66,7 @@ function cutout(compatible, logicalWidth, logicalHeight, scale, panel) {
             start: panel.x / scale,
             end: (panel.x + panel.width) / scale,
             height: (panel.y + panel.height) / scale,
+            bandHeight: (panel.notchRows > 0 ? panel.notchRows : (panel.y + panel.height)) / scale,
             bottomRadius: panel.bottomRadius / scale,
             joinRadius: panel.joinRadius / scale
         };
@@ -76,6 +81,7 @@ function cutout(compatible, logicalWidth, logicalHeight, scale, panel) {
         start: logicalWidth / 2 - half,
         end: logicalWidth / 2 + half,
         height: entry.notchHeight / scale,
+        bandHeight: (entry.notchRows > 0 ? entry.notchRows : entry.notchHeight) / scale,
         bottomRadius: entry.bottomRadius / scale,
         joinRadius: entry.joinRadius / scale
     };

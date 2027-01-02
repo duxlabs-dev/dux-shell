@@ -138,7 +138,7 @@ Item {
         visible: itemData.type === "separator"
         width: strip.isVertical ? strip.iconSize * 0.5 : 2
         height: strip.isVertical ? 2 : strip.iconSize * 0.5
-        color: Theme.outlineHeavy
+        color: strip.notchBlackoutActive ? Theme.notchOutline : Theme.outlineHeavy
         radius: 1
         anchors.centerIn: parent
     }
@@ -169,6 +169,7 @@ Item {
 
         DockOverflowButton {
             options: delegateItem.strip.options
+            iconColor: delegateItem.strip.surfaceTextColor
             actualIconSize: delegateItem.strip.iconSize * (delegateItem.strip.options.iconSizePercentage ?? 100) / 100
             overflowCount: delegateItem.itemData.overflowCount || 0
             overflowExpanded: delegateItem.strip.overflowExpanded

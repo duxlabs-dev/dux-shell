@@ -93,7 +93,7 @@ Item {
                 visible: parent.iconPath === "" || trashIcon.status !== Image.Ready
                 name: "delete"
                 size: actualIconSize - 8
-                color: TrashService.isEmpty ? Theme.surfaceText : Theme.primary
+                color: TrashService.isEmpty ? (root.dockApps?.surfaceTextColor ?? Theme.surfaceText) : (root.dockApps?.accentColor ?? Theme.primary)
                 smoothTransform: root.iconLoadScale > 1
             }
         }

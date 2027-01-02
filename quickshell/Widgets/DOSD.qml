@@ -196,9 +196,11 @@ Item {
                 continue;
             if (!SettingsData.barConfigCoversScreen(bc, screen))
                 continue;
+            const instance = ShellLayout.forConfig(screen, bc.id);
+            const blackout = instance?.notchBlackout ?? false;
             const innerPadding = bc.innerPadding ?? (defaultBar?.innerPadding ?? SettingsData.barInnerPaddingDefault);
-            const thickness = Theme.barThickness(innerPadding, dpr);
-            const spacing = bc.spacing ?? (defaultBar?.spacing ?? 4);
+            const thickness = (blackout && instance.popupThickness > 0) ? instance.popupThickness : Theme.barThickness(innerPadding, dpr);
+            const spacing = blackout ? instance.spacing : (bc.spacing ?? (defaultBar?.spacing ?? 4));
             const bottomGap = framed ? 0 : (bc.bottomGap ?? (defaultBar?.bottomGap ?? 0));
             const offset = thickness + spacing + bottomGap;
             switch (bc.position ?? SettingsData.Position.Top) {

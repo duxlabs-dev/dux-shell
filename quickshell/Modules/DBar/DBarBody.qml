@@ -6,6 +6,7 @@ import qs.Modules.DIsland
 import qs.Modules.SurfaceWidgets
 import qs.Services
 import qs.Widgets
+import "../../Common/NotchMenubar.js" as NotchMenubar
 
 Item {
     id: barWindow
@@ -250,7 +251,7 @@ Item {
         const point = context?.screenPoint(clickItem, clickX, clickY) ?? null;
         if (popout?.setTriggerPosition && point) {
             const thickness = context.thickness;
-            const spacing = barConfig?.spacing ?? 4;
+            const spacing = barWindow.effectiveSpacing;
             const position = barConfig?.position ?? 0;
             const trigger = SettingsData.getPopupTriggerPosition(point, screen, thickness, 1, spacing, position, barConfig);
             popout.setTriggerPosition(trigger.x, trigger.y, trigger.width, "center", screen, position, thickness, spacing, barConfig, clickItem);
@@ -817,9 +818,14 @@ Item {
 
     readonly property bool isVertical: axis.isVertical
 
-    readonly property color _hostSurface: SettingsData.barSurfaceColor(barConfig)
+    readonly property var _rawScreenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top ? DMSService.notchCutout(screen, _dpr) : null
+    readonly property bool notchBlackoutActive: (layoutInstance?.notchBlackout ?? false) && !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
+    readonly property bool notchTopCornersActive: notchBlackoutActive && NotchMenubar.cornersActive(barConfig, _rawScreenNotch)
+    readonly property real notchCornerRadius: notchTopCornersActive ? NotchMenubar.cornerRadius(barConfig, _dpr) : 0
+
+    readonly property color _hostSurface: notchBlackoutActive ? Theme.notchSurface : SettingsData.barSurfaceColor(barConfig)
     readonly property string _barId: barConfig?.id ?? "default"
-    readonly property real _backgroundAlpha: SettingsData.barTransparency(barConfig)
+    readonly property real _backgroundAlpha: notchBlackoutActive ? 1.0 : SettingsData.barTransparency(barConfig)
     readonly property color _bgColor: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? Theme.frameSurfaceColor : Theme.withAlpha(_hostSurface, _backgroundAlpha)
     readonly property real _dpr: CompositorService.getScreenScale(barWindow.screen)
 
@@ -833,7 +839,7 @@ Item {
     readonly property real _wingR: BarMetrics.gothRadius(renderBarConfig)
 
     // Shadow buffer: extra window space for shadow to render beyond bar bounds
-    readonly property bool _shadowActive: Theme.elevationEnabled && (typeof SettingsData !== "undefined" ? (SettingsData.barElevationEnabled ?? true) : false)
+    readonly property bool _shadowActive: !notchBlackoutActive && Theme.elevationEnabled && (typeof SettingsData !== "undefined" ? (SettingsData.barElevationEnabled ?? true) : false)
     readonly property real _shadowBuffer: {
         if (!_shadowActive)
             return 0;
@@ -864,12 +870,12 @@ Item {
         shouldHideForWindows = CompositorService.windowsHideBar(screenName, barConfig?.position ?? 0, barWindow.effectiveBarThickness + (barConfig?.spacing ?? 4), barWindow.screen?.width ?? 0, barWindow.screen?.height ?? 0);
     }
 
-    readonly property bool edgeAttached: (barConfig?.attachToScreenEdge ?? false) && !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
-    readonly property string barLengthMode: isIsland || (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? "full" : (barConfig?.barLengthMode ?? "full")
+    readonly property bool edgeAttached: (notchBlackoutActive || (barConfig?.attachToScreenEdge ?? false)) && !(FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome)
+    readonly property string barLengthMode: isIsland || notchBlackoutActive || (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? "full" : (barConfig?.barLengthMode ?? "full")
     readonly property bool fitToWidgets: barLengthMode === "fit"
-    readonly property bool spansEdge: barLengthMode === "full" && ((FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) || (barConfig?.barLengthPadding ?? 0) <= 0)
+    readonly property bool spansEdge: barLengthMode === "full" && (notchBlackoutActive || (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) || (barConfig?.barLengthPadding ?? 0) <= 0)
     property bool _fitSettled: false
-    property real effectiveSpacing: isIsland || (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? 0 : ((edgeAttached || (flattenForMaximizedWindow && hasMaximizedToplevel)) ? 0 : (barConfig?.spacing ?? 4))
+    property real effectiveSpacing: isIsland || notchBlackoutActive || (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? 0 : ((edgeAttached || (flattenForMaximizedWindow && hasMaximizedToplevel)) ? 0 : (barConfig?.spacing ?? 4))
 
     property real renderedSpacing: effectiveSpacing
     readonly property real surfaceSpacing: Math.max(effectiveSpacing, renderedSpacing)
@@ -884,8 +890,10 @@ Item {
     }
 
     readonly property int notificationCount: NotificationService.notifications.length
-    readonly property real effectiveBarThickness: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? SettingsData.frameBarSize : Theme.barThickness(barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, _dpr)
+    readonly property real effectiveBarThickness: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? SettingsData.frameBarSize : notchBlackoutActive ? NotchMenubar.thickness(barConfig, _rawScreenNotch, _dpr) : Theme.barThickness(barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, _dpr)
     readonly property real effectiveBarLengthPadding: {
+        if (notchBlackoutActive)
+            return 0;
         if (barLengthMode === "percent") {
             const percent = Math.min(100, Math.max(10, barConfig?.barLengthPercent ?? 80));
             return fittedAvailableLength * (1 - percent / 100) / 2;
@@ -931,7 +939,7 @@ Item {
         onTriggered: barWindow._fitSettled = true
     }
     readonly property bool effectiveOpenOnOverview: (FrameTransitionState.effectiveFrameEnabled && usesFrameBarChrome) ? SettingsData.frameShowOnOverview : (barConfig?.openOnOverview ?? false)
-    readonly property real widgetThickness: Theme.barWidgetThickness(barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, _dpr)
+    readonly property real widgetThickness: notchBlackoutActive ? NotchMenubar.widgetThickness(effectiveBarThickness, Theme.barWidgetThickness(barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, _dpr), _dpr) : Theme.barWidgetThickness(barConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, _dpr)
 
     readonly property bool hasAdjacentTopBar: isVertical && ShellLayout.adjacentBar(screen, "top", barConfig) !== null
     readonly property bool hasAdjacentBottomBar: isVertical && ShellLayout.adjacentBar(screen, "bottom", barConfig) !== null
@@ -941,12 +949,13 @@ Item {
     readonly property real taskbarStartInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "top" : "left")
     readonly property real taskbarEndInset: SettingsData.taskbarInsetForEdge(screen, isVertical ? "bottom" : "right")
 
-    readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + ((renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0), _dpr) + _shadowBuffer
+    readonly property real _gothWingHeight: !notchTopCornersActive && (renderBarConfig?.gothCornersEnabled ?? false) && !hasMaximizedToplevel && spansEdge ? _wingR : 0
+    readonly property real barSurfaceThickness: Theme.px(effectiveBarThickness + surfaceSpacing + Math.max(_gothWingHeight, Math.ceil(notchCornerRadius)), _dpr) + _shadowBuffer
     readonly property bool islandSheetOut: islandHost?.sheetOut ?? false
     readonly property real islandSatelliteShadowBuffer: isIsland && islandSatellitesEnabled && !islandSatelliteBackground ? _shadowBuffer : 0
     // A grown layer surface jumps to its new origin before the client draws at the new size, so a far-edge host never grows for the sheet.
     readonly property bool islandReservesSheet: !!islandHost && axis.isFar
-    readonly property bool barPaintsPopouts: SettingsData.barConnectsPopouts(barConfig)
+    readonly property bool barPaintsPopouts: SettingsData.barConnectsPopouts(barConfig) && !notchBlackoutActive
     readonly property string popoutRoomKey: ConnectedModeState.barRoomKey(screenName, _barId)
     readonly property string popoutRoomState: ConnectedModeState.barRooms[popoutRoomKey] ?? ""
     readonly property bool popoutOut: barChromeLoader.item?.popoutActive ?? false
@@ -1037,7 +1046,7 @@ Item {
         return floor > 0 && zone >= 0 ? Math.max(zone, floor) : zone;
     }
 
-    readonly property var screenNotch: !isVertical && !isIsland && barPos === SettingsData.Position.Top && (barConfig?.avoidNotch ?? true) ? DMSService.notchCutout(screen, _dpr) : null
+    readonly property var screenNotch: (notchBlackoutActive || (barConfig?.avoidNotch ?? true)) ? _rawScreenNotch : null
     // A bar stacked below the first row already clears the notch.
     readonly property var topNotch: screenNotch && (layoutInstance?.rowOffset ?? 0) < screenNotch.height ? screenNotch : null
     // A fitted bar's center section is pinned to the start of its free length.
@@ -1405,9 +1414,9 @@ Item {
                         alongExtent: barWindow.isVertical ? barUnitInset.height : barUnitInset.width
                         dpr: barWindow._dpr
                         fillColor: barWindow.isIsland ? Theme.withAlpha(barWindow.islandSurfaceColor, barWindow.islandSatelliteOpacity) : barWindow._bgColor
-                        edgeRadius: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (barChromeLoader.touchesEdge ? barBackground.wing : 0)
-                        endRadiusStart: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.leadingWing.shaped ? barBackground.wing : 0)
-                        endRadiusEnd: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && barBackground.trailingWing.shaped ? barBackground.wing : 0)
+                        edgeRadius: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (barChromeLoader.touchesEdge ? barBackground.effectiveWing : 0)
+                        endRadiusStart: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && (barBackground.leadingWing.shaped || barBackground.notchTopCornersVisible) ? barBackground.effectiveWing : 0)
+                        endRadiusEnd: barWindow.isIsland ? barChromeLoader.satelliteEdgeRadius : (!barBackground.alongWings && (barBackground.trailingWing.shaped || barBackground.notchTopCornersVisible) ? barBackground.effectiveWing : 0)
                         cornerRadius: barWindow.isIsland ? leadingSatelliteSurface.cornerR : barBackground.farRadius
                         nearRadius: barWindow.isIsland ? 0 : barBackground.nearRadius
                         outlineColor: barWindow.isIsland ? "transparent" : barBackground.borderColor

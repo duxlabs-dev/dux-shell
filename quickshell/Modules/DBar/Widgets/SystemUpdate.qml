@@ -44,10 +44,10 @@ BasePill {
                 size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                 color: {
                     if (SystemUpdateService.hasError)
-                        return Theme.error;
+                        return root.defaultErrorColor;
                     if (root.hasUpdates || root.isActive)
-                        return Theme.widgetActiveIconColor;
-                    return Theme.widgetIconColor;
+                        return root.defaultActiveIconColor;
+                    return root.defaultIconColor;
                 }
 
                 RotationAnimator on rotation {
@@ -69,7 +69,7 @@ BasePill {
                 width: BarMetrics.badgeSize
                 height: BarMetrics.badgeSize
                 radius: Theme.cornerRadiusFull
-                color: Theme.error
+                color: root.defaultErrorColor
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.rightMargin: (barConfig?.widgetPadding ?? SettingsData.barWidgetPaddingDefault) === 0 ? 0 : BarMetrics.badgeInset
@@ -99,10 +99,10 @@ BasePill {
                     size: Theme.barIconSize(root.barThickness, -4, root.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
                     color: {
                         if (SystemUpdateService.hasError)
-                            return Theme.error;
+                            return root.defaultErrorColor;
                         if (root.hasUpdates || root.isActive)
-                            return Theme.widgetActiveIconColor;
-                        return Theme.widgetIconColor;
+                            return root.defaultActiveIconColor;
+                        return root.defaultIconColor;
                     }
 
                     RotationAnimator on rotation {
@@ -125,7 +125,7 @@ BasePill {
                     anchors.verticalCenter: parent.verticalCenter
                     text: SystemUpdateService.updateCount.toString()
                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                    color: Theme.widgetTextColor
+                    color: root.contentColor
                     visible: root.hasUpdates && !root.isChecking
                 }
             }

@@ -60,7 +60,7 @@ BasePill {
                 DIcon {
                     name: layout.getLayoutIcon(layout.currentLayoutSymbol)
                     size: Theme.barIconSize(layout.barThickness, undefined, layout.barConfig?.maximizeWidgetIcons, layout.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: layout.defaultIconColor
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
@@ -81,7 +81,7 @@ BasePill {
                 DIcon {
                     name: layout.getLayoutIcon(layout.currentLayoutSymbol)
                     size: Theme.barIconSize(layout.barThickness, -4, layout.barConfig?.maximizeWidgetIcons, layout.barConfig?.iconScale)
-                    color: Theme.widgetIconColor
+                    color: layout.defaultIconColor
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

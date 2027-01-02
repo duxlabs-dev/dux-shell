@@ -6,6 +6,7 @@ import Quickshell
 import qs.Services
 import "LayoutResolver.js" as Resolver
 import "CornerClearance.js" as CornerClearance
+import "NotchMenubar.js" as NotchMenubar
 
 Singleton {
     id: root
@@ -43,15 +44,22 @@ Singleton {
     property string maximizedScreens: ""
     readonly property var layouts: screens.map(screen => {
         const maximized = !!screen.name && root.maximizedScreens.split("\n").includes(screen.name);
-        const notchHeight = DMSService.notchCutout(screen, screen.scale)?.height ?? 0;
+        const screenCutout = DMSService.notchCutout(screen, screen.scale);
+        const notchHeight = screenCutout?.height ?? 0;
         return Resolver.resolveScreen(SettingsData.barConfigs.map(config => {
             const flattened = maximized && (config.maximizeDetection ?? true);
+            const notchBlackout = NotchMenubar.isActive(config, screenCutout);
+            const gothRadius = config.gothCornersEnabled && !flattened ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0;
+            const notchCornerWing = notchBlackout ? NotchMenubar.topCornerRadius(config, screenCutout, screen.scale) : 0;
             const islandNotch = SettingsData.islandMeetsNotch(config) ? notchHeight : 0;
             return {
                 config,
                 flattened,
+                notchBlackout,
                 barThickness: Theme.barThickness(config.innerPadding ?? SettingsData.barInnerPaddingDefault, screen.scale),
-                wingSize: config.gothCornersEnabled && !flattened && root.barSpansEdge(config) ? Math.max(0, config.gothCornerRadiusOverride ? config.gothCornerRadiusValue ?? 12 : Theme.windowRadius) : 0,
+                notchBlackoutThickness: notchBlackout ? NotchMenubar.thickness(config, screenCutout, screen.scale) : 0,
+                wingSize: root.barSpansEdge(config) ? gothRadius : 0,
+                notchBlackoutWingSize: notchBlackout ? (notchCornerWing > 0 ? notchCornerWing : gothRadius) : 0,
                 popupThickness: Theme.barThickness(Resolver.option(config, "innerPadding", root.primaryBar, SettingsData.barInnerPaddingDefault), screen.scale),
                 islandThickness: Resolver.islandThickness(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
                 islandReserve: Resolver.islandReserve(SettingsData.islandSettings(config), SettingsData.islandDefaultsFor(config), islandNotch),
@@ -78,6 +86,31 @@ Singleton {
     readonly property real screenCornerLimit: CornerClearance.screenLimit(layouts, Theme.windowCornerLimit, Theme.windowRadius, config => root.barSpansEdge(config))
     readonly property var islandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.hostsIsland && !instance.free).map(instance => instance.key)), [])
     readonly property var freeIslandKeys: layouts.reduce((keys, layout) => keys.concat(layout.instances.filter(instance => instance.free).map(instance => instance.key)), [])
+    readonly property bool hasNotchScreenCorners: realScreens.some(screen => notchCornersForScreen(screen) !== null)
+
+    function notchCornersForScreen(screen) {
+        const layout = forScreen(screen);
+        if (!layout)
+            return null;
+        if (FrameTransitionState.effectiveFrameEnabled && SettingsData.isScreenInPreferences(screen, SettingsData.frameScreenPreferences))
+            return null;
+        const scale = layout.screen.scale || 1;
+        const screenCutout = DMSService.notchCutout(layout.screen, scale);
+        if (!screenCutout)
+            return null;
+        for (const instance of layout.instances) {
+            if (!instance.notchBlackout || instance.kind !== "bar")
+                continue;
+            const config = layout.bars.find(input => input.config.id === instance.barId)?.config;
+            if (!NotchMenubar.cornersActive(config, screenCutout))
+                continue;
+            return {
+                barConfig: config,
+                radius: NotchMenubar.cornerRadius(config, scale)
+            };
+        }
+        return null;
+    }
 
     onScreensChanged: updateMaximizedScreens()
     Component.onCompleted: {
@@ -232,7 +265,7 @@ Singleton {
             tucked = order(neighbour.config.id) < order(config?.id);
         return {
             reach: dockAdjacentThickness(screen, side),
-            wing: neighbour.wingSize ?? 0,
+            wing: layout.instances.find(instance => instance.barId === neighbour.config.id)?.wingSize ?? neighbour.wingSize ?? 0,
             tucked
         };
     }
@@ -243,10 +276,16 @@ Singleton {
 
     function barBounds(screen, thickness, position, config) {
         const appearance = config ?? primaryBar;
+        const layout = forScreen(screen);
+        const instance = layout?.instances.find(entry => entry.barId === appearance?.id) ?? null;
+        const blackout = instance?.notchBlackout ?? false;
+        const scale = layout?.screen?.scale || 1;
+        const screenCutout = layout ? DMSService.notchCutout(layout.screen, scale) : null;
+        const notchCornerWing = blackout && !SettingsData.connectedFrameModeActive ? NotchMenubar.topCornerRadius(appearance, screenCutout, scale) : 0;
         const radius = (appearance?.gothCornerRadiusOverride ?? false) ? (appearance?.gothCornerRadiusValue ?? 12) : Theme.windowRadius;
-        const wing = (appearance?.gothCornersEnabled ?? false) && barSpansEdge(appearance) ? Math.max(0, radius) : 0;
+        const wing = notchCornerWing > 0 ? notchCornerWing : ((appearance?.gothCornersEnabled ?? false) && (blackout || barSpansEdge(appearance)) ? Math.max(0, radius) : 0);
         const edge = position === undefined ? (primaryBar?.position ?? 0) : position;
-        return Resolver.barBounds(forScreen(screen), thickness, edge, config, primaryBar, SettingsData.connectedFrameModeActive, wing);
+        return Resolver.barBounds(layout, thickness, edge, config, primaryBar, SettingsData.connectedFrameModeActive, wing);
     }
 
     function surfaceOrigin(screen, width, height, anchors, margins) {

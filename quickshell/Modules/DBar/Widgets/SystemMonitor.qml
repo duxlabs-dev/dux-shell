@@ -68,7 +68,21 @@ BasePill {
         const width = DCommon.Fonts.textWidth(sizeProbe.font, idleText);
         return width > widgetThickness ? Math.max(Theme.fontSizeSmall / 2, Math.floor(textSize * widgetThickness / width)) : textSize;
     }
-    readonly property color accent: colorMode === "custom" ? Theme.safeColor(option("customColor"), Theme.widgetIconColor) : colorMode === "default" ? Theme.widgetIconColor : Theme.roleColor(colorMode)
+    readonly property color accent: {
+        if (colorMode === "custom") {
+            const custom = Theme.safeColor(option("customColor"), defaultIconColor);
+            return notchBlackoutActive ? Theme.notchReadableColor(custom, defaultIconColor, 4.5) : custom;
+        }
+        if (colorMode === "default")
+            return defaultIconColor;
+        if (notchBlackoutActive) {
+            if (colorMode === "primary")
+                return defaultAccentColor;
+            if (colorMode === "secondary")
+                return defaultSecondaryColor;
+        }
+        return Theme.roleColor(colorMode);
+    }
 
     // The devices of every System Monitor widget on this bar or dock, this one included, one per line.
     readonly property string hostDevices: {
@@ -497,6 +511,7 @@ BasePill {
                             visible: group.showSeparator
                             dot: root.separator === "dot"
                             vertical: root.isVerticalOrientation
+                            color: root.defaultDividerColor
                         }
 
                         Grid {
@@ -522,6 +537,10 @@ BasePill {
                                     dpr: root.dpr
                                     color: root.accent
                                     textColor: root.contentColor
+                                    mutedColor: root.defaultMutedColor
+                                    surfaceColor: root.notchBlackoutActive ? Theme.notchSurface : Theme.surface
+                                    infoColor: root.defaultInfoColor
+                                    errorColor: root.defaultErrorColor
                                 }
                             }
                         }

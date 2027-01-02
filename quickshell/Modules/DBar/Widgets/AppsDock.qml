@@ -76,6 +76,7 @@ BasePill {
             renderItems: root.renderItems
             mixedStrip: root.mixedStrip
             surfaceContext: root.surfaceContext
+            notchBlackoutActive: root.notchBlackoutActive
             options: root.appOptions
             dockScreen: root.parentScreen
             isVertical: root.isVerticalOrientation

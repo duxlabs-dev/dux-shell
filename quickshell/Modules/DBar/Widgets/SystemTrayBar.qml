@@ -215,7 +215,19 @@ BasePill {
             return 0;
         }
     }
+    readonly property color trayIconColor: root.defaultIconColor
+    readonly property color trayTextColor: root.contentColor
     readonly property color trayIconTintColor: {
+        switch (trayIconTintMode) {
+        case "primary":
+            return root.defaultAccentColor;
+        case "secondary":
+            return root.defaultSecondaryColor;
+        default:
+            return root.defaultIconColor;
+        }
+    }
+    readonly property color plainTrayIconTintColor: {
         switch (trayIconTintMode) {
         case "primary":
             return Theme.primary;
@@ -514,7 +526,7 @@ BasePill {
                                 anchors.centerIn: parent
                                 name: modelData
                                 size: root.trayIconSize
-                                color: Theme.widgetIconColor
+                                color: root.defaultIconColor
                             }
                         }
                     }
@@ -550,12 +562,13 @@ BasePill {
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
                     area: caretArea
+                    stateColor: root.defaultStateColor
 
                     DIcon {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetIconColor
+                        color: root.defaultIconColor
                     }
 
                     MouseArea {
@@ -627,6 +640,7 @@ BasePill {
                 y: root.isVerticalOrientation ? (root.reverseInlineVertical ? parent.height - height : 0) : Math.round((parent.height - height) / 2)
                 style: BarMetrics.widgetStyle(root.barConfig)
                 area: inlineTrayItemArea
+                stateColor: root.defaultStateColor
                 opacity: root.inlineExpanded ? 1 : 0
 
                 Behavior on opacity {
@@ -734,8 +748,9 @@ BasePill {
                 style: BarMetrics.widgetStyle(root.barConfig)
                 vertical: root.isVerticalOrientation
                 area: trayItemArea
+                stateColor: root.defaultStateColor
                 border.width: dragHandler.dragging ? Theme.outlineWidthFocused : 0
-                border.color: Theme.primary
+                border.color: root.defaultAccentColor
                 opacity: dragHandler.dragging ? 0.8 : 1.0
 
                 transform: Translate {
@@ -864,12 +879,13 @@ BasePill {
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
                     area: caretAreaVert
+                    stateColor: root.defaultStateColor
 
                     DIcon {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetIconColor
+                        color: root.defaultIconColor
                     }
 
                     MouseArea {

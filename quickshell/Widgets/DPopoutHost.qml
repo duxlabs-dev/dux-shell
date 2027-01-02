@@ -134,14 +134,18 @@ Item {
         "label": "popouts"
     })
 
+    readonly property var _barLayoutInstance: ShellLayout.forConfig(screen, storedBarConfig?.id)
+    readonly property bool _barNotchBlackout: _barLayoutInstance?.notchBlackout ?? false
+    readonly property real _normalBarThickness: (_barNotchBlackout && _barLayoutInstance.popupThickness > 0) ? _barLayoutInstance.popupThickness : Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr)
+
     readonly property real effectiveBarThickness: {
         if (root.joinsNormalBar)
-            return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + joinedBarSpacing;
+            return _normalBarThickness + joinedBarSpacing;
         if (root.joinsBar)
             return SettingsData.islandStripThickness(storedBarConfig, ShellLayout.islandNotchHeight(screen, dpr, storedBarConfig));
         if (root.usesConnectedSurfaceChrome)
             return Math.max(0, storedBarThickness);
-        return Theme.barThickness(storedBarConfig?.innerPadding ?? SettingsData.barInnerPaddingDefault, dpr) + storedBarSpacing;
+        return _normalBarThickness + (_barNotchBlackout ? 0 : storedBarSpacing);
     }
 
     readonly property var barBounds: {
@@ -498,11 +502,11 @@ Item {
 
     property bool _overStackedModal: false
     // Without a frame, the window of the bar this popout opened from paints its chrome.
-    readonly property bool joinsBar: connected && !Theme.isConnectedEffect && SettingsData.barConnectsPopouts(storedBarConfig)
+    readonly property bool joinsBar: connected && !Theme.isConnectedEffect && SettingsData.barConnectsPopouts(storedBarConfig) && !_barNotchBlackout
     readonly property bool joinsNormalBar: joinsBar && !SettingsData.isIslandBarConfig(storedBarConfig)
     readonly property bool joinsOverlayBar: joinsBar && SettingsData.barLayer(storedBarConfig) === WlrLayer.Overlay
     readonly property real satelliteLean: 0.25
-    readonly property real joinedBarSpacing: joinsNormalBar ? Theme.px(ShellLayout.forConfig(screen, storedBarConfig?.id)?.spacing ?? storedBarSpacing, dpr) : 0
+    readonly property real joinedBarSpacing: joinsNormalBar ? Theme.px(_barLayoutInstance?.spacing ?? storedBarSpacing, dpr) : 0
     readonly property bool frameOwnsConnectedChrome: connected && !_overStackedModal && effectivePopoutLayer === (joinsOverlayBar ? WlrLayer.Overlay : WlrLayer.Top) && (joinsBar ? joinsOverlayBar || !CompositorService.fullscreenCoversTopLayer(root.screen) : CompositorService.canShareConnectedFrameChromeForScreen(root.screen))
     readonly property bool usesConnectedSurfaceChrome: connected && (Theme.isConnectedEffect || joinsBar)
     readonly property bool usesLocalConnectedSurfaceChrome: usesConnectedSurfaceChrome && !frameOwnsConnectedChrome
