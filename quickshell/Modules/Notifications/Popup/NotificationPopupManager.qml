@@ -367,6 +367,7 @@ DIdleSurface {
         const none = {
             offset: 0,
             seam: false,
+            sideSeam: false,
             edge: 0,
             dx: 0
         };
@@ -392,21 +393,33 @@ DIdleSurface {
         const below = {
             offset: offset,
             seam: seam,
+            sideSeam: false,
             edge: r.y + r.height,
             dx: 0
         };
         const fitsBelow = base + offset + height <= modelData.height - _frameEdgeInset("bottom");
         if (fitsBelow && !_heldBeside)
             return below;
-        const dx = stackLeft ? r.x + r.width + apart - x : r.x - apart - (x + p.alignedWidth);
+        const sideSeam = _seamsBesidePopout(r, base, height);
+        const sideGap = sideSeam ? 0 : apart;
+        const dx = stackLeft ? r.x + r.width + sideGap - x : r.x - sideGap - (x + p.alignedWidth);
         if (x + dx < p.edgeMargin("left") || x + dx + p.alignedWidth > modelData.width - p.edgeMargin("right"))
             return fitsBelow ? below : none;
         return {
             offset: 0,
             seam: false,
+            sideSeam: sideSeam,
             edge: 0,
             dx: dx
         };
+    }
+
+    // Whether a connected stack joins the popout's side instead of keeping a gap.
+    function _seamsBesidePopout(r, y, height) {
+        if (!notificationConnectedMode || !popoutFrameOwned || !SettingsData.frameCloseGaps)
+            return false;
+        const margin = Theme.px(Theme.connectedCornerRadius, dpr) + Theme.connectedSurfaceRadius;
+        return r.y <= y + 1 && y + height + margin <= r.y + r.height;
     }
 
     // Whether a connected stack joins the popout's bottom instead of keeping a gap.
@@ -654,14 +667,14 @@ DIdleSurface {
             bodyY: minY,
             bodyW: bodyRect.width,
             bodyH: bodyRect.height,
-            omitStartConnector: _notificationOmitStartConnector(lowered || shifted, avoid),
+            omitStartConnector: _notificationOmitStartConnector(lowered || shifted, avoid, active[0].getContentY()),
             omitEndConnector: _notificationOmitEndConnector(),
             detached: (notifBarSide === "top" && lowered) || shifted
         }, ownerId);
     }
 
-    function _notificationOmitStartConnector(lowered, avoid) {
-        return closeGapNotifications && (SettingsData.notificationPopupPosition === SettingsData.Position.Top || SettingsData.notificationPopupPosition === SettingsData.Position.Left) && (!lowered || avoid.seam);
+    function _notificationOmitStartConnector(lowered, avoid, topY) {
+        return closeGapNotifications && (SettingsData.notificationPopupPosition === SettingsData.Position.Top || SettingsData.notificationPopupPosition === SettingsData.Position.Left) && (!lowered || avoid.seam || (avoid.sideSeam && topY <= _frameEdgeInset("top") + topMargin + 1));
     }
 
     function _notificationOmitEndConnector() {
