@@ -522,9 +522,20 @@ PanelWindow {
     readonly property real _notifConnectorRadiusLeft: win._effectiveNotifStartCcr
     readonly property real _notifConnectorRadiusRight: win._effectiveNotifEndCcr
 
+    readonly property bool _notifSideFused: {
+        const descriptor = win._notifDescriptor;
+        if (!descriptor.detached || !SurfaceGeometry.isVertical(descriptor.barSide))
+            return false;
+        const p = win._popoutBodyGeometry;
+        if (!win._popoutDescriptor.visible || win._popoutDescriptor.screenName !== win._screenName || p.width <= 0 || p.height <= 0)
+            return false;
+        const b = win._notifBodyGeometry;
+        const touchesSide = descriptor.barSide === "right" ? Math.abs(b.x + b.width - p.x) <= 1 : Math.abs(b.x - (p.x + p.width)) <= 1;
+        return touchesSide && b.y >= p.y - 1 && b.y + b.height + win._effectiveNotifEndCcr <= p.y + p.height - win._surfaceRadius;
+    }
     readonly property bool _notifStartFused: win._notifNearFused("left")
     readonly property bool _notifEndFused: win._notifNearFused("right")
-    readonly property real _notifSideUnderlapValue: SurfaceGeometry.isVertical(win._notifDescriptor.barSide) && !win._notifDescriptor.detached ? win._seamOverlap : 0
+    readonly property real _notifSideUnderlapValue: SurfaceGeometry.isVertical(win._notifDescriptor.barSide) && (!win._notifDescriptor.detached || win._notifSideFused) ? win._seamOverlap : 0
     readonly property real _notifStartUnderlapValue: win._notifDescriptor.omitStartConnector ? win._seamOverlap : 0
     readonly property real _notifEndUnderlapValue: win._notifDescriptor.omitEndConnector ? win._seamOverlap : 0
 
@@ -599,7 +610,7 @@ PanelWindow {
         const omitS = s.radii.farStartCr > 0;
         const omitE = s.radii.farEndCr > 0;
         const bodyR = s.radii.surfaceRadius;
-        const nearS = omitS || s.detached ? bodyR : 0, nearE = omitE || s.detached ? bodyR : 0;
+        const nearS = (omitS || s.detached) && !s.sideFused ? bodyR : 0, nearE = (omitE || s.detached) && !s.sideFused ? bodyR : 0;
         const farStartFused = s.farStartFused !== false;
         const farEndFused = s.farEndFused !== false;
         const farS = (omitS && farStartFused) || s.fuseOppositeStart ? 0 : s.farStartRadius ?? bodyR;
@@ -736,6 +747,7 @@ PanelWindow {
         return win._sdfSlot({
             "side": win._notifDescriptor.barSide,
             "detached": win._notifDescriptor.detached,
+            "sideFused": win._notifSideFused,
             "startFused": win._notifStartFused,
             "endFused": win._notifEndFused,
             "body": {
@@ -1177,7 +1189,7 @@ PanelWindow {
             readonly property int _capWidth: (_side === "left" || _side === "right" || _partial) ? Math.round(Math.min(_capRadius, _notifBodySceneBlurAnchor.width)) : _notifBodySceneBlurAnchor.width
             readonly property int _capHeight: (_side === "top" || _side === "bottom") ? Math.round(Math.min(_capRadius, _notifBodySceneBlurAnchor.height)) : _notifBodySceneBlurAnchor.height
 
-            x: !_active ? 0 : (_side === "right" || !win._notifStartFused ? _notifBodySceneBlurAnchor.x + _notifBodySceneBlurAnchor.width - _capWidth : _notifBodySceneBlurAnchor.x)
+            x: !_active ? 0 : (_side === "right" || (SurfaceGeometry.isHorizontal(_side) && !win._notifStartFused) ? _notifBodySceneBlurAnchor.x + _notifBodySceneBlurAnchor.width - _capWidth : _notifBodySceneBlurAnchor.x)
             y: !_active ? 0 : (_side === "bottom" ? _notifBodySceneBlurAnchor.y + _notifBodySceneBlurAnchor.height - _capHeight : _notifBodySceneBlurAnchor.y)
             width: _active ? _capWidth : 0
             height: _active ? _capHeight : 0
@@ -1369,7 +1381,7 @@ PanelWindow {
         backdropAlpha: win._dockEditActive ? Theme.scrimAlpha : 0
     }
 
-    // Whether a detached notification corner joins the popout above it.
+    // Whether a detached notification corner joins the popout it sits beside or below.
     function _notifNearFused(placement) {
         const descriptor = win._notifDescriptor;
         if (!descriptor.detached)
@@ -1379,6 +1391,12 @@ PanelWindow {
             return false;
         const b = win._notifBodyGeometry;
         const r = placement === "left" ? win._notifConnectorRadiusLeft : win._notifConnectorRadiusRight;
+        if (SurfaceGeometry.isVertical(descriptor.barSide)) {
+            if (!win._notifSideFused)
+                return false;
+            const y = placement === "left" ? b.y - r : b.y + b.height - r;
+            return y >= p.y - 1 && y + 2 * r <= p.y + p.height - win._surfaceRadius;
+        }
         const x = placement === "left" ? b.x - r : b.x + b.width - r;
         return x >= p.x + win._surfaceRadius && x + 2 * r <= p.x + p.width - win._surfaceRadius && Math.abs(p.y + p.height - b.y) <= 1;
     }
