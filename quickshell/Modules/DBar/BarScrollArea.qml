@@ -53,9 +53,13 @@ MouseArea {
 
     function handleScrollAction(behavior, direction) {
         switch (behavior) {
-        case "workspace":
+        case "workspace": {
+            const dash = PopoutService.dankDashPopout;
+            if (dash?.dashVisible && dash.activeTabId === "wallpaper" && dash.screen?.name === root.screenName)
+                return false;
             workspaceSwitchRequested(direction);
             return true;
+        }
         case "focusWindow":
             return CompositorService.stepWindowFocus(screenName, direction);
         default:
