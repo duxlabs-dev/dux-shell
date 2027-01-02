@@ -371,6 +371,31 @@ test("i3 lists order numbered before named and strip the number prefix", () => {
     assert.equal(model.i3StripNumber(-1, undefined), "");
 });
 
+test("i3 windows match numbered and named workspaces for app icons", () => {
+    const windows = [
+        { appId: "firefox", workspace: { number: 2, name: "2:web" } },
+        { appId: "foot", workspace: { number: 2, name: "2:web" } },
+        { appId: "zathura", workspace: { number: -1, name: "chat" } },
+        { appId: "notes", workspace: { number: -1, name: "notes" } }
+    ];
+    assert.deepEqual(pick(model.i3WindowsOnWorkspace(windows, { id: 2 }), "appId"), ["firefox", "foot"]);
+    assert.deepEqual(pick(model.i3WindowsOnWorkspace(windows, { id: "chat" }), "appId"), ["zathura"]);
+    assert.deepEqual(pick(model.i3WindowsOnWorkspace(windows, { id: "notes" }), "appId"), ["notes"]);
+    assert.deepEqual(plain(model.i3WindowsOnWorkspace(windows, { id: 3 })), []);
+});
+
+test("i3 workspace rename preserves the workspace number in the modal", () => {
+    const numbered = { number: 6, name: "6:ONE!" };
+    assert.equal(model.i3FocusedWorkspaceName(numbered), "ONE!");
+    assert.equal(model.i3RenameWorkspaceName(numbered, "TWO"), "6:TWO");
+    const unnamed = { number: 6, name: "6" };
+    assert.equal(model.i3FocusedWorkspaceName(unnamed), "");
+    assert.equal(model.i3RenameWorkspaceName(unnamed, "work"), "6:work");
+    const named = { number: -1, name: "chat" };
+    assert.equal(model.i3FocusedWorkspaceName(named), "chat");
+    assert.equal(model.i3RenameWorkspaceName(named, "notes"), "notes");
+});
+
 test("i3 scroll order, active workspace, focus and windows", () => {
     const raw = i3("twoScreens");
     assert.deepEqual(pick(model.i3ScrollWorkspaces(raw, "HDMI-A-1", false), "id"), ["notes", "chat", 2]);
@@ -383,6 +408,10 @@ test("i3 scroll order, active workspace, focus and windows", () => {
     assert.equal(model.i3ActiveWorkspace(i3("empty"), "DP-1"), null);
     assert.equal(model.i3WorkspaceFocused(raw, { id: 3 }), true);
     assert.equal(model.i3WorkspaceFocused(raw, { id: 2 }), false);
+    // Quickshell.I3 exposes the canonical field as `number`; names strip its "6:" prefix.
+    const canonical = { workspaces: [{ number: 6, name: "6:ONE!", focused: true, active: true, monitor: { name: "DP-1" } }] };
+    assert.deepEqual(pick(model.i3WorkspacesForScreen(canonical, "DP-1", false), "name"), ["ONE!"]);
+    assert.equal(model.i3WorkspaceFocused(canonical, { id: 6 }), true);
     assert.deepEqual(pick(model.i3WindowsOnWorkspace(raw.windows, { id: 2 }), "appId"), ["mpv"]);
     assert.deepEqual(pick(model.i3WindowsOnWorkspace(raw.windows, { id: "chat" }), "appId"), ["zathura"]);
     assert.deepEqual(plain(model.i3WindowsOnWorkspace(raw.windows, { id: 1 })), []);

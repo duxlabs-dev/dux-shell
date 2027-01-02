@@ -10,7 +10,7 @@
         "windows": [
             { "appId": "foot" },
             { "appId": "mpv", "workspace": { "num": 2 } },
-            { "appId": "zathura", "workspace": { "num": -1 } }
+            { "appId": "zathura", "workspace": { "num": -1, "name": "chat" } }
         ]
     },
     "namedActive": {

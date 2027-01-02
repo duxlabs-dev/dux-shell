@@ -88,6 +88,7 @@ Singleton {
     signal randrDataReady
 
     property var sortedToplevels: []
+    readonly property bool usesI3Tree: isSway || isScroll || isMiracle
     readonly property var hyprlandVisibleSpecialWorkspaces: isHyprland ? WorkspaceModel.hyprlandVisibleSpecials(Hyprland.monitors?.values ?? []) : ({})
     // windows a toggle brought out of a pad; lost on restart
     property var _niriShownScratchpad: ({})
@@ -543,6 +544,13 @@ Singleton {
                 if (event.name === "activewindow" || event.name === "activewindowv2")
                     root.workspaceStateChanged();
             }
+        }
+    }
+    Connections {
+        target: root.usesI3Tree ? I3 : null
+        function onWindowsChanged() {
+            root.toplevelsChanged();
+            root.workspaceStateChanged();
         }
     }
     Connections {
@@ -1972,6 +1980,26 @@ Singleton {
         return String(name ?? "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
     }
 
+    function focusedI3Workspace() {
+        return I3.workspaces?.values?.find(ws => ws.focused === true) ?? null;
+    }
+
+    function i3FocusedWorkspaceName() {
+        return WorkspaceModel.i3FocusedWorkspaceName(focusedI3Workspace());
+    }
+
+    function renameI3Workspace(name) {
+        const ws = focusedI3Workspace();
+        if (!ws)
+            return false;
+        try {
+            I3.dispatch(`rename workspace to "${escapeSwayWorkspaceName(WorkspaceModel.i3RenameWorkspaceName(ws, name))}"`);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function dispatchSwayWorkspace(ws) {
         if (!ws)
             return;
@@ -2158,7 +2186,7 @@ Singleton {
         case "sway":
         case "scroll":
         case "miracle":
-            return WorkspaceModel.i3WindowsOnWorkspace(sortedToplevels, record);
+            return WorkspaceModel.i3WindowsOnWorkspace(I3.windows || [], record);
         case "umbriel":
             return WorkspaceModel.umbrielWindowsOnWorkspace(UmbrielService.windows, record);
         default:
@@ -2177,6 +2205,10 @@ Singleton {
         case "mango":
         case "umbriel":
             return record.occupied === true;
+        case "sway":
+        case "scroll":
+        case "miracle":
+            return WorkspaceModel.i3WindowsOnWorkspace(I3.windows || [], record).length > 0;
         default:
             return false;
         }
@@ -2408,6 +2440,17 @@ Singleton {
         case "umbriel":
             UmbrielService.focusWindow(windowId);
             return true;
+        case "sway":
+        case "scroll":
+        case "miracle":
+            if (!Number.isFinite(Number(windowId)))
+                return false;
+            try {
+                I3.dispatch(`[con_id=${Number(windowId)}] focus`);
+                return true;
+            } catch (e) {
+                return false;
+            }
         default:
             return false;
         }

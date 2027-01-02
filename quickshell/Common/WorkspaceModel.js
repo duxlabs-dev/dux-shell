@@ -547,8 +547,14 @@ function mangoWindowsOnWorkspace(windows, workspace) {
     return windows.filter(win => win && win.mangoMonitor === workspace.output && (win.mangoTags || []).includes(workspace.id + 1));
 }
 
+function i3WorkspaceNumber(ws) {
+    const number = ws?.number !== undefined ? ws.number : ws?.num;
+    return typeof number === "number" ? number : -1;
+}
+
 function i3Key(ws) {
-    return ws.num !== -1 ? ws.num : ws.name;
+    const number = i3WorkspaceNumber(ws);
+    return number !== -1 ? number : ws?.name ?? "";
 }
 
 function i3Number(workspace) {
@@ -563,18 +569,21 @@ function i3StripNumber(num, name) {
 }
 
 function i3Order(a, b) {
-    const keyA = a.num === -1 ? Number.MAX_SAFE_INTEGER : a.num;
-    const keyB = b.num === -1 ? Number.MAX_SAFE_INTEGER : b.num;
+    const numA = i3WorkspaceNumber(a);
+    const numB = i3WorkspaceNumber(b);
+    const keyA = numA === -1 ? Number.MAX_SAFE_INTEGER : numA;
+    const keyB = numB === -1 ? Number.MAX_SAFE_INTEGER : numB;
     if (keyA !== keyB)
         return keyA - keyB;
     return (a.name ?? "").localeCompare(b.name ?? "");
 }
 
 function i3Record(ws) {
+    const number = i3WorkspaceNumber(ws);
     return {
         id: i3Key(ws),
-        idx: ws.num !== -1 ? ws.num : null,
-        name: i3StripNumber(ws.num, ws.name),
+        idx: number !== -1 ? number : null,
+        name: i3StripNumber(number, ws.name),
         output: ws.monitor?.name ?? "",
         active: ws.active === true,
         placeholder: false,
@@ -611,9 +620,13 @@ function i3PersistentWorkspaces(raw, listed, screenName, followFocus, minCount) 
     if (!(minCount > 0))
         return listed;
     const perMonitor = !!screenName && !followFocus;
-    const taken = new Set(listed.map(ws => ws.num));
+    const taken = new Set(listed.map(ws => i3WorkspaceNumber(ws)));
     if (perMonitor)
-        raw.workspaces.forEach(ws => ws.num !== -1 && ws.monitor?.name !== screenName && taken.add(ws.num));
+        raw.workspaces.forEach(ws => {
+            const number = i3WorkspaceNumber(ws);
+            if (number !== -1 && ws.monitor?.name !== screenName)
+                taken.add(number);
+        });
     const filled = listed.slice();
     for (let num = 1; num <= minCount; num++) {
         if (taken.has(num))
@@ -640,7 +653,7 @@ function i3ScrollWorkspaces(raw, screenName, followFocus) {
                 num: 1
             })];
     const onScreen = !screenName || followFocus ? workspaces.slice() : workspaces.filter(ws => ws.monitor?.name === screenName);
-    return onScreen.length > 0 ? onScreen.sort((a, b) => a.num - b.num).map(i3Record) : [i3Record({
+    return onScreen.length > 0 ? onScreen.sort((a, b) => i3WorkspaceNumber(a) - i3WorkspaceNumber(b)).map(i3Record) : [i3Record({
             num: 1
         })];
 }
@@ -650,7 +663,7 @@ function i3ActiveWorkspace(raw, screenName) {
     const ws = onScreen.find(w => w.focused) || onScreen.find(w => w.active) || onScreen[0];
     if (!ws)
         return null;
-    const num = ws.number;
+    const num = i3WorkspaceNumber(ws);
     const name = i3StripNumber(num, ws.name);
     return {
         id: num !== undefined && num !== -1 ? num : name,
@@ -664,12 +677,46 @@ function i3ActiveWorkspace(raw, screenName) {
 
 function i3WorkspaceFocused(raw, workspace) {
     const focused = raw.workspaces.find(ws => ws.focused === true);
-    return focused ? focused.num === i3Number(workspace) : false;
+    return focused ? String(i3Key(focused)) === String(workspace?.id ?? i3Key(workspace)) : false;
+}
+
+function i3WorkspaceKey(ws) {
+    if (!ws)
+        return "";
+    const hasNumber = ws.number !== undefined || ws.num !== undefined;
+    const number = i3WorkspaceNumber(ws);
+    if (number !== -1)
+        return "n:" + number;
+    if (typeof ws.id === "number" && !hasNumber)
+        return "n:" + ws.id;
+    if (typeof ws.id === "string")
+        return "s:" + ws.id;
+    return "s:" + String(ws.name ?? "");
+}
+
+function i3FocusedWorkspaceName(ws) {
+    if (!ws)
+        return "";
+    const number = i3WorkspaceNumber(ws);
+    const name = ws.name ?? "";
+    if (number !== -1 && name === String(number))
+        return "";
+    return i3StripNumber(number, name);
+}
+
+function i3RenameWorkspaceName(ws, name) {
+    if (!ws)
+        return "";
+    const number = i3WorkspaceNumber(ws);
+    const value = String(name ?? "");
+    return number !== -1 ? `${number}:${value}` : value;
 }
 
 function i3WindowsOnWorkspace(windows, workspace) {
-    const number = i3Number(workspace);
-    return windows.filter(win => win && win.workspace?.num === number);
+    const key = i3WorkspaceKey(workspace);
+    if (!key)
+        return [];
+    return windows.filter(win => win && win.workspace && i3WorkspaceKey(win.workspace) === key);
 }
 
 function umbrielRecord(ws) {
