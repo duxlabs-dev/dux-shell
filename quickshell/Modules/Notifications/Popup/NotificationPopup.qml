@@ -352,12 +352,11 @@ Item {
         }
     }
     Component.onCompleted: {
+        descriptionExpanded = !SettingsData.notificationPopupPrivacyMode && (notificationData?.startExpanded ?? false);
         heightMotion.snapTo(targetAlignedHeight);
         allocatedAlignedHeight = targetAlignedHeight;
         layoutHeight = targetAlignedHeight;
         _inlineGeometryReady = true;
-        if (SettingsData.notificationPopupPrivacyMode)
-            descriptionExpanded = false;
         if (!hasValidData)
             forceExit();
     }
