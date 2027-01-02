@@ -293,36 +293,17 @@ done
 
                 SettingsRow {
                     visible: Qt.platform.os === "linux" && BatteryService.batteryAvailable && !root.chargeLimitSupported
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("No writable charge threshold file was found under /sys/class/power_supply.", "battery settings: why the charge limit could not be applied")
-                        wrapMode: Text.WordWrap
-                        color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.fontSizeMedium
-                    }
+                    subtitle: I18n.tr("No writable charge threshold file was found under /sys/class/power_supply.", "battery settings: why the charge limit could not be applied")
                 }
 
                 SettingsRow {
+                    // charge_control_* live in Linux sysfs; no BSD equivalent
                     visible: Qt.platform.os === "linux" && BatteryService.batteryAvailable && root.chargeLimitSupported
-                    body: Row {
-                        // charge_control_* live in Linux sysfs; no BSD equivalent
-                        width: parent.width
-                        height: applyButton.height
-                        layoutDirection: I18n.isRtl ? Qt.LeftToRight : Qt.RightToLeft
 
-                        Item {
-                            width: Theme.spacingM
-                            height: 1
-                        }
-
-                        DButton {
-                            id: applyButton
-                            text: I18n.tr("Apply to hardware")
-                            iconName: "lock"
-                            onClicked: {
-                                applyLimitProcess.running = true;
-                            }
-                        }
+                    DButton {
+                        text: I18n.tr("Apply to hardware")
+                        iconName: "lock"
+                        onClicked: applyLimitProcess.running = true
                     }
                 }
 

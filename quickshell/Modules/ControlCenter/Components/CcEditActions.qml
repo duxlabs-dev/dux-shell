@@ -158,7 +158,7 @@ Item {
                     iconSize: CcMetrics.iconBoxIconSize
                     iconColor: Theme.onSurface
                     backgroundColor: Theme.hostChipSurface
-                    tooltipText: I18n.tr("Discard")
+                    Accessible.name: I18n.tr("Discard")
                     onClicked: root.cancelRequested()
                 }
 
@@ -168,7 +168,7 @@ Item {
                     iconSize: CcMetrics.iconBoxIconSize
                     iconColor: Theme.onPrimary
                     backgroundColor: Theme.primary
-                    tooltipText: I18n.tr("Finish")
+                    Accessible.name: I18n.tr("Finish")
                     onClicked: root.finishRequested()
                 }
             }

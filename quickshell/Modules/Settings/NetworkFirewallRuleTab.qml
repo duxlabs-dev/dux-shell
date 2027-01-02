@@ -112,7 +112,7 @@ Item {
                 DActionButton {
                     visible: root.canName
                     iconName: "edit"
-                    tooltipText: I18n.tr("Rename")
+                    Accessible.name: I18n.tr("Rename")
                     onClicked: nameDialog.show(root.name)
                 }
             }
@@ -143,11 +143,10 @@ Item {
                 onValueChanged: value => root.service = value
             }
 
-            SettingsRow {
+            SettingsFieldRow {
                 visible: !root.isService
-                body: DTextField {
-                    outlined: true
-                    width: parent.width
+
+                SettingsField {
                     labelText: I18n.tr("Port or range", "firewall rule field")
                     placeholderText: "8080, 6000-6007"
                     text: root.port
@@ -177,10 +176,8 @@ Item {
                 }
             }
 
-            SettingsRow {
-                body: DTextField {
-                    outlined: true
-                    width: parent.width
+            SettingsFieldRow {
+                SettingsField {
                     labelText: I18n.tr("Source (optional)", "firewall rule field")
                     placeholderText: "192.168.1.0/24"
                     text: root.source

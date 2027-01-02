@@ -153,12 +153,10 @@ Item {
         SettingsCard {
             width: parent.width
 
-            SettingsRow {
-                body: DTextField {
+            SettingsFieldRow {
+                SettingsField {
                     id: nameField
-                    outlined: true
                     labelText: I18n.tr("Profile name")
-                    width: parent.width
                     isError: root.nameInvalid
                     onTextEdited: {
                         root.pendingName = text;
@@ -185,9 +183,7 @@ Item {
 
             SettingsNoteRow {
                 visible: root.isNew || SettingsUiState.selectedConfigProfileImported
-                noteIconName: "info"
-                tint: Theme.surfaceVariantText
-                tintBackground: Theme.surfaceVariantAlpha
+                severity: "info"
                 text: root.isNew ? I18n.tr("The new profile uses your current settings for the groups selected below", "config profile editor note, shown when creating a profile") : I18n.tr("Select settings to import", "config profile editor note, shown right after importing a profile")
             }
 

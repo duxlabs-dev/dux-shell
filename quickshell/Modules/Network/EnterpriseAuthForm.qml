@@ -259,11 +259,6 @@ Column {
         property string opensslCiphers
     }
 
-    component FormField: DTextField {
-        width: parent.width
-        outlined: true
-    }
-
     component PathRow: ConnectionPathRow {
         id: pathRow
 
@@ -273,7 +268,8 @@ Column {
 
         browser: certBrowser
         stored: path
-        supportingText: value ? "" : label
+        placeholderText: label
+        alwaysFloatLabel: label !== ""
         isError: root.markInvalid && mandatory && !value && !label
         onAccepted: root.submitRequested()
         commit: t => root.setPath(pathRow.target, t)
@@ -297,8 +293,8 @@ Column {
         onPicked: value => draft.phase2 = value
     }
 
-    SettingsRow {
-        body: FormField {
+    SettingsFieldRow {
+        SettingsField {
             id: identityField
             leftIconName: root.showIcons ? "person" : ""
             labelText: I18n.tr("Username", "text field label for network, vpn and account forms")
@@ -310,9 +306,10 @@ Column {
         }
     }
 
-    SettingsRow {
+    SettingsFieldRow {
         visible: draft.savePassword
-        body: FormField {
+
+        SettingsField {
             id: passwordField
             leftIconName: root.showIcons ? "lock" : ""
             showPasswordToggle: true
@@ -336,9 +333,10 @@ Column {
         onToggled: checked => draft.savePassword = checked
     }
 
-    SettingsRow {
+    SettingsFieldRow {
         visible: root.usesInner
-        body: FormField {
+
+        SettingsField {
             id: anonField
             leftIconName: root.showIcons ? "person_off" : ""
             labelText: I18n.tr("Anonymous Identity (optional)")
@@ -369,13 +367,12 @@ Column {
     SettingsNoteRow {
         visible: root.usesCa && draft.ca === "none"
         text: I18n.tr("Server is not verified without a CA certificate", "802.1X warning when no CA certificate is set")
-        tint: Theme.warning
-        tintBackground: Theme.warningHover
     }
 
-    SettingsRow {
+    SettingsFieldRow {
         visible: root.usesCa
-        body: FormField {
+
+        SettingsField {
             leftIconName: root.showIcons ? "domain" : ""
             labelText: I18n.tr("Server")
             isError: root.markInvalid && draft.ca === "system" && !text.trim()
@@ -441,9 +438,10 @@ Column {
         onToggled: checked => draft.authFlags = EnterpriseConfig.withFlags(draft.authFlags, 0x10, checked)
     }
 
-    SettingsRow {
+    SettingsFieldRow {
         visible: root.advancedOpen && root.usesTlsOptions
-        body: FormField {
+
+        SettingsField {
             leftIconName: root.showIcons ? "tune" : ""
             labelText: I18n.tr("OpenSSL ciphers", "802.1X advanced option")
             text: draft.opensslCiphers

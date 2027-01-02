@@ -250,6 +250,7 @@ SEARCHABLE_COMPONENTS = [
     "SettingsSplitRow",
     "SettingsNavRow",
     "SettingsRow",
+    "SettingsFieldRow",
     "ColorDropdownRow",
     "UserHeader",
 ]

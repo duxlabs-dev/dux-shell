@@ -87,8 +87,7 @@ Item {
         }
 
         SettingsNoteRow {
-            paintBackground: false
-            noteIconName: "info"
+            severity: "info"
             text: I18n.tr("The below settings will modify your GTK and Qt settings. If you wish to preserve your current configurations, please back them up (%1 and %2).", "theme apps backup note, %1 and %2 are config paths").arg("qt5ct.conf|qt6ct.conf|qtengine/config.json").arg("~/.config/gtk-3.0|gtk-4.0")
         }
 
@@ -135,7 +134,7 @@ Item {
                         color: Theme.surfaceVariantText
                         wrapMode: Text.WordWrap
                         width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
+                        horizontalAlignment: Text.AlignLeft
 
                         MouseArea {
                             anchors.fill: parent

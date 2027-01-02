@@ -1956,8 +1956,8 @@
     ]
   },
   {
-    "section": "crashDialogEnabled",
-    "label": "Show a dialog when an app crashes",
+    "section": "crashNotificationsEnabled",
+    "label": "Show notification",
     "tabIndex": -1,
     "category": "Notifications",
     "keywords": [
@@ -1970,6 +1970,8 @@
     "conditionKey": "crashNotifications",
     "card": "Crashed apps",
     "context": [
+      "alert",
+      "notif",
       "notification"
     ]
   },
@@ -6439,7 +6441,8 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
-    "icon": "edit"
+    "icon": "edit",
+    "description": "Right-click an app in the launcher and choose 'Edit App'"
   },
   {
     "section": "dankLauncherV2Appearance",
@@ -6630,7 +6633,8 @@
     "tabIndex": 9,
     "category": "Launcher",
     "keywords": [],
-    "icon": "visibility_off"
+    "icon": "visibility_off",
+    "description": "Right-click an app in the launcher and choose 'Hide App'"
   },
   {
     "section": "launcherHistoryEnabled",
@@ -6897,6 +6901,7 @@
       "visible"
     ],
     "icon": "filter_list",
+    "description": "Plugins shown in All mode without a trigger. Drag to reorder",
     "context": [
       "hidden",
       "hide",
@@ -8491,6 +8496,7 @@
       "youtube music"
     ],
     "parentLabel": "Sound & media",
+    "description": "Higher providers take priority. Turn all off to use local lyrics only.",
     "context": [
       "order",
       "priority",
@@ -8889,6 +8895,7 @@
     ],
     "parentLabel": "Applications",
     "icon": "find_replace",
+    "description": "Map window class names to icon names for proper icon display",
     "context": [
       "app",
       "icon",
@@ -9598,7 +9605,7 @@
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:46",
+    "section": "barWidgetOption:IslandOptions.qml:45",
     "label": "Activity colors",
     "tabIndex": 22,
     "keywords": [],
@@ -9607,36 +9614,36 @@
     "target": "islandWidgetActivityColors"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:47",
+    "section": "barWidgetOption:IslandOptions.qml:46",
     "label": "Activity icon animation",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivityIconMotion",
-    "conditionKey": "islandOptions47",
+    "conditionKey": "islandOptions46",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:57",
+    "section": "barWidgetOption:IslandOptions.qml:56",
     "label": "Activity position",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySourceOverrides",
-    "conditionKey": "islandOptions57",
+    "conditionKey": "islandOptions56",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:55",
+    "section": "barWidgetOption:IslandOptions.qml:54",
     "label": "Activity sources",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySourceOverrides",
-    "conditionKey": "islandOptions57",
+    "conditionKey": "islandOptions56",
     "selects": "widget"
   },
   {
@@ -9698,7 +9705,7 @@
     "target": "barWidgetPrivacy"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:41",
+    "section": "barWidgetOption:IslandOptions.qml:40",
     "label": "Appearance",
     "tabIndex": 22,
     "keywords": [],
@@ -9856,7 +9863,7 @@
     "target": "barWidgetPrivacy"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:64",
+    "section": "barWidgetOption:IslandOptions.qml:63",
     "label": "Charging",
     "tabIndex": 22,
     "keywords": [],
@@ -9866,7 +9873,7 @@
     "conditionKey": "batteryAutoPowerSaver"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:66",
+    "section": "barWidgetOption:IslandOptions.qml:65",
     "label": "Clear badge on open",
     "tabIndex": 22,
     "keywords": [],
@@ -9884,14 +9891,14 @@
     "target": "barWidgetClock"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:59",
+    "section": "barWidgetOption:IslandOptions.qml:58",
     "label": "Click action",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySourceOverrides",
-    "conditionKey": "islandOptions57",
+    "conditionKey": "islandOptions56",
     "selects": "widget"
   },
   {
@@ -9913,7 +9920,7 @@
     "target": "islandWidgetActivities"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:43",
+    "section": "barWidgetOption:IslandOptions.qml:42",
     "label": "Collapsed background",
     "tabIndex": 22,
     "keywords": [],
@@ -9922,14 +9929,14 @@
     "target": "islandWidgetCompactColor"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:58",
+    "section": "barWidgetOption:IslandOptions.qml:57",
     "label": "Collapsed content",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySourceOverrides",
-    "conditionKey": "islandOptions57",
+    "conditionKey": "islandOptions56",
     "selects": "widget"
   },
   {
@@ -10129,7 +10136,7 @@
     "target": "islandWidgetRouteDash"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:35",
+    "section": "barWidgetOption:IslandOptions.qml:34",
     "label": "Dashboard opens to",
     "tabIndex": 22,
     "keywords": [],
@@ -10138,7 +10145,7 @@
     "target": "islandWidgetDashDefaultTab"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:34",
+    "section": "barWidgetOption:IslandOptions.qml:33",
     "label": "Dashboard tabs",
     "tabIndex": 22,
     "keywords": [],
@@ -10217,7 +10224,7 @@
     "target": "barWidgetSystemMonitor"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:65",
+    "section": "barWidgetOption:IslandOptions.qml:64",
     "label": "Expand by default",
     "tabIndex": 22,
     "keywords": [],
@@ -10226,7 +10233,7 @@
     "target": "islandWidgetNotificationExpand"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:44",
+    "section": "barWidgetOption:IslandOptions.qml:43",
     "label": "Expanded background",
     "tabIndex": 22,
     "keywords": [],
@@ -10235,7 +10242,7 @@
     "target": "islandWidgetExpandedColor"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:45",
+    "section": "barWidgetOption:IslandOptions.qml:44",
     "label": "Expanded opacity",
     "tabIndex": 22,
     "keywords": [],
@@ -10335,25 +10342,25 @@
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:54",
+    "section": "barWidgetOption:IslandOptions.qml:53",
     "label": "Hidden activity sources",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetExcludedSources",
-    "conditionKey": "islandOptions54",
+    "conditionKey": "islandOptions53",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:33",
+    "section": "barWidgetOption:IslandOptions.qml:32",
     "label": "Hide delay",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetHoverCloseDelay",
-    "conditionKey": "islandOptions33",
+    "conditionKey": "islandOptions32",
     "selects": "widget"
   },
   {
@@ -10395,17 +10402,6 @@
     "target": "islandWidgetActivities"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:31",
-    "label": "Hybrid peeks the current compact face on hover. Click pins a destination so it stays open",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "IslandOptions.qml",
-    "target": "islandWidgetInteraction",
-    "conditionKey": "islandOptions33",
-    "selects": "widget"
-  },
-  {
     "section": "barWidgetOption:AppsDockOptions.qml:9",
     "label": "Icon",
     "tabIndex": 22,
@@ -10426,25 +10422,25 @@
     "target": "barWidgetLauncherButton"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:49",
+    "section": "barWidgetOption:IslandOptions.qml:48",
     "label": "Icon animation intensity",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivityIconMotionIntensity",
-    "conditionKey": "islandOptions49",
+    "conditionKey": "islandOptions48",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:48",
+    "section": "barWidgetOption:IslandOptions.qml:47",
     "label": "Icon animation speed",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivityIconMotionDuration",
-    "conditionKey": "islandOptions48",
+    "conditionKey": "islandOptions47",
     "selects": "widget"
   },
   {
@@ -10533,7 +10529,7 @@
     "selects": "bar"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:36",
+    "section": "barWidgetOption:IslandOptions.qml:35",
     "label": "Keep clock with media",
     "tabIndex": 22,
     "keywords": [],
@@ -10589,7 +10585,7 @@
     "target": "dockLauncher"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:50",
+    "section": "barWidgetOption:IslandOptions.qml:49",
     "label": "Live activities",
     "tabIndex": 22,
     "keywords": [],
@@ -10607,14 +10603,14 @@
     "target": "barWidgetBattery"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:38",
+    "section": "barWidgetOption:IslandOptions.qml:37",
     "label": "Lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetMediaLyrics",
-    "conditionKey": "islandOptions38",
+    "conditionKey": "islandOptions37",
     "selects": "widget"
   },
   {
@@ -10747,7 +10743,7 @@
     "target": "workspaceAdvanced"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:67",
+    "section": "barWidgetOption:IslandOptions.qml:66",
     "label": "Motion",
     "tabIndex": 22,
     "keywords": [],
@@ -10789,28 +10785,6 @@
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:KeyboardLayoutOptions.qml:5",
-    "label": "No label overrides",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "KeyboardLayoutOptions.qml",
-    "target": "barWidgetKeyboardLayoutOverrides",
-    "conditionKey": "keyboardLayoutOptions5",
-    "selects": "widget"
-  },
-  {
-    "section": "barWidgetOption:ClockOptions.qml:13",
-    "label": "No tooltip time zones",
-    "tabIndex": 22,
-    "keywords": [],
-    "runtimeType": "barWidgetOption",
-    "optionFile": "ClockOptions.qml",
-    "target": "barWidgetClockTooltipTimezones",
-    "conditionKey": "clockOptions13",
-    "selects": "widget"
-  },
-  {
     "section": "barWidgetOption:IslandOptions.qml:23",
     "label": "Notification Center",
     "tabIndex": 22,
@@ -10829,7 +10803,7 @@
     "target": "barWidgetClock"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:60",
+    "section": "barWidgetOption:IslandOptions.qml:59",
     "label": "Notifications",
     "tabIndex": 22,
     "keywords": [],
@@ -10849,14 +10823,14 @@
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:32",
+    "section": "barWidgetOption:IslandOptions.qml:31",
     "label": "Open delay",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetHoverOpenDelay",
-    "conditionKey": "islandOptions33",
+    "conditionKey": "islandOptions32",
     "selects": "widget"
   },
   {
@@ -10898,36 +10872,36 @@
     "target": "workspaceSettings"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:56",
+    "section": "barWidgetOption:IslandOptions.qml:55",
     "label": "Overrides",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySourceOverrides",
-    "conditionKey": "islandOptions57",
+    "conditionKey": "islandOptions56",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:53",
+    "section": "barWidgetOption:IslandOptions.qml:52",
     "label": "Persistent activity slots",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivitySlotLimit",
-    "conditionKey": "islandOptions54",
+    "conditionKey": "islandOptions53",
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:42",
+    "section": "barWidgetOption:IslandOptions.qml:41",
     "label": "Pill shape",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetPillShape",
-    "conditionKey": "islandOptions42",
+    "conditionKey": "islandOptions41",
     "selects": "widget"
   },
   {
@@ -10942,7 +10916,7 @@
     "selects": "widget"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:37",
+    "section": "barWidgetOption:IslandOptions.qml:36",
     "label": "Playback controls",
     "tabIndex": 22,
     "keywords": [],
@@ -10951,7 +10925,7 @@
     "target": "islandWidgetMediaControls"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:51",
+    "section": "barWidgetOption:IslandOptions.qml:50",
     "label": "Plugin activities",
     "tabIndex": 22,
     "keywords": [],
@@ -10998,14 +10972,14 @@
     "conditionKey": "batteryOptions15"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:52",
+    "section": "barWidgetOption:IslandOptions.qml:51",
     "label": "Preview duration",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetActivityDuration",
-    "conditionKey": "islandOptions54",
+    "conditionKey": "islandOptions53",
     "selects": "widget"
   },
   {
@@ -11047,14 +11021,14 @@
     "target": "barWidgetPrivacy"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:39",
+    "section": "barWidgetOption:IslandOptions.qml:38",
     "label": "Scroll lyrics",
     "tabIndex": 22,
     "keywords": [],
     "runtimeType": "barWidgetOption",
     "optionFile": "IslandOptions.qml",
     "target": "islandWidgetMediaScrollLyrics",
-    "conditionKey": "islandOptions39",
+    "conditionKey": "islandOptions38",
     "selects": "widget"
   },
   {
@@ -11450,7 +11424,7 @@
     "target": "barWidgetAppsDockEffects"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:68",
+    "section": "barWidgetOption:IslandOptions.qml:67",
     "label": "Spring",
     "tabIndex": 22,
     "keywords": [],
@@ -11459,7 +11433,7 @@
     "target": "islandWidgetSpringPreset"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:70",
+    "section": "barWidgetOption:IslandOptions.qml:69",
     "label": "Spring damping",
     "tabIndex": 22,
     "keywords": [],
@@ -11468,7 +11442,7 @@
     "target": "islandWidgetSpringDamping"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:71",
+    "section": "barWidgetOption:IslandOptions.qml:70",
     "label": "Spring mass",
     "tabIndex": 22,
     "keywords": [],
@@ -11477,7 +11451,7 @@
     "target": "islandWidgetSpringMass"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:69",
+    "section": "barWidgetOption:IslandOptions.qml:68",
     "label": "Spring stiffness",
     "tabIndex": 22,
     "keywords": [],
@@ -11534,7 +11508,7 @@
     "target": "workspaceSettings"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:40",
+    "section": "barWidgetOption:IslandOptions.qml:39",
     "label": "Switch to media when playback starts",
     "tabIndex": 22,
     "keywords": [],
@@ -11612,7 +11586,7 @@
     "target": "barWidgetTray"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:62",
+    "section": "barWidgetOption:IslandOptions.qml:61",
     "label": "Use standard OSDs",
     "tabIndex": 22,
     "keywords": [],
@@ -11621,7 +11595,7 @@
     "target": "islandWidgetSystemOsd"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:61",
+    "section": "barWidgetOption:IslandOptions.qml:60",
     "label": "Use standard popups",
     "tabIndex": 22,
     "keywords": [],
@@ -11668,7 +11642,7 @@
     "target": "islandWidgetRouteWeather"
   },
   {
-    "section": "barWidgetOption:IslandOptions.qml:63",
+    "section": "barWidgetOption:IslandOptions.qml:62",
     "label": "Workspace Switch",
     "tabIndex": 22,
     "keywords": [],
@@ -12528,6 +12502,10 @@
     ],
     "parentLabel": "Plugins",
     "icon": "folder",
+    "description": "Place plugin directories here. Each plugin should have a %1 manifest file.",
+    "descriptionArgs": [
+      "plugin.json"
+    ],
     "conditionKey": "pluginDirectory",
     "context": [
       "folder",
@@ -12558,6 +12536,7 @@
     ],
     "parentLabel": "Plugins",
     "icon": "cloud_download",
+    "description": "Sources for plugins and themes. Registries are git repositories with a plugins/ or themes/ directory.",
     "conditionKey": "pluginRegistries",
     "context": [
       "plugins"
@@ -12593,6 +12572,7 @@
     ],
     "parentLabel": "Sound & media",
     "icon": "mic",
+    "description": "Set custom names for your audio input devices",
     "context": [
       "audio",
       "input"
@@ -12627,6 +12607,7 @@
     ],
     "parentLabel": "Sound & media",
     "icon": "volume_up",
+    "description": "Set custom names for your audio output devices",
     "context": [
       "audio",
       "output"
@@ -12924,6 +12905,7 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
+    "description": "Uses your wallpaper, fonts and lock screen settings.",
     "context": [
       "greeter",
       "login",
@@ -12973,7 +12955,15 @@
     "category": "Greeter",
     "keywords": [],
     "parentLabel": "Security",
-    "icon": "extension"
+    "icon": "extension",
+    "description": "Requires %1, %2, and your user in the %3 group (plus %4 for fingerprint, %5 for security keys).",
+    "descriptionArgs": [
+      "greetd",
+      "dms-greeter",
+      "greeter",
+      "fprintd/pam_fprintd",
+      "pam_u2f"
+    ]
   },
   {
     "section": "greeterFollowLockScreen",
@@ -13502,6 +13492,10 @@
     ],
     "parentLabel": "Applications",
     "icon": "add_circle",
+    "description": "These add entries to the XDG autostart directory (%1)",
+    "descriptionArgs": [
+      "~/.config/autostart/*.desktop"
+    ],
     "context": [
       "add",
       "command",
@@ -18446,6 +18440,7 @@
     ],
     "parentLabel": "Notifications",
     "icon": "rule_settings",
+    "description": "Mute, ignore and priority rules per app",
     "context": [
       "alert",
       "history",
@@ -18574,6 +18569,7 @@
       "provider"
     ],
     "parentLabel": "Date, time & region",
+    "description": "The next enabled provider is used when one fails.",
     "conditionKey": "weatherDisplay",
     "context": [
       "order",
@@ -19374,6 +19370,13 @@
     ],
     "parentLabel": "Appearance",
     "icon": "colorize",
+    "description": "Run an external command on each wallpaper change and merge its JSON palette into %1 under a namespace, so templates can use e.g. %2. The command receives the wallpaper as %3 and the mode as %4.",
+    "descriptionArgs": [
+      "matugen",
+      "",
+      " / $DMS_WALLPAPER",
+      " / $DMS_MODE"
+    ],
     "conditionKey": "generateThemeAtStartup",
     "context": [
       "color",
@@ -21190,6 +21193,7 @@
     ],
     "parentLabel": "System & integrations",
     "icon": "description",
+    "description": "Stop managing comments out the include in your %1 config and keeps the DMS file, so your own settings take over. Setup on the page turns it back on.",
     "context": [
       "compositor",
       "hyprland",

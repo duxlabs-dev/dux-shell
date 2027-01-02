@@ -188,6 +188,7 @@ FocusScope {
                     DTextField {
                         id: editNameField
                         width: parent.width
+                        backgroundColor: Theme.hostChipSurface
                         placeholderText: root.editingApp?.name || ""
                         keyNavigationTab: editIconField
                         keyNavigationBacktab: folderDropdown
@@ -208,6 +209,7 @@ FocusScope {
                     DTextField {
                         id: editIconField
                         width: parent.width
+                        backgroundColor: Theme.hostChipSurface
                         placeholderText: root.editingApp?.icon || ""
                         keyNavigationTab: editCommentField
                         keyNavigationBacktab: editNameField
@@ -228,6 +230,7 @@ FocusScope {
                     DTextField {
                         id: editCommentField
                         width: parent.width
+                        backgroundColor: Theme.hostChipSurface
                         placeholderText: root.editingApp?.comment || ""
                         keyNavigationTab: editEnvVarsField
                         keyNavigationBacktab: editIconField
@@ -254,6 +257,7 @@ FocusScope {
                     DTextField {
                         id: editEnvVarsField
                         width: parent.width
+                        backgroundColor: Theme.hostChipSurface
                         placeholderText: "VAR=value"
                         keyNavigationTab: editExtraFlagsField
                         keyNavigationBacktab: editCommentField
@@ -274,6 +278,7 @@ FocusScope {
                     DTextField {
                         id: editExtraFlagsField
                         width: parent.width
+                        backgroundColor: Theme.hostChipSurface
                         placeholderText: "--flag --option=value"
                         keyNavigationTab: folderDropdown
                         keyNavigationBacktab: editEnvVarsField

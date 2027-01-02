@@ -6,7 +6,7 @@ import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Settings.Widgets
 
-Rectangle {
+Item {
     id: root
 
     // [{value, text, icon}]
@@ -15,8 +15,7 @@ Rectangle {
     readonly property int currentIndex: options.findIndex(option => option.value === currentValue)
     property int focusedIndex: -1
     readonly property int focusIndex: Math.max(0, Math.min(focusedIndex >= 0 ? focusedIndex : currentIndex, options.length - 1))
-    readonly property real inset: Theme.spacingXS
-    readonly property real segmentWidth: options.length > 0 ? (width - inset * 2 - track.spacing * (options.length - 1)) / options.length : 0
+    readonly property real segmentWidth: options.length > 0 ? (width - track.spacing * (options.length - 1)) / options.length : 0
     readonly property real widestLabel: {
         if (!labelMetrics.font.family)
             return 0;
@@ -38,9 +37,7 @@ Rectangle {
         repeater.itemAt(index)?.forceActiveFocus(Qt.TabFocusReason);
     }
 
-    implicitHeight: Math.max(Theme.buttonHeightM, track.implicitHeight + inset * 2)
-    radius: Theme.pillControls ? Theme.fullRadius(width, height) : Theme.cornerRadiusL
-    color: SettingsMetrics.controlColor
+    implicitHeight: Math.max(Theme.buttonHeightS, track.implicitHeight)
 
     FontMetrics {
         id: labelMetrics
@@ -59,8 +56,7 @@ Rectangle {
     RowLayout {
         id: track
         anchors.fill: parent
-        anchors.margins: root.inset
-        spacing: Theme.spacingXS
+        spacing: Theme.pillControls ? Theme.groupedListGap : Theme.spacingXS
         LayoutMirroring.enabled: I18n.isRtl
         LayoutMirroring.childrenInherit: true
 
@@ -74,20 +70,13 @@ Rectangle {
                 required property var modelData
                 required property int index
                 readonly property bool iconShown: checked && root.showIcons && !!modelData.icon
-                readonly property color checkedColor: enabled ? selectedColor : Theme.onSurface_12
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 implicitHeight: segmentContent.implicitHeight + Theme.spacingS * 2
-                outerRadius: Theme.pillControls ? Theme.fullRadius(height, height) : Theme.cornerRadiusM
-                innerRadius: outerRadius
-                pressedInnerRadius: outerRadius
-                selectedColor: Theme.secondaryContainer
-                selectedContentColor: Theme.onSecondaryContainer
-                unselectedColor: "transparent"
-                unselectedContentColor: Theme.surfaceVariantText
-                color: checked ? checkedColor : unselectedColor
+                first: index === 0
+                last: index === root.options.length - 1
                 checked: index === root.currentIndex
                 focusPolicy: activeFocus || index === root.focusIndex ? Qt.StrongFocus : Qt.ClickFocus
                 Accessible.role: Accessible.Button

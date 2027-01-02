@@ -51,6 +51,12 @@ Item {
     readonly property string authAutoLabel: I18n.tr("Auto", "automatic PAM authentication source option")
     readonly property string authCustomLabel: I18n.tr("Custom", "custom PAM authentication source option") + "…"
 
+    function validationSeverity(ok, warn) {
+        if (!ok)
+            return "error";
+        return warn ? "warning" : "info";
+    }
+
     function authServiceLabel(service) {
         const label = service.name.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
         return service.dir === "/etc/pam.d" ? label : label + " (" + service.dir + ")";
@@ -398,7 +404,11 @@ Item {
                         clearable: hasCustomLockWallpaper
                         readonly property var wallpaperPos: {
                             if (hasCustomLockWallpaper)
-                                return { x: 50, y: 50, scale: 1 };
+                                return {
+                                    x: 50,
+                                    y: 50,
+                                    scale: 1
+                                };
                             SessionData.wallpaperPositions;
                             SettingsUiState.liveWallpaperPosition;
                             SessionData.perMonitorWallpaper;
@@ -726,18 +736,12 @@ Item {
                 width: parent.width
                 iconName: "monitor"
                 title: I18n.tr("Displays")
-                settingKey: "lockDisplay"
-                SettingsRow {
-                    visible: root.hasInactiveDisplays
-                    body: StyledText {
-                        text: SettingsData.lockScreenBlurInactiveBackground ? I18n.tr("Other displays show blurred wallpaper with a solid color fallback", "lock screen inactive display background description") : I18n.tr("Other displays show a solid color for OLED burn-in protection")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                    }
+                description: {
+                    if (!root.hasInactiveDisplays)
+                        return "";
+                    return SettingsData.lockScreenBlurInactiveBackground ? I18n.tr("Other displays show blurred wallpaper with a solid color fallback", "lock screen inactive display background description") : I18n.tr("Other displays show a solid color for OLED burn-in protection");
                 }
-
+                settingKey: "lockDisplay"
                 SettingsDisplayPicker {
                     width: parent.width
                     displayPreferences: SettingsData.screenPreferences?.lockScreen || ["all"]
@@ -793,19 +797,9 @@ Item {
                     width: parent.width
                     iconName: "tune"
                     title: I18n.tr("Advanced")
+                    description: root.customLocker ? "" : I18n.tr("Authentication changes apply automatically")
                     settingKey: "lockScreenAdvanced"
                     tags: ["pam", "authentication", "source", "loginctl", "u2f"]
-
-                    SettingsRow {
-                        visible: !root.customLocker
-                        body: StyledText {
-                            text: I18n.tr("Authentication changes apply automatically")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.surfaceVariantText
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                        }
-                    }
 
                     SettingsDropdownRow {
                         settingKey: "lockPamPath"
@@ -834,24 +828,17 @@ Item {
                         }
                     }
 
-                    SettingsRow {
+                    SettingsFieldRow {
                         visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && (root.authShowCustom || root.authCurrentValue === root.authCustomLabel)
-                        body: Row {
-                            width: parent.width
-                            spacing: Theme.spacingS
 
-                            DTextField {
-                                id: customPamField
-                                outlined: true
-                                leftIconName: "lock"
-                                labelText: I18n.tr("Path")
-                                width: parent.width - validatePamButton.width - Theme.spacingS
-                                placeholderText: "/etc/pam.d/my-service"
-                                text: SettingsData.lockPamPath
-                            }
+                        SettingsField {
+                            id: customPamField
+                            leftIconName: "lock"
+                            labelText: I18n.tr("Path")
+                            placeholderText: "/etc/pam.d/my-service"
+                            text: SettingsData.lockPamPath
 
-                            DButton {
-                                id: validatePamButton
+                            actions: DButton {
                                 text: I18n.tr("Apply changes")
                                 enabled: !root.authValidateRunning && customPamField.text.trim() !== ""
                                 onClicked: root.validateAndApplyAuthSource(customPamField.text.trim())
@@ -865,8 +852,7 @@ Item {
                         monospace: true
                         maxHeight: SettingsMetrics.noteMaxHeight
                         text: root.authValidateMessage
-                        tint: !root.authValidateOk ? Theme.error : (root.authValidateWarn ? Theme.warning : Theme.surfaceVariantText)
-                        tintBackground: SettingsMetrics.controlColor
+                        severity: root.validationSeverity(root.authValidateOk, root.authValidateWarn)
                     }
 
                     SettingsDropdownRow {
@@ -889,24 +875,17 @@ Item {
                         }
                     }
 
-                    SettingsRow {
+                    SettingsFieldRow {
                         visible: !root.customLocker && !AdminPolicy.disableCustomLockPam && !root.lockU2fControlledByPrimary && (root.u2fShowCustom || root.u2fAuthCurrentValue === root.authCustomLabel)
-                        body: Row {
-                            width: parent.width
-                            spacing: Theme.spacingS
 
-                            DTextField {
-                                id: customU2fPamField
-                                outlined: true
-                                leftIconName: "key"
-                                labelText: I18n.tr("Path")
-                                width: parent.width - validateU2fPamButton.width - Theme.spacingS
-                                placeholderText: "/etc/pam.d/dankshell-u2f"
-                                text: SettingsData.lockU2fPamPath
-                            }
+                        SettingsField {
+                            id: customU2fPamField
+                            leftIconName: "key"
+                            labelText: I18n.tr("Path")
+                            placeholderText: "/etc/pam.d/dankshell-u2f"
+                            text: SettingsData.lockU2fPamPath
 
-                            DButton {
-                                id: validateU2fPamButton
+                            actions: DButton {
                                 text: I18n.tr("Apply changes")
                                 enabled: !root.u2fValidateRunning && customU2fPamField.text.trim() !== ""
                                 onClicked: root.validateAndApplyU2fSource(customU2fPamField.text.trim())
@@ -920,8 +899,7 @@ Item {
                         monospace: true
                         maxHeight: SettingsMetrics.noteMaxHeight
                         text: root.u2fValidateMessage
-                        tint: !root.u2fValidateOk ? Theme.error : (root.u2fValidateWarn ? Theme.warning : Theme.surfaceVariantText)
-                        tintBackground: SettingsMetrics.controlColor
+                        severity: root.validationSeverity(root.u2fValidateOk, root.u2fValidateWarn)
                     }
 
                     SettingsToggleRow {

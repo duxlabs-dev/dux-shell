@@ -584,6 +584,7 @@ Item {
             SettingsCard {
                 iconName: "widgets"
                 title: I18n.tr("Sections", "bar widget settings heading for left, center, right sections")
+                description: I18n.tr("Drag the handle to reorder. Tap a widget for its settings, use the switch to hide it without changing spacing, or X to remove it.")
 
                 headerActions: DButton {
                     text: I18n.tr("Reset")
@@ -601,16 +602,6 @@ Item {
                                 "islandHomeLayout": SettingsData.islandHomeLayoutDefault(),
                                 "islandWidgetOptions": {}
                             });
-                    }
-                }
-
-                SettingsRow {
-                    body: StyledText {
-                        width: parent.width
-                        text: I18n.tr("Drag the handle to reorder. Tap a widget for its settings, use the switch to hide it without changing spacing, or X to remove it.")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                        wrapMode: Text.WordWrap
                     }
                 }
 

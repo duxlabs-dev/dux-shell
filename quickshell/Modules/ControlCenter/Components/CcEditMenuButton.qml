@@ -28,7 +28,7 @@ DActionButton {
     iconSize: CcMetrics.iconBoxIconSize
     iconColor: Theme.onSecondaryContainer
     backgroundColor: Theme.secondaryContainer
-    tooltipText: I18n.tr("More", "tooltip on a button that opens more options")
+    Accessible.name: I18n.tr("More", "tooltip on a button that opens more options")
     onClicked: menu.openAt(root)
 
     function closeMenu() {
@@ -77,6 +77,10 @@ DActionButton {
                 "destructive": true,
                 "action": () => root.clearRequested()
             }
-        ].concat(root.extraItems.some(item => item.visible !== false) ? [{ "type": "separator" }] : [], root.extraItems)
+        ].concat(root.extraItems.some(item => item.visible !== false) ? [
+            {
+                "type": "separator"
+            }
+        ] : [], root.extraItems)
     }
 }

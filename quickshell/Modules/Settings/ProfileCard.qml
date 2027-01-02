@@ -142,7 +142,7 @@ DCard {
             visible: !card.compact
             iconName: "edit"
             variant: "tonal"
-            tooltipText: I18n.tr("Edit")
+            Accessible.name: I18n.tr("Edit")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: card.editRequested(card.profile.id)
         }

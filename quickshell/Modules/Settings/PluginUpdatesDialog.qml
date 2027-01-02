@@ -23,7 +23,7 @@ SettingsCard {
 
     headerActions: DActionButton {
         iconName: "close"
-        tooltipText: I18n.tr("Close")
+        Accessible.name: I18n.tr("Close")
         iconColor: Theme.surfaceVariantText
         enabled: !root.isUpdating && !root.operationsBlocked
         onClicked: root.hide()

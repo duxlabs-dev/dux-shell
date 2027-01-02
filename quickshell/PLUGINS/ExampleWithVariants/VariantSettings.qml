@@ -35,7 +35,7 @@ PluginSettings {
         width: parent.width
         height: addVariantColumn.implicitHeight + Theme.spacingL * 2
         radius: Theme.cornerRadius
-        color: Theme.chipSurface
+        color: Theme.hostChipSurface
 
         Column {
             id: addVariantColumn

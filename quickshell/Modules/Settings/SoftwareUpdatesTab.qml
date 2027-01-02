@@ -348,7 +348,7 @@ Item {
                     variant: "tonal"
                     widthMode: "wide"
                     iconName: "refresh"
-                    tooltipText: I18n.tr("Check for updates")
+                    Accessible.name: I18n.tr("Check for updates")
                     onClicked: SystemUpdateService.checkForUpdates()
                 }
 
@@ -567,11 +567,11 @@ Item {
                     }
                 }
 
-                SettingsRow {
+                SettingsNoteRow {
                     id: ignoredPackageError
                     visible: false
-                    title: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
-                    titleColor: Theme.error
+                    text: ignoredPackagesCard.errorIsInvalidName ? I18n.tr("Invalid package name — letters, digits and @._+:/- only.", "ignored packages validation error") : I18n.tr("With Shelly, only Flatpak and Homebrew packages in the current update list can be ignored.", "ignored packages hint, Shelly holds only overlay packages")
+                    severity: "error"
                 }
 
                 Repeater {

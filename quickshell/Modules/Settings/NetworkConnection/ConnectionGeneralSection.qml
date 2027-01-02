@@ -261,8 +261,6 @@ SettingsCard {
             return !users || users.length === 0;
         }
         text: I18n.tr("Available to all users", "network connection editor note, connection is shared with every user of the computer")
-        noteIconName: "info"
-        tint: Theme.primary
-        tintBackground: Theme.primaryHover
+        severity: "info"
     }
 }

@@ -116,9 +116,9 @@ Column {
                     sourceComponent: SettingsGroup {
                         slotColor: SettingsMetrics.controlColor
 
-                        SettingsEmptyRow {
+                        SettingsRow {
                             visible: appsRow.apps.length === 0
-                            text: I18n.tr("Nothing tracked yet", "empty state of the screen time app list")
+                            subtitle: I18n.tr("Nothing tracked yet", "empty state of the screen time app list")
                         }
 
                         Repeater {

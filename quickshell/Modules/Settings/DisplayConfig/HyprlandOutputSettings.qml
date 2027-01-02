@@ -146,57 +146,53 @@ SettingsCard {
         visible: root.isHdrMode
         title: I18n.tr("HDR tone mapping")
         enabled: !root.isDisabled && root.hdrCapable
+    }
 
-        body: Row {
-            width: parent.width
-            spacing: Theme.spacingM
+    SettingsFieldRow {
+        visible: root.isHdrMode
+        enabled: !root.isDisabled && root.hdrCapable
 
-            DTextField {
-                outlined: true
-                leftIconName: "brightness_6"
-                labelText: I18n.tr("SDR brightness")
-                width: (parent.width - parent.spacing) / 2
-                placeholderText: "1.0 - 2.0"
-                text: {
-                    void (DisplayConfigState.pendingHyprlandChanges);
-                    const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
-                    return val !== null ? val.toString() : "";
-                }
-                onEditingFinished: {
-                    const trimmed = text.trim();
-                    if (!trimmed) {
-                        DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
-                        return;
-                    }
-                    const val = parseFloat(trimmed);
-                    if (isNaN(val) || val < 0.1 || val > 5.0)
-                        return;
-                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", parseFloat(val.toFixed(2)));
-                }
+        SettingsField {
+            leftIconName: "brightness_6"
+            labelText: I18n.tr("SDR brightness")
+            placeholderText: "1.0 - 2.0"
+            text: {
+                void (DisplayConfigState.pendingHyprlandChanges);
+                const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
+                return val !== null ? val.toString() : "";
             }
+            onEditingFinished: {
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", null);
+                    return;
+                }
+                const val = parseFloat(trimmed);
+                if (isNaN(val) || val < 0.1 || val > 5.0)
+                    return;
+                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrBrightness", parseFloat(val.toFixed(2)));
+            }
+        }
 
-            DTextField {
-                outlined: true
-                leftIconName: "palette"
-                labelText: I18n.tr("SDR saturation")
-                width: (parent.width - parent.spacing) / 2
-                placeholderText: "0.5 - 1.5"
-                text: {
-                    void (DisplayConfigState.pendingHyprlandChanges);
-                    const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
-                    return val !== null ? val.toString() : "";
+        SettingsField {
+            leftIconName: "palette"
+            labelText: I18n.tr("SDR saturation")
+            placeholderText: "0.5 - 1.5"
+            text: {
+                void (DisplayConfigState.pendingHyprlandChanges);
+                const val = DisplayConfigState.getHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
+                return val !== null ? val.toString() : "";
+            }
+            onEditingFinished: {
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
+                    return;
                 }
-                onEditingFinished: {
-                    const trimmed = text.trim();
-                    if (!trimmed) {
-                        DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", null);
-                        return;
-                    }
-                    const val = parseFloat(trimmed);
-                    if (isNaN(val) || val < 0.0 || val > 3.0)
-                        return;
-                    DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", parseFloat(val.toFixed(2)));
-                }
+                const val = parseFloat(trimmed);
+                if (isNaN(val) || val < 0.0 || val > 3.0)
+                    return;
+                DisplayConfigState.setHyprlandSetting(root.outputData, root.outputName, "sdrSaturation", parseFloat(val.toFixed(2)));
             }
         }
     }

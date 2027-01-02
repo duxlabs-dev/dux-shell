@@ -564,7 +564,7 @@ Scope {
                         iconName: "content_copy"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.surfaceText
-                        tooltipText: I18n.tr("Copy", "screenshot markup, copies the annotated image to the clipboard")
+                        Accessible.name: I18n.tr("Copy", "screenshot markup, copies the annotated image to the clipboard")
                         onClicked: root.finish("copy")
                     }
 
@@ -572,7 +572,7 @@ Scope {
                         iconName: "save"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.surfaceText
-                        tooltipText: I18n.tr("Save", "screenshot markup, saves the annotated image to a file")
+                        Accessible.name: I18n.tr("Save", "screenshot markup, saves the annotated image to a file")
                         onClicked: root.finish("save")
                     }
 
@@ -580,7 +580,7 @@ Scope {
                         iconName: "check"
                         iconSize: Theme.chipIconSize
                         iconColor: Theme.primary
-                        tooltipText: I18n.tr("Finish", "screenshot draw, captures the selection")
+                        Accessible.name: I18n.tr("Finish", "screenshot draw, captures the selection")
                         onClicked: root.finish("confirm")
                     }
                 }
@@ -610,7 +610,7 @@ Scope {
                     iconName: "close"
                     iconSize: Theme.chipIconSize
                     iconColor: Theme.error
-                    tooltipText: I18n.tr("Cancel", "screenshot draw, closes without capturing")
+                    Accessible.name: I18n.tr("Cancel", "screenshot draw, closes without capturing")
                     onClicked: root.dismiss()
                 }
             }
